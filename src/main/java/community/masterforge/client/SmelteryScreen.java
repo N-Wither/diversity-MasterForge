@@ -34,14 +34,19 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         int total = 0;
         for(Metal metal : Metal.values()) total += menu.amount(metal);
         int scale = Math.max(menu.capacity(), total);
+        int active = 0;
+        for(Metal metal : Metal.values()) if(menu.amount(metal) > 0) active++;
+        int minimum = Math.min(2, (BOTTOM - TOP) / Math.max(1, active));
+        int proportional = (BOTTOM - TOP) - active * minimum;
         int bottom = BOTTOM, used = 0;
         for(int index = 0; index < Metal.values().length; index++) {
             Metal metal = menu.layer(index);
             if(metal == null) break;
             int amount = menu.amount(metal);
             if(amount == 0) continue;
+            int previous = (int)(used * (long)proportional / scale);
             used += amount;
-            int top = Math.max(TOP, Math.min(bottom - 1, BOTTOM - (int)(used * (BOTTOM - TOP) / (long)scale)));
+            int top = bottom - minimum - ((int)(used * (long)proportional / scale) - previous);
             if(top < bottom) result.add(new Segment(metal, top, bottom));
             bottom = top;
         }
@@ -110,13 +115,19 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
             drawFluid(g, MoltenGeometry.still(segment.metal()), LIQUID_X, segment.top(), 52,
                 segment.bottom() - segment.top(), segment.metal().color);
         }
-        int fuelHeight = Math.min(52, (int)(menu.fuel() * 52L / menu.fuelCapacity()));
-        drawFluid(g, MoltenGeometry.LAVA, FUEL_X, BOTTOM - fuelHeight, 12, fuelHeight, 0xFFFFFFFF);
+        int fuelHeight = menu.fuel() <= 0 ? 0 : Math.clamp((int)(menu.fuel() * 52L / menu.fuelCapacity()), 2, 52);
+        boolean hot = menu.fuelTemperature() == community.masterforge.smeltery.Melting.BLAZING_BLOOD_TEMPERATURE;
+        drawFluid(g, hot ? MoltenGeometry.still(Metal.BLAZING_BLOOD) : MoltenGeometry.LAVA,
+            FUEL_X, BOTTOM - fuelHeight, 12, fuelHeight, hot ? Metal.BLAZING_BLOOD.color : 0xFFFFFFFF);
         StationArt.draw(g, "smeltery", leftPos + LIQUID_X, topPos + TOP, 176, 76, 52, 52);
         for(int cell = 0; cell < SmelteryMenu.VISIBLE; cell++) {
             int remaining = menu.progress(cell);
-            if(remaining == 0) continue;
             var slot = menu.getSlot(cell);
+            if(menu.requiredHeat(cell) > 0) {
+                g.text(font, Component.literal("!"), leftPos + slot.x - 4, topPos + slot.y, 0xFFFFAA00, true);
+                continue;
+            }
+            if(remaining == 0) continue;
             int bar = Math.clamp(1 + (100 - remaining) * 15 / 100, 1, 16);
             StationArt.draw(g, "smeltery", leftPos + slot.x - 4, topPos + slot.y + 16 - bar,
                 menu.burnTicks() == 0 ? 179 : 176, 166 - bar, 3, bar);
@@ -207,7 +218,25 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         g.text(font, playerInventoryTitle, LIQUID_X, 73, 0xFF404040, false);
     }
 
+    @Override protected void extractTooltip(GuiGraphicsExtractor g, int x, int y) {
+        if(menu.getCarried().isEmpty()) {
+            for(int cell = 0; cell < SmelteryMenu.VISIBLE; cell++) {
+                var slot = menu.getSlot(cell);
+                int required = menu.requiredHeat(cell);
+                if(required > 0 && slot.hasItem() && isHovering(slot.x - 4, slot.y, 20, 16, x, y)) {
+                    var tip = new ArrayList<>(getTooltipFromContainerItem(slot.getItem()));
+                    tip.add(menu.fuelTemperature() == 0
+                        ? Component.translatable("gui.masterforge.smeltery.no_fuel")
+                        : Component.translatable("gui.masterforge.smeltery.insufficient_heat", required, menu.fuelTemperature()));
+                    g.setTooltipForNextFrame(font, tip, slot.getItem().getTooltipImage(), x, y);
+                    return;
+                }
+            }
+        }
+        super.extractTooltip(g, x, y);
+    }
+
     private static Component name(Metal metal) {
-        return Component.translatable("smeltery.masterforge." + metal.id());
+        return community.masterforge.smeltery.MoltenFluids.source(metal).getFluidType().getDescription();
     }
 }

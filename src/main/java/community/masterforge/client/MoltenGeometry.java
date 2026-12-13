@@ -115,6 +115,39 @@ final class MoltenGeometry {
         });
     }
 
+    static void castSurface(PoseStack pose, SubmitNodeCollector nodes,
+            net.minecraft.client.renderer.texture.TextureAtlasSprite cast, Appearance fluid, float liquidY) {
+        float inset = 1F / 16F;
+        float size = 1F - 2F * inset;
+        nodes.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_ITEMS), (part, vertices) ->
+            top(part, cast.wrap(vertices), inset, .997F, inset, size, size, 0xFFFFFFFF));
+        if(fluid == null) return;
+        var mask = cast.contents();
+        int width = mask.width(), length = mask.height();
+        float pixelX = size / width, pixelZ = size / length;
+        nodes.submitCustomGeometry(pose, materialType(fluid.translucent()), (part, vertices) -> {
+            var out = fluid.still().wrap(vertices);
+            for(int z = 0; z < length; z++) {
+                for(int x = 0; x < width;) {
+                    if(!mask.isTransparent(0, x, z)) {
+                        x++;
+                        continue;
+                    }
+                    int start = x++;
+                    while(x < width && mask.isTransparent(0, x, z)) x++;
+                    float x0 = inset + start * pixelX, x1 = inset + x * pixelX;
+                    float z0 = inset + z * pixelZ, z1 = z0 + pixelZ;
+                    float u0 = start / (float)width, u1 = x / (float)width;
+                    float v0 = z / (float)length, v1 = (z + 1F) / length;
+                    vertex(part, out, x0, liquidY, z0, u0, v0, fluid.color(), 0, 1, 0);
+                    vertex(part, out, x0, liquidY, z1, u0, v1, fluid.color(), 0, 1, 0);
+                    vertex(part, out, x1, liquidY, z1, u1, v1, fluid.color(), 0, 1, 0);
+                    vertex(part, out, x1, liquidY, z0, u1, v0, fluid.color(), 0, 1, 0);
+                }
+            }
+        });
+    }
+
     private static net.minecraft.client.renderer.rendertype.RenderType materialType(boolean translucent) {
         return translucent ? RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS) : RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS);
     }

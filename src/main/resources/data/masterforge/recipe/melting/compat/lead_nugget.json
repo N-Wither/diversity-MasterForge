@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:nuggets/lead",
+  "result": {
+    "id": "masterforge:molten_lead",
+    "amount": 16
+  },
+  "temperature": 500,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/lead"
+      }
+    }
+  ]
+}

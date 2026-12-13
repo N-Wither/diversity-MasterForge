@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/iron",
+  "result": {
+    "id": "masterforge:molten_iron",
+    "amount": 144
+  },
+  "temperature": 534,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/iron"
+      }
+    }
+  ]
+}

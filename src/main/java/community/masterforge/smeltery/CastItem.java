@@ -8,7 +8,7 @@ public final class CastItem extends Item {
     public final Kind kind;
     public final boolean disposable;
     public CastItem(Properties properties, Kind kind, boolean disposable) {
-        super(properties.stacksTo(1));
+        super(properties.stacksTo(disposable ? 16 : 64));
         this.kind = kind;
         this.disposable = disposable;
     }

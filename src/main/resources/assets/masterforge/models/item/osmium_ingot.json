@@ -1,0 +1,7 @@
+{
+  "parent": "masterforge:item/tin_ingot",
+  "textures": {
+    "surface": "masterforge:item/sculpted/osmium_ingot",
+    "particle": "masterforge:item/sculpted/osmium_ingot"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/pigiron",
+  "result": {
+    "id": "masterforge:molten_pigiron",
+    "amount": 144
+  },
+  "temperature": 600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/pigiron"
+      }
+    }
+  ]
+}

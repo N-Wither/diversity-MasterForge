@@ -339,6 +339,9 @@ public final class MasterForge {
         () -> new MenuType<>(SmelteryMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<BlockEntityType<SmelteryEntity>> SMELTERY_ENTITY = BLOCK_ENTITIES.register("smeltery",
         () -> new BlockEntityType<>(SmelteryEntity::new, SMELTERY_CONTROLLER.get()));
+    public static final Supplier<BlockEntityType<community.masterforge.smeltery.FoundryDrainEntity>> SMELTERY_DRAIN_ENTITY =
+        BLOCK_ENTITIES.register("smeltery_drain", () -> new BlockEntityType<>(
+            community.masterforge.smeltery.FoundryDrainEntity::new, SMELTERY_DRAIN.get()));
     public static final Supplier<BlockEntityType<SearedTankEntity>> SEARED_TANK_ENTITY =
         BLOCK_ENTITIES.register("seared_tank", () -> new BlockEntityType<>(
             SearedTankEntity::new, SEARED_TANK.get(), SEARED_GAUGE.get(), SEARED_WINDOW.get()));
@@ -594,11 +597,17 @@ public final class MasterForge {
     // TEXTURE_REWORK[masterforge:manyullyn_nugget]: distinguish the manyullyn granule from other nuggets.
     public static final DeferredItem<Item> MANYULLYN_NUGGET = ITEMS.registerSimpleItem("manyullyn_nugget");
     // TEXTURE_REWORK[masterforge:nugget_cast]: revise the narrow cast depression.
-    public static final DeferredItem<Item> NUGGET_CAST = ITEMS.registerItem("nugget_cast", props -> new Item(props.stacksTo(1)));
+    public static final DeferredItem<Item> NUGGET_CAST = ITEMS.registerSimpleItem("nugget_cast");
     // TEXTURE_REWORK[masterforge:plate_cast]: revise the wide cast depression.
-    public static final DeferredItem<Item> PLATE_CAST = ITEMS.registerItem("plate_cast", props -> new Item(props.stacksTo(1)));
+    public static final DeferredItem<Item> PLATE_CAST = ITEMS.registerSimpleItem("plate_cast");
     // TEXTURE_REWORK[masterforge:gear_cast]: revise the ring-shaped cast depression.
-    public static final DeferredItem<Item> GEAR_CAST = ITEMS.registerItem("gear_cast", props -> new Item(props.stacksTo(1)));
+    public static final DeferredItem<Item> GEAR_CAST = ITEMS.registerSimpleItem("gear_cast");
+    public static final DeferredItem<Item> OSMIUM_INGOT = ITEMS.registerSimpleItem("osmium_ingot");
+    public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
+    public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");
+    public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.registerSimpleItem("nickel_ingot");
+    public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     private static final List<DeferredItem<Item>> METAL_FORMS = registerMetalForms();
 
     private static List<DeferredItem<Item>> registerMetalForms() {
@@ -1127,11 +1136,11 @@ public final class MasterForge {
     // TEXTURE_REWORK[masterforge:wide_guard_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:sharpening_kit_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:ingot_cast]: revise the gold ingot mold sprite.
-    public static final DeferredItem<Item> INGOT_CAST = ITEMS.registerItem("ingot_cast", properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<Item> INGOT_CAST = ITEMS.registerSimpleItem("ingot_cast");
     // TEXTURE_REWORK[masterforge:gem_cast]: review the gem recess alongside ingot molds.
     public static final DeferredItem<Item> BLANK_GOLD_CAST = ITEMS.registerSimpleItem("blank_gold_cast");
     public static final DeferredItem<Item> BLAZE_HEAD = ITEMS.registerSimpleItem("blaze_head");
-    public static final DeferredItem<Item> GEM_CAST = ITEMS.registerItem("gem_cast", properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<Item> GEM_CAST = ITEMS.registerSimpleItem("gem_cast");
     // TEXTURE_REWORK[masterforge:copper_head]: revise copper pickaxe head.
     // TEXTURE_REWORK[masterforge:copper_handle]: revise copper handle.
     // TEXTURE_REWORK[masterforge:copper_binding]: revise copper binding.
@@ -1893,6 +1902,12 @@ public final class MasterForge {
                 output.accept(ALUMINUM_ORE_ITEM.get());
                 output.accept(RAW_ALUMINUM.get());
                 output.accept(ALUMINUM_INGOT.get());
+                output.accept(OSMIUM_INGOT.get());
+                output.accept(LEAD_INGOT.get());
+                output.accept(SILVER_INGOT.get());
+                output.accept(NICKEL_INGOT.get());
+                output.accept(ZINC_INGOT.get());
+                output.accept(STEEL_INGOT.get());
                 output.accept(ALUMINUM_BLOCK_ITEM.get());
                 output.accept(ALUBRASS_INGOT.get());
                 output.accept(ALUBRASS_BLOCK_ITEM.get());

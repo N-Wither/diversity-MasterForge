@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ingots/lead",
+  "result": {
+    "id": "masterforge:molten_lead",
+    "amount": 144
+  },
+  "temperature": 500
+}

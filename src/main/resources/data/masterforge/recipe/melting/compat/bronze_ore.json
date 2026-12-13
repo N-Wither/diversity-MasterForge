@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ores/bronze",
+  "result": {
+    "id": "masterforge:molten_bronze",
+    "amount": 288
+  },
+  "temperature": 387,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/bronze"
+      }
+    }
+  ]
+}

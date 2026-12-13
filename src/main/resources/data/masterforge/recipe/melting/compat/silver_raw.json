@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:raw_materials/silver",
+  "result": {
+    "id": "masterforge:molten_silver",
+    "amount": 144
+  },
+  "temperature": 700,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/silver"
+      }
+    }
+  ]
+}

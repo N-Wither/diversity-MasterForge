@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:plates/zinc",
+  "result": {
+    "id": "masterforge:molten_zinc",
+    "amount": 144
+  },
+  "temperature": 550,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/zinc"
+      }
+    }
+  ]
+}

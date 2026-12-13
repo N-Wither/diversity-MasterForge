@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/ardite",
+  "result": {
+    "id": "masterforge:molten_ardite",
+    "amount": 144
+  },
+  "temperature": 860,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/ardite"
+      }
+    }
+  ]
+}

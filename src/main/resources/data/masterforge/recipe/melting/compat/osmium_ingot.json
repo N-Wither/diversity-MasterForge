@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ingots/osmium",
+  "result": {
+    "id": "masterforge:molten_osmium",
+    "amount": 144
+  },
+  "temperature": 1500
+}

@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/manyullyn",
+  "result": {
+    "id": "masterforge:molten_manyullyn",
+    "amount": 144
+  },
+  "temperature": 1000,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/manyullyn"
+      }
+    }
+  ]
+}

@@ -38,8 +38,7 @@ final class FaucetRenderer implements BlockEntityRenderer<FaucetEntity, FaucetRe
         state.liquid = fluid.isEmpty() ? null : MoltenGeometry.appearance(context.sprites(), fluid);
         state.bottom = .20F;
         if(faucet.getLevel() != null && faucet.getLevel().getBlockEntity(faucet.getBlockPos().below()) instanceof CastingEntity casting) {
-            float fill = casting.fill(tick);
-            state.bottom = casting.isBasin() ? .26F + .54F * fill : .939F + .011F * fill;
+            state.bottom = casting.liquidSurface(tick);
         }
     }
 

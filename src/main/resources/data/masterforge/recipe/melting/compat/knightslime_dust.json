@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/knightslime",
+  "result": {
+    "id": "masterforge:molten_knightslime",
+    "amount": 144
+  },
+  "temperature": 520,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/knightslime"
+      }
+    }
+  ]
+}

@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 public final class TinkerTankBlock extends BaseEntityBlock {
@@ -69,16 +71,16 @@ public final class TinkerTankBlock extends BaseEntityBlock {
         if(level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof TinkerTankEntity tank) {
             tank.refresh(server);
             if(FluidUtil.interactWithFluidHandler(player, hand, pos, tank.fluids(), null)
-                || interactWithMantleContainer(server, pos, player, hand, tank)) return InteractionResult.SUCCESS;
+                || interactWithMantleContainer(server, pos, player, hand, tank.fluids())) return InteractionResult.SUCCESS;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private static boolean interactWithMantleContainer(ServerLevel level, BlockPos pos, Player player, InteractionHand hand,
-                                                       TinkerTankEntity tank) {
+    static boolean interactWithMantleContainer(ServerLevel level, BlockPos pos, Player player, InteractionHand hand,
+            ResourceHandler<FluidResource> handler) {
         var installed = net.neoforged.fml.ModList.get().getModContainerById("mantle");
         if(installed.isEmpty() || !installed.get().getModInfo().getVersion().toString().startsWith("26.3-")) return false;
-        return slimeknights.mantle.fluid.FluidTransferHelper.interactWithContainer(level, pos, tank.fluids(), player, hand).didTransfer();
+        return slimeknights.mantle.fluid.FluidTransferHelper.interactWithContainer(level, pos, handler, player, hand).didTransfer();
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,

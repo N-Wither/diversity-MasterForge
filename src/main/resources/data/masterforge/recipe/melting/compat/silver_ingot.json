@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ingots/silver",
+  "result": {
+    "id": "masterforge:molten_silver",
+    "amount": 144
+  },
+  "temperature": 700
+}

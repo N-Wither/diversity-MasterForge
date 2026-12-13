@@ -298,6 +298,32 @@ public final class SmelteryEntity extends BlockEntity {
         if(changed) synchronize();
     }
 
+    boolean insertInputs(ItemStack stack, int firstVisible) {
+        if(center == null || isRemoved() || !canMelt(stack)) return false;
+        int before = stack.getCount();
+        int count = inputCount();
+        int start = Math.min(firstVisible, count);
+        fillInputRange(stack, start, count);
+        fillInputRange(stack, 0, start);
+        return before != stack.getCount();
+    }
+
+    private void fillInputRange(ItemStack stack, int from, int limit) {
+        for(int slot = input.occupied.nextClearBit(from); slot < limit && !stack.isEmpty();
+                slot = input.occupied.nextClearBit(slot + 1)) {
+            if(heating.containsKey(slot)) continue;
+            input.setItem(slot, stack.copyWithCount(1));
+            stack.shrink(1);
+        }
+    }
+
+    int requiredTemperature(int slot) {
+        Charge charge = heating.get(slot);
+        if(charge != null) return charge.prepaid ? 0 : Math.max(1, charge.temperature);
+        var recipe = meltingRecipe(input.getItem(slot));
+        return recipe == null ? 0 : Math.max(1, recipe.temperature());
+    }
+
     int progress(int slot) {
         Charge charge = heating.get(slot);
         return charge == null ? 0 : charge.remaining;
@@ -474,26 +500,30 @@ public final class SmelteryEntity extends BlockEntity {
         while(iterator.hasNext()) {
             Charge charge = iterator.next();
             if(charge.volume > available) continue;
-            if (!charge.prepaid) {
-                boolean needsHot = charge.temperature > Melting.LAVA_TEMPERATURE;
-                if (!needsHot && burnTicks == 0 && hotBurnTicks == 0 && !triedColdFuel) {
-                    triedColdFuel = true;
-                    refuel(false);
-                }
-                if ((needsHot || burnTicks == 0) && hotBurnTicks == 0 && !triedHotFuel) {
+            int work = 1;
+            if(!charge.prepaid) {
+                if(hotBurnTicks == 0 && !triedHotFuel) {
                     triedHotFuel = true;
                     refuel(true);
                 }
-                if (needsHot || burnTicks == 0) {
-                    if (hotBurnTicks == 0) continue;
+                if(hotBurnTicks > 0) {
                     hotHeated = true;
+                    // 两个刻推进三刻的工作量。存档继续使用原有的剩余工作量。
+                    work = level != null && (level.getGameTime() & 1) == 0 ? 2 : 1;
                 } else {
+                    if(charge.temperature > Melting.LAVA_TEMPERATURE) continue;
+                    if(burnTicks == 0 && !triedColdFuel) {
+                        triedColdFuel = true;
+                        refuel(false);
+                    }
+                    if(burnTicks == 0) continue;
                     heated = true;
                 }
             }
             available -= charge.volume;
             advanced = true;
-            if(--charge.remaining == 0) {
+            charge.remaining -= work;
+            if(charge.remaining <= 0) {
                 liquidTransfer.restore(charge.metal, amountMb(charge.metal) + charge.volume);
                 reservedVolume -= charge.volume;
                 iterator.remove();
@@ -513,7 +543,7 @@ public final class SmelteryEntity extends BlockEntity {
         return level.getBlockEntity(pos) instanceof SearedTankEntity storage ? storage : null;
     }
 
-    private int availableFuelTemperature() {
+    int availableFuelTemperature() {
         if (hotBurnTicks > 0) return Melting.BLAZING_BLOOD_TEMPERATURE;
         int available = burnTicks > 0 || legacyLava > 0 ? Melting.LAVA_TEMPERATURE : 0;
         for (BlockPos pos : tanks) {

@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ingots/nickel",
+  "result": {
+    "id": "masterforge:molten_nickel",
+    "amount": 144
+  },
+  "temperature": 1000
+}

@@ -31,17 +31,24 @@ final class FoundryDrainLinks {
         var next = Set.copyOf(drains);
         linked.removeIf(drain -> {
             if(next.contains(drain)) return false;
-            if(links.remove(drain, controller)) world.invalidateCapabilities(drain);
+            if(links.remove(drain, controller)) updateDrain(world, drain, null);
             return true;
         });
         for(var drain : drains) {
             if(linked.contains(drain)) continue;
             if(links.putIfAbsent(drain, controller) == null) {
                 linked.add(drain);
-                world.invalidateCapabilities(drain);
+                updateDrain(world, drain, controller);
             }
         }
         if(links.isEmpty()) OWNERS.remove(world);
+    }
+
+    private static void updateDrain(ServerLevel world, BlockPos drain, BlockPos controller) {
+        world.invalidateCapabilities(drain);
+        if(world.hasChunkAt(drain) && world.getBlockEntity(drain) instanceof FoundryDrainEntity entity) {
+            entity.link(controller);
+        }
     }
 
     void clear(Level level, BlockPos controller) {

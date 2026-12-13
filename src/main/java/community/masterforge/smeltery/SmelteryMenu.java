@@ -15,7 +15,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public static final int MAX_INPUT = 65536;
     public static final int COLUMNS = 4, ROWS = 8, VISIBLE = COLUMNS * ROWS;
     public static final int PANEL_X = 107;
-    public static final int PAGE_BUTTON_START = 32;
+    public static final int PAGE_BUTTON_START = 128;
     private final DataSlot count = DataSlot.standalone();
     private final DataSlot extent = DataSlot.standalone();
     private final DataSlot page = DataSlot.standalone();
@@ -31,6 +31,8 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     private final DataSlot fuel = DataSlot.standalone();
     private final DataSlot fuelCapacity = DataSlot.standalone();
     private final DataSlot burn = DataSlot.standalone();
+    private final DataSlot fuelTemperature = DataSlot.standalone();
+    private final DataSlot[] requiredHeat = new DataSlot[VISIBLE];
     private final DataSlot[] progress = new DataSlot[VISIBLE];
     private final DataSlot[] layers = new DataSlot[Metal.values().length];
 
@@ -63,6 +65,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         for(int cell = 0; cell < VISIBLE; cell++) {
             final int index = cell;
             progress[cell] = addDataSlot(DataSlot.standalone());
+            requiredHeat[cell] = addDataSlot(DataSlot.standalone());
             addSlot(new Slot(input, cell, 12 + 22 * (cell % COLUMNS), 8 + 18 * (cell / COLUMNS)) {
                 @Override public boolean isActive() {
                     return firstVisibleSlot() + index < count.get() || hasItem();
@@ -91,6 +94,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         addDataSlot(fuel);
         addDataSlot(fuelCapacity);
         addDataSlot(burn);
+        addDataSlot(fuelTemperature);
         refresh();
     }
 
@@ -114,7 +118,14 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         fuelCapacity.set(furnace.lavaCapacity());
         burn.set(furnace.burnTicks());
         page.set(Math.min(page.get(), maxPage()));
-        for(int cell = 0; cell < VISIBLE; cell++) progress[cell].set(remaining(cell));
+        int temperature = usable > 0 ? furnace.availableFuelTemperature() : 0;
+        fuelTemperature.set(temperature);
+        for(int cell = 0; cell < VISIBLE; cell++) {
+            progress[cell].set(remaining(cell));
+            int required = usable > firstVisibleSlot() + cell
+                ? furnace.requiredTemperature(firstVisibleSlot() + cell) : 0;
+            requiredHeat[cell].set(required > temperature ? required : 0);
+        }
         for(int i = 0; i < layers.length; i++) {
             Metal layer = furnace.layer(i);
             layers[i].set(layer == null ? 0 : layer.ordinal() + 1);
@@ -135,6 +146,9 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public int burnTicks() { return burn.get(); }
     public int fuelCapacity() { return Math.max(SearedTankEntity.CAPACITY, fuelCapacity.get()); }
     public int progress(int cell) { return progress[cell].get(); }
+
+    public int requiredHeat(int cell) { return requiredHeat[cell].get(); }
+    public int fuelTemperature() { return fuelTemperature.get(); }
 
     private int remaining(int cell) {
         return furnace == null ? progress(cell) : furnace.remainingPercent(firstVisibleSlot() + cell);
@@ -189,7 +203,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             ItemStack removed = slot.remove(original.getCount() - transfer.getCount());
             slot.onTake(player, removed);
             return original;
-        } else if(firstVisibleSlot() >= count.get() || !canMelt(stack) || !moveItemStackTo(stack, 0, Math.min(VISIBLE, count.get() - firstVisibleSlot()), false)) {
+        } else if(furnace == null || !furnace.insertInputs(stack, firstVisibleSlot())) {
             return ItemStack.EMPTY;
         }
         if(stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);

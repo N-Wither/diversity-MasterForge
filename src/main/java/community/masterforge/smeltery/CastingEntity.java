@@ -25,6 +25,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 public final class CastingEntity extends BlockEntity {
     static final int COOLING_TICKS = 60;
     private ItemStack mold = ItemStack.EMPTY;
+    private ItemStack consumedCast = ItemStack.EMPTY;
     private ItemStack result = ItemStack.EMPTY;
     private int cooling;
     private int totalCooling;
@@ -116,6 +117,24 @@ public final class CastingEntity extends BlockEntity {
     public ItemStack displayedItem() {
         return cooling > 0 && (recipeFluid.isEmpty() || !mold.isEmpty()) || result.isEmpty() ? mold : result;
     }
+    public ItemStack visibleCast() {
+        if(isBasin() || hasCooledResult()) return ItemStack.EMPTY;
+        ItemStack stack = consumedCast.isEmpty() ? mold : consumedCast;
+        return isCast(stack) ? stack : ItemStack.EMPTY;
+    }
+
+    private static boolean isCast(ItemStack stack) {
+        return stack.getItem() instanceof CastItem || stack.is(MasterForge.INGOT_CAST.get())
+            || stack.is(MasterForge.GEM_CAST.get()) || stack.is(MasterForge.NUGGET_CAST.get())
+            || stack.is(MasterForge.PLATE_CAST.get()) || stack.is(MasterForge.GEAR_CAST.get());
+    }
+
+    public float liquidSurface(float partialTick) {
+        float fill = fill(partialTick);
+        if(isBasin()) return .26F + .54F * fill;
+        return visibleCast().isEmpty() ? .939F + .011F * fill : .943F + .050F * fill;
+    }
+
     public Metal liquid() { return liquid; }
     public boolean streaming() { return stream; }
 
@@ -235,7 +254,10 @@ public final class CastingEntity extends BlockEntity {
         liquid = plan.legacyMetal();
         recipeFluid = liquid == null ? resource.toStack(plan.volume()) : FluidStack.EMPTY;
         result = plan.result();
-        if(plan.consume()) mold = ItemStack.EMPTY;
+        if(plan.consume()) {
+            if(isCast(mold)) consumedCast = mold;
+            mold = ItemStack.EMPTY;
+        }
         intake.clear();
         targetVolume = plan.volume();
         startCooling(plan.ticks(), animatePour);
@@ -290,6 +312,7 @@ public final class CastingEntity extends BlockEntity {
             cooling = Math.max(0, cooling - rate);
             if(cooling == 0) {
                 targetVolume = 0;
+                consumedCast = ItemStack.EMPTY;
                 liquid = null;
                 recipeFluid = FluidStack.EMPTY;
                 stream = false;
@@ -314,6 +337,7 @@ public final class CastingEntity extends BlockEntity {
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.store("mold", ItemStack.OPTIONAL_CODEC, mold);
+        if(!consumedCast.isEmpty()) out.store("consumed_cast", ItemStack.OPTIONAL_CODEC, consumedCast);
         out.store("result", ItemStack.OPTIONAL_CODEC, result);
         out.putInt("cooling", cooling);
         if(cooling > 0) out.putInt("total_cooling", totalCooling);
@@ -327,6 +351,7 @@ public final class CastingEntity extends BlockEntity {
     @Override protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         mold = in.read("mold", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        consumedCast = in.read("consumed_cast", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         result = in.read("result", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         totalCooling = Math.clamp(in.getIntOr("total_cooling", isBasin() ? COOLING_TICKS * 2 : COOLING_TICKS), 1, TableCastingRecipe.MAX_TICKS);
         cooling = result.isEmpty() ? 0 : Math.clamp(in.getIntOr("cooling", 0), 0, totalCooling);

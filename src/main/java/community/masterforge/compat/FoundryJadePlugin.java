@@ -3,6 +3,8 @@ package community.masterforge.compat;
 import community.masterforge.MasterForge;
 import community.masterforge.smeltery.CastingEntity;
 import community.masterforge.smeltery.FoundryBlock;
+import community.masterforge.smeltery.FoundryDrainEntity;
+import community.masterforge.smeltery.FoundryPortBlock;
 import community.masterforge.smeltery.Metal;
 import community.masterforge.smeltery.MoltenFluids;
 import community.masterforge.smeltery.SmelteryEntity;
@@ -26,15 +28,18 @@ public final class FoundryJadePlugin implements IWailaPlugin {
     @Override public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(ServerContents.INSTANCE, SmelteryEntity.class);
         registration.registerBlockDataProvider(ServerContents.INSTANCE, CastingEntity.class);
+        registration.registerBlockDataProvider(ServerContents.INSTANCE, FoundryDrainEntity.class);
     }
 
     @Override public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(ClientContents.INSTANCE, FoundryBlock.class);
+        registration.registerBlockComponent(ClientContents.INSTANCE, FoundryPortBlock.class);
     }
 
     private static final Identifier UID = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "foundry_contents");
 
     private static boolean collectContents(CompoundTag data, BlockEntity entity) {
+        if(entity instanceof FoundryDrainEntity drain) entity = drain.controller();
         if(entity instanceof SmelteryEntity furnace) {
             data.putInt("capacity", furnace.capacityMb());
             for(Metal metal : Metal.values()) {

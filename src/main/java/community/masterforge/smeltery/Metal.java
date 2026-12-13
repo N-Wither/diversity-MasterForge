@@ -33,7 +33,13 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     LAVA(0xFFFFFFFF, () -> Items.LAVA_BUCKET, () -> Items.AIR, () -> Items.LAVA_BUCKET),
     MILK(0xFFF6EFE0, () -> Items.MILK_BUCKET, () -> Items.AIR, () -> Items.MILK_BUCKET),
     BLAZING_BLOOD(0xFFFF851B, () -> Items.AIR, () -> Items.AIR, () -> Items.BLAZE_ROD),
-    ROSE_GOLD(0xFFF3A384, () -> MasterForge.ROSE_GOLD_INGOT.get(), () -> Items.AIR, () -> MasterForge.ROSE_GOLD_INGOT.get());
+    ROSE_GOLD(0xFFF3A384, () -> MasterForge.ROSE_GOLD_INGOT.get(), () -> Items.AIR, () -> MasterForge.ROSE_GOLD_INGOT.get()),
+    OSMIUM(0xFF8BB4DD, () -> MasterForge.OSMIUM_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    LEAD(0xFF827598, () -> MasterForge.LEAD_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    SILVER(0xFFD6E2F0, () -> MasterForge.SILVER_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    NICKEL(0xFFCEC392, () -> MasterForge.NICKEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    ZINC(0xFF98B9A3, () -> MasterForge.ZINC_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    STEEL(0xFF727F91, () -> MasterForge.STEEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR);
 
     public final int color;
     private final Supplier<Item> ingot, block, raw;
@@ -87,12 +93,18 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     public boolean canForge() {
         return switch(this) {
             case BLOOD, CLAY, BLUE_SLIME, PURPLE_SLIME, SEARED_STONE,
-                OBSIDIAN, EMERALD, GLASS, MUD, WATER, LAVA, MILK, BLAZING_BLOOD, ROSE_GOLD -> false;
+                OBSIDIAN, EMERALD, GLASS, MUD, WATER, LAVA, MILK, BLAZING_BLOOD, ROSE_GOLD,
+                OSMIUM, LEAD, SILVER, NICKEL, ZINC, STEEL -> false;
             default -> true;
         };
     }
 
-    public boolean hasIngotCast() { return canForge() || this == CLAY || this == SEARED_STONE || this == ROSE_GOLD; }
+    public boolean hasIngotCast() {
+        return canForge() || switch(this) {
+            case CLAY, SEARED_STONE, ROSE_GOLD, OSMIUM, LEAD, SILVER, NICKEL, ZINC, STEEL -> true;
+            default -> false;
+        };
+    }
     public int ingotCastVolume() { return this == SEARED_STONE ? 72 : MoltenFluids.INGOT; }
     public int temperature() {
         return switch(this) {
@@ -122,6 +134,12 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
             case MILK -> 320;
             case BLAZING_BLOOD -> Melting.BLAZING_BLOOD_TEMPERATURE;
             case ROSE_GOLD -> 550;
+            case OSMIUM -> 1500;
+            case LEAD -> 500;
+            case SILVER -> 700;
+            case NICKEL -> 1000;
+            case ZINC -> 550;
+            case STEEL -> 1450;
         };
     }
 

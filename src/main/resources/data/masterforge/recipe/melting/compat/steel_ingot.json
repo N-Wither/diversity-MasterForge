@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ingots/steel",
+  "result": {
+    "id": "masterforge:molten_steel",
+    "amount": 144
+  },
+  "temperature": 1450
+}

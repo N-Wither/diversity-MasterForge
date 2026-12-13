@@ -13,17 +13,20 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -91,28 +94,37 @@ public final class FoundryPortBlock extends Block implements EntityBlock {
                 }
             }
         }
-        if(SearedTankEntity.isTank(state) && (stack.is(Items.LAVA_BUCKET) || stack.is(Items.BUCKET))) {
-            if(level instanceof ServerLevel && level.getBlockEntity(pos) instanceof SearedTankEntity tank) {
-                if(!FluidUtil.interactWithFluidHandler(player, hand, pos, tank.fluids(), null)) {
-                    FoundryBlock.hint(player, "tank_amount", tank.amount(), SearedTankEntity.CAPACITY);
+        boolean drain = state.is(MasterForge.SMELTERY_DRAIN.get());
+        boolean fuelTank = SearedTankEntity.isTank(state);
+        if(drain || fuelTank) {
+            var item = ItemAccess.forPlayerInteraction(player, hand).oneByOne().getCapability(Capabilities.Fluid.ITEM);
+            if(level instanceof ServerLevel server) {
+                var handler = drain ? fluidAt(level, pos) : level.getCapability(Capabilities.Fluid.BLOCK, pos, hit.getDirection());
+                if(handler != null && ((item != null && transferContainer(server, pos, player, hand, item, handler))
+                        || TinkerTankBlock.interactWithMantleContainer(server, pos, player, hand, handler))) {
+                    return InteractionResult.SUCCESS;
                 }
+                if(item != null) FoundryBlock.hint(player, "fluid_transfer_failed");
             }
-            return InteractionResult.SUCCESS;
-        }
-        if(state.is(MasterForge.SMELTERY_DRAIN.get()) && stack.getItem() instanceof net.minecraft.world.item.BucketItem) {
-            if(level instanceof ServerLevel) {
-                var handler = fluidAt(level, pos);
-                if(handler == null || !FluidUtil.interactWithFluidHandler(player, hand, pos, handler, null)) {
-                    FoundryBlock.hint(player, "cannot_pour");
-                }
-            }
-            return InteractionResult.SUCCESS;
+            if(item != null) return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
+    private static boolean transferContainer(ServerLevel level, BlockPos pos, Player player, InteractionHand hand,
+            ResourceHandler<FluidResource> item, ResourceHandler<FluidResource> block) {
+        // 先排出手持容器里已有的流体，空容器则从方块取液。
+        var deposited = ResourceHandlerUtil.moveFirst(item, block, resource -> true, Integer.MAX_VALUE, null);
+        if(deposited == null) return FluidUtil.interactWithFluidHandler(player, hand, pos, block, null);
+        var sound = deposited.resource().getFluid().getFluidType().getSound(player, level, pos, SoundActions.BUCKET_EMPTY);
+        if(sound != null) level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 1);
+        level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
+        return true;
+    }
+
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         if(state.is(MasterForge.FAUCET.get())) return new FaucetEntity(pos, state);
+        if(state.is(MasterForge.SMELTERY_DRAIN.get())) return new FoundryDrainEntity(pos, state);
         return SearedTankEntity.isTank(state) ? new SearedTankEntity(pos, state) : null;
     }
 

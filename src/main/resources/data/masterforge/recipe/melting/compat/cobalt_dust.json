@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/cobalt",
+  "result": {
+    "id": "masterforge:molten_cobalt",
+    "amount": 144
+  },
+  "temperature": 950,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/cobalt"
+      }
+    }
+  ]
+}

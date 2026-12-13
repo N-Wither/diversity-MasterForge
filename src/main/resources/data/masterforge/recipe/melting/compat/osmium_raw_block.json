@@ -1,0 +1,18 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:storage_blocks/raw_osmium",
+  "result": {
+    "id": "masterforge:molten_osmium",
+    "amount": 1296
+  },
+  "temperature": 1500,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/raw_osmium"
+      }
+    }
+  ]
+}
