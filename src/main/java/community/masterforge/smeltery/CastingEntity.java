@@ -211,7 +211,7 @@ public final class CastingEntity extends BlockEntity {
                 MasterForge.part(castMaterial, cast.kind), cast.disposable);
         }
         if(mold.is(MasterForge.INGOT_CAST.get())) {
-            return !selected.hasIngotCast() ? null : standardPlan(selected, selected.ingotCastVolume(), new ItemStack(selected.ingot()), false);
+            return !selected.hasIngotCast() ? null : standardPlan(selected, selected.ingotCastVolume(), new ItemStack(selected.castingIngot()), false);
         }
         if(mold.isEmpty() && selected == Metal.BLOOD) {
             return standardPlan(selected, 160, new ItemStack(MasterForge.BLOOD_SLIMEBALL.get()), false);

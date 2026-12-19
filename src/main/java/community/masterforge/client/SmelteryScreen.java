@@ -23,6 +23,37 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     private static final int SCROLL_TRAVEL = SmelteryMenu.ROWS * 18 - 17;
     private static final int TOP = 16, BOTTOM = 68;
     private boolean draggingScrollbar;
+    private int listOffset;
+    private boolean showList;
+    private int sortOrder;
+    private static final int LIST_ROWS = 4;
+
+    private List<Metal> sortedLayers() {
+        var layers = new ArrayList<Metal>();
+        for(int i = 0; i < Metal.values().length; i++) {
+            var metal = menu.layer(i);
+            if(metal == null) break;
+            if(menu.amount(metal) > 0) layers.add(metal);
+        }
+        if(sortOrder == 1) layers.sort(java.util.Comparator.comparingInt(menu::amount).reversed());
+        if(sortOrder == 2) layers.sort(java.util.Comparator.comparing(metal -> name(metal).getString()));
+        listOffset = Math.clamp(listOffset, 0, Math.max(0, layers.size() - LIST_ROWS));
+        return layers;
+    }
+
+    private void drawList(GuiGraphicsExtractor g) {
+        var layers = sortedLayers();
+        int x = leftPos + LIQUID_X, y = topPos + TOP;
+        g.fill(x, y, x + 52, y + 52, 0xFF302D29);
+        for(int row = 0; row < LIST_ROWS && row + listOffset < layers.size(); row++) {
+            Metal metal = layers.get(row + listOffset);
+            int top = y + row * 13;
+            if(metal == menu.layer(0)) g.fill(x, top, x + 52, top + 13, 0xFF685533);
+            g.fill(x + 1, top + 2, x + 5, top + 11, metal.color);
+            String label = name(metal).getString();
+            g.text(font, font.plainSubstrByWidth(label, 44), x + 7, top + 2, 0xFFFFFFFF, false);
+        }
+    }
     private record Segment(Metal metal, int top, int bottom) {}
 
     SmelteryScreen(SmelteryMenu menu, Inventory inventory, Component title) {
@@ -36,7 +67,7 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         int scale = Math.max(menu.capacity(), total);
         int active = 0;
         for(Metal metal : Metal.values()) if(menu.amount(metal) > 0) active++;
-        int minimum = Math.min(2, (BOTTOM - TOP) / Math.max(1, active));
+        int minimum = Math.min(4, (BOTTOM - TOP) / Math.max(1, active));
         int proportional = (BOTTOM - TOP) - active * minimum;
         int bottom = BOTTOM, used = 0;
         for(int index = 0; index < Metal.values().length; index++) {
@@ -59,9 +90,27 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
             scrollTo(event.y());
             return true;
         }
+        if(event.button() == 0 && isHovering(FUEL_X, TOP, 12, 52, event.x(), event.y())) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, SmelteryMenu.CYCLE_FUEL);
+            return true;
+        }
+        if(event.button() == 1 && isHovering(LIQUID_X, TOP, 52, 52, event.x(), event.y())) {
+            if(showList && ++sortOrder == 3) { showList = false; sortOrder = 0; }
+            else if(!showList) {
+                sortOrder = 0;
+                showList = true;
+            }
+            listOffset = 0;
+            return true;
+        }
         Segment hit = liquidAt(event.x(), event.y());
         if(event.button() == InputConstants.MOUSE_BUTTON_LEFT && hit != null && menu.formed() && menu.getCarried().isEmpty()) {
             int id = hit.metal().ordinal();
+            // The first click may have reordered the list under the pointer.
+            if(doubleClick) {
+                showList = false;
+                return true;
+            }
             if(menu.clickMenuButton(minecraft.player, id)) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
             return true;
         }
@@ -80,6 +129,12 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     }
 
     @Override public boolean mouseScrolled(double x, double y, double sx, double sy) {
+        if(sy != 0 && isHovering(LIQUID_X, TOP, 52, 52, x, y)) {
+            showList = true;
+            int max = Math.max(0, sortedLayers().size() - LIST_ROWS);
+            listOffset = Math.clamp(listOffset + (sy < 0 ? 1 : -1), 0, max);
+            return true;
+        }
         if(sy != 0 && isHovering(0, 0, PANEL_X, 158, x, y)) {
             setPage(menu.page() + (sy < 0 ? 1 : -1));
             return true;
@@ -100,6 +155,14 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     }
 
     private Segment liquidAt(double x, double y) {
+        if(showList) {
+            if(!isHovering(LIQUID_X, TOP, 52, 52, x, y)) return null;
+            var layers = sortedLayers();
+            int row = (int)(y - topPos - TOP) / 13;
+            if(row < 0 || row >= LIST_ROWS || listOffset + row >= layers.size()) return null;
+            int top = TOP + row * 13;
+            return new Segment(layers.get(listOffset + row), top, top + 13);
+        }
         for(Segment segment : segments()) {
             if(x >= leftPos + LIQUID_X && x < leftPos + LIQUID_X + 52
                 && y >= topPos + segment.top() && y < topPos + segment.bottom()) return segment;
@@ -116,10 +179,14 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                 segment.bottom() - segment.top(), segment.metal().color);
         }
         int fuelHeight = menu.fuel() <= 0 ? 0 : Math.clamp((int)(menu.fuel() * 52L / menu.fuelCapacity()), 2, 52);
-        boolean hot = menu.fuelTemperature() == community.masterforge.smeltery.Melting.BLAZING_BLOOD_TEMPERATURE;
+        boolean hot = menu.fuelTemperature() >= community.masterforge.smeltery.Melting.BLAZING_BLOOD_TEMPERATURE;
         drawFluid(g, hot ? MoltenGeometry.still(Metal.BLAZING_BLOOD) : MoltenGeometry.LAVA,
             FUEL_X, BOTTOM - fuelHeight, 12, fuelHeight, hot ? Metal.BLAZING_BLOOD.color : 0xFFFFFFFF);
         StationArt.draw(g, "smeltery", leftPos + LIQUID_X, topPos + TOP, 176, 76, 52, 52);
+        if(menu.formed() && showList) drawList(g);
+        else if(menu.formed() && menu.layer(0) != null) {
+            g.fill(leftPos + LIQUID_X - 2, topPos + BOTTOM - 4, leftPos + LIQUID_X, topPos + BOTTOM, 0xFFFFCC44);
+        }
         for(int cell = 0; cell < SmelteryMenu.VISIBLE; cell++) {
             int remaining = menu.progress(cell);
             var slot = menu.getSlot(cell);
@@ -151,7 +218,8 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                 label = Component.translatable("gui.masterforge.smeltery.units", name(hit.metal()),
                     block > 0 ? amount / block : 0, remainder / ingot, remainder % ingot / nugget, remainder % nugget);
             }
-            g.setTooltipForNextFrame(label, mouseX, mouseY);
+            var hint = Component.translatable("gui.masterforge.smeltery.view_" + (showList ? sortOrder : 3));
+            g.setTooltipForNextFrame(label.copy().append("\n").append(hint), mouseX, mouseY);
         } else if(menu.formed() && isHovering(LIQUID_X, TOP, 52, 52, mouseX, mouseY)) {
             int used = 0;
             for(Metal metal : Metal.values()) used += menu.amount(metal);
@@ -159,6 +227,8 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                 menu.capacity(), used, Math.max(0, menu.capacity() - used)), mouseX, mouseY);
         } else if(isHovering(FUEL_X, TOP, 12, 52, mouseX, mouseY)) {
             g.setTooltipForNextFrame(Component.translatable("gui.masterforge.smeltery.fuel", menu.fuel(), menu.fuelCapacity())
+                .append("\n").append(Component.translatable("gui.masterforge.smeltery.mode_" + menu.fuelMode()))
+                .append("\n").append(Component.translatable("gui.masterforge.smeltery.available", menu.fuelTemperature()))
                 .append("\n").append(Component.translatable("gui.masterforge.smeltery.burn_ticks", menu.burnTicks()))
                 .append("\n").append(Component.translatable("gui.masterforge.smeltery.fuel_temperature",
                     community.masterforge.smeltery.Melting.LAVA_TEMPERATURE,

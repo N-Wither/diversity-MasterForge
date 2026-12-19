@@ -31,13 +31,18 @@ public record Melting(Ingredient ingredient, FluidStackTemplate result, int tick
         Ingredient.CODEC.fieldOf("ingredient").forGetter(Melting::ingredient),
         FluidStackTemplate.CODEC.fieldOf("result").forGetter(Melting::result),
         TICKS.optionalFieldOf("time", STANDARD_TICKS).forGetter(Melting::ticks),
-        Codec.intRange(0, BLAZING_BLOOD_TEMPERATURE).optionalFieldOf("temperature", 0).forGetter(Melting::temperature)
+        Codec.intRange(0, 10000).optionalFieldOf("temperature", 0).forGetter(Melting::temperature)
     ).apply(fields, Melting::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Melting> STREAM_CODEC = StreamCodec.composite(
         Ingredient.CONTENTS_STREAM_CODEC, Melting::ingredient, FluidStackTemplate.STREAM_CODEC, Melting::result,
         ByteBufCodecs.VAR_INT, Melting::ticks, ByteBufCodecs.VAR_INT, Melting::temperature, Melting::new
     );
+
+    public static int workPerThousand(int temperature) {
+        // Calibrate the curve to 1.5x at blazing blood and approach 3x monotonically.
+        return (int)Math.round(1000 + 2000 * (1 - Math.exp(-Math.max(0, temperature - LAVA_TEMPERATURE) * Math.log(4D / 3D) / (BLAZING_BLOOD_TEMPERATURE - LAVA_TEMPERATURE))));
+    }
 
     public int heatingTicks() {
         if(temperature == 0) return ticks;

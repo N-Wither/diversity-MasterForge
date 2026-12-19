@@ -2243,5 +2243,14 @@
   "item.masterforge.molten_steel_bucket": "Molten Steel Bucket",
   "gui.masterforge.smeltery.no_fuel": "No usable fuel",
   "gui.masterforge.smeltery.insufficient_heat": "Fuel too cold (requires %s K, available %s K)",
-  "smeltery.masterforge.fluid_transfer_failed": "Cannot transfer fluid. Check the container, fluid, and free capacity."
+  "smeltery.masterforge.fluid_transfer_failed": "Cannot transfer fluid. Check the container, fluid, and free capacity.",
+  "gui.masterforge.smeltery.view_0": "Drain order · Right-click for amount",
+  "gui.masterforge.smeltery.view_1": "Amount · Right-click for name",
+  "gui.masterforge.smeltery.view_2": "Name · Right-click for tank",
+  "gui.masterforge.smeltery.view_3": "Right-click for list · Scroll to browse",
+  "gui.masterforge.smeltery.mode_0": "Configured · Click to change",
+  "gui.masterforge.smeltery.mode_1": "Fast · Click to change",
+  "gui.masterforge.smeltery.mode_2": "Economy · Click to change",
+  "gui.masterforge.smeltery.mode_3": "Fixed · Click to change",
+  "gui.masterforge.smeltery.available": "Available heat %s K"
 }

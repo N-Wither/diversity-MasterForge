@@ -16,6 +16,9 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public static final int COLUMNS = 4, ROWS = 8, VISIBLE = COLUMNS * ROWS;
     public static final int PANEL_X = 107;
     public static final int PAGE_BUTTON_START = 128;
+    public static final int CYCLE_FUEL = 100;
+    private final DataSlot fuelMode = DataSlot.standalone();
+    public int fuelMode() { return fuelMode.get(); }
     private final DataSlot count = DataSlot.standalone();
     private final DataSlot extent = DataSlot.standalone();
     private final DataSlot page = DataSlot.standalone();
@@ -78,6 +81,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             });
         }
         addStandardInventorySlots(inventory, PANEL_X + 8, 84);
+        addDataSlot(fuelMode);
         addDataSlot(count);
         addDataSlot(extent);
         addDataSlot(page);
@@ -108,6 +112,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             positionY.set(delta.getY());
             positionZ.set(delta.getZ());
         } else problem.set(0);
+        fuelMode.set(furnace.fuelOverride());
         capacity.set(furnace.capacityMb());
         int usable = furnace.center() == null ? 0 : furnace.inputCount();
         count.set(usable);
@@ -164,6 +169,13 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public int maxPage() { return Math.max(0, inputRows() - ROWS); }
 
     @Override public boolean clickMenuButton(Player player, int id) {
+        if(id == CYCLE_FUEL && stillValid(player)) {
+            if(furnace != null) {
+                furnace.cycleFuel();
+                broadcastChanges();
+            }
+            return true;
+        }
         if(id >= PAGE_BUTTON_START) {
             if(!stillValid(player) || id - PAGE_BUTTON_START > maxPage()) return false;
             page.set(id - PAGE_BUTTON_START);

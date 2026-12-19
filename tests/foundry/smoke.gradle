@@ -1,0 +1,17 @@
+gradle.beforeProject { p ->
+    p.layout.buildDirectory.set(p.layout.projectDirectory.dir("build/foundry-smoke"))
+    p.afterEvaluate {
+        p.sourceSets.main.java.srcDir(p.file("tests/foundry/java"))
+        p.sourceSets.main.resources.srcDir(p.file("tests/foundry/resources"))
+        p.neoForge.runs.named("client") {
+            gameDirectory.set(p.file("build/foundry-smoke/client"))
+            systemProperty("masterforge.foundryClientSmoke", "true")
+            jvmArgument("-Xmx3G")
+        }
+        p.neoForge.runs.create("foundrySmoke") {
+            type.set("gameTestServer")
+            gameDirectory.set(p.file("build/foundry-smoke/run"))
+            jvmArgument("-Xmx3G")
+        }
+    }
+}

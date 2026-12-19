@@ -28,10 +28,20 @@ public final class SearedTankEntity extends BlockEntity {
 
     int fuelTemperature() { return temperature(lava.getResource(0)); }
 
+    String fuelId() {
+        return net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(lava.getResource(0).getFluid()).toString();
+    }
+
     private static int temperature(FluidResource fuel) {
         if (fuel.isEmpty()) return 0;
         if (fuel.is(Fluids.LAVA)) return Melting.LAVA_TEMPERATURE;
-        return fuel.toStack(1).getFluid().is(BLAZING_BLOOD) ? Melting.BLAZING_BLOOD_TEMPERATURE : 0;
+        if(fuel.getFluid().is(BLAZING_BLOOD)) return Melting.BLAZING_BLOOD_TEMPERATURE;
+        String id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fuel.getFluid()).toString();
+        for(String entry : community.masterforge.CommunityConfig.EXTRA_FUELS.get().split(",")) {
+            String[] pair = entry.strip().split("=");
+            if(pair.length == 2 && pair[0].equals(id)) return Integer.parseInt(pair[1]);
+        }
+        return 0;
     }
 
     private final LavaStorage lava = new LavaStorage();

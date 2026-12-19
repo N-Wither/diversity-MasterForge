@@ -1,0 +1,49 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def definitions = file('gradle/foundry.json')
+def folder = file('src/main/resources/data/masterforge/recipe/melting/compat')
+
+def recipes = {
+    def data = new JsonSlurper().parse(definitions)
+    def result = [:]
+    data.metals.each { metal, spec ->
+        def (temperature, forms) = spec
+        forms.each { form ->
+            def (pattern, amount) = data.forms[form]
+            def tag = pattern.replace('{metal}', metal)
+            def recipe = [type: 'masterforge:melting', ingredient: tag,
+                result: [id: "masterforge:molten_${metal}".toString(), amount: amount], temperature: temperature]
+            if (form != 'ingot') {
+                recipe['neoforge:conditions'] = [[type: 'neoforge:not',
+                    value: [type: 'neoforge:tag_empty', tag: tag.substring(1)]]]
+            }
+            result["${metal}_${form}.json".toString()] = recipe
+        }
+    }
+    result
+}
+
+tasks.register('generateFoundryRecipes') {
+    doLast {
+        def destination = providers.gradleProperty('foundryOutput').map { file(it) }.getOrElse(folder)
+        destination.mkdirs()
+        recipes().each { name, recipe ->
+            new File(destination, name).setText(JsonOutput.prettyPrint(JsonOutput.toJson(recipe)).replaceAll(/(?m)^ +/) { it.take(it.size().intdiv(2)) } + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.register('verifyFoundryRecipes') {
+    inputs.files(definitions, folder)
+    doLast {
+        def expected = recipes()
+        def actual = folder.listFiles().findAll { it.name.endsWith('.json') }.collectEntries {
+            [(it.name): new JsonSlurper().parse(it)]
+        }
+        def changes = (expected.keySet() + actual.keySet()).findAll { expected[it] != actual[it] }
+        if (changes) throw new GradleException("Foundry recipes out of sync: $changes")
+        logger.lifecycle("Verified ${expected.size()} foundry recipes")
+    }
+}
+tasks.named('check') { dependsOn 'verifyFoundryRecipes' }

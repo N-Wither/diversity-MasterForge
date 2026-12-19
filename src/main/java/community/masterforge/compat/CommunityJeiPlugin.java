@@ -148,7 +148,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
             if(metal.hasIngotCast()) {
                 addCastRecipes(casts, "ingot_cast/" + metal.id(), new ItemStack(metal.ingot()), ingotCast);
                 products.add(new ProductionCategory.Entry(id("ingot/" + metal.id()), ingotCast,
-                    metalInputs(metal, 1), new ItemStack(metal.ingot()), ItemStack.EMPTY).pouring(metal, metal.ingotCastVolume()));
+                    metalInputs(metal, 1), new ItemStack(metal.castingIngot()), ItemStack.EMPTY).pouring(metal, metal.ingotCastVolume()));
             }
             if(metal.basinVolume() > 0) {
                 basins.add(new ProductionCategory.Entry(id("basin/" + metal.id()), ItemStack.EMPTY,

@@ -608,33 +608,7 @@ public final class MasterForge {
     public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.registerSimpleItem("nickel_ingot");
     public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
-    private static final List<DeferredItem<Item>> METAL_FORMS = registerMetalForms();
-
-    private static List<DeferredItem<Item>> registerMetalForms() {
-        var items = new java.util.ArrayList<DeferredItem<Item>>();
-        for(var metal : community.masterforge.smeltery.Metal.values()) {
-            if(!metal.canForge()) continue;
-            // TEXTURE_REWORK[masterforge:<metal>_plate] and [masterforge:<metal>_gear]: refine the generated form sprites.
-            items.add(ITEMS.registerSimpleItem(metal.id() + "_plate"));
-            items.add(ITEMS.registerSimpleItem(metal.id() + "_gear"));
-            switch(metal) {
-                // TEXTURE_REWORK[masterforge:tin_nugget]: refine the pale tin granule.
-                case TIN -> items.add(ITEMS.registerSimpleItem("tin_nugget"));
-                // TEXTURE_REWORK[masterforge:bronze_nugget]: refine the bronze granule.
-                case BRONZE -> items.add(ITEMS.registerSimpleItem("bronze_nugget"));
-                // TEXTURE_REWORK[masterforge:pigiron_nugget]: refine the pink pig iron granule.
-                case PIGIRON -> items.add(ITEMS.registerSimpleItem("pigiron_nugget"));
-                // TEXTURE_REWORK[masterforge:knightslime_nugget]: refine the Knightslime granule.
-                case KNIGHTSLIME -> items.add(ITEMS.registerSimpleItem("knightslime_nugget"));
-                // TEXTURE_REWORK[masterforge:aluminum_nugget]: refine the pale aluminum granule.
-                case ALUMINUM -> items.add(ITEMS.registerSimpleItem("aluminum_nugget"));
-                // TEXTURE_REWORK[masterforge:alubrass_nugget]: refine the aluminum brass granule.
-                case ALUBRASS -> items.add(ITEMS.registerSimpleItem("alubrass_nugget"));
-                default -> { }
-            }
-        }
-        return List.copyOf(items);
-    }
+    private static final List<DeferredItem<Item>> METAL_FORMS = MFMetalForms.register(ITEMS);
 
     private static void registerFrame(FancyFrame.Style style) {
         FRAME_ITEMS.put(style, ITEMS.registerItem("fancy_frame_" + style.getSerializedName(), props -> new FancyFrame.FrameItem(props, style)));
@@ -1838,192 +1812,8 @@ public final class MasterForge {
                 net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
             event.put(BLUE_SLIME.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build()));
-        bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
-            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK,
-                POWER_CELL_ENTITY.get(), (cell, side) -> cell.handler);
-            var capability = net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK;
-            event.registerBlockEntity(capability, SEARED_FURNACE_ENTITY.get(), (furnace, side) -> furnace.items());
-            event.registerBlockEntity(capability, SMELTERY_ENTITY.get(), (furnace, side) -> furnace.items());
-            event.registerBlockEntity(capability, CASTING_ENTITY.get(), CastingEntity::items);
-            event.registerBlockEntity(capability, RACK_ENTITY.get(), (rack, side) -> rack.automation());
-            event.registerBlockEntity(capability, WOODEN_HOPPER_ENTITY.get(), (hopper, side) -> hopper.items());
-            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
-                SEARED_TANK_ENTITY.get(), (tank, side) -> tank.fluids());
-            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
-                TINKER_TANK_ENTITY.get(), (tank, side) -> tank.fluids());
-            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
-                FLUID_CHANNEL_ENTITY.get(), community.masterforge.smeltery.FluidChannelEntity::fluids);
-            event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
-                CASTING_ENTITY.get(), CastingEntity::fluids);
-            event.registerBlock(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
-                (level, pos, state, entity, side) -> community.masterforge.smeltery.FoundryPortBlock.fluidAt(level, pos),
-                SMELTERY_DRAIN.get());
-        });
-        TABS.register("main", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.masterforge"))
-            .icon(() -> SEARED_BRICK.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                output.accept(WORKSHOP_GUIDE.get());
-                output.accept(CERTUS_UPGRADE.get());
-                output.accept(FLUIX_UPGRADE.get());
-                output.accept(POWER_CELL_ITEM.get());
-                output.accept(PORTABLE_POWER_CELL.get());
-                output.accept(STENCIL_TABLE_ITEM.get());
-                output.accept(PART_BUILDER_ITEM.get());
-                output.accept(PATTERN_CHEST_ITEM.get());
-                output.accept(PART_CHEST_ITEM.get());
-                output.accept(TOOL_STATION_ITEM.get());
-                output.accept(CRAFTING_STATION_ITEM.get());
-                for(var metal : community.masterforge.smeltery.Metal.values()) if(metal.canForge()) output.accept(ToolStationForgeBlock.stack(metal));
-                output.accept(BLANK_PATTERN.get());
-                output.accept(WOOD_SHARD.get());
-                PATTERNS.values().forEach(pattern -> output.accept(pattern.get()));
-                output.accept(GROUT.get());
-                output.accept(SEARED_BRICK.get());
-                output.accept(SEARED_BRICKS_ITEM.get());
-                MASONRY.addCreativeItems(output);
-                output.accept(SEARED_GLASS_ITEM.get());
-                output.accept(CLEAR_GLASS_ITEM.get());
-                CLEAR_GLASS_COLORS.forEach(item -> output.accept(item.get()));
-                output.accept(MUD_BRICK.get());
-                output.accept(MUD_BRICKS_ITEM.get());
-                MUD_BRICK_SHAPES.forEach(item -> output.accept(item.get()));
-                output.accept(SMELTERY_CONTROLLER_ITEM.get());
-                output.accept(SEARED_FURNACE_ITEM.get());
-                output.accept(TINKER_TANK_ITEM.get());
-                output.accept(FLUID_CHANNEL_ITEM.get());
-                SLIME_CHANNELS.forEach(item -> output.accept(item.get()));
-                output.accept(CASTING_TABLE_ITEM.get());
-                output.accept(CASTING_BASIN_ITEM.get());
-                output.accept(TIN_ORE_ITEM.get());
-                output.accept(RAW_TIN.get());
-                output.accept(TIN_INGOT.get());
-                output.accept(TIN_BLOCK_ITEM.get());
-                output.accept(ALUMINUM_ORE_ITEM.get());
-                output.accept(RAW_ALUMINUM.get());
-                output.accept(ALUMINUM_INGOT.get());
-                output.accept(OSMIUM_INGOT.get());
-                output.accept(LEAD_INGOT.get());
-                output.accept(SILVER_INGOT.get());
-                output.accept(NICKEL_INGOT.get());
-                output.accept(ZINC_INGOT.get());
-                output.accept(STEEL_INGOT.get());
-                output.accept(ALUMINUM_BLOCK_ITEM.get());
-                output.accept(ALUBRASS_INGOT.get());
-                output.accept(ALUBRASS_BLOCK_ITEM.get());
-                output.accept(BRONZE_INGOT.get());
-                output.accept(BRONZE_BLOCK_ITEM.get());
-                output.accept(COBALT_ORE_ITEM.get());
-                output.accept(ARDITE_ORE_ITEM.get());
-                output.accept(COBALT_INGOT.get());
-                output.accept(ARDITE_INGOT.get());
-                output.accept(MANYULLYN_INGOT.get());
-                output.accept(COBALT_BLOCK_ITEM.get());
-                output.accept(ARDITE_BLOCK_ITEM.get());
-                output.accept(MANYULLYN_BLOCK_ITEM.get());
-                output.accept(PIGIRON_INGOT.get());
-                output.accept(PIGIRON_BLOCK_ITEM.get());
-                output.accept(KNIGHTSLIME_INGOT.get());
-                output.accept(KNIGHTSLIME_BLOCK_ITEM.get());
-                output.accept(PURPLE_SLIMEBALL.get());
-                output.accept(BLOOD_SLIMEBALL.get());
-                output.accept(BACON.get());
-                output.accept(SMELTERY_DRAIN_ITEM.get());
-                output.accept(SEARED_TANK_ITEM.get());
-                output.accept(SEARED_GAUGE_ITEM.get());
-                output.accept(SEARED_WINDOW_ITEM.get());
-                output.accept(FAUCET_ITEM.get());
-                output.accept(INGOT_CAST.get());
-                output.accept(GEM_CAST.get());
-                output.accept(BLANK_GOLD_CAST.get());
-                output.accept(BLAZE_HEAD.get());
-                output.accept(REINFORCEMENT.get());
-                output.accept(NECROTIC_BONE.get());
-                output.accept(SILKY_CLOTH.get());
-                output.accept(SILKY_JEWEL.get());
-                output.accept(BALL_OF_MOSS.get());
-                output.accept(MENDING_MOSS.get());
-                output.accept(GLOWING_INGREDIENT.get());
-                output.accept(GLOWBALL.get());
-                output.accept(PUNJI_STICKS.get());
-                output.accept(STONE_STICK.get());
-                output.accept(STONE_LADDER_ITEM.get());
-                output.accept(STONE_TORCH_ITEM.get());
-                output.accept(DRYING_RACK_ITEM.get());
-                output.accept(ITEM_RACK_ITEM.get());
-                output.accept(WOODEN_HOPPER_ITEM.get());
-                output.accept(WOOD_RAIL_ITEM.get());
-                output.accept(WOOD_RAIL_TRAPDOOR_ITEM.get());
-                FRAME_ITEMS.values().forEach(item -> output.accept(item.get()));
-                output.accept(COBALT_NUGGET.get());
-                output.accept(ARDITE_NUGGET.get());
-                output.accept(MANYULLYN_NUGGET.get());
-                output.accept(NUGGET_CAST.get());
-                output.accept(PLATE_CAST.get());
-                output.accept(GEAR_CAST.get());
-                METAL_FORMS.forEach(item -> output.accept(item.get()));
-                output.accept(DRIED_CLAY_ITEM.get());
-                BROWNSTONE_MASONRY.addCreativeItems(output);
-                output.accept(DRIED_BRICK.get());
-                DRIED_FOODS.forEach(item -> output.accept(item.get()));
-                output.accept(BLASTING_CHARGE.get());
-                output.accept(CREATIVE_MODIFIER.get());
-                output.accept(EXPANDER_WIDTH.get());
-                output.accept(EXPANDER_HEIGHT.get());
-                output.accept(GREEN_SLIME_CRYSTAL.get());
-                output.accept(BLUE_SLIME_CRYSTAL.get());
-                output.accept(MAGMA_SLIME_CRYSTAL.get());
-                output.accept(GREEN_SLIMY_MUD.get());
-                output.accept(BLUE_SLIMY_MUD.get());
-                output.accept(MAGMA_SLIMY_MUD.get());
-                output.accept(BLUE_SLIMEBALL.get());
-                output.accept(MAGMA_SLIMEBALL.get());
-                output.accept(CONGEALED_BLUE_SLIME.get());
-                output.accept(SLIMY_SOIL_ITEM.get());
-                output.accept(MAGMA_SLIMY_SOIL_ITEM.get());
-                output.accept(SLIMY_DIRT_ITEM.get());
-                output.accept(MAGMA_SLIMY_DIRT_ITEM.get());
-                output.accept(CONGEALED_PURPLE_SLIME.get());
-                output.accept(CONGEALED_MAGMA_SLIME.get());
-                output.accept(CONGEALED_GREEN_SLIME.get());
-                output.accept(CONGEALED_BLOOD_SLIME.get());
-                FULL_SLIME_BLOCKS.forEach(item -> output.accept(item.get()));
-                SLIME_GADGETS.forEach(item -> output.accept(item.get()));
-                output.accept(PIGGYBACK_PACK.get());
-                output.accept(BLUE_SLIME_SAPLING_ITEM.get());
-                output.accept(PURPLE_SLIME_SAPLING_ITEM.get());
-                output.accept(MAGMA_SLIME_SAPLING_ITEM.get());
-                output.accept(BLUE_SLIME_BUCKET.get());
-                output.accept(PURPLE_SLIME_BUCKET.get());
-                MoltenFluids.buckets().forEach(output::accept);
-                output.accept(PURPLE_SLIME_FOLIAGE_ITEM.get());
-                output.accept(BLUE_SLIME_FOLIAGE_ITEM.get());
-                output.accept(ORANGE_SLIME_FOLIAGE_ITEM.get());
-                output.accept(BLUE_SLIME_GRASS_ITEM.get());
-                output.accept(BLUE_SLIME_FERN_ITEM.get());
-                output.accept(PURPLE_SLIME_GRASS_ITEM.get());
-                output.accept(PURPLE_SLIME_FERN_ITEM.get());
-                output.accept(ORANGE_SLIME_GRASS_ITEM.get());
-                output.accept(ORANGE_SLIME_FERN_ITEM.get());
-                output.accept(BLUE_SLIME_VINE_ITEM.get());
-                output.accept(PURPLE_SLIME_VINE_ITEM.get());
-                output.accept(LAVAWOOD_ITEM.get());
-                output.accept(FIREWOOD_ITEM.get());
-                FIREWOOD_SHAPES.forEach(item -> output.accept(item.get()));
-                LAVAWOOD_SHAPES.forEach(item -> output.accept(item.get()));
-                output.accept(GRAVEYARD_SOIL_ITEM.get());
-                output.accept(CONSECRATED_SOIL_ITEM.get());
-                CASTS.values().forEach(cast -> output.accept(cast.get()));
-                CLAY_CASTS.values().forEach(cast -> output.accept(cast.get()));
-                PARTS.forEach(part -> output.accept(part.get()));
-                for(Material material : Material.values()) {
-                    for(ToolType type : ToolType.values()) {
-                        if(!type.head.supports(material)) continue;
-                        var handle = type == ToolType.BOLT ? Material.WOOD : type.handle.defaultMaterial(material);
-                        output.accept(createTool(type.composition(material, handle, material), type));
-                    }
-                }
-            }).build());
+        bus.addListener(MFCapabilities::register);
+        MFCreativeTab.register();
         community.masterforge.smeltery.MoltenFluids.register(bus);
         registerWithLegacyAliases(FEATURES, bus);
         registerWithLegacyAliases(MENUS, bus);
@@ -2045,5 +1835,175 @@ public final class MasterForge {
         registerWithLegacyAliases(ENTITIES, bus);
         registerWithLegacyAliases(ITEMS, bus);
         registerWithLegacyAliases(TABS, bus);
+    }
+
+    private static final class MFCreativeTab {
+        static void register() {
+            TABS.register("main", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.masterforge"))
+                .icon(() -> SEARED_BRICK.get().getDefaultInstance())
+                .displayItems((parameters, output) -> {
+                    output.accept(WORKSHOP_GUIDE.get());
+                    output.accept(CERTUS_UPGRADE.get());
+                    output.accept(FLUIX_UPGRADE.get());
+                    output.accept(POWER_CELL_ITEM.get());
+                    output.accept(PORTABLE_POWER_CELL.get());
+                    output.accept(STENCIL_TABLE_ITEM.get());
+                    output.accept(PART_BUILDER_ITEM.get());
+                    output.accept(PATTERN_CHEST_ITEM.get());
+                    output.accept(PART_CHEST_ITEM.get());
+                    output.accept(TOOL_STATION_ITEM.get());
+                    output.accept(CRAFTING_STATION_ITEM.get());
+                    for(var metal : community.masterforge.smeltery.Metal.values()) if(metal.canForge()) output.accept(ToolStationForgeBlock.stack(metal));
+                    output.accept(BLANK_PATTERN.get());
+                    output.accept(WOOD_SHARD.get());
+                    PATTERNS.values().forEach(pattern -> output.accept(pattern.get()));
+                    output.accept(GROUT.get());
+                    output.accept(SEARED_BRICK.get());
+                    output.accept(SEARED_BRICKS_ITEM.get());
+                    MASONRY.addCreativeItems(output);
+                    output.accept(SEARED_GLASS_ITEM.get());
+                    output.accept(CLEAR_GLASS_ITEM.get());
+                    CLEAR_GLASS_COLORS.forEach(item -> output.accept(item.get()));
+                    output.accept(MUD_BRICK.get());
+                    output.accept(MUD_BRICKS_ITEM.get());
+                    MUD_BRICK_SHAPES.forEach(item -> output.accept(item.get()));
+                    output.accept(SMELTERY_CONTROLLER_ITEM.get());
+                    output.accept(SEARED_FURNACE_ITEM.get());
+                    output.accept(TINKER_TANK_ITEM.get());
+                    output.accept(FLUID_CHANNEL_ITEM.get());
+                    SLIME_CHANNELS.forEach(item -> output.accept(item.get()));
+                    output.accept(CASTING_TABLE_ITEM.get());
+                    output.accept(CASTING_BASIN_ITEM.get());
+                    output.accept(TIN_ORE_ITEM.get());
+                    output.accept(RAW_TIN.get());
+                    output.accept(TIN_INGOT.get());
+                    output.accept(TIN_BLOCK_ITEM.get());
+                    output.accept(ALUMINUM_ORE_ITEM.get());
+                    output.accept(RAW_ALUMINUM.get());
+                    output.accept(ALUMINUM_INGOT.get());
+                    output.accept(OSMIUM_INGOT.get());
+                    output.accept(LEAD_INGOT.get());
+                    output.accept(SILVER_INGOT.get());
+                    output.accept(NICKEL_INGOT.get());
+                    output.accept(ZINC_INGOT.get());
+                    output.accept(STEEL_INGOT.get());
+                    output.accept(ALUMINUM_BLOCK_ITEM.get());
+                    output.accept(ALUBRASS_INGOT.get());
+                    output.accept(ALUBRASS_BLOCK_ITEM.get());
+                    output.accept(BRONZE_INGOT.get());
+                    output.accept(BRONZE_BLOCK_ITEM.get());
+                    output.accept(COBALT_ORE_ITEM.get());
+                    output.accept(ARDITE_ORE_ITEM.get());
+                    output.accept(COBALT_INGOT.get());
+                    output.accept(ARDITE_INGOT.get());
+                    output.accept(MANYULLYN_INGOT.get());
+                    output.accept(COBALT_BLOCK_ITEM.get());
+                    output.accept(ARDITE_BLOCK_ITEM.get());
+                    output.accept(MANYULLYN_BLOCK_ITEM.get());
+                    output.accept(PIGIRON_INGOT.get());
+                    output.accept(PIGIRON_BLOCK_ITEM.get());
+                    output.accept(KNIGHTSLIME_INGOT.get());
+                    output.accept(KNIGHTSLIME_BLOCK_ITEM.get());
+                    output.accept(PURPLE_SLIMEBALL.get());
+                    output.accept(BLOOD_SLIMEBALL.get());
+                    output.accept(BACON.get());
+                    output.accept(SMELTERY_DRAIN_ITEM.get());
+                    output.accept(SEARED_TANK_ITEM.get());
+                    output.accept(SEARED_GAUGE_ITEM.get());
+                    output.accept(SEARED_WINDOW_ITEM.get());
+                    output.accept(FAUCET_ITEM.get());
+                    output.accept(INGOT_CAST.get());
+                    output.accept(GEM_CAST.get());
+                    output.accept(BLANK_GOLD_CAST.get());
+                    output.accept(BLAZE_HEAD.get());
+                    output.accept(REINFORCEMENT.get());
+                    output.accept(NECROTIC_BONE.get());
+                    output.accept(SILKY_CLOTH.get());
+                    output.accept(SILKY_JEWEL.get());
+                    output.accept(BALL_OF_MOSS.get());
+                    output.accept(MENDING_MOSS.get());
+                    output.accept(GLOWING_INGREDIENT.get());
+                    output.accept(GLOWBALL.get());
+                    output.accept(PUNJI_STICKS.get());
+                    output.accept(STONE_STICK.get());
+                    output.accept(STONE_LADDER_ITEM.get());
+                    output.accept(STONE_TORCH_ITEM.get());
+                    output.accept(DRYING_RACK_ITEM.get());
+                    output.accept(ITEM_RACK_ITEM.get());
+                    output.accept(WOODEN_HOPPER_ITEM.get());
+                    output.accept(WOOD_RAIL_ITEM.get());
+                    output.accept(WOOD_RAIL_TRAPDOOR_ITEM.get());
+                    FRAME_ITEMS.values().forEach(item -> output.accept(item.get()));
+                    output.accept(COBALT_NUGGET.get());
+                    output.accept(ARDITE_NUGGET.get());
+                    output.accept(MANYULLYN_NUGGET.get());
+                    output.accept(NUGGET_CAST.get());
+                    output.accept(PLATE_CAST.get());
+                    output.accept(GEAR_CAST.get());
+                    METAL_FORMS.forEach(item -> output.accept(item.get()));
+                    output.accept(DRIED_CLAY_ITEM.get());
+                    BROWNSTONE_MASONRY.addCreativeItems(output);
+                    output.accept(DRIED_BRICK.get());
+                    DRIED_FOODS.forEach(item -> output.accept(item.get()));
+                    output.accept(BLASTING_CHARGE.get());
+                    output.accept(CREATIVE_MODIFIER.get());
+                    output.accept(EXPANDER_WIDTH.get());
+                    output.accept(EXPANDER_HEIGHT.get());
+                    output.accept(GREEN_SLIME_CRYSTAL.get());
+                    output.accept(BLUE_SLIME_CRYSTAL.get());
+                    output.accept(MAGMA_SLIME_CRYSTAL.get());
+                    output.accept(GREEN_SLIMY_MUD.get());
+                    output.accept(BLUE_SLIMY_MUD.get());
+                    output.accept(MAGMA_SLIMY_MUD.get());
+                    output.accept(BLUE_SLIMEBALL.get());
+                    output.accept(MAGMA_SLIMEBALL.get());
+                    output.accept(CONGEALED_BLUE_SLIME.get());
+                    output.accept(SLIMY_SOIL_ITEM.get());
+                    output.accept(MAGMA_SLIMY_SOIL_ITEM.get());
+                    output.accept(SLIMY_DIRT_ITEM.get());
+                    output.accept(MAGMA_SLIMY_DIRT_ITEM.get());
+                    output.accept(CONGEALED_PURPLE_SLIME.get());
+                    output.accept(CONGEALED_MAGMA_SLIME.get());
+                    output.accept(CONGEALED_GREEN_SLIME.get());
+                    output.accept(CONGEALED_BLOOD_SLIME.get());
+                    FULL_SLIME_BLOCKS.forEach(item -> output.accept(item.get()));
+                    SLIME_GADGETS.forEach(item -> output.accept(item.get()));
+                    output.accept(PIGGYBACK_PACK.get());
+                    output.accept(BLUE_SLIME_SAPLING_ITEM.get());
+                    output.accept(PURPLE_SLIME_SAPLING_ITEM.get());
+                    output.accept(MAGMA_SLIME_SAPLING_ITEM.get());
+                    output.accept(BLUE_SLIME_BUCKET.get());
+                    output.accept(PURPLE_SLIME_BUCKET.get());
+                    MoltenFluids.buckets().forEach(output::accept);
+                    output.accept(PURPLE_SLIME_FOLIAGE_ITEM.get());
+                    output.accept(BLUE_SLIME_FOLIAGE_ITEM.get());
+                    output.accept(ORANGE_SLIME_FOLIAGE_ITEM.get());
+                    output.accept(BLUE_SLIME_GRASS_ITEM.get());
+                    output.accept(BLUE_SLIME_FERN_ITEM.get());
+                    output.accept(PURPLE_SLIME_GRASS_ITEM.get());
+                    output.accept(PURPLE_SLIME_FERN_ITEM.get());
+                    output.accept(ORANGE_SLIME_GRASS_ITEM.get());
+                    output.accept(ORANGE_SLIME_FERN_ITEM.get());
+                    output.accept(BLUE_SLIME_VINE_ITEM.get());
+                    output.accept(PURPLE_SLIME_VINE_ITEM.get());
+                    output.accept(LAVAWOOD_ITEM.get());
+                    output.accept(FIREWOOD_ITEM.get());
+                    FIREWOOD_SHAPES.forEach(item -> output.accept(item.get()));
+                    LAVAWOOD_SHAPES.forEach(item -> output.accept(item.get()));
+                    output.accept(GRAVEYARD_SOIL_ITEM.get());
+                    output.accept(CONSECRATED_SOIL_ITEM.get());
+                    CASTS.values().forEach(cast -> output.accept(cast.get()));
+                    CLAY_CASTS.values().forEach(cast -> output.accept(cast.get()));
+                    PARTS.forEach(part -> output.accept(part.get()));
+                    for(Material material : Material.values()) {
+                        for(ToolType type : ToolType.values()) {
+                            if(!type.head.supports(material)) continue;
+                            var handle = type == ToolType.BOLT ? Material.WOOD : type.handle.defaultMaterial(material);
+                            output.accept(createTool(type.composition(material, handle, material), type));
+                        }
+                    }
+                }).build());
+        }
     }
 }

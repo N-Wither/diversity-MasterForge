@@ -82,6 +82,21 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     }
 
     public Item ingot() { return ingot.get(); }
+    public Item castingIngot() {
+        String priority = community.masterforge.CommunityConfig.INGOT_PRIORITY.get();
+        if(priority.isBlank() || this == CLAY || this == SEARED_STONE) return ingot();
+        var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "ingots/" + id()));
+        for(String namespace : priority.split(",")) {
+            var match = java.util.stream.StreamSupport.stream(registry.getTagOrEmpty(tag).spliterator(), false)
+                .filter(holder -> registry.getKey(holder.value()).getNamespace().equals(namespace.strip()))
+                .min(java.util.Comparator.comparing(holder -> registry.getKey(holder.value()).toString()));
+            if(match.isPresent()) return match.get().value();
+        }
+        return ingot();
+    }
+
     public Item block() { return block.get(); }
     public Item raw() { return raw.get(); }
 

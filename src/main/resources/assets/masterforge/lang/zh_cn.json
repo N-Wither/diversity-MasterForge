@@ -2261,5 +2261,14 @@
   "item.masterforge.molten_steel_bucket": "熔融钢桶",
   "gui.masterforge.smeltery.no_fuel": "没有可用燃料",
   "gui.masterforge.smeltery.insufficient_heat": "燃料温度不足（需要 %s K，当前可用 %s K）",
-  "smeltery.masterforge.fluid_transfer_failed": "无法转移流体，请检查容器、液体和剩余容量"
+  "smeltery.masterforge.fluid_transfer_failed": "无法转移流体，请检查容器、液体和剩余容量",
+  "gui.masterforge.smeltery.view_0": "排液顺序 · 右键按数量排序",
+  "gui.masterforge.smeltery.view_1": "数量顺序 · 右键按名称排序",
+  "gui.masterforge.smeltery.view_2": "名称顺序 · 右键返回液面",
+  "gui.masterforge.smeltery.view_3": "右键查看列表 · 滚轮翻页",
+  "gui.masterforge.smeltery.mode_0": "跟随配置 · 点击切换",
+  "gui.masterforge.smeltery.mode_1": "高速 · 点击切换",
+  "gui.masterforge.smeltery.mode_2": "经济 · 点击切换",
+  "gui.masterforge.smeltery.mode_3": "指定燃料 · 点击切换",
+  "gui.masterforge.smeltery.available": "可用温度 %s K"
 }

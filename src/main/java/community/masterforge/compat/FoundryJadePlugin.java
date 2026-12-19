@@ -41,6 +41,7 @@ public final class FoundryJadePlugin implements IWailaPlugin {
     private static boolean collectContents(CompoundTag data, BlockEntity entity) {
         if(entity instanceof FoundryDrainEntity drain) entity = drain.controller();
         if(entity instanceof SmelteryEntity furnace) {
+            data.putString("selected", furnace.selected().id());
             data.putInt("capacity", furnace.capacityMb());
             for(Metal metal : Metal.values()) {
                 int amount = furnace.amountMb(metal);
@@ -98,7 +99,8 @@ public final class FoundryJadePlugin implements IWailaPlugin {
                 int amount = data.getIntOr(metal.id(), 0);
                 if(amount <= 0) continue;
                 used += amount;
-                tooltip.add(fluidLine(MoltenFluids.source(metal).getFluidType().getDescription(), amount));
+                var line = fluidLine(MoltenFluids.source(metal).getFluidType().getDescription(), amount);
+                tooltip.add(metal.id().equals(data.getStringOr("selected", "")) ? Component.literal("▶ ").append(line) : line);
             }
             int capacity = data.getIntOr("capacity", 0);
             if(capacity > 0) tooltip.add(Component.translatable("jade.masterforge.smeltery_capacity",

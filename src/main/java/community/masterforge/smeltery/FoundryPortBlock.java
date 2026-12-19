@@ -25,7 +25,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -101,7 +100,7 @@ public final class FoundryPortBlock extends Block implements EntityBlock {
             if(level instanceof ServerLevel server) {
                 var handler = drain ? fluidAt(level, pos) : level.getCapability(Capabilities.Fluid.BLOCK, pos, hit.getDirection());
                 if(handler != null && ((item != null && transferContainer(server, pos, player, hand, item, handler))
-                        || TinkerTankBlock.interactWithMantleContainer(server, pos, player, hand, handler))) {
+                        || (item == null && TinkerTankBlock.interactWithMantleContainer(server, pos, player, hand, handler)))) {
                     return InteractionResult.SUCCESS;
                 }
                 if(item != null) FoundryBlock.hint(player, "fluid_transfer_failed");
@@ -113,12 +112,26 @@ public final class FoundryPortBlock extends Block implements EntityBlock {
 
     private static boolean transferContainer(ServerLevel level, BlockPos pos, Player player, InteractionHand hand,
             ResourceHandler<FluidResource> item, ResourceHandler<FluidResource> block) {
-        // 先排出手持容器里已有的流体，空容器则从方块取液。
-        var deposited = ResourceHandlerUtil.moveFirst(item, block, resource -> true, Integer.MAX_VALUE, null);
-        if(deposited == null) return FluidUtil.interactWithFluidHandler(player, hand, pos, block, null);
-        var sound = deposited.resource().getFluid().getFluidType().getSound(player, level, pos, SoundActions.BUCKET_EMPTY);
+        var controller = FoundryDrainLinks.controllerAt(level, pos);
+        var selected = controller instanceof SmelteryEntity furnace ? MoltenFluids.resource(furnace.selected()) : FluidResource.EMPTY;
+        boolean pickup = player.isShiftKeyDown();
+        if(!pickup) {
+            pickup = true;
+            for(int i = 0; i < item.size(); i++) {
+                if(item.getAmountAsLong(i) > 0) {
+                    pickup = false;
+                    break;
+                }
+            }
+        }
+        var moved = pickup
+            ? ResourceHandlerUtil.moveFirst(block, item, fluid -> selected.isEmpty() || selected.equals(fluid), Integer.MAX_VALUE, null)
+            : ResourceHandlerUtil.moveFirst(item, block, fluid -> true, Integer.MAX_VALUE, null);
+        if(moved == null) return false;
+        var action = pickup ? SoundActions.BUCKET_FILL : SoundActions.BUCKET_EMPTY;
+        var sound = moved.resource().getFluid().getFluidType().getSound(player, level, pos, action);
         if(sound != null) level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 1);
-        level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
+        level.gameEvent(player, pickup ? GameEvent.FLUID_PICKUP : GameEvent.FLUID_PLACE, pos);
         return true;
     }
 

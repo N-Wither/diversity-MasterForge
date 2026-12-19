@@ -1,0 +1,211 @@
+{
+  "forms": {
+    "dust": [
+      "#c:dusts/{metal}",
+      144
+    ],
+    "ore": [
+      "#c:ores/{metal}",
+      288
+    ],
+    "raw": [
+      "#c:raw_materials/{metal}",
+      144
+    ],
+    "raw_block": [
+      "#c:storage_blocks/raw_{metal}",
+      1296
+    ],
+    "tagged_ingot": [
+      "#c:ingots/{metal}",
+      144
+    ],
+    "block": [
+      "#c:storage_blocks/{metal}",
+      1296
+    ],
+    "gear": [
+      "#c:gears/{metal}",
+      576
+    ],
+    "ingot": [
+      "#c:ingots/{metal}",
+      144
+    ],
+    "nugget": [
+      "#c:nuggets/{metal}",
+      16
+    ],
+    "plate": [
+      "#c:plates/{metal}",
+      144
+    ]
+  },
+  "metals": {
+    "alubrass": [
+      500,
+      [
+        "dust"
+      ]
+    ],
+    "aluminum": [
+      330,
+      [
+        "dust"
+      ]
+    ],
+    "ardite": [
+      860,
+      [
+        "dust"
+      ]
+    ],
+    "bronze": [
+      387,
+      [
+        "dust",
+        "ore",
+        "raw",
+        "raw_block",
+        "tagged_ingot"
+      ]
+    ],
+    "cobalt": [
+      950,
+      [
+        "dust"
+      ]
+    ],
+    "copper": [
+      505,
+      [
+        "dust"
+      ]
+    ],
+    "gold": [
+      530,
+      [
+        "dust"
+      ]
+    ],
+    "iron": [
+      534,
+      [
+        "dust"
+      ]
+    ],
+    "knightslime": [
+      520,
+      [
+        "dust"
+      ]
+    ],
+    "lead": [
+      500,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "ore",
+        "plate",
+        "raw",
+        "raw_block"
+      ]
+    ],
+    "manyullyn": [
+      1000,
+      [
+        "dust"
+      ]
+    ],
+    "nickel": [
+      1000,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "ore",
+        "plate",
+        "raw",
+        "raw_block"
+      ]
+    ],
+    "osmium": [
+      1500,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "ore",
+        "plate",
+        "raw",
+        "raw_block"
+      ]
+    ],
+    "pigiron": [
+      600,
+      [
+        "dust"
+      ]
+    ],
+    "rose_gold": [
+      550,
+      [
+        "dust"
+      ]
+    ],
+    "silver": [
+      700,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "ore",
+        "plate",
+        "raw",
+        "raw_block"
+      ]
+    ],
+    "steel": [
+      1450,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "plate"
+      ]
+    ],
+    "tin": [
+      325,
+      [
+        "dust",
+        "raw_block",
+        "tagged_ingot"
+      ]
+    ],
+    "zinc": [
+      550,
+      [
+        "block",
+        "dust",
+        "gear",
+        "ingot",
+        "nugget",
+        "ore",
+        "plate",
+        "raw",
+        "raw_block"
+      ]
+    ]
+  }
+}
