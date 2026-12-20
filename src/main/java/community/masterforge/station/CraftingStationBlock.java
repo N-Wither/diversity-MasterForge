@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
@@ -40,7 +39,7 @@ public final class CraftingStationBlock extends BaseEntityBlock {
         if(!level.isClientSide() && level.getBlockEntity(pos) instanceof CraftingStationEntity station) {
             Container chest = findChest(level, pos, player);
             int size = chest == null ? 0 : chest.getContainerSize();
-            var provider = new SimpleMenuProvider((id, inventory, user) ->
+            var provider = StationTabs.menu(player, (id, inventory, user) ->
                 new CraftingStationMenu(id, inventory, station, chest, ContainerLevelAccess.create(level, pos)), getName());
             player.openMenu(provider, buffer -> buffer.writeVarInt(size));
         }

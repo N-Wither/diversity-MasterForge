@@ -125,6 +125,7 @@ public final class FoundrySmoke {
                 "Legacy equipment round trip");
         System.out.println("ARMORY LEGACY STACK PASSED");
         verifyRanged(helper);
+        community.masterforge.station.StationTabCheck.run(helper);
         var level = helper.getLevel();
         var controller = helper.absolutePos(new BlockPos(2, 2, 1));
         var tankPos = helper.absolutePos(new BlockPos(3, 2, 1));

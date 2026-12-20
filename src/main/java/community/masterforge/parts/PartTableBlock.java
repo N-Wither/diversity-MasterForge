@@ -1,9 +1,9 @@
 package community.masterforge.parts;
 
+import community.masterforge.station.StationTabs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
@@ -32,7 +32,7 @@ public final class PartTableBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if(!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+            player.openMenu(StationTabs.menu(player, (id, inventory, owner) ->
                 new PartTableMenu(id, inventory, ContainerLevelAccess.create(level, pos), stencil),
                 Component.translatable(getDescriptionId())));
         }
