@@ -1,4 +1,11 @@
 {
+  "gui.masterforge.preview.draft": "Draft · Missing parts appear gray. Check the output slot to confirm.",
+  "gui.masterforge.preview.controls": "Drag to rotate · Scroll to zoom · Right-click to reset",
+  "gui.masterforge.preview.compare": "Base stats without conditional bonuses",
+  "gui.masterforge.preview.durability": "Max durability",
+  "gui.masterforge.preview.attack": "Base attack",
+  "gui.masterforge.preview.mining": "Mining speed",
+  "gui.masterforge.preview.speed": "Attack speed",
   "book.masterforge.material_panel.head": "Head",
   "book.masterforge.material_panel.handle": "Handle",
   "book.masterforge.material_panel.binding": "Binding",

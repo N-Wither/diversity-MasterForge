@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "masterforge:item/slime_boots_green"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "masterforge:item/inventory/slime_boots_green"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "masterforge:item/slime_boots_green"
+    }
   }
 }

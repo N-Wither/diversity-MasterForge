@@ -445,6 +445,22 @@ public final class GuideBookScreen extends Screen {
                 graphics.setTooltipForNextFrame(font, tooltip, area.mouseX(), area.mouseY());
             }
         }
+        if(material.structural()) {
+            var parts = new community.masterforge.tool.ToolComposition(material, material, material);
+            var examples = new ItemStack[] {
+                community.masterforge.MasterForge.part(material, community.masterforge.tool.ToolPartItem.Kind.SWORD_BLADE),
+                community.masterforge.MasterForge.toolItem(community.masterforge.tool.ToolType.BROADSWORD).getDefaultInstance(),
+                community.masterforge.MasterForge.toolItem(community.masterforge.tool.ToolType.PICKAXE).getDefaultInstance(),
+                community.masterforge.MasterForge.FORGED_CHESTPLATE.get().getDefaultInstance()
+            };
+            for(int i=0;i<examples.length;i++) {
+                int dx=x+i*20, dy=area.top()+141;
+                if(i>0) examples[i].set(community.masterforge.MasterForge.COMPOSITION.get(),parts);
+                graphics.item(examples[i],dx,dy);
+                if(area.mouseX()>=dx && area.mouseX()<dx+16 && area.mouseY()>=dy && area.mouseY()<dy+16)
+                    graphics.setTooltipForNextFrame(examples[i].getHoverName(),area.mouseX(),area.mouseY());
+            }
+        }
         entry.items().stream().findFirst().ifPresent(item -> graphics.item(
             new ItemStack(BuiltInRegistries.ITEM.getValue(item)), area.left() + area.width() - 29, area.top() + 9));
     }

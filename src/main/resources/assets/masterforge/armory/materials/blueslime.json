@@ -1,0 +1,9 @@
+{
+  "pattern": "gel",
+  "shadow": "#175d7d",
+  "base": "#28c5dd",
+  "highlight": "#73edf2",
+  "edge": "#e0ffff",
+  "glow": "#39f9ff",
+  "period": 87
+}

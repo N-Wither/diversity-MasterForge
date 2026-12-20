@@ -2,11 +2,34 @@
 
 MasterForge 是为 **Ominiworld 5** 开发的匠魂风格模组。玩家可以用不同材料制作部件，在工具装配台组合工具、武器和盔甲，并通过冶炼、浇铸和更换部件扩展装备的能力。游戏内手册提供材料属性和词条说明。
 
+## 装备图标与材料配色
+
+武器、工具、盔甲和部件图标使用 16×16 像素。每件装备共用轮廓色，每种部件最多用三档材料色，另保留磨损、发光和透明各一色。穿戴模型使用独立的 64×32 UV 展开图。资源包可以覆盖 `assets/masterforge/armory/materials/*.json` 中的颜色与纹理样式。
+
+使用 Node.js 22.15 或更新版本，从项目根目录执行 `node development/armory/generate.cjs` 生成装备资源，执行 `node development/armory/check.cjs` 检查尺寸、色数和模型引用。`development/armory/import-icons.cjs` 用于将物品目录下不符合规格的方形 RGBA 图标原地转换，运行前请保留原稿。
+
+材质 JSON 可以用 `opacity` 设置明亮版中间色的不透明度，范围 128 到 255。凝胶默认 201，冰为 219，轮廓和高光保持不透明。客户端设置 `animatedMaterials` 控制流光和弓弩回弹，`armorEffects` 控制穿戴强化结构，`compactDistantItems` 控制掉落物和 32 格外的手持模型简化。
+
+旧版 `item/overlays` 模型与纹理留在源码中，不随新版 JAR 分发。直接引用这些旧路径的第三方资源包需要自行包含相应文件。物品注册名和原有材料组件格式不变。
+
+### 切换外观
+
+把 `MasterForge-Classic-32x.zip` 和 `MasterForge-Bright-16x.zip` 放入客户端的 `resourcepacks` 目录，保留 ZIP 格式。在「选项 → 资源包」中启用其中一份并点击「完成」。若同时启用，两包中位置较高的生效。关闭两份后使用内置明亮版。需要配套支持切换的 MasterForge 客户端。两套外观共用装备、配方与存档数据。
+
+| 资源包 | 特点 |
+| --- | --- |
+| Classic 32x | 保留返工前的灰度细纹、深色材质、立体背包视角和穿戴展开图 |
+| Bright 16x | 物品图标正面显示，采用高亮材料色和最多 16 色的调色板 |
+
+使用 JDK 25 和 Node.js 24，在项目根目录运行 `node development/armory/packs.cjs`，生成两份 `build/distributions/MasterForge-*.zip`。经典版在临时目录生成，使用 `development/armory/classic/` 保存的原始单品及共用图集，不覆盖主资源目录。
+
+在准备好 Armory-Lab 测试世界后，将两份 ZIP 复制到 `build/foundry-smoke/client/resourcepacks/`，执行 `./gradlew -I tests/foundry/smoke.gradle -ParmoryGallery -PpackGallery -PtestJade runClient`。测试依次加载经典版、明亮版并恢复原选择，核对着色、缓存重载与远距离模型。最后运行 `node development/armory/check-gallery.cjs` 检查默认明亮版实机截图色数。
+
 ## 运行与开发环境
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.40.0 |
+| MasterForge | 0.50.0 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |

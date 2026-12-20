@@ -1,8 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/forged_helmet_core",
-    "layer1": "masterforge:item/forged_helmet_plate",
-    "layer2": "masterforge:item/forged_helmet_trim"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"masterforge:item/armory/forged_helmet_0","layer1":"masterforge:item/armory/forged_helmet_1","layer2":"masterforge:item/armory/forged_helmet_2"}}

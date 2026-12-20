@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "masterforge:item/slimedrop_blue"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "masterforge:item/inventory/slimedrop_blue"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "masterforge:item/slimedrop_blue"
+    }
   }
 }

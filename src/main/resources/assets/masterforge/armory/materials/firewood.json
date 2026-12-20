@@ -1,0 +1,9 @@
+{
+  "pattern": "grain",
+  "shadow": "#621d19",
+  "base": "#aa5224",
+  "highlight": "#f48826",
+  "edge": "#fcc947",
+  "glow": "#ff7315",
+  "period": 33
+}

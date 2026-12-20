@@ -21,6 +21,10 @@ public final class FoundryClientSmoke {
     public static void tick(ClientTickEvent.Post event) {
         var game = Minecraft.getInstance();
         if(!Boolean.getBoolean("masterforge.foundryClientSmoke") || !game.isGameLoadFinished() || !game.isRunning()) return;
+        if(Boolean.getBoolean("masterforge.armoryGallery")) {
+            ArmoryGallery.advance(game);
+            return;
+        }
         for(var kind : Kind.values()) {
             if(!kind.castable()) continue;
             verify(game, kind.id() + "_cast");

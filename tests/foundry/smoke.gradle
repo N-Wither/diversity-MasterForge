@@ -1,11 +1,21 @@
 gradle.beforeProject { p ->
-    p.layout.buildDirectory.set(p.layout.projectDirectory.dir("build/foundry-smoke"))
+    p.layout.buildDirectory.set(p.layout.projectDirectory.dir("build/foundry-tests"))
     p.afterEvaluate {
         p.sourceSets.main.java.srcDir(p.file("tests/foundry/java"))
         p.sourceSets.main.resources.srcDir(p.file("tests/foundry/resources"))
         p.neoForge.runs.named("client") {
             gameDirectory.set(p.file("build/foundry-smoke/client"))
             systemProperty("masterforge.foundryClientSmoke", "true")
+            if (p.providers.gradleProperty("armoryGallery").isPresent()) {
+                systemProperty("masterforge.armoryGallery", "true")
+                systemProperty("masterforge.packGallery", p.providers.gradleProperty("packGallery").isPresent().toString())
+                programArgument("--quickPlaySingleplayer")
+                programArgument("Armory-Lab")
+                programArgument("--width")
+                programArgument("1280")
+                programArgument("--height")
+                programArgument("800")
+            }
             jvmArgument("-Xmx3G")
         }
         p.neoForge.runs.create("foundrySmoke") {

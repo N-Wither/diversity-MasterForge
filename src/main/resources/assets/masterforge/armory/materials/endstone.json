@@ -1,0 +1,7 @@
+{
+  "pattern": "stone",
+  "shadow": "#888255",
+  "base": "#d9d89b",
+  "highlight": "#f9f1bb",
+  "edge": "#fffff1"
+}

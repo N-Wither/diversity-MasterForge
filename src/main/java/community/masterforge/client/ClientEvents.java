@@ -12,18 +12,26 @@ public final class ClientEvents {
         "key.masterforge.night_vision", com.mojang.blaze3d.platform.InputConstants.KEY_N,
         net.minecraft.client.KeyMapping.Category.GAMEPLAY);
 
-    public ClientEvents(IEventBus bus) {
+    public ClientEvents(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ArmoryVisuals.SPEC);
+        bus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
+            event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "armory"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) ArmoryVisuals::reload));
         community.masterforge.guide.BookDefinition.setClientOpener(GuideBookScreen::open);
         community.masterforge.tool.ModularTool.setTooltipDetails(() ->
             com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
             || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT));
         bus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> event.register(NIGHT_VISION));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
+            BowDraw.tick(net.minecraft.client.Minecraft.getInstance());
+            ArmoryParticles.tick(net.minecraft.client.Minecraft.getInstance());
             if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) return;
             while (NIGHT_VISION.consumeClick()) {
                 net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(community.masterforge.tool.ArmorVisionPayload.TOGGLE);
             }
         });
+        bus.addListener((net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent event) ->
+            event.register(StationPreview.State.class, StationPreview::new));
         bus.addListener(this::screens);
         bus.addListener(this::renderers);
         bus.addListener(this::fluidModels);
@@ -31,9 +39,13 @@ public final class ClientEvents {
         bus.addListener((net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent event) ->
             event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "part_skin"), PartSkin.TYPE));
         bus.addListener((net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent event) ->
-            event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "bow_draw"), BowDraw.CODEC));
+            {
+                event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "bow_draw"), BowDraw.CODEC);
+                event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "armory_state"), ArmoryState.CODEC);
+            });
         bus.addListener((net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent event) -> {
             event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "broken_tool"), BrokenToolModel.CODEC);
+            event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "compact_tool"), CompactToolModel.CODEC);
             event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "tool_modifier"), ToolModifierModel.CODEC);
         });
         bus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) ->

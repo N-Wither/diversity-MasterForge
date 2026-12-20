@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.40.0'
+version = '0.50.0'
 group = 'community.masterforge'
 base { archivesName = mod_name }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -68,6 +68,10 @@ tasks.register('ominiworldMasterForge', Jar) {
     from sourceSets.main.output
     from('datapacks/ominiworld5-masterforge-materials') { include 'data/**' }
 }
+
+// Obsolete pre-armory overlays stay in source for older pack authors.
+sourceSets.main.resources.exclude('assets/masterforge/models/item/overlays/**',
+    'assets/masterforge/textures/item/overlays/**')
 
 tasks.withType(Jar).configureEach {
     includeEmptyDirs = false

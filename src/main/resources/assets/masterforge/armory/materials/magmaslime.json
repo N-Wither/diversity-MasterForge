@@ -1,0 +1,9 @@
+{
+  "pattern": "ember",
+  "shadow": "#631224",
+  "base": "#dc4e19",
+  "highlight": "#ff9532",
+  "edge": "#ffd486",
+  "glow": "#ffc037",
+  "period": 39
+}

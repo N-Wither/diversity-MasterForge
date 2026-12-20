@@ -92,6 +92,24 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
     }
 
     @Override
+    public void onDisplayedIngredientsUpdate(Build build,
+            List<mezz.jei.api.gui.ingredient.IRecipeSlotDrawable> slots, IFocusGroup focuses) {
+        if(!(build.example().getItem() instanceof community.masterforge.tool.ModularTool tool)) return;
+        var inputs = new ArrayList<ItemStack>();
+        for(var slot : slots) {
+            if(slot.getRole() == mezz.jei.api.recipe.RecipeIngredientRole.INPUT)
+                inputs.add(slot.getDisplayedItemStack().orElse(ItemStack.EMPTY));
+        }
+        if(inputs.size() != build.parts().size()) return;
+        var output = AssemblyRecipe.assembleAtStation(CraftingInput.of(inputs.size(), 1, inputs), tool.type);
+        for(var slot : slots) {
+            if(slot.getRole() != mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT) continue;
+            slot.clearDisplayOverrides();
+            if(!output.isEmpty()) slot.createDisplayOverrides().add(output);
+        }
+    }
+
+    @Override
     public void draw(Build build, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 79, 4);
         graphics.textWithWordWrap(Minecraft.getInstance().font, Component.translatable("jei.masterforge.forge_note"),

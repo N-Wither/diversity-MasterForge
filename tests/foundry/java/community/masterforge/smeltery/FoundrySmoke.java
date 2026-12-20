@@ -2,6 +2,10 @@ package community.masterforge.smeltery;
 
 import com.mojang.serialization.MapCodec;
 import community.masterforge.MasterForge;
+import community.masterforge.tool.ModularBow;
+import community.masterforge.tool.ToolType;
+import community.masterforge.tool.Material;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
@@ -74,7 +78,53 @@ public final class FoundrySmoke {
         }
     }
 
+    private static void verifyRanged(GameTestHelper helper) {
+        var level=helper.getLevel();
+        var player=helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(new BlockPos(2,2,2))));
+        for(var type : new ToolType[]{ToolType.SHORTBOW,ToolType.LONGBOW,ToolType.CROSSBOW}) {
+            boolean crossbow=type==ToolType.CROSSBOW;
+            var weapon=MasterForge.createTool(type.composition(Material.IRON,Material.WOOD,Material.STRING),type);
+            var ammoType=crossbow?ToolType.BOLT:ToolType.ARROW;
+            var ammo=MasterForge.createTool(ammoType.composition(Material.IRON,Material.WOOD,Material.FEATHER),ammoType);
+            player.setItemInHand(InteractionHand.MAIN_HAND,weapon);
+            player.setItemInHand(InteractionHand.OFF_HAND,ammo);
+            var bow=(ModularBow)weapon.getItem();
+            int duration=bow.getUseDuration(weapon,player);
+            helper.assertTrue(!bow.releaseUsing(weapon,level,player,duration),"Zero draw");
+            bow.use(level,player,InteractionHand.MAIN_HAND);
+            helper.assertTrue(bow.releaseUsing(weapon,level,player,duration-bow.drawTime(weapon)),type+" release");
+            player.stopUsingItem();
+            if(crossbow) {
+                var charge=net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES;
+                helper.assertTrue(weapon.has(charge),"Crossbow loaded");
+                bow.use(level,player,InteractionHand.MAIN_HAND);
+                helper.assertTrue(!weapon.has(charge),"Crossbow discharged");
+            }
+            var shots=level.getEntitiesOfClass(AbstractArrow.class,player.getBoundingBox().inflate(4),s->s.getOwner()==player);
+            helper.assertValueEqual(shots.size(),1,type+" projectile count");
+            helper.assertTrue(shots.getFirst().getDeltaMovement().length()>.1,type+" launch speed");
+            shots.getFirst().discard();
+        }
+        System.out.println("ARMORY RANGED PASSED");
+    }
+
     private static void test(GameTestHelper helper) {
+        // Pre-fourth-part component, with the original 0.40 item and material IDs.
+        var oldSword=com.google.gson.JsonParser.parseString("""
+            {"id":"masterforge:broadsword","count":1,"components":{"masterforge:composition":{
+              "head":"iron","handle":"wood","binding":"bronze"}}}
+            """);
+        var ops=helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var decoded=ItemStack.CODEC.parse(ops,oldSword).getOrThrow();
+        var parts=decoded.get(MasterForge.COMPOSITION.get());
+        helper.assertTrue(parts!=null && parts.head()==Material.IRON && parts.handle()==Material.WOOD
+                && parts.binding()==Material.BRONZE && parts.fourth().isEmpty(),"Legacy sword composition");
+        var encodedSword=ItemStack.CODEC.encodeStart(ops,decoded).getOrThrow();
+        helper.assertTrue(ItemStack.isSameItemSameComponents(decoded,ItemStack.CODEC.parse(ops,encodedSword).getOrThrow()),
+                "Legacy equipment round trip");
+        System.out.println("ARMORY LEGACY STACK PASSED");
+        verifyRanged(helper);
         var level = helper.getLevel();
         var controller = helper.absolutePos(new BlockPos(2, 2, 1));
         var tankPos = helper.absolutePos(new BlockPos(3, 2, 1));

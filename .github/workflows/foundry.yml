@@ -13,6 +13,11 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node development/armory/check.cjs
+      - run: node development/armory/packs.cjs
       - run: bash gradlew build
       - run: bash gradlew -PwithoutJei -I tests/foundry/smoke.gradle runFoundrySmoke
       - run: bash gradlew -I tests/foundry/smoke.gradle runFoundrySmoke

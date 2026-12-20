@@ -1,4 +1,11 @@
 {
+  "gui.masterforge.preview.draft": "试装预览 · 缺失部件以灰色代替，实际结果以输出槽为准",
+  "gui.masterforge.preview.controls": "拖动旋转 · 滚轮缩放 · 右键复位",
+  "gui.masterforge.preview.compare": "基础属性对比（不含条件加成）",
+  "gui.masterforge.preview.durability": "最大耐久",
+  "gui.masterforge.preview.attack": "基础攻击",
+  "gui.masterforge.preview.mining": "挖掘速度",
+  "gui.masterforge.preview.speed": "攻击速度",
   "book.masterforge.material_panel.head": "工具头",
   "book.masterforge.material_panel.handle": "手柄",
   "book.masterforge.material_panel.binding": "绑定件",

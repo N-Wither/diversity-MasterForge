@@ -1,8 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/forged_leggings_broken_core",
-    "layer1": "masterforge:item/forged_leggings_broken_plate",
-    "layer2": "masterforge:item/forged_leggings_trim"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"masterforge:item/armory/forged_leggings_broken_0","layer1":"masterforge:item/armory/forged_leggings_broken_1","layer2":"masterforge:item/armory/forged_leggings_broken_2"}}

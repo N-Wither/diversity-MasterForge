@@ -1,0 +1,9 @@
+{
+  "pattern": "crystal",
+  "shadow": "#261136",
+  "base": "#8343be",
+  "highlight": "#b775f4",
+  "edge": "#f1bbff",
+  "glow": "#da82ff",
+  "period": 77
+}
