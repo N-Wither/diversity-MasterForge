@@ -1,6 +1,12 @@
 package community.masterforge.smeltery;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
+import community.masterforge.registry.ModRecipes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,14 +29,14 @@ public final class MetalFormCheck {
 
     public static void run(ServerLevel level) {
         var pos = new BlockPos(8, 160, 12);
-        level.setBlockAndUpdate(pos, MasterForge.CASTING_TABLE.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, ModBlocks.CASTING_TABLE.get().defaultBlockState());
         var table = (CastingEntity)level.getBlockEntity(pos);
         var fill = level.getCapability(Capabilities.Fluid.BLOCK, pos, Direction.UP);
-        var gold = MoltenFluids.resource(Metal.GOLD);
-        var copper = MoltenFluids.resource(Metal.COPPER);
-        var forms = List.of(new Form("nugget", Items.IRON_NUGGET, MasterForge.NUGGET_CAST.get(), Items.COPPER_NUGGET, 16),
-            new Form("plate", item("iron_plate"), MasterForge.PLATE_CAST.get(), item("copper_plate"), 144),
-            new Form("gear", item("iron_gear"), MasterForge.GEAR_CAST.get(), item("copper_gear"), 576));
+        var gold = ModFluids.resource(Metal.GOLD);
+        var copper = ModFluids.resource(Metal.COPPER);
+        var forms = List.of(new Form("nugget", Items.IRON_NUGGET, ModItems.NUGGET_CAST.get(), Items.COPPER_NUGGET, 16),
+            new Form("plate", item("iron_plate"), ModItems.PLATE_CAST.get(), item("copper_plate"), 144),
+            new Form("gear", item("iron_gear"), ModItems.GEAR_CAST.get(), item("copper_gear"), 576));
         var iron = new SingleRecipeInput(Items.IRON_INGOT.getDefaultInstance());
         var recipes = level.getServer().getRecipeManager();
         check(recipes.getRecipeFor(RecipeType.STONECUTTING, iron, level).orElseThrow().value().assemble(iron).is(item("iron_plate")),
@@ -52,38 +58,38 @@ public final class MetalFormCheck {
             }
             check(table.take().is(form.cast()) && table.take().isEmpty(), "cast could not be removed safely");
             var product = new SingleRecipeInput(form.copperProduct().getDefaultInstance());
-            check(recipes.getRecipeFor(MasterForge.MELTING_TYPE.get(), product, level).orElseThrow().value().result().amount() == form.volume(),
+            check(recipes.getRecipeFor(ModRecipes.MELTING.type().get(), product, level).orElseThrow().value().result().amount() == form.volume(),
                 "remelting did not conserve metal volume for " + form.name());
         }
         check(table.place(Items.DIAMOND.getDefaultInstance()), "gem template refused diamond");
         check(insert(fill, gold, 1000) == 144, "gem template did not cap at one ingot");
         finish(table);
-        check(table.take().is(MasterForge.GEM_CAST.get()) && table.take().isEmpty(), "gem cast did not consume the template");
+        check(table.take().is(ModItems.GEM_CAST.get()) && table.take().isEmpty(), "gem cast did not consume the template");
         check(insert(fill, gold, 1000) == 144, "blank cast did not cap at one ingot");
         finish(table);
-        check(table.take().is(MasterForge.BLANK_GOLD_CAST.get()) && table.take().isEmpty(),
+        check(table.take().is(ModItems.BLANK_GOLD_CAST.get()) && table.take().isEmpty(),
             "empty table did not yield one blank gold cast");
         System.out.println("METAL_FORMS_CHECK_PASSED: gold masters, exact 16/144/576 mB, reusable molds and conserved remelting");
     }
 
     static void checkRoseGold(ServerLevel level, SmelteryEntity foundry) {
-        var table = new CastingEntity(foundry.getBlockPos(), MasterForge.CASTING_TABLE.get().defaultBlockState());
+        var table = new CastingEntity(foundry.getBlockPos(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         table.setLevel(level);
         try (var tx = Transaction.openRoot()) {
             for (var metal : List.of(Metal.GOLD, Metal.COPPER)) {
-                check(foundry.liquids().insert(metal.ordinal(), MoltenFluids.resource(metal), 144, tx) == 144,
+                check(foundry.liquids().insert(metal.ordinal(), ModFluids.resource(metal), 144, tx) == 144,
                     "rose gold fixture could not insert " + metal);
             }
             tx.commit();
         }
         check(foundry.alloy() && foundry.amountMb(Metal.ROSE_GOLD) == 288
             && foundry.amountMb(Metal.GOLD) == 0 && foundry.amountMb(Metal.COPPER) == 0, "rose gold alloy did not conserve volume");
-        var headCast = MasterForge.cast(community.masterforge.tool.ToolPartItem.Kind.HEAD);
+        var headCast = ModParts.cast(community.masterforge.tool.ToolPartItem.Kind.HEAD);
         foundry.select(Metal.ROSE_GOLD);
         check(table.place(headCast) && table.pour(foundry), "rose gold part casting failed");
         finish(table);
         var head = table.take();
-        var material = head.get(MasterForge.PACK_PART_MATERIAL.get());
+        var material = head.get(ModDataComponents.PACK_PART_MATERIAL.get());
         check(material != null && material.id.equals("masterforge:rose_gold") && table.take().is(headCast.getItem()),
             "rose gold part composition or reusable cast was lost");
         var composition = new community.masterforge.tool.ToolComposition(material, community.masterforge.tool.Material.WOOD, material);

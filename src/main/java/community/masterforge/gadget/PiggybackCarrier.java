@@ -1,5 +1,8 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModAttachments;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import java.util.Optional;
 import java.util.UUID;
@@ -76,7 +79,7 @@ public final class PiggybackCarrier extends Entity {
                 return;
             }
             var equipped = owner.getItemBySlot(EquipmentSlot.CHEST);
-            int allowance = equipped.is(MasterForge.PIGGYBACK_PACK.get()) ? Math.min(MAX_RIDERS, equipped.getCount()) : 0;
+            int allowance = equipped.is(ModItems.PIGGYBACK_PACK.get()) ? Math.min(MAX_RIDERS, equipped.getCount()) : 0;
             var riders = getPassengers();
             for(int i = riders.size() - 1; i >= allowance; i--) riders.get(i).stopRiding();
             if(!isVehicle()) {
@@ -88,7 +91,7 @@ public final class PiggybackCarrier extends Entity {
                 release(null);
                 return;
             }
-            owner.setData(MasterForge.PIGGYBACK_LINK.get(), Optional.of(getUUID()));
+            owner.setData(ModAttachments.PIGGYBACK_LINK.get(), Optional.of(getUUID()));
             entityData.set(OWNER_ID, owner.getId());
             follow(owner);
             var speed = owner.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -113,13 +116,13 @@ public final class PiggybackCarrier extends Entity {
     }
 
     private static void clearLink(ServerPlayer owner) {
-        owner.removeData(MasterForge.PIGGYBACK_LINK.get());
+        owner.removeData(ModAttachments.PIGGYBACK_LINK.get());
         var speed = owner.getAttribute(Attributes.MOVEMENT_SPEED);
         if(speed != null) speed.removeModifier(WEIGHT);
     }
 
     private static PiggybackCarrier find(ServerPlayer owner) {
-        return owner.getData(MasterForge.PIGGYBACK_LINK.get()).map(owner.level()::getEntity)
+        return owner.getData(ModAttachments.PIGGYBACK_LINK.get()).map(owner.level()::getEntity)
             .filter(entity -> entity instanceof PiggybackCarrier carrier && owner.getUUID().equals(carrier.ownerId))
             .map(entity -> (PiggybackCarrier)entity).orElse(null);
     }
@@ -128,7 +131,7 @@ public final class PiggybackCarrier extends Entity {
     public static void interact(PlayerInteractEvent.EntityInteract event) {
         var held = event.getItemStack();
         var player = event.getEntity();
-        if(!held.is(MasterForge.PIGGYBACK_PACK.get()) || !(event.getTarget() instanceof LivingEntity target)
+        if(!held.is(ModItems.PIGGYBACK_PACK.get()) || !(event.getTarget() instanceof LivingEntity target)
             || target == player || !target.isAlive() || target.isPassenger() || target.isVehicle()
             || !(target instanceof Mob || target instanceof Player)
             || target.getType() == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON
@@ -150,11 +153,11 @@ public final class PiggybackCarrier extends Entity {
             && carrier.getPassengers().stream().anyMatch(Player.class::isInstance)) return false;
 
         var chest = owner.getItemBySlot(EquipmentSlot.CHEST);
-        boolean equipped = chest.is(MasterForge.PIGGYBACK_PACK.get());
+        boolean equipped = chest.is(ModItems.PIGGYBACK_PACK.get());
         if(!equipped && !chest.isEmpty() && owner.getInventory().getFreeSlot() < 0) return false;
 
         if(carrier == null) {
-            carrier = new PiggybackCarrier(MasterForge.PIGGYBACK_CARRIER.get(), owner.level());
+            carrier = new PiggybackCarrier(ModEntities.PIGGYBACK_CARRIER.get(), owner.level());
             carrier.ownerId = owner.getUUID();
             carrier.entityData.set(OWNER_ID, owner.getId());
             carrier.follow(owner);
@@ -164,7 +167,7 @@ public final class PiggybackCarrier extends Entity {
             if(!carrier.isVehicle()) carrier.discard();
             return false;
         }
-        owner.setData(MasterForge.PIGGYBACK_LINK.get(), Optional.of(carrier.getUUID()));
+        owner.setData(ModAttachments.PIGGYBACK_LINK.get(), Optional.of(carrier.getUUID()));
         if(!equipped || chest.getCount() <= count) {
             if(!equipped) {
                 if(!chest.isEmpty()) owner.getInventory().add(chest.copy());
@@ -191,7 +194,7 @@ public final class PiggybackCarrier extends Entity {
     public static void changeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if(event.getEntity() instanceof ServerPlayer owner) {
             var oldLevel = owner.level().getServer().getLevel(event.getFrom());
-            var oldCarrier = oldLevel == null ? null : owner.getData(MasterForge.PIGGYBACK_LINK.get()).map(oldLevel::getEntity).orElse(null);
+            var oldCarrier = oldLevel == null ? null : owner.getData(ModAttachments.PIGGYBACK_LINK.get()).map(oldLevel::getEntity).orElse(null);
             if(oldCarrier instanceof PiggybackCarrier carrier) carrier.release(owner);
             else clearLink(owner);
         }

@@ -1,6 +1,6 @@
 package community.masterforge.world;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -12,8 +12,8 @@ public final class SlimyPlantBlock extends VegetationBlock {
     }
 
     @Override protected boolean mayPlaceOn(BlockState soil, BlockGetter level, BlockPos pos) {
-        return soil.is(MasterForge.SLIMY_SOIL.get()) || soil.is(MasterForge.SLIMY_DIRT.get())
-            || soil.is(MasterForge.MAGMA_SLIMY_SOIL.get()) || soil.is(MasterForge.MAGMA_SLIMY_DIRT.get())
+        return soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get())
+            || soil.is(ModBlocks.MAGMA_SLIMY_SOIL.get()) || soil.is(ModBlocks.MAGMA_SLIMY_DIRT.get())
             || soil.getBlock() instanceof SlimyMudBlock;
     }
 

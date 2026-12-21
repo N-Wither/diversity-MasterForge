@@ -2,16 +2,18 @@ package community.masterforge;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
-import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEFluidKey;
-import community.masterforge.smeltery.Metal;
-import community.masterforge.smeltery.MoltenFluids;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.StorageCells;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.smeltery.Metal;
 import community.masterforge.tool.Embossment;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolComposition;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolPartItem;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.tool.ToolType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,10 +33,10 @@ public final class Ae2CompatibilityCheck {
         if(cell == null) throw new AssertionError("AE2 item cell was not registered");
 
         var composition = new ToolComposition(Material.BRONZE, Material.WOOD, Material.PAPER, java.util.Optional.of(Material.IRON));
-        var tool = MasterForge.createTool(composition, ToolType.HAMMER);
+        var tool = ToolStacks.createTool(composition, ToolType.HAMMER);
         var modifiers = new ToolModifiers(java.util.Map.of(ToolModifiers.Upgrade.DIAMOND, 1, ToolModifiers.Upgrade.HASTE, 9));
-        tool.set(MasterForge.MODIFIERS.get(), modifiers);
-        MasterForge.applyComposition(tool, composition);
+        tool.set(ModDataComponents.MODIFIERS.get(), modifiers);
+        ToolStacks.applyComposition(tool, composition);
         tool.setDamageValue(25);
 
         var key = AEItemKey.of(tool);
@@ -42,19 +44,19 @@ public final class Ae2CompatibilityCheck {
         if(cell.insert(key, 1, Actionable.MODULATE, source) != 1) throw new AssertionError("AE2 rejected upgraded tool");
         var differentPlate = composition.withFourth(Material.OBSIDIAN);
         var differentTool = tool.copy();
-        MasterForge.applyComposition(differentTool, differentPlate);
+        ToolStacks.applyComposition(differentTool, differentPlate);
         if(cell.insert(AEItemKey.of(differentTool), 1, Actionable.MODULATE, source) != 1) {
             throw new AssertionError("AE2 rejected a second plate variant");
         }
-        var bow = MasterForge.createTool(ToolType.CROSSBOW.composition(Material.COBALT, Material.WOOD, Material.STRING),
+        var bow = ToolStacks.createTool(ToolType.CROSSBOW.composition(Material.COBALT, Material.WOOD, Material.STRING),
             ToolType.CROSSBOW);
         var loaded = bow.copy();
-        var bolt = MasterForge.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.ICE, Material.FEATHER),
+        var bolt = ToolStacks.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.ICE, Material.FEATHER),
             ToolType.BOLT);
-        bolt.set(MasterForge.EMBOSSMENT.get(), new Embossment(Material.IRON, ToolPartItem.Kind.BOLT_CORE,
+        bolt.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(Material.IRON, ToolPartItem.Kind.BOLT_CORE,
             java.util.Optional.of(Material.BONE)));
         bolt.setDamageValue(10);
-        bolt.set(MasterForge.SHOT_WEAR.get(), 64);
+        bolt.set(ModDataComponents.SHOT_WEAR.get(), 64);
         loaded.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(java.util.List.of(bolt)));
         for(var weapon : java.util.List.of(bow, loaded)) {
             if(cell.insert(AEItemKey.of(weapon), 1, Actionable.MODULATE, source) != 1) {
@@ -68,13 +70,13 @@ public final class Ae2CompatibilityCheck {
         }
         for(var expected : java.util.List.of(composition, differentPlate)) {
             var savedKey = reloaded.getAvailableStacks().keySet().stream()
-                .filter(item -> item instanceof AEItemKey saved && expected.equals(saved.toStack().get(MasterForge.COMPOSITION.get())))
+                .filter(item -> item instanceof AEItemKey saved && expected.equals(saved.toStack().get(ModDataComponents.COMPOSITION.get())))
                 .findFirst().orElseThrow();
             if(!(savedKey instanceof AEItemKey saved) || reloaded.extract(saved, 1, Actionable.MODULATE, source) != 1) {
                 throw new AssertionError("AE2 did not return stored tool");
             }
             var restored = saved.toStack();
-            if(!modifiers.equals(restored.get(MasterForge.MODIFIERS.get())) || restored.getDamageValue() != 25) {
+            if(!modifiers.equals(restored.get(ModDataComponents.MODIFIERS.get())) || restored.getDamageValue() != 25) {
                 throw new AssertionError("AE2 storage altered tool data");
             }
         }
@@ -94,7 +96,7 @@ public final class Ae2CompatibilityCheck {
             Metal.BLUE_SLIME, 137, Metal.KNIGHTSLIME, 72, Metal.MILK, 333, Metal.IRON, 72);
         if(fluids == null) throw new AssertionError("AE2 fluid cell was not registered");
         amounts.forEach((material, volume) -> {
-            var fluid = AEFluidKey.of(MoltenFluids.source(material));
+            var fluid = AEFluidKey.of(ModFluids.source(material));
             if(fluids.insert(fluid, volume, Actionable.MODULATE, source) != volume) {
                 throw new AssertionError("AE2 rejected " + material + " at " + volume + " mB");
             }
@@ -105,7 +107,7 @@ public final class Ae2CompatibilityCheck {
             throw new AssertionError("AE2 merged foundry fluids");
         }
         amounts.forEach((material, volume) -> {
-            var fluid = AEFluidKey.of(MoltenFluids.source(material));
+            var fluid = AEFluidKey.of(ModFluids.source(material));
             if(savedFluids.extract(fluid, volume, Actionable.MODULATE, source) != volume) {
                 throw new AssertionError("AE2 changed " + material + " volume");
             }

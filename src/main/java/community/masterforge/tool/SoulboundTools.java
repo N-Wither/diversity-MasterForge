@@ -1,5 +1,6 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModAttachments;
 import community.masterforge.MasterForge;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -18,7 +19,7 @@ public final class SoulboundTools {
 
     @SubscribeEvent public static void keep(LivingDropsEvent event) {
         if(!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
-        var retained = new ArrayList<>(player.getExistingData(MasterForge.SOULBOUND_TOOLS).orElse(List.of()));
+        var retained = new ArrayList<>(player.getExistingData(ModAttachments.SOULBOUND_TOOLS).orElse(List.of()));
         var drops = event.getDrops().iterator();
         while(drops.hasNext()) {
             var stack = drops.next().getItem();
@@ -28,12 +29,12 @@ public final class SoulboundTools {
                 drops.remove();
             }
         }
-        if(!retained.isEmpty()) player.setData(MasterForge.SOULBOUND_TOOLS, List.copyOf(retained));
+        if(!retained.isEmpty()) player.setData(ModAttachments.SOULBOUND_TOOLS, List.copyOf(retained));
     }
 
     @SubscribeEvent public static void restore(PlayerEvent.Clone event) {
         if(!event.isWasDeath() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        var retained = event.getOriginal().removeData(MasterForge.SOULBOUND_TOOLS);
+        var retained = event.getOriginal().removeData(ModAttachments.SOULBOUND_TOOLS);
         if(retained == null) return;
         for(ItemStack stack : retained) player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }

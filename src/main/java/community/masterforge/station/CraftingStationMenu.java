@@ -1,6 +1,7 @@
 package community.masterforge.station;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModMenus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +40,7 @@ public final class CraftingStationMenu extends AbstractContainerMenu {
 
     CraftingStationMenu(int id, Inventory inventory, CraftingStationEntity station, Container chest,
             ContainerLevelAccess access) {
-        super(MasterForge.CRAFTING_STATION_MENU.get(), id);
+        super(ModMenus.CRAFTING_STATION_MENU.get(), id);
         this.owner = inventory.player;
         this.station = station;
         this.grid = station == null ? new CraftingStationEntity.Grid(null) : station.grid;
@@ -64,7 +65,7 @@ public final class CraftingStationMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return stillValid(access, player, MasterForge.CRAFTING_STATION.get()) && chest.stillValid(player);
+        return stillValid(access, player, ModBlocks.CRAFTING_STATION.get()) && chest.stillValid(player);
     }
 
     private boolean refresh() {

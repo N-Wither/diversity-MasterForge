@@ -1,6 +1,8 @@
 package community.masterforge.parts;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
 import community.masterforge.CommunityConfig;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -21,13 +23,13 @@ public final class PartStorageEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
 
     public PartStorageEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.PART_STORAGE_ENTITY.get(), pos, state);
+        super(ModBlockEntities.PART_STORAGE_ENTITY.get(), pos, state);
     }
 
-    public boolean storesPatterns() { return getBlockState().is(MasterForge.PATTERN_CHEST.get()); }
+    public boolean storesPatterns() { return getBlockState().is(ModBlocks.PATTERN_CHEST.get()); }
 
     public static boolean accepts(boolean patterns, ItemStack stack) {
-        return patterns ? stack.getItem() instanceof PatternItem || stack.is(MasterForge.BLANK_PATTERN.get())
+        return patterns ? stack.getItem() instanceof PatternItem || stack.is(ModItems.BLANK_PATTERN.get())
             : stack.getItem() instanceof ToolPartItem;
     }
 

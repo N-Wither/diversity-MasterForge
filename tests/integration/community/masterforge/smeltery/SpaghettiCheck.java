@@ -1,6 +1,9 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModRecipes;
 import community.masterforge.gadget.MomsSpaghetti;
 import community.masterforge.station.ToolStationMenu;
 import java.util.List;
@@ -30,7 +33,7 @@ public final class SpaghettiCheck {
 
     public static void run(ServerLevel level, Player player) {
         var pos = new BlockPos(9, 160, 9);
-        var block = MasterForge.CASTING_TABLE.get();
+        var block = ModBlocks.CASTING_TABLE.get();
         var state = block.defaultBlockState();
         level.setBlockAndUpdate(pos, state);
         var table = (CastingEntity)level.getBlockEntity(pos);
@@ -38,12 +41,12 @@ public final class SpaghettiCheck {
         var crafting = CraftingInput.of(3, 2, List.of(ItemStack.EMPTY, wheat, ItemStack.EMPTY, wheat, Items.EGG.getDefaultInstance(), wheat));
         var recipes = level.getServer().getRecipeManager();
         var raw = recipes.getRecipeFor(RecipeType.CRAFTING, crafting, level).orElseThrow().value().assemble(crafting);
-        check(raw.is(MasterForge.HARD_SPAGHETTI.get()), "uncooked pasta missing from the crafting path");
+        check(raw.is(ModItems.HARD_SPAGHETTI.get()), "uncooked pasta missing from the crafting path");
         var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false);
         var hand = InteractionHand.MAIN_HAND;
         player.setItemInHand(hand, raw);
         check(block.useItemOn(raw, state, level, pos, player, hand, hit).consumesAction()
-            && table.displayedItem().is(MasterForge.HARD_SPAGHETTI.get()), "actual casting block input rejected uncooked pasta");
+            && table.displayedItem().is(ModItems.HARD_SPAGHETTI.get()), "actual casting block input rejected uncooked pasta");
         var inlet = level.getCapability(Capabilities.Fluid.BLOCK, pos, Direction.UP);
         var water = FluidResource.of(Fluids.WATER);
         var lava = FluidResource.of(Fluids.LAVA);
@@ -73,14 +76,14 @@ public final class SpaghettiCheck {
         check(table.cooling() == 17900 && table.take().isEmpty(), "long casting timer was truncated on reload");
         for(int step = 0; step < 17900; step++) table.tick();
         var wet = table.take();
-        check(wet.is(MasterForge.WET_SPAGHETTI.get()) && table.take().isEmpty(), "completed cast was unavailable or was duplicated");
+        check(wet.is(ModItems.WET_SPAGHETTI.get()) && table.take().isEmpty(), "completed cast was unavailable or was duplicated");
         var dryingInput = new SingleRecipeInput(wet);
-        var drying = recipes.getRecipeFor(MasterForge.DRYING_TYPE.get(), dryingInput, level).orElseThrow().value();
+        var drying = recipes.getRecipeFor(ModRecipes.DRYING.type().get(), dryingInput, level).orElseThrow().value();
         check(drying.ticks() == 18000, "wet pasta drying duration changed");
         var cold = drying.assemble(dryingInput);
         var heating = new SingleRecipeInput(cold);
         var meal = recipes.getRecipeFor(RecipeType.SMELTING, heating, level).orElseThrow().value().assemble(heating);
-        check(meal.is(MasterForge.MOMS_SPAGHETTI.get()), "cold pasta could not be cooked");
+        check(meal.is(ModItems.MOMS_SPAGHETTI.get()), "cold pasta could not be cooked");
 
         meal.setDamageValue(10);
         var station = new ToolStationMenu(88, player.getInventory(), ContainerLevelAccess.NULL, false);
@@ -90,8 +93,8 @@ public final class SpaghettiCheck {
         station.getSlot(3).set(Items.COOKED_BEEF.getDefaultInstance());
         station.clicked(station.inputCount(), 0, ContainerInput.PICKUP, player);
         var served = station.getCarried();
-        check(served.is(MasterForge.MOMS_SPAGHETTI.get()) && served.getDamageValue() == 9
-            && served.get(MasterForge.SPAGHETTI_TOPPINGS.get()) == 3 && station.getSlot(1).getItem().getCount() == 1,
+        check(served.is(ModItems.MOMS_SPAGHETTI.get()) && served.getDamageValue() == 9
+            && served.get(ModDataComponents.SPAGHETTI_TOPPINGS.get()) == 3 && station.getSlot(1).getItem().getCount() == 1,
             "tool station did not consume one wheat and apply both toppings");
         int previousFood = player.getFoodData().getFoodLevel();
         player.getFoodData().setFoodLevel(9);

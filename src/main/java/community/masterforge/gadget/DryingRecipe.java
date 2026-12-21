@@ -1,8 +1,8 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModRecipes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -37,8 +37,8 @@ public record DryingRecipe(Ingredient ingredient, ItemStackTemplate output, int 
     @Override public boolean isSpecial() { return true; }
     @Override public boolean showNotification() { return false; }
     @Override public String group() { return ""; }
-    @Override public RecipeSerializer<DryingRecipe> getSerializer() { return MasterForge.DRYING_SERIALIZER.get(); }
-    @Override public RecipeType<DryingRecipe> getType() { return MasterForge.DRYING_TYPE.get(); }
+    @Override public RecipeSerializer<DryingRecipe> getSerializer() { return ModRecipes.DRYING.serializer().get(); }
+    @Override public RecipeType<DryingRecipe> getType() { return ModRecipes.DRYING.type().get(); }
     @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
     @Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.FURNACE_MISC; }
 }

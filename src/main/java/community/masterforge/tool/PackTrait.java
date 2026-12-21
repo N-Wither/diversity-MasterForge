@@ -1,8 +1,8 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import java.util.stream.Stream;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,8 +40,8 @@ public record PackTrait(String name, String description, String trigger, String 
     private static Stream<PackTrait> worn(LivingEntity owner) {
         return java.util.Arrays.stream(ModularArmor.SLOTS).map(owner::getItemBySlot)
             .filter(stack -> stack.getItem() instanceof ModularArmor
-                && !stack.getOrDefault(MasterForge.BROKEN.get(), false))
-            .map(stack -> stack.get(MasterForge.COMPOSITION.get())).filter(java.util.Objects::nonNull)
+                && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false))
+            .map(stack -> stack.get(ModDataComponents.COMPOSITION.get())).filter(java.util.Objects::nonNull)
             .flatMap(PackTrait::of);
     }
 
@@ -49,8 +49,8 @@ public record PackTrait(String name, String description, String trigger, String 
         if (event.getAmount() <= 0 || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         var wearer = event.getEntity();
         var held = wearer.getMainHandItem();
-        var parts = held.get(MasterForge.COMPOSITION.get());
-        var equipped = parts == null || !(held.getItem() instanceof ModularTool) || held.getOrDefault(MasterForge.BROKEN.get(), false)
+        var parts = held.get(ModDataComponents.COMPOSITION.get());
+        var equipped = parts == null || !(held.getItem() instanceof ModularTool) || held.getOrDefault(ModDataComponents.BROKEN.get(), false)
             ? worn(wearer) : Stream.concat(worn(wearer), of(parts));
         var applicable = equipped.distinct().filter(trait -> trait.trigger.equals("guard"))
             .filter(trait -> trait.matchesDamage(event)).toList();
@@ -90,8 +90,8 @@ public record PackTrait(String name, String description, String trigger, String 
             case "burning" -> owner.isOnFire();
             case "crouching" -> owner.isShiftKeyDown();
             case "sprinting" -> owner.isSprinting();
-            case "undead" -> target != null && target.getType().builtInRegistryHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD);
-            case "arthropod" -> target != null && target.getType().builtInRegistryHolder().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD);
+            case "undead" -> target != null && target.typeHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD);
+            case "arthropod" -> target != null && target.typeHolder().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD);
             case "wet_target" -> target != null && target.isInWaterOrRain();
             case "wounded_target" -> target != null && target.getHealth() <= target.getMaxHealth() / 2;
             default -> state != null && Stream.of(condition.split(",")).anyMatch(key ->
@@ -126,9 +126,9 @@ public record PackTrait(String name, String description, String trigger, String 
             while (!frontier.isEmpty() && limit > 0) {
                 var pos = frontier.removeFirst();
                 for (var direction : Direction.values()) {
-                    if (limit == 0 || held != owner.getMainHandItem() || held.getOrDefault(MasterForge.BROKEN.get(), false)) return;
+                    if (limit == 0 || held != owner.getMainHandItem() || held.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
                     var next = pos.relative(direction);
-                    if (!visited.add(next) || !level.hasChunkAt(next) || !level.mayInteract(player, next)) continue;
+                    if (!visited.add(next) || !level.isLoaded(next) || !level.mayInteract(player, next)) continue;
                     var state = level.getBlockState(next);
                     if (!state.is(block) || !state.canHarvestBlock(level, next, player)
                         || state.getDestroySpeed(level, next) < 0) continue;
@@ -152,16 +152,16 @@ public record PackTrait(String name, String description, String trigger, String 
                 case "vein" -> { }
                 case "menril" -> {
                     var held = owner.getMainHandItem();
-                    if (held.getItem() instanceof ModularTool && parts.equals(held.get(MasterForge.COMPOSITION.get()))
-                        && !held.getOrDefault(MasterForge.BROKEN.get(), false)) {
+                    if (held.getItem() instanceof ModularTool && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
+                        && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
                         held.setDamageValue(Math.max(0, held.getDamageValue() - trait.strength));
                     }
                 }
                 case "xp_mend" -> {
                     int xp = event.getDroppedExperience();
                     var held = owner.getMainHandItem();
-                    if (xp > 0 && held.isDamaged() && parts.equals(held.get(MasterForge.COMPOSITION.get()))
-                        && !held.getOrDefault(MasterForge.BROKEN.get(), false)) {
+                    if (xp > 0 && held.isDamaged() && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
+                        && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
                         int spent = Math.min(xp, Math.ceilDiv(held.getDamageValue(), trait.strength));
                         held.setDamageValue(Math.max(0, held.getDamageValue() - spent * trait.strength));
                         event.setDroppedExperience(xp - spent);
@@ -177,7 +177,7 @@ public record PackTrait(String name, String description, String trigger, String 
                     if (!(owner instanceof net.minecraft.server.level.ServerPlayer player)) return;
                     for (var direction : Direction.values()) {
                         var next = event.getPos().relative(direction);
-                        if (event.getLevel().hasChunkAt(next) && event.getLevel().getBlockState(next).is(event.getState().getBlock())) {
+                        if (event.getLevel().isLoaded(next) && event.getLevel().getBlockState(next).is(event.getState().getBlock())) {
                             var marker = net.minecraft.world.phys.Vec3.atCenterOf(next).subtract(direction.getStepX() * .51,
                                 direction.getStepY() * .51, direction.getStepZ() * .51);
                             event.getLevel().sendParticles(player, ParticleTypes.END_ROD, false, false,
@@ -187,8 +187,8 @@ public record PackTrait(String name, String description, String trigger, String 
                 }
                 case "repair" -> {
                     var held = owner.getMainHandItem();
-                    if (held.is(event.getTool().getItem()) && parts.equals(held.get(MasterForge.COMPOSITION.get()))
-                        && !held.getOrDefault(MasterForge.BROKEN.get(), false)
+                    if (held.is(event.getTool().getItem()) && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
+                        && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)
                         && owner.getRandom().nextInt(5) == 0) {
                         held.setDamageValue(Math.max(0, held.getDamageValue() - trait.strength));
                     }

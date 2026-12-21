@@ -73,7 +73,7 @@ public final class PunjiBlock extends Block {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.FACING)));
     }
 
     @Override

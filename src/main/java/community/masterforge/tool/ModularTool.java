@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModMobEffects;
 import community.masterforge.MasterForge;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
@@ -56,7 +58,7 @@ public class ModularTool extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if(context.getItemInHand().getOrDefault(MasterForge.BROKEN.get(), false)) return InteractionResult.PASS;
+        if(context.getItemInHand().getOrDefault(ModDataComponents.BROKEN.get(), false)) return InteractionResult.PASS;
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
             var ae = community.masterforge.compat.AeRouting.use(context, type);
             if (ae != InteractionResult.PASS) return ae;
@@ -77,7 +79,7 @@ public class ModularTool extends Item {
 
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return false;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         return switch(type) {
             case AXE, LUMBERAXE -> Items.IRON_AXE.canPerformAction(stack, ability);
             case SHOVEL, EXCAVATOR -> Items.IRON_SHOVEL.canPerformAction(stack, ability);
@@ -89,7 +91,7 @@ public class ModularTool extends Item {
                 || Items.IRON_SHOVEL.canPerformAction(stack, ability) || Items.IRON_HOE.canPerformAction(stack, ability);
             case KAMA -> Items.SHEARS.canPerformAction(stack, ability);
             case SCYTHE -> ability == ItemAbilities.SWORD_SWEEP
-                || (ability != ItemAbilities.SHEARS_DIG || stack.getOrDefault(MasterForge.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.SILKTOUCH) > 0)
+                || (ability != ItemAbilities.SHEARS_DIG || stack.getOrDefault(ModDataComponents.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.SILKTOUCH) > 0)
                     && Items.SHEARS.canPerformAction(stack, ability);
         };
     }
@@ -107,7 +109,7 @@ public class ModularTool extends Item {
     public InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return InteractionResult.PASS;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return InteractionResult.PASS;
         return switch(type) {
             case LONGSWORD -> player.isFallFlying() ? InteractionResult.PASS : WeaponActions.startCharge(player, hand);
             case FRY_PAN, KATANA -> WeaponActions.startCharge(player, hand);
@@ -139,7 +141,7 @@ public class ModularTool extends Item {
 
     @Override
     public boolean releaseUsing(ItemStack stack, net.minecraft.world.level.Level level, LivingEntity user, int remaining) {
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return false;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         int charged = getUseDuration(stack, user) - remaining;
         return switch(type) {
             case LONGSWORD -> WeaponActions.lunge(user, stack, charged);
@@ -188,15 +190,15 @@ public class ModularTool extends Item {
 
     private void updateSpongeEnchanting(ItemStack stack, ToolComposition composition, ServerLevel level) {
         var silkTouch = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
-        boolean ownsSilkTouch = stack.getOrDefault(MasterForge.SPONGE_SILK_TOUCH.get(), false);
+        boolean ownsSilkTouch = stack.getOrDefault(ModDataComponents.SPONGE_SILK_TOUCH.get(), false);
         boolean wantsSilkTouch = MaterialTraits.has(stack, composition, Material.SPONGE);
         int silkLevel = stack.getOrDefault(DataComponents.ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).getLevel(silkTouch);
         if(wantsSilkTouch && silkLevel == 0) {
             stack.enchant(silkTouch, 1);
-            stack.set(MasterForge.SPONGE_SILK_TOUCH.get(), true);
+            stack.set(ModDataComponents.SPONGE_SILK_TOUCH.get(), true);
         } else if(!wantsSilkTouch && ownsSilkTouch) {
             if(silkLevel == 1) EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.removeIf(silkTouch::equals));
-            stack.remove(MasterForge.SPONGE_SILK_TOUCH.get());
+            stack.remove(ModDataComponents.SPONGE_SILK_TOUCH.get());
         }
     }
 
@@ -211,7 +213,7 @@ public class ModularTool extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        ToolComposition composition = stack.get(MasterForge.COMPOSITION.get());
+        ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         return composition == null ? super.getName(stack)
             : Component.translatable("item.masterforge.material_equipment", composition.head().displayName(),
                 Component.translatable("item.masterforge." + type.id));
@@ -220,9 +222,9 @@ public class ModularTool extends Item {
     @Override
     public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level,
                               net.minecraft.world.entity.Entity owner, net.minecraft.world.entity.EquipmentSlot slot) {
-        ToolComposition composition = stack.get(MasterForge.COMPOSITION.get());
+        ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(composition != null) {
-            boolean broken = stack.getOrDefault(MasterForge.BROKEN.get(), false);
+            boolean broken = stack.getOrDefault(ModDataComponents.BROKEN.get(), false);
             // Apply updated material statistics to legacy stacks without discarding their components.
             if(!broken) AlienGrowth.tick(stack, composition, owner);
             int maxDamage = durability(stack, composition);
@@ -230,7 +232,7 @@ public class ModularTool extends Item {
                 stack.set(DataComponents.MAX_DAMAGE, maxDamage);
                 if(stack.getDamageValue() >= maxDamage) {
                     stack.setDamageValue(maxDamage - 1);
-                    stack.set(MasterForge.BROKEN.get(), true);
+                    stack.set(ModDataComponents.BROKEN.get(), true);
                     broken = true;
                 }
             }
@@ -241,7 +243,7 @@ public class ModularTool extends Item {
                 MendingMoss.repair(stack, level, player);
                 if(MaterialTraits.has(stack, composition, Material.PIGIRON)) MaterialTraits.eatHeldTool(stack, player, level);
             }
-            if(MaterialTraits.has(stack, composition, Material.SPONGE) || stack.has(MasterForge.SPONGE_SILK_TOUCH.get())) {
+            if(MaterialTraits.has(stack, composition, Material.SPONGE) || stack.has(ModDataComponents.SPONGE_SILK_TOUCH.get())) {
                 updateSpongeEnchanting(stack, composition, level);
             }
             if(MaterialTraits.has(stack, composition, Material.WOOD) && owner instanceof LivingEntity living
@@ -259,13 +261,13 @@ public class ModularTool extends Item {
 
     @Override
     public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @org.jspecify.annotations.Nullable T entity, Consumer<ItemStack> onBroken) {
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return 0;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return 0;
         if (entity != null && entity.hasInfiniteMaterials()) return 0;
         if (type == ToolType.KATANA && amount > 0) amount = (int) Math.min(Integer.MAX_VALUE, amount * 2L);
         if (community.masterforge.power.PowerCell.pay(stack, amount)) return 0;
         int reinforced = ToolModifiers.of(stack).points(ToolModifiers.Upgrade.REINFORCED);
         if(amount > 0 && reinforced > 0 && (reinforced == 5 || java.util.concurrent.ThreadLocalRandom.current().nextFloat() < reinforced * 0.2F)) return 0;
-        var composition = stack.get(MasterForge.COMPOSITION.get());
+        var composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(amount > 0 && composition != null && MaterialTraits.has(stack, composition, Material.BRONZE) && stack.isDamaged()) {
             float wear = 0.75F * stack.getDamageValue() / stack.getMaxDamage();
             if(java.util.concurrent.ThreadLocalRandom.current().nextFloat() < wear * wear * wear) amount -= Math.max(1, amount / 2);
@@ -279,13 +281,13 @@ public class ModularTool extends Item {
         }
         if(amount > 0 && entity != null && composition != null && MaterialTraits.head(stack, composition, Material.MANYULLYN)) {
             amount = (int) Math.min(Integer.MAX_VALUE,
-                (long) amount + MaterialTraits.effectLevel(entity, MasterForge.INSATIABLE) / 3);
+                (long) amount + MaterialTraits.effectLevel(entity, ModMobEffects.INSATIABLE) / 3);
         }
         amount = absorbOverslime(stack, amount);
         if (amount == 0) return 0;
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         if(amount >= remaining) {
-            stack.set(MasterForge.BROKEN.get(), true);
+            stack.set(ModDataComponents.BROKEN.get(), true);
             if(composition != null) updateAttack(stack, composition, true);
             if(entity != null && entity.getUseItem() == stack) entity.stopUsingItem();
             return Math.max(0, remaining - 1);
@@ -304,8 +306,8 @@ public class ModularTool extends Item {
     }
 
     static void appendOverslimeTooltip(ItemStack stack, Consumer<Component> output) {
-        int shield = stack.getOrDefault(MasterForge.OVERSLIME.get(), 0);
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+        int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts != null && (shield > 0 || parts.startingOverslime() > 0)) {
             output.accept(Component.translatable("tooltip.masterforge.overslime_charge", shield, parts.overslimeCapacity()));
         }
@@ -313,24 +315,24 @@ public class ModularTool extends Item {
 
     static int absorbOverslime(ItemStack stack, int damage) {
         if (damage <= 0) return damage;
-        int shield = stack.getOrDefault(MasterForge.OVERSLIME.get(), 0);
+        int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
         int absorbed = Math.min(shield, damage);
         if (absorbed == 0) return damage;
-        if (absorbed == shield) stack.remove(MasterForge.OVERSLIME.get());
-        else stack.set(MasterForge.OVERSLIME.get(), shield - absorbed);
+        if (absorbed == shield) stack.remove(ModDataComponents.OVERSLIME.get());
+        else stack.set(ModDataComponents.OVERSLIME.get(), shield - absorbed);
         return damage - absorbed;
     }
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return stack.getOrDefault(MasterForge.BROKEN.get(), false) ? 0.1F : super.getDestroySpeed(stack, state);
+        return stack.getOrDefault(ModDataComponents.BROKEN.get(), false) ? 0.1F : super.getDestroySpeed(stack, state);
     }
 
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return false;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         if(type == ToolType.MATTOCK) {
-            var composition = stack.get(MasterForge.COMPOSITION.get());
+            var composition = stack.get(ModDataComponents.COMPOSITION.get());
             if(composition == null) return false;
             if(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)) {
                 return !state.is(ToolModifiers.harvestLevel(stack, composition.head()).incorrectBlocksForDrops());
@@ -351,12 +353,12 @@ public class ModularTool extends Item {
                                 Consumer<Component> output, TooltipFlag flag) {
         appendOverslimeTooltip(stack, output);
         community.masterforge.power.PowerCell.tooltip(stack, output);
-        switch (stack.getOrDefault(MasterForge.AE_UPGRADE.get(), 0)) {
+        switch (stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0)) {
             case 1 -> output.accept(Component.translatable("tooltip.masterforge.certus_upgrade"));
             case 2 -> output.accept(Component.translatable("tooltip.masterforge.fluix_upgrade"));
             default -> { }
         }
-        ToolComposition composition = stack.get(MasterForge.COMPOSITION.get());
+        ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(composition != null && showsTooltipDetails(flag)) {
             var head = partName(composition.head(), type.head);
             var handle = partName(composition.handle(), type.handle);
@@ -380,8 +382,8 @@ public class ModularTool extends Item {
             var modifiers = ToolModifiers.of(stack);
             int mossLevel = modifiers.points(ToolModifiers.Upgrade.MENDING_MOSS);
             if(mossLevel > 0) output.accept(Component.translatable("tooltip.masterforge.moss_xp",
-                stack.getOrDefault(MasterForge.MOSS_XP.get(), 0), MendingMoss.capacity(mossLevel)));
-            var fortified = stack.get(MasterForge.FORTIFIED_MATERIAL.get());
+                stack.getOrDefault(ModDataComponents.MOSS_XP.get(), 0), MendingMoss.capacity(mossLevel)));
+            var fortified = stack.get(ModDataComponents.FORTIFIED_MATERIAL.get());
             if(fortified != null) output.accept(Component.translatable("tooltip.masterforge.fortified",
                 fortified.displayName()));
             output.accept(modifiers.slots(stack, composition));
@@ -391,7 +393,7 @@ public class ModularTool extends Item {
             ToolModifiers.of(stack).addTooltips(output);
             if (!showsTooltipDetails(flag)) output.accept(Component.translatable("tooltip.masterforge.shift_details"));
         }
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) {
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
             output.accept(Component.translatable("tooltip.masterforge.broken"));
         } else {
             output.accept(Component.translatable("tooltip.masterforge.durability", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()));

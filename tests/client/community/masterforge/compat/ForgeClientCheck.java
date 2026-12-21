@@ -2,8 +2,14 @@ package community.masterforge.compat;
 
 import community.masterforge.MasterForge;
 import community.masterforge.client.ToolStationScreen;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
 import community.masterforge.station.ToolStationMenu;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.tool.ToolType;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
@@ -84,11 +90,11 @@ public final class ForgeClientCheck implements IModPlugin {
             var focusFactory = jei.getJeiHelpers().getFocusFactory();
             var role = mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT;
             var item = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
-            var bow = MasterForge.createTool(ToolType.SHORTBOW.composition(Material.COBALT, Material.BONE, Material.VINE), ToolType.SHORTBOW);
-            var bolt = MasterForge.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.END_ROD, Material.LEAF), ToolType.BOLT);
+            var bow = ToolStacks.createTool(ToolType.SHORTBOW.composition(Material.COBALT, Material.BONE, Material.VINE), ToolType.SHORTBOW);
+            var bolt = ToolStacks.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.END_ROD, Material.LEAF), ToolType.BOLT);
             var manager = jei.getRecipeManager();
             var spaghetti = manager.createRecipeLookup(TableCastingCategory.TYPE).limitFocus(List.of(focusFactory.createFocus(
-                role, item, MasterForge.WET_SPAGHETTI.get().getDefaultInstance()))).get().toList();
+                role, item, ModItems.WET_SPAGHETTI.get().getDefaultInstance()))).get().toList();
             check(spaghetti.size() == 1 && spaghetti.getFirst().fluid().amount() == 3000 && spaghetti.getFirst().ticks() == 18000,
                 "JEI did not show the synced pasta casting recipe");
             var beefDrying = manager.createRecipeLookup(DryingCategory.TYPE).limitFocus(List.of(focusFactory.createFocus(
@@ -98,22 +104,22 @@ public final class ForgeClientCheck implements IModPlugin {
                 .get().count() == 1, "mixed bow recipe not found at tool station");
             check(manager.createRecipeLookup(ToolAssemblyCategory.FORGE).limitFocus(List.of(focusFactory.createFocus(role, item, bolt)))
                 .get().count() == 1, "mixed bolt recipe not found at tool forge");
-            var core = MasterForge.boltCore(Material.MANYULLYN, Material.END_ROD);
+            var core = ModParts.boltCore(Material.MANYULLYN, Material.END_ROD);
             var casts = manager.createRecipeLookup(ProductionCategory.CAST_USE).limitFocus(List.of(focusFactory.createFocus(role, item, core)))
                 .get().toList();
-            check(casts.size() == 1 && casts.getFirst().template().is(MasterForge.part(Material.END_ROD, community.masterforge.tool.ToolPartItem.Kind.ARROW_SHAFT).getItem()),
+            check(casts.size() == 1 && casts.getFirst().template().is(ModParts.part(Material.END_ROD, community.masterforge.tool.ToolPartItem.Kind.ARROW_SHAFT).getItem()),
                 "JEI bolt core must retain its shaft material");
             var alloy = manager.createRecipeLookup(ProductionCategory.ALLOY).limitFocus(List.of(focusFactory.createFocus(role, item,
-                MasterForge.MANYULLYN_INGOT.get().getDefaultInstance()))).get().toList();
-            check(alloy.size() == 1 && alloy.getFirst().template().is(MasterForge.COBALT_INGOT.get())
-                && alloy.getFirst().materials().getFirst().is(MasterForge.ARDITE_INGOT.get()), "JEI Manyullyn selected wrong recipe");
+                ModItems.MANYULLYN_INGOT.get().getDefaultInstance()))).get().toList();
+            check(alloy.size() == 1 && alloy.getFirst().template().is(ModItems.COBALT_INGOT.get())
+                && alloy.getFirst().materials().getFirst().is(ModItems.ARDITE_INGOT.get()), "JEI Manyullyn selected wrong recipe");
             var pigiron = manager.createRecipeLookup(ProductionCategory.ALLOY).limitFocus(List.of(focusFactory.createFocus(role, item,
-                MasterForge.PIGIRON_INGOT.get().getDefaultInstance()))).get()
+                ModItems.PIGIRON_INGOT.get().getDefaultInstance()))).get()
                 .filter(recipe -> recipe.id().getNamespace().equals(MasterForge.MOD_ID)).toList();
             check(pigiron.size() == 1 && pigiron.getFirst().liquids().stream().map(ProductionCategory.Liquid::amount).toList()
                 .equals(List.of(144, 40, 72)), "JEI did not receive pig iron's three exact liquid charges");
             check(manager.createRecipeLookup(ProductionCategory.BUILDER).limitFocus(List.of(focusFactory.createFocus(role, item,
-                MasterForge.part(Material.ENDSTONE, community.masterforge.tool.ToolPartItem.Kind.HEAD)))).get().count() == 2,
+                ModParts.part(Material.ENDSTONE, community.masterforge.tool.ToolPartItem.Kind.HEAD)))).get().count() == 2,
                 "JEI did not derive endstone part recipes from the material definition");
             checkMelting(jei.getJeiHelpers().getPlatformFluidHelper());
             if(Boolean.getBoolean("masterforge.validation.datapack")) {
@@ -136,24 +142,24 @@ public final class ForgeClientCheck implements IModPlugin {
                 if(host == null) throw new AssertionError("missing integrated server host");
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
                 host.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-                host.level().setBlockAndUpdate(FORGE, MasterForge.TOOL_FORGE.get().defaultBlockState().setValue(
+                host.level().setBlockAndUpdate(FORGE, ModBlocks.TOOL_FORGE.get().defaultBlockState().setValue(
                     community.masterforge.station.ToolStationForgeBlock.BASE, community.masterforge.smeltery.Metal.GOLD));
-                host.level().setBlockAndUpdate(FORGE.east(), MasterForge.TOOL_STATION.get().defaultBlockState());
+                host.level().setBlockAndUpdate(FORGE.east(), ModBlocks.TOOL_STATION.get().defaultBlockState());
                 for(BlockPos pos : BlockPos.betweenClosed(FORGE.offset(-2, -2, -2), FORGE.offset(2, -2, 3))) {
                     host.level().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
                 }
                 host.teleportTo(0.5, 149, 2.5);
                 host.getInventory().setSelectedSlot(8);
                 host.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
-                host.getInventory().setItem(7, MasterForge.createTool(
+                host.getInventory().setItem(7, ToolStacks.createTool(
                     new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE));
-                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, MasterForge.part(MATERIALS.get(i), TOOL.parts.get(i)));
+                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, ModParts.part(MATERIALS.get(i), TOOL.parts.get(i)));
             });
             stage++;
             return;
         }
         if(stage == 1) {
-            if(!mc.level.getBlockState(FORGE).is(MasterForge.TOOL_FORGE.get()) || player.getY() < 148) return;
+            if(!mc.level.getBlockState(FORGE).is(ModBlocks.TOOL_FORGE.get()) || player.getY() < 148) return;
 
             stage++;
             return;
@@ -172,14 +178,14 @@ public final class ForgeClientCheck implements IModPlugin {
                 blocker.teleportTo(blocker.level(), 2.5, 149, 2.5, java.util.Set.of(), 0F, 0F, false);
                 var type = ToolType.BATTLE_SIGN;
                 blocker.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-                    MasterForge.createTool(type.composition(Material.IRON, Material.WOOD, Material.WOOD), type));
+                    ToolStacks.createTool(type.composition(Material.IRON, Material.WOOD, Material.WOOD), type));
 
             });
             return;
         }
         if(stage == 8) {
             if(mc.gui.screen() != null) mc.gui.setScreen(null);
-            if(player.getMainHandItem().is(MasterForge.BATTLE_SIGN.get()) && !player.isUsingItem() && ticks % 10 == 0) {
+            if(player.getMainHandItem().is(ModItems.BATTLE_SIGN.get()) && !player.isUsingItem() && ticks % 10 == 0) {
                 mc.options.keyUse.setDown(true);
                 var result = mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
                 System.out.println("SIGN_TEST_RIGHT_CLICK " + result);
@@ -192,25 +198,25 @@ public final class ForgeClientCheck implements IModPlugin {
         }
         if(stage == 9) {
             var pick = player.getInventory().getItem(7);
-            var growth = pick.get(MasterForge.ALIEN_GROWTH.get());
+            var growth = pick.get(ModDataComponents.ALIEN_GROWTH.get());
             if(growth == null) return;
             check(growth.durability() + growth.speed() + growth.attack() > 0, "alien tool did not progress during actual inventory ticks");
-            check(pick.get(MasterForge.COMPOSITION.get()).head() == Material.ENDSTONE, "tool lost its material while syncing alien growth");
-            var rendered = MasterForge.createTool(new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+            check(pick.get(ModDataComponents.COMPOSITION.get()).head() == Material.ENDSTONE, "tool lost its material while syncing alien growth");
+            var rendered = ToolStacks.createTool(new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
             check(!rendered.getHoverName().getString().contains("item.masterforge"), "endstone tool translation missing");
             System.out.println("MATERIAL_CLIENT_CHECK_PASSED: synchronized alloy and builder recipes, actual Alien inventory growth");
             var recipe = jei.getRecipeManager().createRecipeLookup(ProductionCategory.UPGRADE).get()
                 .filter(entry -> entry.id().getPath().equals("embossment/broadsword/bone_sword_blade")).findFirst().orElseThrow();
-            check(recipe.required().size() == 4 && recipe.result().has(MasterForge.EMBOSSMENT.get()), "JEI lost embossment recipe");
+            check(recipe.required().size() == 4 && recipe.result().has(ModDataComponents.EMBOSSMENT.get()), "JEI lost embossment recipe");
             var id = player.getUUID();
             server.execute(() -> {
                 var host = server.getPlayerList().getPlayer(id);
                 host.teleportTo(host.level(), .5, 149, 2.5, java.util.Set.of(), 180F, 0F, false);
                 host.getInventory().setSelectedSlot(8);
                 host.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
-                host.getInventory().setItem(0, MasterForge.createTool(
+                host.getInventory().setItem(0, ToolStacks.createTool(
                     new community.masterforge.tool.ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.BROADSWORD));
-                host.getInventory().setItem(1, MasterForge.part(Material.BONE, community.masterforge.tool.ToolPartItem.Kind.SWORD_BLADE));
+                host.getInventory().setItem(1, ModParts.part(Material.BONE, community.masterforge.tool.ToolPartItem.Kind.SWORD_BLADE));
                 var reagents = community.masterforge.tool.Embossment.ingredients();
                 for(int i = 0; i < reagents.size(); i++) host.getInventory().setItem(i + 2, reagents.get(i).getDefaultInstance());
             });
@@ -256,7 +262,7 @@ public final class ForgeClientCheck implements IModPlugin {
         }
         if(stage == 4) {
             var result = menu.getSlot(menu.inputCount()).getItem();
-            check(result.is(MasterForge.HAMMER.get()) && result.get(MasterForge.COMPOSITION.get()).fourth().orElseThrow() == Material.STONE,
+            check(result.is(ModItems.HAMMER.get()) && result.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.STONE,
                 "client preview lost second plate");
             Screenshot.grab(mc.gameDirectory, "forge-020-hammer.png", mc.gameRenderer.mainRenderTarget(), 1,
                 message -> System.out.println("FORGE_CLIENT_SCREENSHOT: " + message.getString()));
@@ -270,10 +276,10 @@ public final class ForgeClientCheck implements IModPlugin {
         }
         if(stage == 6 && !menu.getSlot(0).hasItem() && menu.getSlot(menu.inputCount()).getItem().isEmpty()) {
             check(player.getInventory().getNonEquipmentItems().stream().anyMatch(stack ->
-                stack.is(MasterForge.HAMMER.get()) && stack.get(MasterForge.COMPOSITION.get()).fourth().orElseThrow() == Material.STONE),
+                stack.is(ModItems.HAMMER.get()) && stack.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.STONE),
                 "shift-click did not give the assembled hammer");
             System.out.println("FORGE_CLIENT_CHECK_PASSED: live interaction packet, four synchronized input slots, mixed-material hammer, JEI recipes");
-            var hammer = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(MasterForge.HAMMER.get())).findFirst().orElseThrow();
+            var hammer = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(ModItems.HAMMER.get())).findFirst().orElseThrow();
             var focusFactory = jei.getJeiHelpers().getFocusFactory();
             var focus = focusFactory.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
                 mezz.jei.api.constants.VanillaTypes.ITEM_STACK, hammer);
@@ -302,7 +308,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 mc.gameMode.handleContainerInput(menu.containerId, inventoryIndex, 0, ContainerInput.PICKUP, player);
                 mc.gameMode.handleContainerInput(menu.containerId, embossingInputs++, 0, ContainerInput.PICKUP, player);
             } else if(menu.getSlot(menu.inputCount()).hasItem()) {
-                check(menu.getSlot(menu.inputCount()).getItem().has(MasterForge.EMBOSSMENT.get()), "preview missing embossment");
+                check(menu.getSlot(menu.inputCount()).getItem().has(ModDataComponents.EMBOSSMENT.get()), "preview missing embossment");
                 check(net.minecraft.locale.Language.getInstance().has("material.masterforge.bone"), "bone name missing from the loaded language");
                 Screenshot.grab(mc.gameDirectory, "embossment-025.png", mc.gameRenderer.mainRenderTarget(), 1,
                     message -> System.out.println("EMBOSSMENT_SCREENSHOT: " + message.getString()));
@@ -312,7 +318,7 @@ public final class ForgeClientCheck implements IModPlugin {
             mc.gameMode.handleContainerInput(menu.containerId, menu.inputCount(), 0, ContainerInput.QUICK_MOVE, player);
             stage = 12;
         } else if(stage == 12 && !menu.getSlot(0).hasItem()) {
-            check(player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> stack.has(MasterForge.EMBOSSMENT.get())),
+            check(player.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> stack.has(ModDataComponents.EMBOSSMENT.get())),
                 "client did not receive the embossed tool");
             for(int i = 0; i < 6; i++) check(!menu.getSlot(i).hasItem(), "embossment failed to consume input " + i);
             System.out.println("EMBOSSMENT_CLIENT_CHECK_PASSED: six inputs, synced preview, shift-take and JEI");
@@ -330,11 +336,11 @@ public final class ForgeClientCheck implements IModPlugin {
                 host.getAbilities().flying = true;
                 host.onUpdateAbilities();
                 host.teleportTo(level, 40.5, 175, 0, java.util.Set.of(), 0F, 25F, false);
-                host.getInventory().setItem(4, MasterForge.BLUE_SLIME_SAPLING_ITEM.get().getDefaultInstance());
-                host.getInventory().setItem(5, MasterForge.PURPLE_SLIME_SAPLING_ITEM.get().getDefaultInstance());
-                host.getInventory().setItem(6, MasterForge.MAGMA_SLIME_SAPLING_ITEM.get().getDefaultInstance());
-                host.getInventory().setItem(7, MasterForge.BLUE_SLIME_BUCKET.get().getDefaultInstance());
-                host.getInventory().setItem(8, MasterForge.workshopGuide());
+                host.getInventory().setItem(4, ModItems.BLUE_SLIME_SAPLING_ITEM.get().getDefaultInstance());
+                host.getInventory().setItem(5, ModItems.PURPLE_SLIME_SAPLING_ITEM.get().getDefaultInstance());
+                host.getInventory().setItem(6, ModItems.MAGMA_SLIME_SAPLING_ITEM.get().getDefaultInstance());
+                host.getInventory().setItem(7, ModItems.BLUE_SLIME_BUCKET.get().getDefaultInstance());
+                host.getInventory().setItem(8, ModItems.workshopGuide());
             });
             stage = 13;
         }
@@ -342,8 +348,8 @@ public final class ForgeClientCheck implements IModPlugin {
 
     private static void showIsland(Minecraft mc) {
         var pool = ISLAND.offset(8, 0, 7);
-        var fluid = community.masterforge.smeltery.MoltenFluids.metal(mc.level.getFluidState(pool).getType());
-        if(!community.masterforge.smeltery.MoltenFluids.isIslandSlime(fluid) || mc.player.getX() < 35) return;
+        var fluid = ModFluids.metal(mc.level.getFluidState(pool).getType());
+        if(!ModFluids.isIslandSlime(fluid) || mc.player.getX() < 35) return;
         if(stage == 13) {
             shownIslandAt = ticks;
             stage++;
@@ -410,16 +416,16 @@ public final class ForgeClientCheck implements IModPlugin {
     }
 
     private static <T> void checkMelting(mezz.jei.api.helpers.IPlatformFluidHelper<T> fluids) {
-        var cobalt = community.masterforge.smeltery.MoltenFluids.source(community.masterforge.smeltery.Metal.COBALT);
+        var cobalt = ModFluids.source(community.masterforge.smeltery.Metal.COBALT);
         var holder = net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(cobalt);
         var result = fluids.create(holder, 288);
         var focus = jei.getJeiHelpers().getFocusFactory().createFocus(
             mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, fluids.getFluidIngredientType(), result);
         var outputs = jei.getRecipeManager().createRecipeLookup(ProductionCategory.MELTING).limitFocus(List.of(focus)).get().toList();
         check(outputs.size() == 6 && outputs.stream().anyMatch(recipe ->
-            recipe.materials().getFirst().is(MasterForge.COBALT_ORE_ITEM.get()) && recipe.liquidResult().amount() == 288)
+            recipe.materials().getFirst().is(ModItems.COBALT_ORE_ITEM.get()) && recipe.liquidResult().amount() == 288)
             && outputs.stream().anyMatch(recipe ->
-                recipe.materials().getFirst().is(MasterForge.COBALT_NUGGET.get()) && recipe.liquidResult().amount() == 16),
+                recipe.materials().getFirst().is(ModItems.COBALT_NUGGET.get()) && recipe.liquidResult().amount() == 16),
             "JEI cobalt fluid lookup should include the ore and nugget with their correct volumes");
         System.out.println("MELTING_JEI_CHECK_PASSED: cobalt lookup includes 288 mB ore and 16 mB nugget recipes");
     }

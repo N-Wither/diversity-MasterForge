@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.core.BlockPos;
@@ -47,7 +47,7 @@ public final class TinkerTankBlock extends BaseEntityBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -56,7 +56,7 @@ public final class TinkerTankBlock extends BaseEntityBlock {
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if(!(level instanceof ServerLevel server)) return null;
-        return createTickerHelper(type, MasterForge.TINKER_TANK_ENTITY.get(), (world, pos, block, tank) -> tank.tick(server));
+        return createTickerHelper(type, ModBlockEntities.TINKER_TANK_ENTITY.get(), (world, pos, block, tank) -> tank.tick(server));
     }
 
     @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }

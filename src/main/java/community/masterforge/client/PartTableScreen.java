@@ -1,6 +1,6 @@
 package community.masterforge.client;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModParts;
 import community.masterforge.parts.PartTableMenu;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.tool.ToolPartItem.Kind;
@@ -23,7 +23,7 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
         for(Kind kind : Kind.values()) {
             if(!kind.patternable()) continue;
             int index = kind.ordinal();
-            Button button = Button.builder(MasterForge.pattern(kind).getHoverName(), b -> {
+            Button button = Button.builder(ModParts.pattern(kind).getHoverName(), b -> {
                 if(menu.clickMenuButton(minecraft.player, index)) {
                     minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
                 }
@@ -31,7 +31,7 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
                 .build((builder) -> new Button(builder) {
                     @Override protected void extractContents(GuiGraphicsExtractor graphics, int x, int y, float tick) {
                         StationArt.choice(graphics, getX(), getY(), menu.selection() == index, isHoveredOrFocused(), true);
-                        graphics.item(MasterForge.pattern(kind), getX() + 1, getY() + 1);
+                        graphics.item(ModParts.pattern(kind), getX() + 1, getY() + 1);
                     }
                 });
             button.setTooltip(Tooltip.create(button.getMessage()));
@@ -94,7 +94,7 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
         if(menu.stencil) {
             if(!menu.getSlot(0).hasItem()) return Component.translatable("gui.masterforge.stencil.blank");
             return menu.selection() < 0 ? Component.translatable("gui.masterforge.stencil.choose")
-                : MasterForge.pattern(Kind.values()[menu.selection()]).getHoverName();
+                : ModParts.pattern(Kind.values()[menu.selection()]).getHoverName();
         }
         Kind kind = menu.activePattern();
         if(kind == null) return Component.translatable("gui.masterforge.builder.help");

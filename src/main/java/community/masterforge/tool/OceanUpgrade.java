@@ -1,5 +1,6 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.MasterForge;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,7 +15,7 @@ final class OceanUpgrade {
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
             if (!slot.isArmor() && slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND) continue;
             var stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && !stack.getOrDefault(MasterForge.BROKEN.get(), false)
+            if (!stack.isEmpty() && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
                     && ToolModifiers.of(stack).points(ToolModifiers.Upgrade.OCEAN) > 0) {
                 player.setAirSupply(player.getMaxAirSupply());
                 return;

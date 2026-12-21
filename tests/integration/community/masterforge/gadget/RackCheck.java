@@ -1,5 +1,6 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +21,7 @@ public final class RackCheck {
 
     public static void run(ServerLevel level) {
         var pos = new BlockPos(14, 151, 10);
-        var state = MasterForge.DRYING_RACK.get().defaultBlockState();
+        var state = ModBlocks.DRYING_RACK.get().defaultBlockState();
         level.setBlockAndUpdate(pos, state);
         var rack = (RackEntity)level.getBlockEntity(pos);
         var automation = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
@@ -63,7 +64,7 @@ public final class RackCheck {
         var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1), item -> item.getItem().is(Items.DIAMOND));
         check(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1, "breaking a rack did not drop contents exactly once");
 
-        level.setBlockAndUpdate(pos, MasterForge.ITEM_RACK.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, ModBlocks.ITEM_RACK.get().defaultBlockState());
         rack = (RackEntity)level.getBlockEntity(pos);
         rack.setItem(0, Items.BEEF.getDefaultInstance());
         check(rack.outputReady() && rack.displayedItem().is(Items.BEEF), "display-only rack started a drying recipe");

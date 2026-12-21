@@ -1,6 +1,7 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,7 +35,7 @@ public final class FancyFrame extends ItemFrame {
     }
 
     private FancyFrame(ServerLevel level, BlockPos pos, net.minecraft.core.Direction face, Style style) {
-        super(MasterForge.FANCY_FRAME_ENTITY.get(), level, pos, face);
+        super(ModEntities.FANCY_FRAME_ENTITY.get(), level, pos, face);
         setStyle(style);
     }
 
@@ -60,7 +61,7 @@ public final class FancyFrame extends ItemFrame {
     }
 
     @Override protected ItemStack getFrameItemStack() {
-        return MasterForge.frameItem(style()).getDefaultInstance();
+        return ModItems.frameItem(style()).getDefaultInstance();
     }
 
     public static final class FrameItem extends Item {

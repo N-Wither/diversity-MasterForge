@@ -3,36 +3,44 @@ package community.masterforge;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.parts.PartStorageEntity;
 import community.masterforge.parts.PartTableMenu;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModMobEffects;
+import community.masterforge.registry.ModParts;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.ModularTool;
+import community.masterforge.tool.RepairRecipe;
+import community.masterforge.tool.ToolComposition;
+import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolPartItem.Kind;
+import community.masterforge.tool.ToolStacks;
+import community.masterforge.tool.ToolType;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.phys.Vec3;
-import community.masterforge.tool.ModularTool;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.crafting.CraftingInput;
-import java.util.List;
-import community.masterforge.tool.RepairRecipe;
-import community.masterforge.tool.ToolComposition;
-import community.masterforge.tool.ToolModifiers;
-import community.masterforge.tool.ToolType;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -56,23 +64,23 @@ public final class PartProductionCheck {
         Player player = FakePlayerFactory.getMinecraft(level);
         BlockPos builderPos = new BlockPos(0, 100, 0);
         BlockPos chestPos = builderPos.east();
-        level.setBlockAndUpdate(builderPos, MasterForge.PART_BUILDER.get().defaultBlockState());
-        level.setBlockAndUpdate(chestPos, MasterForge.PATTERN_CHEST.get().defaultBlockState());
+        level.setBlockAndUpdate(builderPos, ModBlocks.PART_BUILDER.get().defaultBlockState());
+        level.setBlockAndUpdate(chestPos, ModBlocks.PATTERN_CHEST.get().defaultBlockState());
         player.setPos(0.5, 100, 0.5);
 
         ItemStack[] materials = {
             new ItemStack(Items.OAK_PLANKS, 2), new ItemStack(Items.COBBLESTONE, 2),
             new ItemStack(Items.FLINT, 2), new ItemStack(Items.BONE, 2),
             new ItemStack(Items.CACTUS, 2), new ItemStack(Items.PAPER, 8), new ItemStack(Items.SPONGE, 2),
-            new ItemStack(Items.END_STONE), MasterForge.GREEN_SLIME_CRYSTAL.get().getDefaultInstance(),
-            MasterForge.BLUE_SLIME_CRYSTAL.get().getDefaultInstance(), MasterForge.MAGMA_SLIME_CRYSTAL.get().getDefaultInstance()
+            new ItemStack(Items.END_STONE), ModItems.GREEN_SLIME_CRYSTAL.get().getDefaultInstance(),
+            ModItems.BLUE_SLIME_CRYSTAL.get().getDefaultInstance(), ModItems.MAGMA_SLIME_CRYSTAL.get().getDefaultInstance()
         };
         Material[] ids = {Material.WOOD, Material.STONE, Material.FLINT, Material.BONE, Material.CACTUS, Material.PAPER, Material.SPONGE, Material.ENDSTONE, Material.SLIME, Material.BLUESLIME, Material.MAGMASLIME};
         for(int i = 0; i < materials.length; i++) {
             for(Kind kind : Kind.values()) {
                 if(!kind.supports(ids[i]) || !kind.patternable()) continue;
                 PartProduction.Cut cut = PartProduction.cut(kind, materials[i].copyWithCount(64));
-                check(cut != null && ItemStack.isSameItemSameComponents(cut.part(), MasterForge.part(ids[i], kind)), "wrong part output");
+                check(cut != null && ItemStack.isSameItemSameComponents(cut.part(), ModParts.part(ids[i], kind)), "wrong part output");
                 check(PartProduction.cut(kind, materials[i].copyWithCount(cut.consumed() - 1)) == null,
                     "accepted less than part cost");
             }
@@ -101,41 +109,41 @@ public final class PartProductionCheck {
         }
         check(recipeManager.byKey(ResourceKey.create(Registries.RECIPE,
             Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "wood_head"))).isEmpty(), "legacy recipe bypassed builder");
-        ItemStack damagedPaper = MasterForge.createTool(new ToolComposition(Material.PAPER, Material.WOOD, Material.PAPER), ToolType.PICKAXE);
+        ItemStack damagedPaper = ToolStacks.createTool(new ToolComposition(Material.PAPER, Material.WOOD, Material.PAPER), ToolType.PICKAXE);
         damagedPaper.setDamageValue(8);
         ItemStack repaired = new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedPaper, new ItemStack(Items.PAPER, 64))));
         check(repaired.getDamageValue() == 7, "single repair slot overcounted paper");
-        check(!PartStorageEntity.accepts(true, MasterForge.part(Material.BONE, Kind.HEAD)), "pattern chest accepted part");
-        check(!PartStorageEntity.accepts(false, MasterForge.pattern(Kind.HEAD)), "part chest accepted pattern");
+        check(!PartStorageEntity.accepts(true, ModParts.part(Material.BONE, Kind.HEAD)), "pattern chest accepted part");
+        check(!PartStorageEntity.accepts(false, ModParts.pattern(Kind.HEAD)), "part chest accepted pattern");
 
-        ItemStack damagedIron = MasterForge.createTool(new ToolComposition(Material.IRON, Material.IRON, Material.IRON), ToolType.PICKAXE);
+        ItemStack damagedIron = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.IRON, Material.IRON), ToolType.PICKAXE);
         damagedIron.setDamageValue(150);
-        var ironKit = MasterForge.part(Material.IRON, Kind.SHARPENING_KIT);
-        var wrongKit = MasterForge.part(Material.CACTUS, Kind.SHARPENING_KIT);
+        var ironKit = ModParts.part(Material.IRON, Kind.SHARPENING_KIT);
+        var wrongKit = ModParts.part(Material.CACTUS, Kind.SHARPENING_KIT);
         check(new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedIron, wrongKit))).isEmpty(),
             "wrong kit material was accepted");
         check(new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedIron, ironKit))).getDamageValue() == 0,
             "matching kit did not repair");
         check(damagedIron.getDamageValue() == 150 && ironKit.getCount() == 1, "repair preview mutated its inputs");
-        damagedIron.set(MasterForge.BROKEN.get(), true);
+        damagedIron.set(ModDataComponents.BROKEN.get(), true);
         ItemStack restoredTool = new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedIron, ironKit)));
-        check(!restoredTool.getOrDefault(MasterForge.BROKEN.get(), false), "matching kit did not restore broken tool");
+        check(!restoredTool.getOrDefault(ModDataComponents.BROKEN.get(), false), "matching kit did not restore broken tool");
 
-        check(MasterForge.createTool(new ToolComposition(Material.STONE, Material.STONE, Material.STONE), ToolType.PICKAXE)
+        check(ToolStacks.createTool(new ToolComposition(Material.STONE, Material.STONE, Material.STONE), ToolType.PICKAXE)
             .getMaxDamage() == 80, "stone head durability penalty missing");
         ToolComposition oldStoneParts = new ToolComposition(Material.STONE, Material.STONE, Material.STONE);
-        ItemStack legacyStone = MasterForge.createTool(oldStoneParts, ToolType.PICKAXE);
+        ItemStack legacyStone = ToolStacks.createTool(oldStoneParts, ToolType.PICKAXE);
         legacyStone.set(DataComponents.MAX_DAMAGE, 100);
         legacyStone.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old stone pick"));
         legacyStone.setDamageValue(90);
         ((ModularTool) legacyStone.getItem()).inventoryTick(legacyStone, level, player, EquipmentSlot.MAINHAND);
         check(legacyStone.getMaxDamage() == 80 && legacyStone.getDamageValue() == 79
-            && legacyStone.getOrDefault(MasterForge.BROKEN.get(), false)
+            && legacyStone.getOrDefault(ModDataComponents.BROKEN.get(), false)
             && legacyStone.getCustomName().getString().equals("Old stone pick"), "legacy stone tool migration lost data");
-        ItemStack fractured = MasterForge.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
+        ItemStack fractured = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
         double extraAttack = fractured.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
         check(extraAttack == 5.5, "fractured must contribute 1.5 damage only once");
-        ItemStack flint = MasterForge.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.BROADSWORD);
+        ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.BROADSWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, flint);
         var naked = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         var armored = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
@@ -152,33 +160,33 @@ public final class PartProductionCheck {
             "flint bonus bypassed armor condition");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-        ItemStack bone = MasterForge.createTool(new ToolComposition(Material.BONE, Material.WOOD, Material.FLINT), ToolType.BROADSWORD);
+        ItemStack bone = ToolStacks.createTool(new ToolComposition(Material.BONE, Material.WOOD, Material.FLINT), ToolType.BROADSWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, bone);
         var splinterTarget = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         splinterTarget.hurtServer(level, level.damageSources().playerAttack(player), 2F);
-        check(splinterTarget.getEffect(MasterForge.SPLINTERED).getAmplifier() == 0, "first bone hit did not apply splinters");
+        check(splinterTarget.getEffect(ModMobEffects.SPLINTERED).getAmplifier() == 0, "first bone hit did not apply splinters");
         splinterTarget.damageCooldownTime = 0;
         float health = splinterTarget.getHealth();
         splinterTarget.hurtServer(level, level.damageSources().playerAttack(player), 2F);
         check(Math.abs(health - splinterTarget.getHealth() - 2.4F) < .01F, "repeat bone hit did not gain splinter damage");
-        check(splinterTarget.getEffect(MasterForge.SPLINTERED).getAmplifier() == 1, "second bone hit did not stack");
+        check(splinterTarget.getEffect(ModMobEffects.SPLINTERED).getAmplifier() == 1, "second bone hit did not stack");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-        ItemStack magnet = MasterForge.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        ItemStack magnet = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
         player.setItemSlot(EquipmentSlot.MAINHAND, magnet);
         var magnetTarget = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         magnetTarget.hurtServer(level, level.damageSources().playerAttack(player), 2F);
-        var magnetic = player.getEffect(MasterForge.MAGNETIC);
+        var magnetic = player.getEffect(ModMobEffects.MAGNETIC);
         check(magnetic != null && magnetic.getAmplifier() == 1, "iron head did not grant magnetism");
         ItemEntity drop = new ItemEntity(level, player.getX() + 1.5, player.getY(), player.getZ(), new ItemStack(Items.STICK));
         drop.setDeltaMovement(Vec3.ZERO);
         check(level.addFreshEntity(drop), "magnetic drop fixture could not spawn");
-        MasterForge.MAGNETIC.value().applyEffectTick(level, player, 1);
+        ModMobEffects.MAGNETIC.value().applyEffectTick(level, player, 1);
         check(drop.getDeltaMovement().x < -0.06, "magnetism did not accelerate drop toward the player");
         drop.discard();
 
         ToolComposition spongeParts = new ToolComposition(Material.IRON, Material.WOOD, Material.SPONGE);
-        ItemStack sponge = MasterForge.createTool(spongeParts, ToolType.PICKAXE);
+        ItemStack sponge = ToolStacks.createTool(spongeParts, ToolType.PICKAXE);
         ModularTool spongeTool = (ModularTool) sponge.getItem();
         spongeTool.inventoryTick(sponge, level, player, EquipmentSlot.MAINHAND);
         var silk = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
@@ -191,18 +199,18 @@ public final class PartProductionCheck {
         unharmed.hurtServer(level, level.damageSources().playerAttack(player), 2F);
         check(unharmed.getHealth() == fullHealth, "sponge tool damaged its target");
         var noSponge = new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD);
-        MasterForge.applyComposition(sponge, noSponge);
+        ToolStacks.applyComposition(sponge, noSponge);
         spongeTool.inventoryTick(sponge, level, player, EquipmentSlot.MAINHAND);
         check(sponge.getEnchantments().getLevel(silk) == 0, "sponge-granted enchantment outlived the sponge part");
-        ItemStack enchanted = MasterForge.createTool(spongeParts, ToolType.PICKAXE);
+        ItemStack enchanted = ToolStacks.createTool(spongeParts, ToolType.PICKAXE);
         enchanted.enchant(silk, 1);
         spongeTool.inventoryTick(enchanted, level, player, EquipmentSlot.MAINHAND);
-        MasterForge.applyComposition(enchanted, noSponge);
+        ToolStacks.applyComposition(enchanted, noSponge);
         spongeTool.inventoryTick(enchanted, level, player, EquipmentSlot.MAINHAND);
         check(enchanted.getEnchantments().getLevel(silk) == 1, "player's existing enchantment was discarded");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-        ItemStack cactus = MasterForge.createTool(new ToolComposition(Material.CACTUS, Material.CACTUS, Material.WOOD), ToolType.BROADSWORD);
+        ItemStack cactus = ToolStacks.createTool(new ToolComposition(Material.CACTUS, Material.CACTUS, Material.WOOD), ToolType.BROADSWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, cactus);
         var attacker = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         attacker.getAttribute(Attributes.ARMOR).setBaseValue(20);
@@ -216,18 +224,18 @@ public final class PartProductionCheck {
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
         PartTableMenu stencil = new PartTableMenu(1, player.getInventory(), ContainerLevelAccess.NULL, true);
-        stencil.getSlot(0).set(new ItemStack(MasterForge.BLANK_PATTERN.get(), 2));
+        stencil.getSlot(0).set(new ItemStack(ModItems.BLANK_PATTERN.get(), 2));
         check(!stencil.clickMenuButton(player, -1) && !stencil.clickMenuButton(player, Kind.values().length), "accepted invalid button");
         check(stencil.clickMenuButton(player, Kind.AXE_HEAD.ordinal()), "valid stencil rejected");
         stencil.clicked(1, 0, ContainerInput.PICKUP, player);
-        check(ItemStack.isSameItemSameComponents(stencil.getCarried(), MasterForge.pattern(Kind.AXE_HEAD)), "stencil pickup failed");
+        check(ItemStack.isSameItemSameComponents(stencil.getCarried(), ModParts.pattern(Kind.AXE_HEAD)), "stencil pickup failed");
         check(stencil.getSlot(0).getItem().getCount() == 1, "blank pattern consumption wrong");
         stencil.setCarried(ItemStack.EMPTY);
-        stencil.getSlot(0).set(MasterForge.pattern(Kind.AXE_HEAD));
-        check(stencil.getSlot(0).mayPlace(MasterForge.pattern(Kind.AXE_HEAD))
+        stencil.getSlot(0).set(ModParts.pattern(Kind.AXE_HEAD));
+        check(stencil.getSlot(0).mayPlace(ModParts.pattern(Kind.AXE_HEAD))
             && stencil.clickMenuButton(player, Kind.SHARD.ordinal()), "reusable stencil could not be reshaped");
         stencil.clicked(1, 0, ContainerInput.PICKUP, player);
-        check(stencil.getCarried().is(MasterForge.pattern(Kind.SHARD).getItem()) && stencil.getSlot(0).getItem().isEmpty(),
+        check(stencil.getCarried().is(ModParts.pattern(Kind.SHARD).getItem()) && stencil.getSlot(0).getItem().isEmpty(),
             "reshaping did not consume exactly one pattern");
         var halfStone = PartProduction.cut(Kind.SHARD, Items.COBBLESTONE.getDefaultInstance());
         check(halfStone != null && halfStone.consumed() == 1
@@ -239,17 +247,17 @@ public final class PartProductionCheck {
 
         var access = ContainerLevelAccess.create(level, builderPos);
         PartTableMenu builder = new PartTableMenu(2, player.getInventory(), access, false);
-        builder.getSlot(0).set(MasterForge.pattern(Kind.HEAD));
+        builder.getSlot(0).set(ModParts.pattern(Kind.HEAD));
         builder.getSlot(1).set(new ItemStack(Items.COBBLESTONE, 5));
         builder.clicked(2, 0, ContainerInput.PICKUP, player);
-        check(ItemStack.isSameItemSameComponents(builder.getCarried(), MasterForge.part(Material.STONE, Kind.HEAD)), "builder pickup failed");
+        check(ItemStack.isSameItemSameComponents(builder.getCarried(), ModParts.part(Material.STONE, Kind.HEAD)), "builder pickup failed");
         check(builder.getSlot(0).hasItem() && builder.getSlot(1).getItem().getCount() == 3, "builder consumed wrong input");
         check(!builder.quickMoveStack(player, 2).isEmpty() && builder.getSlot(1).getItem().getCount() == 1,
             "shift-click did not consume exactly one recipe");
         check(!builder.getSlot(2).hasItem() && builder.quickMoveStack(player, 2).isEmpty(), "craft below cost");
 
         var chest = (PartStorageEntity) level.getBlockEntity(chestPos);
-        chest.setItem(4, MasterForge.pattern(Kind.WIDE_GUARD));
+        chest.setItem(4, ModParts.pattern(Kind.WIDE_GUARD));
         var restored = (PartStorageEntity) BlockEntity.loadStatic(chestPos, chest.getBlockState(),
             chest.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(restored != null && ItemStack.isSameItemSameComponents(restored.getItem(4), chest.getItem(4)),
@@ -278,7 +286,7 @@ public final class PartProductionCheck {
         chest = (PartStorageEntity) level.getBlockEntity(chestPos);
         chest.applyComponentsFromItemStack(chestDrops.getFirst());
 
-        builder.getSlot(0).set(MasterForge.pattern(Kind.HEAD));
+        builder.getSlot(0).set(ModParts.pattern(Kind.HEAD));
         builder.getSlot(1).set(new ItemStack(Items.PAPER, 9));
         check(!builder.quickMoveStack(player, 2).isEmpty() && builder.getSlot(1).getItem().getCount() == 1,
             "paper recipe did not consume eight sheets");
@@ -295,20 +303,20 @@ public final class PartProductionCheck {
         builder.broadcastChanges();
         check(!builder.getSlot(2).hasItem(), "stale output not cleared");
 
-        builder.getSlot(0).set(MasterForge.pattern(Kind.HANDLE));
+        builder.getSlot(0).set(ModParts.pattern(Kind.HANDLE));
         builder.getSlot(1).set(new ItemStack(Items.OAK_LOG));
         check(!builder.quickMoveStack(player, 2).isEmpty() && builder.getSlot(1).getItem().isEmpty(), "log did not consume one item");
         int offcuts = player.getInventory().getNonEquipmentItems().stream()
-            .filter(stack -> stack.is(MasterForge.WOOD_SHARD.get())).mapToInt(ItemStack::getCount).sum();
+            .filter(stack -> stack.is(ModItems.WOOD_SHARD.get())).mapToInt(ItemStack::getCount).sum();
         check(offcuts == 6, "one log should return six half-unit offcuts after cutting a handle");
-        var recycled = PartProduction.cut(Kind.HEAD, new ItemStack(MasterForge.WOOD_SHARD.get(), 4));
+        var recycled = PartProduction.cut(Kind.HEAD, new ItemStack(ModItems.WOOD_SHARD.get(), 4));
         check(recycled != null && recycled.consumed() == 4 && recycled.offcuts() == 0, "offcut conversion is incorrect");
         check(PartProduction.cut(Kind.BINDING, new ItemStack(Items.STICK, 2)).consumed() == 2, "stick cost incorrect");
 
         for(int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
         }
-        builder.getSlot(0).set(MasterForge.pattern(Kind.HANDLE));
+        builder.getSlot(0).set(ModParts.pattern(Kind.HANDLE));
         builder.getSlot(1).set(new ItemStack(Items.BONE));
         check(builder.getSlot(2).hasItem(), "fixture lacks output");
         check(builder.quickMoveStack(player, 2).isEmpty() && builder.getSlot(1).getItem().getCount() == 1,
@@ -316,34 +324,34 @@ public final class PartProductionCheck {
         level.setBlock(builderPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         check(!builder.stillValid(player), "removed table left menu valid");
         var direct = new PartTableMenu(4, player.getInventory(), ContainerLevelAccess.NULL, false);
-        direct.getSlot(0).set(new ItemStack(MasterForge.BLANK_PATTERN.get(), 2));
+        direct.getSlot(0).set(new ItemStack(ModItems.BLANK_PATTERN.get(), 2));
         direct.getSlot(1).set(new ItemStack(Items.COBBLESTONE, 2));
         check(direct.clickMenuButton(player, Kind.BINDING.ordinal()), "blank template cannot select binding");
         direct.clicked(2, 0, ContainerInput.PICKUP, player);
-        check(direct.getCarried().is(MasterForge.part(Material.STONE, Kind.BINDING).getItem())
+        check(direct.getCarried().is(ModParts.part(Material.STONE, Kind.BINDING).getItem())
             && direct.getSlot(0).getItem().getCount() == 1 && direct.getSlot(1).getItem().getCount() == 1,
             "direct builder material and template costs");
         var station = new community.masterforge.station.ToolStationMenu(6, player.getInventory());
-        station.getSlot(0).set(MasterForge.part(Material.WOOD, Kind.HEAD));
-        station.getSlot(1).set(MasterForge.part(Material.WOOD, Kind.HANDLE));
-        station.getSlot(2).set(MasterForge.part(Material.WOOD, Kind.BINDING));
+        station.getSlot(0).set(ModParts.part(Material.WOOD, Kind.HEAD));
+        station.getSlot(1).set(ModParts.part(Material.WOOD, Kind.HANDLE));
+        station.getSlot(2).set(ModParts.part(Material.WOOD, Kind.BINDING));
         check(station.clickMenuButton(player, ToolType.AXE.ordinal() + 1) && !station.getSlot(station.inputCount()).hasItem(), "axe mode accepted pickaxe parts");
-        check(station.clickMenuButton(player, ToolType.PICKAXE.ordinal() + 1) && station.getSlot(station.inputCount()).getItem().is(MasterForge.PICKAXE.get()),
+        check(station.clickMenuButton(player, ToolType.PICKAXE.ordinal() + 1) && station.getSlot(station.inputCount()).getItem().is(ModItems.PICKAXE.get()),
             "pickaxe mode did not produce the selected tool");
         station.setToolName("Test pickaxe");
         check(station.getSlot(station.inputCount()).getItem().getHoverName().getString().equals("Test pickaxe"), "station name not reflected");
         check(station.getSlot(0).x == 15 && station.getSlot(1).y == 22, "source slot coordinates not applied");
-        level.setBlockAndUpdate(builderPos, MasterForge.PART_BUILDER.get().defaultBlockState());
-        level.setBlockAndUpdate(builderPos.west(), MasterForge.TOOL_STATION.get().defaultBlockState());
+        level.setBlockAndUpdate(builderPos, ModBlocks.PART_BUILDER.get().defaultBlockState());
+        level.setBlockAndUpdate(builderPos.west(), ModBlocks.TOOL_STATION.get().defaultBlockState());
         var tabs = community.masterforge.station.StationTabs.mask(access);
         check((tabs & 14) == 14, "adjacent builder, tool station and template chest were not linked");
         checkForge(level, (net.minecraft.server.level.ServerPlayer) player);
         community.masterforge.station.CraftingStationCheck.run(level);
         community.masterforge.tool.RangedCheck.run(level, (net.minecraft.server.level.ServerPlayer) player);
         checkModifiers(level, player);
-        var damagedWood = MasterForge.createTool(ToolType.PICKAXE.composition(Material.WOOD, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        var damagedWood = ToolStacks.createTool(ToolType.PICKAXE.composition(Material.WOOD, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
         damagedWood.setDamageValue(30);
-        var offcut = MasterForge.WOOD_SHARD.get().getDefaultInstance();
+        var offcut = ModItems.WOOD_SHARD.get().getDefaultInstance();
         var repairShards = new community.masterforge.tool.RepairRecipe().assemble(
             net.minecraft.world.item.crafting.CraftingInput.of(3, 1, java.util.List.of(damagedWood, offcut, offcut)));
         var repairPlank = new community.masterforge.tool.RepairRecipe().assemble(
@@ -351,7 +359,7 @@ public final class PartProductionCheck {
         check(!repairShards.isEmpty() && repairShards.getDamageValue() == repairPlank.getDamageValue(),
             "wooden offcut repair did not preserve the shared part stock units");
 
-        var unmodified = MasterForge.createTool(ToolType.PICKAXE.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        var unmodified = ToolStacks.createTool(ToolType.PICKAXE.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
         var rawGlow = net.minecraft.world.item.crafting.CraftingInput.of(4, 1, java.util.List.of(unmodified,
             Items.GLOWSTONE_DUST.getDefaultInstance(), Items.ENDER_EYE.getDefaultInstance(), Items.GLOWSTONE_DUST.getDefaultInstance()));
         var rawBlast = net.minecraft.world.item.crafting.CraftingInput.of(4, 1, java.util.List.of(unmodified,
@@ -374,11 +382,11 @@ public final class PartProductionCheck {
         int hammerMode = ToolType.HAMMER.ordinal() + 1;
         check(!station.clickMenuButton(player, hammerMode), "ordinary station allowed hammer mode");
         check(forge.clickMenuButton(player, hammerMode) && forge.visibleInputCount() == 4, "forge did not expose four slots");
-        forge.getSlot(0).set(MasterForge.part(Material.WOOD, Kind.TOUGH_TOOL_ROD).copyWithCount(2));
-        forge.getSlot(1).set(MasterForge.part(Material.IRON, Kind.HAMMER_HEAD));
-        forge.getSlot(2).set(MasterForge.part(Material.BRONZE, Kind.LARGE_PLATE));
+        forge.getSlot(0).set(ModParts.part(Material.WOOD, Kind.TOUGH_TOOL_ROD).copyWithCount(2));
+        forge.getSlot(1).set(ModParts.part(Material.IRON, Kind.HAMMER_HEAD));
+        forge.getSlot(2).set(ModParts.part(Material.BRONZE, Kind.LARGE_PLATE));
         check(!forge.getSlot(forge.inputCount()).hasItem(), "hammer crafted with three parts");
-        forge.getSlot(3).set(MasterForge.part(Material.STONE, Kind.LARGE_PLATE));
+        forge.getSlot(3).set(ModParts.part(Material.STONE, Kind.LARGE_PLATE));
         forge.setToolName("Forge fixture");
         check(forge.clickMenuButton(player, ToolType.PICKAXE.ordinal() + 1) && !forge.getSlot(3).isActive(), "fourth slot did not hide");
         forge.clicked(3, 0, ContainerInput.PICKUP, player);
@@ -388,26 +396,26 @@ public final class PartProductionCheck {
             "failed shift-click with a full inventory consumed forge parts");
         forge.clicked(forge.inputCount(), 0, ContainerInput.PICKUP, player);
         ItemStack hammer = forge.getCarried();
-        check(hammer.is(MasterForge.HAMMER.get()) && hammer.getHoverName().getString().equals("Forge fixture"), "forge result incorrect");
+        check(hammer.is(ModItems.HAMMER.get()) && hammer.getHoverName().getString().equals("Forge fixture"), "forge result incorrect");
         check(forge.getSlot(0).getItem().getCount() == 1 && !forge.getSlot(1).hasItem()
             && !forge.getSlot(2).hasItem() && !forge.getSlot(3).hasItem(), "forge did not spend one of each part");
-        var composition = hammer.get(MasterForge.COMPOSITION.get());
+        var composition = hammer.get(ModDataComponents.COMPOSITION.get());
         check(composition.fourth().orElseThrow() == Material.STONE && composition.binding() == Material.BRONZE,
             "the two plates were not distinct");
         var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, hammer).getOrThrow();
-        check(ItemStack.CODEC.parse(ops, saved).getOrThrow().get(MasterForge.COMPOSITION.get()).equals(composition),
+        check(ItemStack.CODEC.parse(ops, saved).getOrThrow().get(ModDataComponents.COMPOSITION.get()).equals(composition),
             "second plate did not survive save/load");
         hammer.setDamageValue(100);
         var repair = new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(hammer, new ItemStack(Items.COBBLESTONE))));
         check(!repair.isEmpty() && repair.getDamageValue() < 100, "secondary plate material did not repair hammer");
         var changed = community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(4, 1,
-            List.of(hammer, ItemStack.EMPTY, ItemStack.EMPTY, MasterForge.part(Material.COPPER, Kind.LARGE_PLATE))));
-        check(!changed.isEmpty() && changed.get(MasterForge.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER
-            && changed.get(MasterForge.COMPOSITION.get()).binding() == Material.BRONZE, "second plate replacement incorrect");
+            List.of(hammer, ItemStack.EMPTY, ItemStack.EMPTY, ModParts.part(Material.COPPER, Kind.LARGE_PLATE))));
+        check(!changed.isEmpty() && changed.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER
+            && changed.get(ModDataComponents.COMPOSITION.get()).binding() == Material.BRONZE, "second plate replacement incorrect");
 
         // Use a non-random plate for the exact wear assertion.
-        MasterForge.applyComposition(hammer, composition.replace(2, Material.STONE));
+        ToolStacks.applyComposition(hammer, composition.replace(2, Material.STONE));
         player.setItemSlot(EquipmentSlot.MAINHAND, hammer);
         BlockPos target = new BlockPos(0, 102, 2);
         player.setPos(.5, 100, .5);
@@ -435,40 +443,40 @@ public final class PartProductionCheck {
 
     private static void checkEmbossment(ServerLevel level, Player player) {
         var parts = new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD);
-        var tool = MasterForge.createTool(parts, ToolType.BROADSWORD);
+        var tool = ToolStacks.createTool(parts, ToolType.BROADSWORD);
         tool.setDamageValue(10);
         var menu = new community.masterforge.station.ToolStationMenu(32, player.getInventory());
         menu.getSlot(0).set(tool);
-        menu.getSlot(1).set(MasterForge.part(Material.BONE, Kind.SWORD_BLADE));
+        menu.getSlot(1).set(ModParts.part(Material.BONE, Kind.SWORD_BLADE));
         var reagents = community.masterforge.tool.Embossment.ingredients();
         for(int i = 0; i < reagents.size() - 1; i++) menu.getSlot(i + 2).set(new ItemStack(reagents.get(i), 2));
         check(!menu.getSlot(menu.inputCount()).hasItem(), "embossment accepted missing gold block");
         menu.getSlot(5).set(new ItemStack(reagents.getLast(), 2));
         var preview = menu.getSlot(menu.inputCount()).getItem();
-        check(preview.has(MasterForge.EMBOSSMENT.get()) && !tool.has(MasterForge.EMBOSSMENT.get()), "embossment preview mutated source");
-        check(parts.equals(preview.get(MasterForge.COMPOSITION.get())) && preview.getDamageValue() == 10
+        check(preview.has(ModDataComponents.EMBOSSMENT.get()) && !tool.has(ModDataComponents.EMBOSSMENT.get()), "embossment preview mutated source");
+        check(parts.equals(preview.get(ModDataComponents.COMPOSITION.get())) && preview.getDamageValue() == 10
             && preview.getMaxDamage() == tool.getMaxDamage(), "embossment changed base parts, durability or wear");
         menu.clicked(menu.inputCount(), 0, ContainerInput.PICKUP, player);
         var result = menu.getCarried();
-        check(result.has(MasterForge.EMBOSSMENT.get()) && menu.getSlot(0).getItem().isEmpty() && menu.getSlot(1).getItem().isEmpty(),
+        check(result.has(ModDataComponents.EMBOSSMENT.get()) && menu.getSlot(0).getItem().isEmpty() && menu.getSlot(1).getItem().isEmpty(),
             "taking embossment did not consume tool and donor");
         for(int i = 2; i < 6; i++) check(menu.getSlot(i).getItem().getCount() == 1, "embossment spent wrong reagent count");
         menu.setCarried(ItemStack.EMPTY);
         menu.getSlot(0).set(result);
-        menu.getSlot(1).set(MasterForge.part(Material.CACTUS, Kind.SWORD_BLADE));
+        menu.getSlot(1).set(ModParts.part(Material.CACTUS, Kind.SWORD_BLADE));
         check(!menu.getSlot(menu.inputCount()).hasItem(), "tool accepted a second embossment");
 
         var changed = community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(2, 1,
-            List.of(result, MasterForge.part(Material.COPPER, Kind.SWORD_BLADE))));
+            List.of(result, ModParts.part(Material.COPPER, Kind.SWORD_BLADE))));
         var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, changed).getOrThrow();
         var restored = ItemStack.CODEC.parse(ops, saved).getOrThrow();
-        check(restored.get(MasterForge.EMBOSSMENT.get()).material() == Material.BONE
-            && restored.get(MasterForge.COMPOSITION.get()).head() == Material.COPPER, "swap or save erased embossment");
+        check(restored.get(ModDataComponents.EMBOSSMENT.get()).material() == Material.BONE
+            && restored.get(ModDataComponents.COMPOSITION.get()).head() == Material.COPPER, "swap or save erased embossment");
         player.setItemSlot(EquipmentSlot.MAINHAND, restored);
         var target = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         check(target.hurtServer(level, level.damageSources().playerAttack(player), 2F)
-            && target.hasEffect(MasterForge.SPLINTERED), "embossed head trait did not trigger in combat");
+            && target.hasEffect(ModMobEffects.SPLINTERED), "embossed head trait did not trigger in combat");
         target.discard();
         System.out.println("EMBOSSMENT_CHECK_PASSED: six-slot recipe, tool stats, one-time limit, wear, replacement, save and combat");
     }
@@ -480,10 +488,10 @@ public final class PartProductionCheck {
         var origin = new BlockPos(0, 178, 224);
         var generator = level.getChunkSource().getGenerator();
         check(island.place(level, generator, net.minecraft.util.RandomSource.create(47), origin), "slime island did not generate in open air");
-        check(level.getBlockState(origin.offset(8, 0, 8)).is(MasterForge.SLIMY_SOIL.get()), "slime island surface missing");
+        check(level.getBlockState(origin.offset(8, 0, 8)).is(ModBlocks.SLIMY_SOIL.get()), "slime island surface missing");
         check(level.getBlockState(origin.offset(8, -1, 8)).getBlock() instanceof net.minecraft.world.level.block.SlimeBlock,
             "colored gel layer missing");
-        check(level.getBlockState(origin.offset(6, 5, 8)).is(MasterForge.PURPLE_SLIME_FOLIAGE.get()), "purple canopy missing");
+        check(level.getBlockState(origin.offset(6, 5, 8)).is(ModBlocks.PURPLE_SLIME_FOLIAGE.get()), "purple canopy missing");
         check(!island.place(level, generator, net.minecraft.util.RandomSource.create(47), origin), "island replaced existing blocks");
         var islandPlant = BlockPos.betweenClosedStream(origin.offset(2, 1, 2), origin.offset(14, 1, 14))
             .filter(pos -> level.getBlockState(pos).getBlock() instanceof community.masterforge.world.SlimyPlantBlock)
@@ -496,8 +504,8 @@ public final class PartProductionCheck {
             "slime plant should be harvested with shears");
         var pool = origin.offset(8, 0, 7);
         var fluid = level.getFluidState(pool);
-        var material = community.masterforge.smeltery.MoltenFluids.metal(fluid.getType());
-        check(fluid.isSource() && community.masterforge.smeltery.MoltenFluids.isIslandSlime(material), "island did not contain a genuine slime fluid source");
+        var material = ModFluids.metal(fluid.getType());
+        check(fluid.isSource() && ModFluids.isIslandSlime(material), "island did not contain a genuine slime fluid source");
         var liquid = (net.minecraft.world.level.block.LiquidBlock)level.getBlockState(pool).getBlock();
         var bucket = liquid.pickupBlock(player, level, pool, level.getBlockState(pool));
         check(bucket.getItem() instanceof net.minecraft.world.item.BucketItem && level.getFluidState(pool).isEmpty(),
@@ -514,16 +522,16 @@ public final class PartProductionCheck {
         var spawn = new net.neoforged.neoforge.event.level.LevelEvent.PotentialSpawns(level,
             net.minecraft.world.entity.MobCategory.MONSTER, origin.offset(8, 1, 8), net.minecraft.util.random.WeightedList.of());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(spawn);
-        check(spawn.getSpawnerDataList().stream().anyMatch(entry -> entry.value().type() == MasterForge.BLUE_SLIME.get()),
+        check(spawn.getSpawnerDataList().stream().anyMatch(entry -> entry.value().type() == ModEntities.BLUE_SLIME.get()),
             "generated slimy soil did not add blue slime to the island spawn table");
-        checkSlimeTree(level, origin.offset(4, 0, 29), MasterForge.BLUE_SLIME_SAPLING.get(),
-            MasterForge.SLIMY_DIRT.get(), MasterForge.CONGEALED_BLUE_SLIME_BLOCK.get(), MasterForge.BLUE_SLIME_FOLIAGE.get());
-        checkSlimeTree(level, origin.offset(10, 0, 29), MasterForge.PURPLE_SLIME_SAPLING.get(),
-            MasterForge.SLIMY_SOIL.get(), MasterForge.CONGEALED_PURPLE_SLIME_BLOCK.get(), MasterForge.PURPLE_SLIME_FOLIAGE.get());
-        checkSlimeTree(level, origin.offset(16, 0, 29), MasterForge.MAGMA_SLIME_SAPLING.get(),
-            MasterForge.MAGMA_SLIMY_DIRT.get(), MasterForge.CONGEALED_MAGMA_SLIME_BLOCK.get(), MasterForge.ORANGE_SLIME_FOLIAGE.get());
+        checkSlimeTree(level, origin.offset(4, 0, 29), ModBlocks.BLUE_SLIME_SAPLING.get(),
+            ModBlocks.SLIMY_DIRT.get(), ModBlocks.CONGEALED_BLUE_SLIME_BLOCK.get(), ModBlocks.BLUE_SLIME_FOLIAGE.get());
+        checkSlimeTree(level, origin.offset(10, 0, 29), ModBlocks.PURPLE_SLIME_SAPLING.get(),
+            ModBlocks.SLIMY_SOIL.get(), ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get(), ModBlocks.PURPLE_SLIME_FOLIAGE.get());
+        checkSlimeTree(level, origin.offset(16, 0, 29), ModBlocks.MAGMA_SLIME_SAPLING.get(),
+            ModBlocks.MAGMA_SLIMY_DIRT.get(), ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get(), ModBlocks.ORANGE_SLIME_FOLIAGE.get());
         var nursery = new BlockPos(-5, 184, 6);
-        var soil = MasterForge.SLIMY_SOIL.get();
+        var soil = ModBlocks.SLIMY_SOIL.get();
         level.setBlockAndUpdate(nursery, soil.defaultBlockState());
         var random = net.minecraft.util.RandomSource.create(53);
         soil.performBonemeal(level, random, nursery, soil.defaultBlockState(),
@@ -531,10 +539,10 @@ public final class PartProductionCheck {
         check(level.getBlockState(nursery.above()).getBlock() instanceof community.masterforge.world.SlimyPlantBlock,
             "bone meal did not regrow a slimy plant");
         var anchor = nursery.above(10);
-        level.setBlockAndUpdate(anchor, MasterForge.BLUE_SLIME_FOLIAGE.get().defaultBlockState()
+        level.setBlockAndUpdate(anchor, ModBlocks.BLUE_SLIME_FOLIAGE.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
         var tip = anchor.below();
-        var vine = MasterForge.BLUE_SLIME_VINE.get().defaultBlockState()
+        var vine = ModBlocks.BLUE_SLIME_VINE.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.VineBlock.UP, true);
         level.setBlockAndUpdate(tip, vine);
         for(int segment = 0; segment < 4; segment++) {
@@ -545,13 +553,13 @@ public final class PartProductionCheck {
             "hanging slime vine did not grow downward to its length limit");
         level.setBlockAndUpdate(anchor, Blocks.AIR.defaultBlockState());
         check(level.getBlockState(tip).isAir(), "hanging slime vine remained after its support was removed");
-        var blue = MasterForge.BLUE_SLIME_VINE_ITEM.get().getDefaultInstance();
-        var purple = MasterForge.PURPLE_SLIME_FOLIAGE_ITEM.get().getDefaultInstance();
-        check(PartProduction.cut(Kind.BOWSTRING, blue).part().is(MasterForge.part(Material.SLIMEVINE_BLUE, Kind.BOWSTRING).getItem()),
+        var blue = ModItems.BLUE_SLIME_VINE_ITEM.get().getDefaultInstance();
+        var purple = ModItems.PURPLE_SLIME_FOLIAGE_ITEM.get().getDefaultInstance();
+        check(PartProduction.cut(Kind.BOWSTRING, blue).part().is(ModParts.part(Material.SLIMEVINE_BLUE, Kind.BOWSTRING).getItem()),
             "slime vine did not produce a bowstring");
-        check(PartProduction.cut(Kind.FLETCHING, purple.copyWithCount(4)).part().is(MasterForge.part(Material.SLIMELEAF_PURPLE, Kind.FLETCHING).getItem()),
+        check(PartProduction.cut(Kind.FLETCHING, purple.copyWithCount(4)).part().is(ModParts.part(Material.SLIMELEAF_PURPLE, Kind.FLETCHING).getItem()),
             "slime foliage did not produce fletching");
-        var slime = MasterForge.BLUE_SLIME.get().create(level, EntitySpawnReason.COMMAND);
+        var slime = ModEntities.BLUE_SLIME.get().create(level, EntitySpawnReason.COMMAND);
         slime.setSize(2, true);
         check(slime.getMaxHealth() == 4F, "blue slime attribute registration failed");
         System.out.println("SLIME_ISLAND_CHECK_PASSED: both island variants, bucketable pooled fluids, spawn entries and all three renewable trees");
@@ -583,19 +591,19 @@ public final class PartProductionCheck {
     }
 
     private static void checkMaterialUpgrades(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
-        var endstone = MasterForge.createTool(new ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.BROADSWORD);
+        var endstone = ToolStacks.createTool(new ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.BROADSWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, endstone);
         var enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.COMMAND);
         check(enderman != null, "missing enderman fixture");
         enderman.setPos(player.getX(), player.getY(), player.getZ() + 1);
         check(enderman.hurtServer(level, level.damageSources().playerAttack(player), 2F), "endstone hit missed");
-        check(enderman.hasEffect(MasterForge.ENDERFERENCE), "enderman did not receive teleport suppression");
+        check(enderman.hasEffect(ModMobEffects.ENDERFERENCE), "enderman did not receive teleport suppression");
         var teleport = new net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderEntity(enderman, 0, 100, 0);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(teleport);
         check(teleport.isCanceled(), "affected enderman could teleport");
         enderman.discard();
 
-        var ammo = MasterForge.createTool(ToolType.ARROW.composition(Material.IRON, Material.WOOD, Material.FEATHER), ToolType.ARROW);
+        var ammo = ToolStacks.createTool(ToolType.ARROW.composition(Material.IRON, Material.WOOD, Material.FEATHER), ToolType.ARROW);
         var fins = new ItemStack(Items.COD);
         check(ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(ammo, fins))).isEmpty(), "fins accepted one fish");
         check(ToolModifiers.assemble(CraftingInput.of(3, 1, List.of(endstone, fins, new ItemStack(Items.SALMON)))).isEmpty(),
@@ -603,12 +611,12 @@ public final class PartProductionCheck {
         var finned = ToolModifiers.assemble(CraftingInput.of(3, 1, List.of(ammo, fins, new ItemStack(Items.SALMON))));
         check(!finned.isEmpty() && ToolModifiers.of(finned).points(ToolModifiers.Upgrade.FINS) == 2, "fins rejected two fish");
 
-        var creative = MasterForge.CREATIVE_MODIFIER.get().getDefaultInstance();
+        var creative = ModItems.CREATIVE_MODIFIER.get().getDefaultInstance();
         var slotted = ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(endstone, creative)));
         check(!slotted.isEmpty() && ToolModifiers.of(slotted).used() == 0
             && ToolModifiers.of(slotted).points(ToolModifiers.Upgrade.CREATIVE) == 1, "creative slot consumed capacity");
-        var width = MasterForge.EXPANDER_WIDTH.get().getDefaultInstance();
-        var pick = MasterForge.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        var width = ModItems.EXPANDER_WIDTH.get().getDefaultInstance();
+        var pick = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
         var expanded = ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(pick, width)));
         check(!expanded.isEmpty() && ToolModifiers.of(expanded).used() == 0, "width expander consumed a slot");
         check(ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(expanded, width))).isEmpty(), "second width expander was allowed");
@@ -634,12 +642,12 @@ public final class PartProductionCheck {
             String path = metal == community.masterforge.smeltery.Metal.IRON ? "tool_forge" : "tool_forge_" + metal.id();
             var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, path));
             var recipe = (net.minecraft.world.item.crafting.CraftingRecipe) manager.byKey(key).orElseThrow().value();
-            var brick = MasterForge.SEARED_BRICKS_ITEM.get().getDefaultInstance();
+            var brick = ModItems.SEARED_BRICKS_ITEM.get().getDefaultInstance();
             var base = metal.block().getDefaultInstance();
-            var station = MasterForge.TOOL_STATION_ITEM.get().getDefaultInstance();
+            var station = ModItems.TOOL_STATION_ITEM.get().getDefaultInstance();
             var input = CraftingInput.of(3, 3, List.of(brick, brick, brick, base, station, base, base, ItemStack.EMPTY, base));
             var forged = recipe.assemble(input);
-            check(recipe.matches(input, level) && forged.is(MasterForge.TOOL_FORGE_ITEM.get())
+            check(recipe.matches(input, level) && forged.is(ModItems.TOOL_FORGE_ITEM.get())
                 && forged.get(DataComponents.BLOCK_STATE).get(baseProperty) == metal, "wrong forge recipe base: " + metal);
             BlockPos pos = new BlockPos(7, 125, 4);
             player.setPos(7.5, 125, 2.5);
@@ -648,7 +656,7 @@ public final class PartProductionCheck {
             player.setItemSlot(EquipmentSlot.MAINHAND, forged);
             var placed = forged.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
             var state = level.getBlockState(pos);
-            check(placed.consumesAction() && state.is(MasterForge.TOOL_FORGE.get()) && state.getValue(baseProperty) == metal,
+            check(placed.consumesAction() && state.is(ModBlocks.TOOL_FORGE.get()) && state.getValue(baseProperty) == metal,
                 "forge block lost its crafted base: " + metal);
             var drops = Block.getDrops(state, level, pos, null, player, new ItemStack(Items.IRON_PICKAXE));
             check(drops.size() == 1 && drops.getFirst().get(DataComponents.BLOCK_STATE).get(baseProperty) == metal,
@@ -661,14 +669,14 @@ public final class PartProductionCheck {
         for(ToolType type : List.of(ToolType.EXCAVATOR, ToolType.LUMBERAXE, ToolType.CLEAVER, ToolType.SCYTHE)) {
             var materials = List.of(Material.WOOD, Material.IRON, Material.STONE, Material.COPPER);
             var inputs = new java.util.ArrayList<ItemStack>();
-            for(int i = 0; i < type.parts.size(); i++) inputs.add(MasterForge.part(materials.get(i), type.parts.get(i)));
+            for(int i = 0; i < type.parts.size(); i++) inputs.add(ModParts.part(materials.get(i), type.parts.get(i)));
             var stack = community.masterforge.tool.AssemblyRecipe.assembleAtStation(CraftingInput.of(4, 1, inputs), type);
-            check(stack.is(MasterForge.toolItem(type)), "forge layout failed for " + type.id);
-            check(stack.get(MasterForge.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER,
+            check(stack.is(ToolStacks.toolItem(type)), "forge layout failed for " + type.id);
+            check(stack.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER,
                 "fourth part was not set for " + type.id);
         }
 
-        var excavator = MasterForge.createTool(ToolType.EXCAVATOR.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.EXCAVATOR);
+        var excavator = ToolStacks.createTool(ToolType.EXCAVATOR.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.EXCAVATOR);
         player.setItemSlot(EquipmentSlot.MAINHAND, excavator);
         BlockPos target = new BlockPos(3, 100, 4);
         player.setPos(3.5, 101, 4.5);
@@ -687,7 +695,7 @@ public final class PartProductionCheck {
         player.setShiftKeyDown(false);
         check(level.getBlockState(target.west()).is(Blocks.DIRT), "sneaking did not make a single break");
 
-        var axe = MasterForge.createTool(ToolType.LUMBERAXE.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.LUMBERAXE);
+        var axe = ToolStacks.createTool(ToolType.LUMBERAXE.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.LUMBERAXE);
         player.setItemSlot(EquipmentSlot.MAINHAND, axe);
         target = new BlockPos(3, 101, 7);
         player.setPos(3.5, 101, 5.5);
@@ -700,7 +708,7 @@ public final class PartProductionCheck {
             new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
         check(level.isEmptyBlock(target.above(4)) && axe.getDamageValue() == 5,
             "lumber axe failed to remove the canopy-connected log stack");
-        var scythe = MasterForge.createTool(ToolType.SCYTHE.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.SCYTHE);
+        var scythe = ToolStacks.createTool(ToolType.SCYTHE.composition(Material.IRON, Material.WOOD, Material.STONE), ToolType.SCYTHE);
         player.setItemSlot(EquipmentSlot.MAINHAND, scythe);
         target = new BlockPos(5, 131, 5);
         player.setPos(5.5, 131, 3.5);
@@ -721,12 +729,12 @@ public final class PartProductionCheck {
     private static void checkMeleeTools(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         for(ToolType type : List.of(ToolType.MATTOCK, ToolType.LONGSWORD, ToolType.RAPIER, ToolType.BATTLE_SIGN, ToolType.FRY_PAN)) {
             var inputs = new java.util.ArrayList<ItemStack>();
-            for(var part : type.parts) inputs.add(MasterForge.part(Material.IRON, part));
+            for(var part : type.parts) inputs.add(ModParts.part(Material.IRON, part));
             var input = CraftingInput.of(inputs.size(), 1, inputs);
             var result = new community.masterforge.tool.AssemblyRecipe().assemble(input);
-            check(result.is(MasterForge.toolItem(type)), "workstation pattern failed for " + type.id);
+            check(result.is(ToolStacks.toolItem(type)), "workstation pattern failed for " + type.id);
         }
-        var mattock = MasterForge.createTool(ToolType.MATTOCK.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.MATTOCK);
+        var mattock = ToolStacks.createTool(ToolType.MATTOCK.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.MATTOCK);
         check(mattock.isCorrectToolForDrops(Blocks.OAK_LOG.defaultBlockState())
             && mattock.isCorrectToolForDrops(Blocks.DIRT.defaultBlockState())
             && !mattock.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "mattock harvest tags");
@@ -742,11 +750,11 @@ public final class PartProductionCheck {
         player.setXRot(0);
         player.setYRot(0);
         player.setDeltaMovement(Vec3.ZERO);
-        var longsword = MasterForge.createTool(ToolType.LONGSWORD.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.LONGSWORD);
+        var longsword = ToolStacks.createTool(ToolType.LONGSWORD.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.LONGSWORD);
         check(!longsword.getItem().releaseUsing(longsword, level, player, 197), "unprepared lunge triggered");
         check(longsword.getItem().releaseUsing(longsword, level, player, 180) && player.getDeltaMovement().z > .9
             && player.getDeltaMovement().y > .5, "charged longsword did not move forward");
-        var rapier = MasterForge.createTool(ToolType.RAPIER.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.RAPIER);
+        var rapier = ToolStacks.createTool(ToolType.RAPIER.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.RAPIER);
         player.setItemSlot(EquipmentSlot.MAINHAND, rapier);
         player.setOnGround(true);
         player.setDeltaMovement(Vec3.ZERO);
@@ -762,12 +770,12 @@ public final class PartProductionCheck {
         unarmored.hurtServer(level, level.damageSources().playerAttack(player), 10);
         check(armored.getHealth() < unarmored.getHealth(), "rapier armor bypass was not applied");
 
-        var sign = MasterForge.createTool(ToolType.BATTLE_SIGN.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.BATTLE_SIGN);
+        var sign = ToolStacks.createTool(ToolType.BATTLE_SIGN.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.BATTLE_SIGN);
         player.setItemSlot(EquipmentSlot.MAINHAND, sign);
         check(sign.getItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()
             && player.isUsingItem() && sign.has(DataComponents.BLOCKS_ATTACKS), "battle sign did not initiate blocking");
         player.stopUsingItem();
-        var pan = MasterForge.createTool(ToolType.FRY_PAN.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.FRY_PAN);
+        var pan = ToolStacks.createTool(ToolType.FRY_PAN.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.FRY_PAN);
         player.setItemSlot(EquipmentSlot.MAINHAND, pan);
         player.setPos(8.5, 105, 4.5);
         armored.setPos(8.5, 105, 6.5);
@@ -789,7 +797,7 @@ public final class PartProductionCheck {
 
     private static void checkModifiers(ServerLevel level, Player player) {
         var base = new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD);
-        var plain = MasterForge.createTool(base, ToolType.PICKAXE);
+        var plain = ToolStacks.createTool(base, ToolType.PICKAXE);
         var dropped = new ItemEntity(level, player.getX(), player.getY(), player.getZ(), plain.copy());
         check(dropped.fireImmune() && !dropped.hurtServer(level, level.damageSources().cactus(), 10F),
             "ordinary damage destroyed a dropped modular tool");
@@ -806,10 +814,10 @@ public final class PartProductionCheck {
         var preview = station.getSlot(station.inputCount()).getItem();
         check(preview.getMaxDamage() == plain.getMaxDamage() + 2500 && preview.getDamageValue() == 23,
             "diamond preview durability");
-        check(!plain.has(MasterForge.MODIFIERS.get()), "preview mutated original tool");
+        check(!plain.has(ModDataComponents.MODIFIERS.get()), "preview mutated original tool");
         station.clicked(station.inputCount(), 0, ContainerInput.PICKUP, player);
         var upgraded = station.getCarried();
-        check(upgraded.getOrDefault(MasterForge.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.DIAMOND) == 1
+        check(upgraded.getOrDefault(ModDataComponents.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.DIAMOND) == 1
             && station.getSlot(0).getItem().isEmpty() && station.getSlot(1).getItem().getCount() == 2, "wrong station deduction");
         check(modify(upgraded, new ItemStack(Items.DIAMOND)).isEmpty(), "duplicate diamond accepted");
         check(upgraded.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState()),
@@ -825,25 +833,25 @@ public final class PartProductionCheck {
         check(haste.getDestroySpeed(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())
             > baseSpeed, "haste had no mining effect");
 
-        var reinforced = MasterForge.createTool(new ToolComposition(Material.PAPER, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
-        for(int n = 0; n < 5; n++) reinforced = modify(reinforced, new ItemStack(MasterForge.REINFORCEMENT.get()));
+        var reinforced = ToolStacks.createTool(new ToolComposition(Material.PAPER, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        for(int n = 0; n < 5; n++) reinforced = modify(reinforced, new ItemStack(ModItems.REINFORCEMENT.get()));
         check(ToolModifiers.of(reinforced).points(ToolModifiers.Upgrade.REINFORCED) == 5, "paper head did not grant two slots");
         check(community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(2, 1,
-            List.of(reinforced, MasterForge.part(Material.IRON, Kind.HEAD)))).isEmpty(), "replacement invalidated modifier slots");
+            List.of(reinforced, ModParts.part(Material.IRON, Kind.HEAD)))).isEmpty(), "replacement invalidated modifier slots");
         var extremeDefinition = community.masterforge.tool.PackMaterial.resolve(level.registryAccess(),
             Identifier.parse("masterforge_test:extreme_armor"));
         var extremeMaterial = Material.fromPack(Identifier.parse("masterforge_test:extreme_armor"), extremeDefinition.value());
         var extremeComposition = new ToolComposition(extremeMaterial, extremeMaterial, extremeMaterial)
             .withFourth(extremeMaterial);
-        var extremeTool = MasterForge.createTool(extremeComposition, ToolType.LUMBERAXE);
+        var extremeTool = ToolStacks.createTool(extremeComposition, ToolType.LUMBERAXE);
         var upgradedExtremeTool = ToolModifiers.assemble(CraftingInput.of(2, 1,
             List.of(extremeTool, Items.EMERALD.getDefaultInstance())));
         int extremeBase = ToolType.LUMBERAXE.durability(extremeComposition);
         int expectedExtreme = (int) Math.min(Integer.MAX_VALUE, 5L * (extremeBase + extremeBase / 2L));
         check(upgradedExtremeTool.getMaxDamage() == expectedExtreme,
             "high-durability data pack tool did not bound durability after upgrade");
-        var extremeParts = List.of(MasterForge.part(extremeMaterial, Kind.ARMOR_CORE),
-            MasterForge.part(extremeMaterial, Kind.ARMOR_PLATE), MasterForge.part(extremeMaterial, Kind.ARMOR_LINING));
+        var extremeParts = List.of(ModParts.part(extremeMaterial, Kind.ARMOR_CORE),
+            ModParts.part(extremeMaterial, Kind.ARMOR_PLATE), ModParts.part(extremeMaterial, Kind.ARMOR_LINING));
         var extremeArmor = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, extremeParts), 1);
         check(extremeArmor.getMaxDamage() == Integer.MAX_VALUE, "valid datapack armor durability overflowed");
         extremeArmor.setDamageValue(Integer.MAX_VALUE / 2);
@@ -851,18 +859,18 @@ public final class PartProductionCheck {
             List.of(extremeArmor, extremeParts.get(0), extremeParts.get(1), extremeParts.get(2))));
         check(reforged.getMaxDamage() == Integer.MAX_VALUE && reforged.getDamageValue() == extremeArmor.getDamageValue(),
             "high-durability armor reforge lost wear");
-        var armorParts = List.of(MasterForge.part(Material.IRON, Kind.ARMOR_CORE),
-            MasterForge.part(Material.IRON, Kind.ARMOR_PLATE), MasterForge.part(Material.WOOD, Kind.ARMOR_LINING));
+        var armorParts = List.of(ModParts.part(Material.IRON, Kind.ARMOR_CORE),
+            ModParts.part(Material.IRON, Kind.ARMOR_PLATE), ModParts.part(Material.WOOD, Kind.ARMOR_LINING));
         var helmet = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 0);
         var armorStation = new community.masterforge.station.ToolStationMenu(13, player.getInventory());
         armorStation.getSlot(0).set(helmet.copy());
         armorStation.getSlot(1).set(Items.SLIME_BALL.getDefaultInstance());
         armorStation.clicked(armorStation.inputCount(), 0, ContainerInput.PICKUP, player);
         var shieldedArmor = armorStation.getCarried();
-        check(shieldedArmor.getOrDefault(MasterForge.OVERSLIME.get(), 0) == 10
+        check(shieldedArmor.getOrDefault(ModDataComponents.OVERSLIME.get(), 0) == 10
             && armorStation.getSlot(1).getItem().isEmpty(), "armor overslime charging failed");
         shieldedArmor.hurtAndBreak(12, level, (net.minecraft.world.entity.LivingEntity) null, unused -> {});
-        check(shieldedArmor.getDamageValue() == 2 && !shieldedArmor.has(MasterForge.OVERSLIME.get()),
+        check(shieldedArmor.getDamageValue() == 2 && !shieldedArmor.has(ModDataComponents.OVERSLIME.get()),
             "armor overslime did not absorb wear before durability");
 
         var vision = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
@@ -883,7 +891,7 @@ public final class PartProductionCheck {
         var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var frostWalker = enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FROST_WALKER);
         check(frost.getAllEnchantments(enchants).getLevel(frostWalker) == 1, "frost walker did not participate in vanilla enchantment hooks");
-        frost.set(MasterForge.BROKEN.get(), true);
+        frost.set(ModDataComponents.BROKEN.get(), true);
         check(frost.getAllEnchantments(enchants).getLevel(frostWalker) == 0, "broken boots kept frost walker");
 
         var netherite = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(3, 1,
@@ -912,12 +920,12 @@ public final class PartProductionCheck {
         check(orb.getDeltaMovement().x < 0, "magnetic effect did not attract an experience orb");
         orb.discard();
 
-        var hammer = MasterForge.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.PAPER)
+        var hammer = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.PAPER)
             .withFourth(Material.PAPER), ToolType.HAMMER);
-        for(int n = 0; n < 5; n++) hammer = modify(hammer, new ItemStack(MasterForge.REINFORCEMENT.get()));
+        for(int n = 0; n < 5; n++) hammer = modify(hammer, new ItemStack(ModItems.REINFORCEMENT.get()));
         check(!hammer.isEmpty() && ToolModifiers.of(hammer).used() == 5
             && modify(hammer, new ItemStack(Items.DIAMOND)).isEmpty(), "two paper heads must share Writable II");
-        var sword = MasterForge.createTool(base, ToolType.BROADSWORD);
+        var sword = ToolStacks.createTool(base, ToolType.BROADSWORD);
         var sharp = modify(sword, new ItemStack(Items.QUARTZ_BLOCK));
         check(ToolModifiers.of(sharp).points(ToolModifiers.Upgrade.SHARPNESS) == 4 && ToolModifiers.of(sharp).attack(5F) > 5F, "quartz upgrade");
         var restored = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
@@ -926,7 +934,7 @@ public final class PartProductionCheck {
         check(ToolModifiers.of(restored).equals(ToolModifiers.of(reinforced)), "modifier save/load");
         int damage = reinforced.getDamageValue();
         reinforced.hurtAndBreak(10, level, player, unused -> {});
-        check(reinforced.getDamageValue() == damage && !reinforced.getOrDefault(MasterForge.BROKEN.get(), false),
+        check(reinforced.getDamageValue() == damage && !reinforced.getOrDefault(ModDataComponents.BROKEN.get(), false),
             "unbreakable tool took damage");
         System.out.println("MODIFIER_CHECK_PASSED: station, slot levels, upgraded stats, persistence and unbreakable");
     }

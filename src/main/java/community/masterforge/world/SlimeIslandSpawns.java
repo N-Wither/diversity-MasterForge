@@ -1,5 +1,7 @@
 package community.masterforge.world;
 
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModEntities;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -25,9 +27,9 @@ public final class SlimeIslandSpawns {
     public static void chooseIslandSlime(LevelEvent.PotentialSpawns event) {
         if(event.getMobCategory() != MobCategory.MONSTER) return;
         var ground = event.getLevel().getBlockState(event.getPos().below());
-        if(ground.is(MasterForge.SLIMY_SOIL.get())) {
-            add(event, MasterForge.BLUE_SLIME.get(), 15, 2, 4);
-        } else if(ground.is(MasterForge.MAGMA_SLIMY_SOIL.get())) {
+        if(ground.is(ModBlocks.SLIMY_SOIL.get())) {
+            add(event, ModEntities.BLUE_SLIME.get(), 15, 2, 4);
+        } else if(ground.is(ModBlocks.MAGMA_SLIMY_SOIL.get())) {
             add(event, EntityTypes.MAGMA_CUBE, 150, 4, 6);
         }
     }
@@ -39,7 +41,7 @@ public final class SlimeIslandSpawns {
 
     public static boolean canSpawnBlue(EntityType<Slime> type, LevelAccessor level, EntitySpawnReason reason,
                                        BlockPos pos, RandomSource random) {
-        if(level.getBlockState(pos.below()).is(MasterForge.SLIMY_SOIL.get())) {
+        if(level.getBlockState(pos.below()).is(ModBlocks.SLIMY_SOIL.get())) {
             return level.getDifficulty() != Difficulty.PEACEFUL && Slime.checkMobSpawnRules(type, level, reason, pos, random);
         }
         return Slime.checkSlimeSpawnRules(type, level, reason, pos, random);

@@ -1,6 +1,9 @@
 package community.masterforge.parts;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModMenus;
+import community.masterforge.registry.ModParts;
 import community.masterforge.station.StationTabs;
 import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.core.Direction;
@@ -35,7 +38,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
     private final int resultIndex;
 
     public PartTableMenu(int id, Inventory inventory, ContainerLevelAccess access, boolean stencil) {
-        super(stencil ? MasterForge.STENCIL_MENU.get() : MasterForge.PART_BUILDER_MENU.get(), id);
+        super(stencil ? ModMenus.STENCIL_MENU.get() : ModMenus.PART_BUILDER_MENU.get(), id);
         this.access = access;
         addDataSlot(stationTabs);
         stationTabs.set(StationTabs.mask(access));
@@ -84,7 +87,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
         refreshAdjacentPatterns();
     }
 
-    private static boolean canChooseWith(ItemStack stack) { return stack.is(MasterForge.BLANK_PATTERN.get()); }
+    private static boolean canChooseWith(ItemStack stack) { return stack.is(ModItems.BLANK_PATTERN.get()); }
 
     public static boolean canShapePattern(ItemStack stack) {
         return canChooseWith(stack)
@@ -146,7 +149,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
         if(stencil) {
             int index = selection.get();
             return index >= 0 && canShapePattern(input.getItem(0))
-                ? MasterForge.pattern(Kind.values()[index]) : ItemStack.EMPTY;
+                ? ModParts.pattern(Kind.values()[index]) : ItemStack.EMPTY;
         }
         Kind kind = activePattern();
         if(kind == null || (input.getItem(0).isEmpty() && (findAdjacentPatterns() & (1 << kind.ordinal())) == 0)) {
@@ -172,7 +175,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return stillValid(access, player, stencil ? MasterForge.STENCIL_TABLE.get() : MasterForge.PART_BUILDER.get());
+        return stillValid(access, player, stencil ? ModBlocks.STENCIL_TABLE.get() : ModBlocks.PART_BUILDER.get());
     }
 
     @Override public void removed(Player player) {

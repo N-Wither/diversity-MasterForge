@@ -1,5 +1,7 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import community.masterforge.gadget.RackEntity;
 import java.util.Set;
@@ -28,20 +30,20 @@ final class RackClientCheck {
             var host = server.getPlayerList().getPlayer(playerId);
             var level = host.level();
             level.setBlockAndUpdate(POS.south(), Blocks.OAK_PLANKS.defaultBlockState());
-            level.setBlockAndUpdate(POS, MasterForge.DRYING_RACK.get().defaultBlockState());
-            level.setBlockAndUpdate(POS.east(), MasterForge.ITEM_RACK.get().defaultBlockState());
-            level.setBlockAndUpdate(POS.west(), MasterForge.PUNJI_BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(POS, ModBlocks.DRYING_RACK.get().defaultBlockState());
+            level.setBlockAndUpdate(POS.east(), ModBlocks.ITEM_RACK.get().defaultBlockState());
+            level.setBlockAndUpdate(POS.west(), ModBlocks.PUNJI_BLOCK.get().defaultBlockState());
             level.setBlockAndUpdate(POS.west().below(), Blocks.OAK_PLANKS.defaultBlockState());
             level.setBlockAndUpdate(POS.east().south(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(POS.east().above().south(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(POS.east().above(), MasterForge.WALL_STONE_TORCH.get().defaultBlockState()
+            level.setBlockAndUpdate(POS.east().above(), ModBlocks.WALL_STONE_TORCH.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
             ((RackEntity)level.getBlockEntity(POS.east())).setItem(0, Items.DIAMOND.getDefaultInstance());
             host.getInventory().setItem(0, Items.BEEF.getDefaultInstance().copyWithCount(3));
             host.getInventory().setItem(1, net.minecraft.core.registries.BuiltInRegistries.ITEM
                 .getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "slime_sling_green")).getDefaultInstance());
-            host.getInventory().setItem(2, MasterForge.GLOWBALL.get().getDefaultInstance().copyWithCount(12));
-            host.getInventory().setItem(3, MasterForge.STONE_LADDER_ITEM.get().getDefaultInstance().copyWithCount(12));
+            host.getInventory().setItem(2, ModItems.GLOWBALL.get().getDefaultInstance().copyWithCount(12));
+            host.getInventory().setItem(3, ModItems.STONE_LADDER_ITEM.get().getDefaultInstance().copyWithCount(12));
             host.teleportTo(level, 40.5, 149, 20.4, Set.of(), 0F, 7F, false);
         });
     }

@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +28,7 @@ public final class MaximumSmelteryCheck {
         }
         var controller = origin.west();
         var tankPos = controller.south();
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(int x = 0; x < side; x++) {
             for(int z = 0; z < side; z++) level.setBlock(origin.offset(x, -1, z), brick, Block.UPDATE_CLIENTS);
         }
@@ -40,9 +40,9 @@ public final class MaximumSmelteryCheck {
                 level.setBlock(origin.offset(offset, y, side), brick, Block.UPDATE_CLIENTS);
             }
         }
-        level.setBlockAndUpdate(controller, MasterForge.SMELTERY_CONTROLLER.get().defaultBlockState()
+        level.setBlockAndUpdate(controller, ModBlocks.SMELTERY_CONTROLLER.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        level.setBlockAndUpdate(tankPos, MasterForge.SEARED_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(tankPos, ModBlocks.SEARED_TANK.get().defaultBlockState());
         var device = (SmelteryEntity)level.getBlockEntity(controller);
         device.refreshStructure(level, controller);
         check(device.center() != null && device.width() == side && device.depth() == side

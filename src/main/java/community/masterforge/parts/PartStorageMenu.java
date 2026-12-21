@@ -1,6 +1,6 @@
 package community.masterforge.parts;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModMenus;
 import community.masterforge.station.StationTabs;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,7 +16,7 @@ public final class PartStorageMenu extends ChestMenu {
     private final net.minecraft.world.inventory.ContainerLevelAccess access;
 
     public PartStorageMenu(int id, Inventory inventory, Container storage, boolean patterns) {
-        super(patterns ? MasterForge.PATTERN_CHEST_MENU.get() : MasterForge.PART_CHEST_MENU.get(), id, inventory, storage, 3);
+        super(patterns ? ModMenus.PATTERN_CHEST_MENU.get() : ModMenus.PART_CHEST_MENU.get(), id, inventory, storage, 3);
         this.patterns = patterns;
         access = storage instanceof PartStorageEntity entity
             ? net.minecraft.world.inventory.ContainerLevelAccess.create(entity.getLevel(), entity.getBlockPos())

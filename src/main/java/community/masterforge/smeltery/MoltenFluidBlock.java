@@ -9,10 +9,10 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 
-final class MoltenFluidBlock extends LiquidBlock {
+public final class MoltenFluidBlock extends LiquidBlock {
     private final boolean hot;
 
-    MoltenFluidBlock(FlowingFluid fluid, Properties properties, boolean hot) {
+    public MoltenFluidBlock(FlowingFluid fluid, Properties properties, boolean hot) {
         super(fluid, properties);
         this.hot = hot;
     }
@@ -23,7 +23,11 @@ final class MoltenFluidBlock extends LiquidBlock {
         if(hot) {
             effects.apply(InsideBlockEffectType.CLEAR_FREEZE);
             effects.apply(InsideBlockEffectType.FIRE_IGNITE);
-            effects.runAfter(InsideBlockEffectType.FIRE_IGNITE, hit -> hit.hurt(hit.level().damageSources().lava(), 4F));
+            effects.runAfter(InsideBlockEffectType.FIRE_IGNITE, hit -> {
+                if (hit.level() instanceof net.minecraft.server.level.ServerLevel server) {
+                    hit.hurtServer(server, server.damageSources().lava(), 4F);
+                }
+            });
         }
     }
 }

@@ -1,6 +1,6 @@
 package community.masterforge.compat;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModItems;
 import community.masterforge.gadget.PiggybackCarrier;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -40,7 +40,7 @@ final class PiggybackClientCheck {
                 sheep.setPos(40.5 + n, 149, 15.5);
                 level.addFreshEntity(sheep);
             }
-            host.getInventory().setItem(0, MasterForge.PIGGYBACK_PACK.get().getDefaultInstance().copyWithCount(4));
+            host.getInventory().setItem(0, ModItems.PIGGYBACK_PACK.get().getDefaultInstance().copyWithCount(4));
             host.setItemSlot(EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE.getDefaultInstance());
             host.teleportTo(level, 42.5, 149, 13.5, Set.of(), 0F, 0F, false);
         });
@@ -55,7 +55,7 @@ final class PiggybackClientCheck {
             + " player=" + player.position() + " sheep=" + sheep.size() + " riders=" + count + " held=" + player.getMainHandItem());
         if(stage == 0 && player.getZ() < 17 && sheep.size() >= 4) {
             player.getInventory().setSelectedSlot(0);
-            if(!player.getMainHandItem().is(MasterForge.PIGGYBACK_PACK.get()) || ticks < retryAt) return;
+            if(!player.getMainHandItem().is(ModItems.PIGGYBACK_PACK.get()) || ticks < retryAt) return;
             if(count < 3) {
                 var target = sheep.stream().filter(entity -> !entity.isPassenger()).findFirst().orElseThrow();
                 mc.gameMode.interact(player, target, new EntityHitResult(target), InteractionHand.MAIN_HAND);

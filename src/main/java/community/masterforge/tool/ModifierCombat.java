@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -16,7 +18,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-
 import static community.masterforge.tool.ToolModifiers.Upgrade.*;
 
 @EventBusSubscriber(modid = MasterForge.MOD_ID)
@@ -67,14 +68,14 @@ final class ModifierCombat {
     private static ItemStack beheadedItem(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {
         var weapon = source.getWeaponItem();
         if(weapon == null || !(weapon.getItem() instanceof ModularTool tool)
-            || weapon.getOrDefault(MasterForge.BROKEN.get(), false)) return ItemStack.EMPTY;
+            || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
         int chance = ToolModifiers.of(weapon).points(BEHEADING) + (tool.type == ToolType.CLEAVER ? 2 : 0);
         if(chance <= 0 || target.getRandom().nextInt(10) >= chance) return ItemStack.EMPTY;
         var type = target.getType();
         var head = type == EntityTypes.SKELETON ? net.minecraft.world.item.Items.SKELETON_SKULL
             : type == EntityTypes.WITHER_SKELETON ? net.minecraft.world.item.Items.WITHER_SKELETON_SKULL
             : type == EntityTypes.ZOMBIE ? net.minecraft.world.item.Items.ZOMBIE_HEAD
-            : type == EntityTypes.BLAZE ? MasterForge.BLAZE_HEAD.get()
+            : type == EntityTypes.BLAZE ? ModItems.BLAZE_HEAD.get()
             : type == EntityTypes.CREEPER ? net.minecraft.world.item.Items.CREEPER_HEAD
             : target instanceof net.minecraft.server.level.ServerPlayer ? net.minecraft.world.item.Items.PLAYER_HEAD : null;
         if(head == null) return ItemStack.EMPTY;
@@ -116,7 +117,7 @@ final class ModifierCombat {
         int levelOfLooting = sourceWeapon == null ? 0 : sourceWeapon.getEnchantmentLevel(looting);
         if(entity.getRandom().nextFloat() < 0.07F + 0.05F * levelOfLooting) {
             event.getDrops().add(new ItemEntity(level, entity.getX(), entity.getY(), entity.getZ(),
-                new ItemStack(MasterForge.NECROTIC_BONE.get())));
+                new ItemStack(ModItems.NECROTIC_BONE.get())));
         }
     }
 }

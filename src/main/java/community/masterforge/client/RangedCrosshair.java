@@ -1,5 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.ModularBow;
 import net.minecraft.client.AttackIndicatorStatus;
@@ -36,8 +38,8 @@ final class RangedCrosshair {
         ItemStack weapon = player.getUseItem();
         if(!(weapon.getItem() instanceof ModularBow)) weapon = player.getMainHandItem();
         if(!(weapon.getItem() instanceof ModularBow)) weapon = player.getOffhandItem();
-        if(!(weapon.getItem() instanceof ModularBow bow) || weapon.getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        boolean crossbow = weapon.is(MasterForge.CROSSBOW.get());
+        if(!(weapon.getItem() instanceof ModularBow bow) || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        boolean crossbow = weapon.is(ModItems.CROSSBOW.get());
         float charge = weapon == player.getUseItem() ? player.getTicksUsingItem() / (float)bow.drawTime(weapon) : 0F;
         if(crossbow && weapon.has(DataComponents.CHARGED_PROJECTILES)) charge = 1F;
         int spread = Math.round((1F - Math.clamp(charge, 0F, 1F)) * 25F);

@@ -1,6 +1,6 @@
 package community.masterforge.station;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
@@ -18,7 +18,7 @@ public final class CraftingStationEntity extends BlockEntity {
     long revision;
 
     public CraftingStationEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.CRAFTING_STATION_ENTITY.get(), pos, state);
+        super(ModBlockEntities.CRAFTING_STATION_ENTITY.get(), pos, state);
     }
 
     static final class Grid extends SimpleContainer implements CraftingContainer {

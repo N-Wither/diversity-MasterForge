@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -107,7 +109,7 @@ final class WeaponActions {
             || !(event.getRayTraceResult() instanceof EntityHitResult hit)
             || !(hit.getEntity() instanceof Player player)) return;
         ItemStack sign = player.getItemBlockingWith();
-        if(sign == null || !sign.is(MasterForge.BATTLE_SIGN.get()) || sign.getOrDefault(MasterForge.BROKEN.get(), false)) return;
+        if(sign == null || !sign.is(ModItems.BATTLE_SIGN.get()) || sign.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
         var projectile = event.getProjectile();
         if(!(projectile instanceof AbstractArrow)
             && !(projectile instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile)) return;
@@ -126,7 +128,7 @@ final class WeaponActions {
         if(!event.getBlocked() || event.getBlockedDamage() <= 0F || !(event.getEntity() instanceof Player player)) return;
         var sign = player.getItemBlockingWith();
         var source = event.getDamageSource();
-        if(sign == null || !sign.is(MasterForge.BATTLE_SIGN.get()) || sign.getOrDefault(MasterForge.BROKEN.get(), false)
+        if(sign == null || !sign.is(ModItems.BATTLE_SIGN.get()) || sign.getOrDefault(ModDataComponents.BROKEN.get(), false)
             || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
             || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)
             || !(source.getDirectEntity() instanceof LivingEntity attacker) || attacker == player

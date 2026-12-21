@@ -1,5 +1,6 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModAttachments;
 import community.masterforge.MasterForge;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -87,15 +88,15 @@ public final class SlimeGadgets {
             event.setDamageMultiplier(0F);
             Vec3 movement = entity.getDeltaMovement();
             if(entity.onGround() && movement.y < -.08D) {
-                entity.setData(MasterForge.SLIME_BOUNCE.get(), -movement.y * .9D);
+                entity.setData(ModAttachments.SLIME_BOUNCE.get(), -movement.y * .9D);
             }
         }
     }
 
     @SubscribeEvent
     public static void bounceAfterCollision(EntityTickEvent.Post event) {
-        if(!(event.getEntity() instanceof LivingEntity entity) || !entity.hasData(MasterForge.SLIME_BOUNCE.get())) return;
-        double bounce = entity.removeData(MasterForge.SLIME_BOUNCE.get());
+        if(!(event.getEntity() instanceof LivingEntity entity) || !entity.hasData(ModAttachments.SLIME_BOUNCE.get())) return;
+        double bounce = entity.removeData(ModAttachments.SLIME_BOUNCE.get());
         if(entity.getDeltaMovement().y < bounce) {
             entity.setDeltaMovement(entity.getDeltaMovement().with(net.minecraft.core.Direction.Axis.Y, bounce));
             entity.setOnGround(false);

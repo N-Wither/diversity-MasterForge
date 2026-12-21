@@ -1,6 +1,7 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +48,7 @@ public final class RackBlock extends BaseEntityBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -64,7 +65,7 @@ public final class RackBlock extends BaseEntityBlock {
     }
 
     @Override public <E extends BlockEntity> BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, MasterForge.RACK_ENTITY.get(), RackEntity::tick);
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.RACK_ENTITY.get(), RackEntity::tick);
     }
 
     @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -90,7 +91,7 @@ public final class RackBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    @Override protected boolean hasAnalogOutputSignal(BlockState state) { return state.is(MasterForge.DRYING_RACK.get()); }
+    @Override protected boolean hasAnalogOutputSignal(BlockState state) { return state.is(ModBlocks.DRYING_RACK.get()); }
 
     @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return hasAnalogOutputSignal(state) && level.getBlockEntity(pos) instanceof RackEntity rack && rack.outputReady() ? 15 : 0;

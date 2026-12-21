@@ -1,11 +1,12 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.util.StringRepresentable;
-import community.masterforge.MasterForge;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
@@ -42,24 +43,24 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         NETHERITE("netherite", 1, 1, () -> Items.NETHERITE_INGOT, null, 0, () -> Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
         HASTE("haste", 50, 5, () -> Items.REDSTONE, () -> Items.REDSTONE_BLOCK, 9),
         SHARPNESS("sharpness", 72, 5, () -> Items.QUARTZ, () -> Items.QUARTZ_BLOCK, 4),
-        REINFORCED("reinforced", 1, 5, () -> MasterForge.REINFORCEMENT.get(), null, 0),
+        REINFORCED("reinforced", 1, 5, () -> ModItems.REINFORCEMENT.get(), null, 0),
         FIERY("fiery", 25, 5, () -> Items.BLAZE_POWDER, null, 0),
         WEBBED("webbed", 1, 3, () -> Items.COBWEB, null, 0),
         SHULKING("shulking", 50, 1, () -> Items.POPPED_CHORUS_FRUIT, null, 0),
         KNOCKBACK("knockback", 10, 99, () -> Items.PISTON, () -> Items.STICKY_PISTON, 1),
-        NECROTIC("necrotic", 1, 10, () -> MasterForge.NECROTIC_BONE.get(), null, 0),
+        NECROTIC("necrotic", 1, 10, () -> ModItems.NECROTIC_BONE.get(), null, 0),
         LUCK("luck", 60, 3, () -> Items.LAPIS_LAZULI, () -> Items.LAPIS_BLOCK, 9),
-        SILKTOUCH("silktouch", 1, 1, () -> MasterForge.SILKY_JEWEL.get(), null, 0),
-        MENDING_MOSS("mending_moss", 1, 3, () -> MasterForge.MENDING_MOSS.get(), null, 0),
+        SILKTOUCH("silktouch", 1, 1, () -> ModItems.SILKY_JEWEL.get(), null, 0),
+        MENDING_MOSS("mending_moss", 1, 3, () -> ModItems.MENDING_MOSS.get(), null, 0),
         BANE("bane_of_arthopods", 24, 5, () -> Items.FERMENTED_SPIDER_EYE, null, 0),
-        SMITE("smite", 24, 5, () -> MasterForge.CONSECRATED_SOIL_ITEM.get(), null, 0),
+        SMITE("smite", 24, 5, () -> ModItems.CONSECRATED_SOIL_ITEM.get(), null, 0),
         BEHEADING("beheading", 1, 10, () -> Items.ENDER_PEARL, null, 0, () -> Items.OBSIDIAN),
-        GLOWING("glowing", 1, 1, () -> MasterForge.GLOWING_INGREDIENT.get(), null, 0),
+        GLOWING("glowing", 1, 1, () -> ModItems.GLOWING_INGREDIENT.get(), null, 0),
         SOULBOUND("soulbound", 1, 1, () -> Items.NETHER_STAR, null, 0),
-        BLASTING("blasting", 1, 3, () -> MasterForge.BLASTING_CHARGE.get(), null, 0),
+        BLASTING("blasting", 1, 3, () -> ModItems.BLASTING_CHARGE.get(), null, 0),
         FINS("fins", 2, 1, () -> Items.COD, null, 0),
-        HARVEST_WIDTH("harvestwidth", 1, 1, () -> MasterForge.EXPANDER_WIDTH.get(), null, 0),
-        HARVEST_HEIGHT("harvestheight", 1, 1, () -> MasterForge.EXPANDER_HEIGHT.get(), null, 0),
+        HARVEST_WIDTH("harvestwidth", 1, 1, () -> ModItems.EXPANDER_WIDTH.get(), null, 0),
+        HARVEST_HEIGHT("harvestheight", 1, 1, () -> ModItems.EXPANDER_HEIGHT.get(), null, 0),
         HIGH_STEP("high_step", 1, 1, () -> Items.RABBIT_FOOT, null, 0),
         FALL_CUSHION("fall_cushion", 1, 3, () -> Items.FEATHER, null, 0),
         NIGHT_VISION("night_vision", 1, 1, () -> Items.GOLDEN_CARROT, null, 0),
@@ -75,7 +76,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         SOCKET("socket", 1, 2, () -> Items.ECHO_SHARD, null, 0),
         ABILITY("ability", 1, 1, () -> Items.DRAGON_BREATH, null, 0),
         OCEAN("ocean", 1, 1, () -> Items.HEART_OF_THE_SEA, null, 0),
-        CREATIVE("creative", 1, 99, () -> MasterForge.CREATIVE_MODIFIER.get(), null, 0);
+        CREATIVE("creative", 1, 99, () -> ModItems.CREATIVE_MODIFIER.get(), null, 0);
 
         public final String id;
         public final int perLevel;
@@ -137,7 +138,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     public static ToolModifiers of(ItemStack stack) {
-        return stack.getOrDefault(MasterForge.MODIFIERS.get(), EMPTY);
+        return stack.getOrDefault(ModDataComponents.MODIFIERS.get(), EMPTY);
     }
 
     public static int capacity(ToolComposition composition) {
@@ -213,7 +214,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
             added.merge(Upgrade.BLASTING, tnt / 3, Integer::sum);
         }
         if(tool.isEmpty() || added.isEmpty()) return ItemStack.EMPTY;
-        var composition = tool.get(MasterForge.COMPOSITION.get());
+        var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return ItemStack.EMPTY;
         var old = of(tool);
         var updated = new EnumMap<Upgrade, Integer>(Upgrade.class);
@@ -242,8 +243,8 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         if(!next.fits(tool, composition) || !next.enchantmentsCompatible(tool)
             || MaterialTraits.has(tool, composition, Material.FIREWOOD) && hasSilkTouch(tool)) return ItemStack.EMPTY;
         ItemStack result = tool.copy();
-        result.set(MasterForge.MODIFIERS.get(), next);
-        MasterForge.applyComposition(result, composition);
+        result.set(ModDataComponents.MODIFIERS.get(), next);
+        ToolStacks.applyComposition(result, composition);
         return result;
     }
 
@@ -261,14 +262,14 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
                 flint = true;
             } else return ItemStack.EMPTY;
         }
-        if(!flint || material == null || tool.isEmpty() || tool.get(MasterForge.FORTIFIED_MATERIAL.get()) == material) return ItemStack.EMPTY;
-        var composition = tool.get(MasterForge.COMPOSITION.get());
+        if(!flint || material == null || tool.isEmpty() || tool.get(ModDataComponents.FORTIFIED_MATERIAL.get()) == material) return ItemStack.EMPTY;
+        var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null || harvestRank(material.harvestMaterial) <= harvestRank(harvestLevel(tool, composition))) {
             return ItemStack.EMPTY;
         }
         ItemStack result = tool.copy();
-        result.set(MasterForge.FORTIFIED_MATERIAL.get(), material);
-        MasterForge.applyComposition(result, composition);
+        result.set(ModDataComponents.FORTIFIED_MATERIAL.get(), material);
+        ToolStacks.applyComposition(result, composition);
         return result;
     }
 
@@ -285,7 +286,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
 
     public static ToolMaterial harvestLevel(ItemStack stack, Material head) {
         var base = of(stack).harvest(head.harvestMaterial);
-        var fortified = stack.get(MasterForge.FORTIFIED_MATERIAL.get());
+        var fortified = stack.get(ModDataComponents.FORTIFIED_MATERIAL.get());
         return fortified != null && harvestRank(fortified.harvestMaterial) > harvestRank(base) ? fortified.harvestMaterial : base;
     }
 
@@ -322,7 +323,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     boolean enchantmentsCompatible(ItemStack tool) {
-        var enchantments = tool.getEnchantments();
+        var enchantments = tool.getTagEnchantments();
         if((points(Upgrade.LUCK) > 0 || points(Upgrade.BLASTING) > 0) && enchantments.keySet().stream().anyMatch(e ->
             e.is(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH))) return false;
         return points(Upgrade.SILKTOUCH) == 0 && points(Upgrade.BLASTING) == 0 || enchantments.keySet().stream().noneMatch(e ->
@@ -330,8 +331,8 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     static boolean hasSilkTouch(ItemStack tool) {
-        return tool.getEnchantments().keySet().stream().anyMatch(e -> e.is(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH))
-            && !tool.getOrDefault(MasterForge.SPONGE_SILK_TOUCH.get(), false);
+        return tool.getTagEnchantments().keySet().stream().anyMatch(e -> e.is(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH))
+            && !tool.getOrDefault(ModDataComponents.SPONGE_SILK_TOUCH.get(), false);
     }
 
     int fortuneLevel() {
@@ -347,7 +348,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         for(int i = 0; i < attempts && points < Upgrade.LUCK.maximum(); i++) {
             if(random.nextFloat() < 0.03F) points++;
         }
-        if(points != start) tool.set(MasterForge.MODIFIERS.get(), modifiers.with(Upgrade.LUCK, points));
+        if(points != start) tool.set(ModDataComponents.MODIFIERS.get(), modifiers.with(Upgrade.LUCK, points));
     }
 
     public int durability(int base) {

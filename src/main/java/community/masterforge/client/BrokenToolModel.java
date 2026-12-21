@@ -1,7 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.MapCodec;
-import community.masterforge.MasterForge;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +14,7 @@ record BrokenToolModel() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext context) {
-        return stack.getOrDefault(MasterForge.BROKEN.get(), false);
+        return stack.getOrDefault(ModDataComponents.BROKEN.get(), false);
     }
 
     @Override

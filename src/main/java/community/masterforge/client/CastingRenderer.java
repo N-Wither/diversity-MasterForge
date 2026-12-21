@@ -2,9 +2,9 @@ package community.masterforge.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.CastingEntity;
-import community.masterforge.smeltery.MoltenFluids;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -13,18 +13,17 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverl
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 final class CastingRenderer implements BlockEntityRenderer<CastingEntity, CastingRenderer.State> {
     static final class State extends BlockEntityRenderState {
@@ -53,18 +52,18 @@ final class CastingRenderer implements BlockEntityRenderer<CastingEntity, Castin
         state.formingCast = table.formingCast();
         if(!cast.isEmpty()) {
             var id = BuiltInRegistries.ITEM.getKey(cast.getItem());
-            state.cast = context.sprites().get(new SpriteId(TextureAtlas.LOCATION_ITEMS,
+            state.cast = context.sprites().get(new SpriteId(MoltenGeometry.ITEM_ATLAS,
                 Identifier.fromNamespaceAndPath(id.getNamespace(), "item/workshop_molds/" + id.getPath())));
         }
         var fluid = table.visibleRecipeFluid();
         if(fluid.isEmpty() && table.liquid() != null) {
-            fluid = new FluidStack(MoltenFluids.source(table.liquid()), table.visibleCastingAmount());
+            fluid = new FluidStack(ModFluids.source(table.liquid()), table.visibleCastingAmount());
         }
         state.liquid = fluid.isEmpty() ? null : MoltenGeometry.appearance(context.sprites(), fluid);
         state.faucet = null;
         if(table.streaming() && table.getLevel() != null) {
             var above = table.getLevel().getBlockState(table.getBlockPos().above());
-            if(above.is(MasterForge.FAUCET.get())) state.faucet = above.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            if(above.is(ModBlocks.FAUCET.get())) state.faucet = above.getValue(BlockStateProperties.HORIZONTAL_FACING);
         }
         var displayed = state.cast == null ? table.displayedItem() : ItemStack.EMPTY;
         state.basinBlock = state.basin && table.cooling() == 0 && displayed.getItem() instanceof net.minecraft.world.item.BlockItem;

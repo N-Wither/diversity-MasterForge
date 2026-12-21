@@ -1,17 +1,18 @@
 package community.masterforge.compat;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
 import community.masterforge.smeltery.Metal;
-import community.masterforge.smeltery.MoltenFluids;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -62,6 +63,20 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     static final IRecipeType<Entry> STENCIL = IRecipeType.create(MasterForge.MOD_ID, "stencil_table", Entry.class);
     static final IRecipeType<Entry> BUILDER = IRecipeType.create(MasterForge.MOD_ID, "part_builder", Entry.class);
 
+    private static final int ALLOY_HEIGHT = 36;
+
+    private record TankBackground(int width) implements IDrawable {
+        @Override public int getWidth() { return width + 2; }
+        @Override public int getHeight() { return ALLOY_HEIGHT + 2; }
+
+        @Override public void draw(GuiGraphicsExtractor graphics, int x, int y) {
+            int right = x + getWidth(), bottom = y + getHeight();
+            graphics.fill(x, y, right, bottom, 0xFFFFFFFF);
+            graphics.fill(x, y, right - 1, bottom - 1, 0xFF373737);
+            graphics.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF8B8B8B);
+        }
+    }
+
     private final boolean stencil;
     private final IRecipeType<Entry> type;
     private final String title;
@@ -71,7 +86,7 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
 
     ProductionCategory(IGuiHelper gui, boolean stencil) {
         this(gui, stencil ? STENCIL : BUILDER,
-            stencil ? MasterForge.STENCIL_TABLE_ITEM.get() : MasterForge.PART_BUILDER_ITEM.get(),
+            stencil ? ModItems.STENCIL_TABLE_ITEM.get() : ModItems.PART_BUILDER_ITEM.get(),
             stencil ? "block.masterforge.stencil_table" : "block.masterforge.part_builder",
             stencil ? null : "jei.masterforge.builder.reusable");
     }
@@ -89,7 +104,7 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     @Override public IRecipeType<Entry> getRecipeType() { return type; }
     @Override public Component getTitle() { return Component.translatable(title); }
     @Override public int getWidth() { return 146; }
-    @Override public int getHeight() { return stencil ? 28 : type == ALLOY ? 68 : 51; }
+    @Override public int getHeight() { return stencil ? 28 : type == ALLOY ? ALLOY_HEIGHT + 8 : 51; }
     @Override public IDrawable getIcon() { return icon; }
     @Override public Identifier getIdentifier(Entry entry) { return entry.id(); }
 
@@ -103,11 +118,18 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
             builder.addOutputSlot(112, 15).setOutputSlotBackground().add(entry.result());
             return;
         }
-        if(entry.liquids().size() > 1) {
-            for(int i = 0; i < entry.liquids().size(); i++) {
-                fluidSlot(builder.addInputSlot(9 + (i % 4) * 20, 5 + (i / 4) * 20).setStandardSlotBackground(), entry.liquids().get(i));
+        if (type == ALLOY) {
+            var inputs = entry.liquids();
+            int capacity = inputs.stream().mapToInt(Liquid::amount).max().orElseThrow();
+            int spacing = Math.min(20, 80 / inputs.size());
+            int start = 46 - spacing * inputs.size() / 2 + 2;
+            var tank = new TankBackground(spacing - 4);
+            for (int i = 0; i < inputs.size(); i++) {
+                var slot = builder.addInputSlot(start + i * spacing, 4).setBackground(tank, -1, -1);
+                slot.setFluidRenderer(capacity, false, tank.width(), ALLOY_HEIGHT);
+                addFluids(slot, inputs.get(i));
             }
-            fluidSlot(builder.addOutputSlot(116, 5).setOutputSlotBackground(), entry.liquidResult());
+            fluidSlot(builder.addOutputSlot(118, (getHeight() - 16) / 2).setOutputSlotBackground(), entry.liquidResult());
             builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).add(entry.template()).addItemStacks(entry.materials());
             builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(entry.result());
             return;
@@ -131,7 +153,11 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
 
     private static void fluidSlot(mezz.jei.api.gui.builder.IRecipeSlotBuilder slot, Liquid liquid) {
         slot.setFluidRenderer(liquid.amount(), true, 16, 16);
-        for(var material : liquid.materials()) slot.add(MoltenFluids.source(material), liquid.amount());
+        addFluids(slot, liquid);
+    }
+
+    private static void addFluids(mezz.jei.api.gui.builder.IRecipeSlotBuilder slot, Liquid liquid) {
+        for(var material : liquid.materials()) slot.add(ModFluids.source(material), liquid.amount());
     }
 
     @Override public void draw(Entry entry, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mx, double my) {
@@ -139,10 +165,8 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
             arrow.draw(graphics, 85, 14);
             return;
         }
-        if (entry.liquids().size() > 1) {
-            arrow.draw(graphics, 88, 4);
-            if (note != null) graphics.textWithWordWrap(Minecraft.getInstance().font, Component.translatable(note),
-                5, entry.liquids().size() > 4 ? 45 : 29, 136, 0xFF404040, false);
+        if (type == ALLOY) {
+            arrow.draw(graphics, 88, (getHeight() - arrow.getHeight()) / 2);
             return;
         }
         arrow.draw(graphics, entry.catalyst().isEmpty() ? 67 : 78, 4);

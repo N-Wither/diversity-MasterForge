@@ -49,7 +49,7 @@ public final class CraftingStationBlock extends BaseEntityBlock {
     static @Nullable Container findChest(Level level, BlockPos origin, Player player) {
         for(Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos pos = origin.relative(side);
-            if(!level.hasChunkAt(pos)) continue;
+            if(!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
             if(!(state.getBlock() instanceof ChestBlock block)
                 || !(level.getBlockEntity(pos) instanceof ChestBlockEntity chest) || !chest.canOpen(player)) continue;

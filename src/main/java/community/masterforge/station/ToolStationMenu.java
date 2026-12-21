@@ -1,6 +1,9 @@
 package community.masterforge.station;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModMenus;
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.RepairRecipe;
 import community.masterforge.tool.ToolType;
@@ -70,8 +73,8 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     }
 
     public ToolStationMenu(int id, Inventory inventory, ContainerLevelAccess access, boolean forge, boolean armorForge) {
-        super(armorForge ? MasterForge.ARMOR_FORGE_MENU.get()
-            : forge ? MasterForge.TOOL_FORGE_MENU.get() : MasterForge.TOOL_STATION_MENU.get(), id);
+        super(armorForge ? ModMenus.ARMOR_FORGE_MENU.get()
+            : forge ? ModMenus.TOOL_FORGE_MENU.get() : ModMenus.TOOL_STATION_MENU.get(), id);
         this.access = access;
         this.forge = forge;
         this.armorForge = armorForge;
@@ -101,7 +104,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
                             player.getInventory().placeItemBackInInventory(net.minecraft.world.item.Items.GLASS_BOTTLE.getDefaultInstance(),
                                 net.minecraft.util.Prediction.SERVER_ONLY);
                         }
-                        if(stack.is(MasterForge.MOMS_SPAGHETTI.get()) && spent.is(net.minecraft.world.item.Items.BEETROOT_SOUP)
+                        if(stack.is(ModItems.MOMS_SPAGHETTI.get()) && spent.is(net.minecraft.world.item.Items.BEETROOT_SOUP)
                             && !player.level().isClientSide()) {
                             player.getInventory().placeItemBackInInventory(net.minecraft.world.item.Items.BOWL.getDefaultInstance(),
                                 net.minecraft.util.Prediction.SERVER_ONLY);
@@ -123,10 +126,10 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     public boolean armorMode() { return mode() >= FIRST_ARMOR_MODE; }
     public static ItemStack armorIcon(int mode) {
         return switch (mode - FIRST_ARMOR_MODE) {
-            case 0 -> MasterForge.FORGED_HELMET.get().getDefaultInstance();
-            case 1 -> MasterForge.FORGED_CHESTPLATE.get().getDefaultInstance();
-            case 2 -> MasterForge.FORGED_LEGGINGS.get().getDefaultInstance();
-            case 3 -> MasterForge.FORGED_BOOTS.get().getDefaultInstance();
+            case 0 -> ModItems.FORGED_HELMET.get().getDefaultInstance();
+            case 1 -> ModItems.FORGED_CHESTPLATE.get().getDefaultInstance();
+            case 2 -> ModItems.FORGED_LEGGINGS.get().getDefaultInstance();
+            case 3 -> ModItems.FORGED_BOOTS.get().getDefaultInstance();
             default -> ItemStack.EMPTY;
         };
     }
@@ -210,14 +213,14 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             ? items.getFirst() : items.getLast();
         var reagent = tool == items.getFirst() ? items.getLast() : items.getFirst();
         if (!supportsOverslime(tool)
-                || !tool.has(MasterForge.COMPOSITION.get())
-                || tool.getOrDefault(MasterForge.BROKEN.get(), false)
+                || !tool.has(ModDataComponents.COMPOSITION.get())
+                || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 || !reagent.is(net.minecraft.world.item.Items.SLIME_BALL)) return ItemStack.EMPTY;
-        int shield = tool.getOrDefault(MasterForge.OVERSLIME.get(), 0);
-        int capacity = tool.get(MasterForge.COMPOSITION.get()).overslimeCapacity();
+        int shield = tool.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
+        int capacity = tool.get(ModDataComponents.COMPOSITION.get()).overslimeCapacity();
         if (shield >= capacity) return ItemStack.EMPTY;
         var result = tool.copyWithCount(1);
-        result.set(MasterForge.OVERSLIME.get(), Math.min(capacity, shield + 10));
+        result.set(ModDataComponents.OVERSLIME.get(), Math.min(capacity, shield + 10));
         return result;
     }
 
@@ -239,7 +242,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         }
     }
 
-    @Override public boolean stillValid(Player player) { return stillValid(access, player, armorForge ? MasterForge.ARMOR_FORGE.get() : forge ? MasterForge.TOOL_FORGE.get() : MasterForge.TOOL_STATION.get()); }
+    @Override public boolean stillValid(Player player) { return stillValid(access, player, armorForge ? ModBlocks.ARMOR_FORGE.get() : forge ? ModBlocks.TOOL_FORGE.get() : ModBlocks.TOOL_STATION.get()); }
 
     @Override public void removed(Player player) {
         super.removed(player);

@@ -1,6 +1,8 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,10 +28,10 @@ public final class RackEntity extends BlockEntity implements WorldlyContainer {
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private int progress;
-    private final RecipeManager.CachedCheck<SingleRecipeInput, DryingRecipe> recipes = RecipeManager.createCheck(MasterForge.DRYING_TYPE.get());
+    private final RecipeManager.CachedCheck<SingleRecipeInput, DryingRecipe> recipes = RecipeManager.createCheck(ModRecipes.DRYING.type().get());
     private final WorldlyContainerWrapper automation = new WorldlyContainerWrapper(this, Direction.DOWN);
 
-    public RackEntity(BlockPos pos, BlockState state) { super(MasterForge.RACK_ENTITY.get(), pos, state); }
+    public RackEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.RACK_ENTITY.get(), pos, state); }
 
     public WorldlyContainerWrapper automation() { return automation; }
     public ItemStack displayedItem() { return outputReady() ? output : input; }
@@ -38,7 +40,7 @@ public final class RackEntity extends BlockEntity implements WorldlyContainer {
     static void tick(Level level, BlockPos pos, BlockState state, RackEntity rack) {
         if(!(level instanceof ServerLevel server) || rack.input.isEmpty()) return;
         var ingredient = new SingleRecipeInput(rack.input);
-        var recipe = state.is(MasterForge.DRYING_RACK.get()) ? rack.recipes.getRecipeFor(ingredient, server).orElse(null) : null;
+        var recipe = state.is(ModBlocks.DRYING_RACK.get()) ? rack.recipes.getRecipeFor(ingredient, server).orElse(null) : null;
         if(recipe == null) {
             rack.finish(rack.input);
         } else if(++rack.progress >= recipe.value().ticks()) {
@@ -81,7 +83,7 @@ public final class RackEntity extends BlockEntity implements WorldlyContainer {
             progress = 0;
             input = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
             if(!input.isEmpty() && level instanceof ServerLevel server &&
-                (!getBlockState().is(MasterForge.DRYING_RACK.get())
+                (!getBlockState().is(ModBlocks.DRYING_RACK.get())
                     || recipes.getRecipeFor(new SingleRecipeInput(input), server).isEmpty())) {
                 finish(input);
                 return;

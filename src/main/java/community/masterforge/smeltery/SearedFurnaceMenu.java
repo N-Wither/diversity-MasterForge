@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModMenus;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
@@ -34,7 +35,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
     }
 
     SearedFurnaceMenu(int id, Inventory inventory, ContainerLevelAccess access, SearedFurnaceEntity furnace) {
-        super(MasterForge.SEARED_FURNACE_MENU.get(), id);
+        super(ModMenus.SEARED_FURNACE_MENU.get(), id);
         this.access = access;
         this.furnace = furnace;
         var window = furnace == null ? new SimpleContainer(VISIBLE) : new SimpleContainer(VISIBLE) {
@@ -45,7 +46,6 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
             @Override public void setChanged() { furnace.setChanged(); }
         };
         for(int cell = 0; cell < VISIBLE; cell++) {
-            int index = cell;
             progress[cell] = addDataSlot(DataSlot.standalone());
             addSlot(new Slot(window, cell, 12 + cell % COLUMNS * 22, 8 + cell / COLUMNS * 18) {
                 @Override public boolean isActive() { return first() + index < capacity() || hasItem(); }
@@ -113,7 +113,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return stillValid(access, player, MasterForge.SEARED_FURNACE.get());
+        return stillValid(access, player, ModBlocks.SEARED_FURNACE.get());
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {

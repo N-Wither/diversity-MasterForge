@@ -1,6 +1,6 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -33,7 +33,7 @@ public final class WoodenHopperEntity extends BaseContainerBlockEntity implement
     };
 
     public WoodenHopperEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.WOODEN_HOPPER_ENTITY.get(), pos, state);
+        super(ModBlockEntities.WOODEN_HOPPER_ENTITY.get(), pos, state);
     }
 
     public ResourceHandler<ItemResource> items() { return VanillaContainerWrapper.of(this); }

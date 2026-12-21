@@ -1,14 +1,16 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +27,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 public final class FluidChannelEntity extends BlockEntity {
     private static final int CAPACITY = FluidType.BUCKET_VOLUME;
-    private static final int TRANSFER_RATE = MoltenFluids.INGOT;
+    private static final int TRANSFER_RATE = ModFluids.INGOT;
 
     private final Buffer buffer = new Buffer();
     private boolean sync;
@@ -35,7 +37,7 @@ public final class FluidChannelEntity extends BlockEntity {
     }
 
     public FluidChannelEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.FLUID_CHANNEL_ENTITY.get(), pos, state);
+        super(ModBlockEntities.FLUID_CHANNEL_ENTITY.get(), pos, state);
     }
 
     private final class Buffer extends FluidStacksResourceHandler {
@@ -68,7 +70,7 @@ public final class FluidChannelEntity extends BlockEntity {
         if(world.hasNeighborSignal(worldPosition)) return;
         var output = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         var targetPos = worldPosition.relative(output);
-        var target = world.hasChunkAt(targetPos) ? world.getCapability(Capabilities.Fluid.BLOCK, targetPos, output.getOpposite()) : null;
+        var target = world.isLoaded(targetPos) ? world.getCapability(Capabilities.Fluid.BLOCK, targetPos, output.getOpposite()) : null;
         if(target != buffer) ResourceHandlerUtil.moveFirstStacking(buffer, target, fluid -> true, TRANSFER_RATE, null);
     }
 
@@ -92,13 +94,13 @@ public final class FluidChannelEntity extends BlockEntity {
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if(buffer.getAmountAsInt(0) > 0) components.set(MasterForge.STORED_TANK_FLUIDS.get(),
+        if(buffer.getAmountAsInt(0) > 0) components.set(ModDataComponents.STORED_TANK_FLUIDS.get(),
             List.of(buffer.getResource(0).toStack(buffer.getAmountAsInt(0))));
     }
 
     @Override protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        var fluid = components.getOrDefault(MasterForge.STORED_TANK_FLUIDS.get(), List.<FluidStack>of());
+        var fluid = components.getOrDefault(ModDataComponents.STORED_TANK_FLUIDS.get(), List.<FluidStack>of());
         if(!fluid.isEmpty()) buffer.restore(fluid.getFirst());
     }
 }

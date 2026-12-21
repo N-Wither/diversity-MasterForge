@@ -1,6 +1,7 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModRecipes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Unit;
@@ -29,7 +30,7 @@ public final class AssemblyRecipe extends CustomRecipe {
 
     public static ItemStack assembleAtStation(CraftingInput input, ToolType type) {
         ToolComposition composition = composition(input, type);
-        return composition == null ? ItemStack.EMPTY : MasterForge.createTool(composition, type);
+        return composition == null ? ItemStack.EMPTY : ToolStacks.createTool(composition, type);
     }
 
     private static ToolComposition composition(CraftingInput input, ToolType type) {
@@ -45,7 +46,7 @@ public final class AssemblyRecipe extends CustomRecipe {
             if(index == materials.length) return null;
             materials[index] = ToolPartItem.materialOf(stack, part.material);
             if(part.kind == ToolPartItem.Kind.BOLT_CORE) {
-                boltShaft = ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(MasterForge.BOLT_SHAFT.get(), Material.WOOD));
+                boltShaft = ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD));
             }
         }
         var composition = type == ToolType.BOLT ? type.composition(materials[1], boltShaft, materials[0])
@@ -60,9 +61,9 @@ public final class AssemblyRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input) {
         Parts parts = parts(input);
-        return parts == null ? ItemStack.EMPTY : MasterForge.createTool(parts.composition(), parts.type());
+        return parts == null ? ItemStack.EMPTY : ToolStacks.createTool(parts.composition(), parts.type());
     }
 
     @Override
-    public RecipeSerializer<AssemblyRecipe> getSerializer() { return MasterForge.ASSEMBLY.get(); }
+    public RecipeSerializer<AssemblyRecipe> getSerializer() { return ModRecipes.ASSEMBLY.get(); }
 }

@@ -1,12 +1,15 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -20,12 +23,12 @@ public final class TinkerTankCheck {
         BlockPos origin = new BlockPos(5, 201, 5);
         BlockPos controller = origin.north();
         BlockPos drain = origin.west();
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(var pos : BlockPos.betweenClosed(origin.offset(-1, -1, -1), origin.offset(1, 1, 1))) {
             if(!pos.equals(origin)) level.setBlockAndUpdate(pos, brick);
         }
-        level.setBlockAndUpdate(controller, MasterForge.TINKER_TANK.get().defaultBlockState());
-        level.setBlockAndUpdate(drain, MasterForge.SMELTERY_DRAIN.get().defaultBlockState());
+        level.setBlockAndUpdate(controller, ModBlocks.TINKER_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(drain, ModBlocks.SMELTERY_DRAIN.get().defaultBlockState());
         var tank = (TinkerTankEntity)level.getBlockEntity(controller);
         tank.refresh(level);
         check(tank.capacity() == 108000, "outer dimensions determine capacity");
@@ -43,7 +46,7 @@ public final class TinkerTankCheck {
             check(handler.extract(0, water, 1000, tx) == 1000, "could not extract");
         }
         check(tank.total() == 108000, "rollback lost fluid");
-        check(MasterForge.TINKER_TANK.get().getAnalogOutputSignal(tank.getBlockState(), level, controller, Direction.NORTH) == 15,
+        check(ModBlocks.TINKER_TANK.get().getAnalogOutputSignal(tank.getBlockState(), level, controller, Direction.NORTH) == 15,
             "full tank comparator signal");
         check(tank.prioritize(1) && handler.getResource(0).equals(lava)
             && handler.getAmountAsInt(0) == 48000 && tank.total() == 108000, "reordering changed tank volume");
@@ -51,14 +54,14 @@ public final class TinkerTankCheck {
             tank.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(restored.total() == 108000, "reloaded fluid");
         var drops = Block.getDrops(tank.getBlockState(), level, controller, tank, null, Items.IRON_PICKAXE.getDefaultInstance());
-        check(drops.size() == 1 && drops.getFirst().has(MasterForge.STORED_TANK_FLUIDS.get()), "controller drop lost fluids");
+        check(drops.size() == 1 && drops.getFirst().has(ModDataComponents.STORED_TANK_FLUIDS.get()), "controller drop lost fluids");
         var outlet = drain.west();
-        var faucet = MasterForge.FAUCET.get().defaultBlockState()
+        var faucet = ModBlocks.FAUCET.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
         level.setBlockAndUpdate(outlet, faucet);
-        level.setBlockAndUpdate(outlet.below(), MasterForge.CASTING_TABLE.get().defaultBlockState());
+        level.setBlockAndUpdate(outlet.below(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         var table = (CastingEntity)level.getBlockEntity(outlet.below());
-        check(table.place(MasterForge.HARD_SPAGHETTI.get().getDefaultInstance())
+        check(table.place(ModItems.HARD_SPAGHETTI.get().getDefaultInstance())
             && FoundryPortBlock.pour(level, outlet, faucet), "tank faucet did not deliver the casting charge");
         check(table.visibleRecipeFluid().getAmount() == 3000 && handler.getAmountAsInt(1) == 57000
             && handler.getAmountAsInt(0) == 48000, "faucet did not fill exactly three buckets or consumed the wrong fluid");
@@ -78,24 +81,24 @@ public final class TinkerTankCheck {
         var controller = origin.north();
         var drain = origin.east();
         var outlet = drain.east();
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         level.setBlockAndUpdate(origin.below(), brick);
-        level.setBlockAndUpdate(origin.west(), MasterForge.SEARED_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(origin.west(), ModBlocks.SEARED_TANK.get().defaultBlockState());
         level.setBlockAndUpdate(origin.south(), brick);
-        level.setBlockAndUpdate(controller, MasterForge.SMELTERY_CONTROLLER.get().defaultBlockState());
-        level.setBlockAndUpdate(drain, MasterForge.SMELTERY_DRAIN.get().defaultBlockState());
+        level.setBlockAndUpdate(controller, ModBlocks.SMELTERY_CONTROLLER.get().defaultBlockState());
+        level.setBlockAndUpdate(drain, ModBlocks.SMELTERY_DRAIN.get().defaultBlockState());
         var source = (SmelteryEntity)level.getBlockEntity(controller);
         source.refreshStructure(level, controller);
         var east = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
-        var faucet = MasterForge.FAUCET.get().defaultBlockState().setValue(east, Direction.EAST);
+        var faucet = ModBlocks.FAUCET.get().defaultBlockState().setValue(east, Direction.EAST);
         level.setBlockAndUpdate(outlet, faucet);
-        var trough = MasterForge.FLUID_CHANNEL.get().defaultBlockState().setValue(east, Direction.EAST);
+        var trough = ModBlocks.FLUID_CHANNEL.get().defaultBlockState().setValue(east, Direction.EAST);
         level.setBlockAndUpdate(outlet.below(), trough);
         level.setBlockAndUpdate(outlet.below().east(), trough);
-        level.setBlockAndUpdate(target.west().below(), MasterForge.SMELTERY_DRAIN.get().defaultBlockState());
+        level.setBlockAndUpdate(target.west().below(), ModBlocks.SMELTERY_DRAIN.get().defaultBlockState());
         tank.refresh(level);
 
-        var manyullyn = MoltenFluids.resource(Metal.MANYULLYN);
+        var manyullyn = ModFluids.resource(Metal.MANYULLYN);
         int index = Metal.MANYULLYN.ordinal();
         try(var tx = Transaction.openRoot()) {
             check(tank.fluids().extract(0, FluidResource.of(Fluids.LAVA), 1000, tx) == 1000, "could not make tank space");

@@ -1,5 +1,7 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModItems;
+import community.masterforge.IngredientItems;
 import community.masterforge.MasterForge;
 import community.masterforge.smeltery.TableCastingRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -23,7 +25,7 @@ final class TableCastingCategory implements IRecipeCategory<TableCastingRecipe> 
 
     TableCastingCategory(IGuiHelper gui, boolean basin) {
         this.basin = basin;
-        icon = gui.createDrawableItemLike(basin ? MasterForge.CASTING_BASIN_ITEM.get() : MasterForge.CASTING_TABLE_ITEM.get());
+        icon = gui.createDrawableItemLike(basin ? ModItems.CASTING_BASIN_ITEM.get() : ModItems.CASTING_TABLE_ITEM.get());
         arrow = gui.getRecipeArrow();
     }
 
@@ -35,7 +37,7 @@ final class TableCastingCategory implements IRecipeCategory<TableCastingRecipe> 
 
     @Override public void setRecipe(IRecipeLayoutBuilder builder, TableCastingRecipe recipe, IFocusGroup focuses) {
         recipe.mold().ifPresent(mold -> builder.addInputSlot(8, 5).setStandardSlotBackground()
-            .addItemStacks(mold.items().map(ItemStack::new).toList()));
+            .addItemStacks(IngredientItems.stream(mold).map(ItemStack::new).toList()));
         int amount = recipe.fluid().amount();
         var fluid = builder.addInputSlot(32, 5).setStandardSlotBackground().setFluidRenderer(amount, true, 16, 16);
         recipe.fluid().ingredient().fluids().forEach(holder -> fluid.add(holder.value(), amount));

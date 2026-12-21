@@ -30,14 +30,10 @@ for(const section of read(book+'index.json')){
   const p=read(book+entry.data)
   const title=p.title||(p.upgrade?'modifier':p.material?'material':'item')+'.masterforge.'+(p.upgrade||p.material||p.tool)
   const elements=[]
-  if(p.text&&!p.layers)elements.push({type:'text',text:'@'+p.text})
+  if(p.structure)elements.push({type:'structure',structure:p.structure})
+  if(p.text)elements.push({type:'text',text:'@'+p.text})
   if(p.material)describe(p.material,stats[p.material],elements)
-  for(const layer of p.layers||[]){
-   elements.push({type:'heading',text:'@'+layer.title},{type:'text',text:layer.rows.join('\n')})
-   for(const [symbol,reference] of Object.entries(layer.palette))
-    if(layer.rows.some(row=>row.includes(symbol)))elements.push({type:'item',reference,text:symbol})
-  }
-  const items=new Set([...(p.items||[]),...(p.layers||[]).flatMap(l=>Object.values(l.palette))])
+  const items=new Set([...Object.values(p.structure?.palette||{}).map(state=>state.split('[')[0]),...(p.items||[])])
   for(const item of items)if(ids[item])elements.push({type:'recipe_view',reference:ids[item]})
   if(elements.length)entries.push({id:'masterforge:'+entry.name,title:'@'+title,pages:[{elements}]})
  }
@@ -58,5 +54,5 @@ for(const [lang,strings] of Object.entries(translations)){
  fs.writeFileSync(file,raw.replace('{',JSON.stringify(strings,null,2).slice(0,-2)+','))
 }
 fs.mkdirSync(data+'diversitycore/books',{recursive:true})
-write(data+'diversitycore/books/workshop.json',{schema:1,title:'@book.masterforge.workshop.title',icon:'diversitycore:guidebook',cover:'masterforge:textures/item/workshop_guide.png',layout:{sidebar:true,width:520,height:340},chapters})
+write(data+'diversitycore/books/workshop_guide.json',{schema:1,title:'@item.masterforge.workshop_guide',icon:'masterforge:workshop_guide',stylesheet:'masterforge:workshop_guide',cover:'masterforge:textures/item/workshop_guide.png',layout:{sidebar:true,width:520,height:340},chapters})
 console.log('Core entries',chapters.flatMap(c=>c.entries).length)

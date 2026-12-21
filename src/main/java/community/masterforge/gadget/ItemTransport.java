@@ -1,5 +1,6 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +37,7 @@ public final class ItemTransport {
     }
 
     static ResourceHandler<ItemResource> inventoryAt(ServerLevel level, BlockPos pos, Direction face) {
-        if(!level.hasChunkAt(pos)) return null;
+        if(!level.isLoaded(pos)) return null;
         var target = HopperBlockEntity.getContainerOrHandlerAt(level, pos, face);
         if(target.container() instanceof WorldlyContainer sided) return new WorldlyContainerWrapper(sided, face);
         if(target.container() != null) return VanillaContainerWrapper.of(target.container());
@@ -48,7 +49,7 @@ public final class ItemTransport {
         if(!(event.getEntity() instanceof MinecartHopper cart) || !(cart.level() instanceof ServerLevel level)
             || !cart.isOnRails() || cart.isEmpty()) return;
         var pos = cart.getCurrentBlockPosOrRailBelow();
-        if(level.getBlockState(pos).is(MasterForge.WOOD_RAIL_TRAPDOOR.get())) {
+        if(level.getBlockState(pos).is(ModBlocks.WOOD_RAIL_TRAPDOOR.get())) {
             var destination = level.getCapability(Capabilities.Item.BLOCK, pos.below(), Direction.UP);
             moveOne(VanillaContainerWrapper.of(cart), destination);
         }

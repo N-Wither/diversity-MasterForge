@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +26,7 @@ public final class SearedFurnaceCheck {
         var origin = new BlockPos(3, 180, 3);
         var panel = origin.north();
         var tank = origin.north().west();
-        var masonry = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var masonry = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         var slab = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "seared_brick_slab"));
         for(int x = 0; x < 4; x++) {
             for(int z = 0; z < 3; z++) level.setBlockAndUpdate(origin.offset(x, -1, z), masonry);
@@ -37,9 +38,9 @@ public final class SearedFurnaceCheck {
                 }
             }
         }
-        level.setBlockAndUpdate(panel, MasterForge.SEARED_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(panel, ModBlocks.SEARED_FURNACE.get().defaultBlockState());
         var device = (SearedFurnaceEntity)level.getBlockEntity(panel);
-        level.setBlockAndUpdate(tank, MasterForge.SEARED_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(tank, ModBlocks.SEARED_TANK.get().defaultBlockState());
         var storage = (SearedTankEntity)level.getBlockEntity(tank);
         device.refreshStructure(level);
         check(device.capacity() == 0 && device.structureCheck().problem() == ClosedFoundryStructure.Problem.ROOF, "missing roof diagnostic");
@@ -121,7 +122,7 @@ public final class SearedFurnaceCheck {
         var origin = new BlockPos(3, 230, 5);
         var controller = origin.north();
         var fuel = origin.north().west();
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(int y = -1; y <= 64; y++) {
             for(int x = -1; x <= 9; x++) {
                 for(int z = -1; z <= 9; z++) {
@@ -131,8 +132,8 @@ public final class SearedFurnaceCheck {
                 }
             }
         }
-        level.setBlockAndUpdate(controller, MasterForge.SEARED_FURNACE.get().defaultBlockState());
-        level.setBlockAndUpdate(fuel, MasterForge.SEARED_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(controller, ModBlocks.SEARED_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(fuel, ModBlocks.SEARED_TANK.get().defaultBlockState());
         var furnace = (SearedFurnaceEntity)level.getBlockEntity(controller);
         furnace.refreshStructure(level);
         int capacity = 9 + 3 * 9 * 9 * 64;

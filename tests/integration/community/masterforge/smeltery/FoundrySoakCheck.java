@@ -1,6 +1,8 @@
 package community.masterforge.smeltery;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,12 +28,12 @@ public final class FoundrySoakCheck {
 
     static void prepare(ServerLevel level) {
         var center = RECEIVER.south();
-        var block = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var block = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(var pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
             if(!pos.equals(center)) level.setBlockAndUpdate(pos, block);
         }
-        level.setBlockAndUpdate(RECEIVER, MasterForge.TINKER_TANK.get().defaultBlockState());
-        var channel = MasterForge.FLUID_CHANNEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        level.setBlockAndUpdate(RECEIVER, ModBlocks.TINKER_TANK.get().defaultBlockState());
+        var channel = ModBlocks.FLUID_CHANNEL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
         level.setBlockAndUpdate(INPUT, channel);
         level.setBlockAndUpdate(INPUT.south(), channel);
     }
@@ -46,7 +48,7 @@ public final class FoundrySoakCheck {
         int phase = (tick - START) % INTERVAL;
         if(phase != 0 && phase != 24 && phase != 64) return;
         int round = (tick - START) / INTERVAL;
-        var metal = MoltenFluids.resource(Metal.values()[round % Metal.values().length]);
+        var metal = ModFluids.resource(Metal.values()[round % Metal.values().length]);
         int quantity = 180 + round % 179;
         var input = level.getCapability(Capabilities.Fluid.BLOCK, INPUT, Direction.UP);
         var receiver = level.getCapability(Capabilities.Fluid.BLOCK, RECEIVER, Direction.NORTH);

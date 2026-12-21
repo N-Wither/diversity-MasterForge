@@ -1,5 +1,6 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,7 +45,7 @@ public final class SlimeChannelCheck {
         item.setDeltaMovement(Vec3.ZERO);
         item.applyEffectsFromBlocks(edge, edge);
         check(item.getDeltaMovement().distanceTo(new Vec3(0D, .045D, 0D)) < 1E-6, "wall channel did not lift item");
-        for (var liquid : java.util.List.of(MasterForge.BLUE_SLIME_LIQUID, MasterForge.PURPLE_SLIME_LIQUID)) {
+        for (var liquid : java.util.List.of(ModBlocks.BLUE_SLIME_LIQUID, ModBlocks.PURPLE_SLIME_LIQUID)) {
             level.setBlockAndUpdate(pos, liquid.get().defaultBlockState());
             zombie.setPos(center);
             zombie.setDeltaMovement(Vec3.ZERO);

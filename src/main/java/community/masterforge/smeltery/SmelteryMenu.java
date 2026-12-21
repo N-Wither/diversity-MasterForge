@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModMenus;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -44,7 +45,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     }
 
     public SmelteryMenu(int id, Inventory inventory, ContainerLevelAccess access, SmelteryEntity furnace) {
-        super(MasterForge.SMELTERY_MENU.get(), id);
+        super(ModMenus.SMELTERY_MENU.get(), id);
         this.access = access;
         this.furnace = furnace;
         Container input = furnace == null ? new SimpleContainer(VISIBLE) : new SimpleContainer(VISIBLE) {
@@ -66,7 +67,6 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             @Override public void setChanged() { furnace.setChanged(); }
         };
         for(int cell = 0; cell < VISIBLE; cell++) {
-            final int index = cell;
             progress[cell] = addDataSlot(DataSlot.standalone());
             requiredHeat[cell] = addDataSlot(DataSlot.standalone());
             addSlot(new Slot(input, cell, 12 + 22 * (cell % COLUMNS), 8 + 18 * (cell / COLUMNS)) {
@@ -197,7 +197,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return stillValid(access, player, MasterForge.SMELTERY_CONTROLLER.get());
+        return stillValid(access, player, ModBlocks.SMELTERY_CONTROLLER.get());
     }
 
     private boolean canMelt(ItemStack stack) {

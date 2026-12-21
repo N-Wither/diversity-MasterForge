@@ -1,12 +1,13 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import appeng.api.config.Actionable;
 import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.StorageHelper;
 import appeng.recipes.handlers.InscriberRecipe;
-import community.masterforge.MasterForge;
 import community.masterforge.tool.ModularTool;
 import community.masterforge.tool.ToolType;
 import java.util.ArrayList;
@@ -44,19 +45,19 @@ public final class AeRouting {
         var tool = contents.stream().filter(s -> s.getItem() instanceof ModularTool).findFirst().orElse(ItemStack.EMPTY);
         if (tool.isEmpty()) return ItemStack.EMPTY;
         var upgrade = contents.getFirst() == tool ? contents.getLast() : contents.getFirst();
-        int mode = upgrade.is(MasterForge.FLUIX_UPGRADE.get()) ? 2 : upgrade.is(MasterForge.CERTUS_UPGRADE.get()) ? 1 : 0;
-        if (mode == 0 || tool.getOrDefault(MasterForge.AE_UPGRADE.get(), 0) >= mode) return ItemStack.EMPTY;
+        int mode = upgrade.is(ModItems.FLUIX_UPGRADE.get()) ? 2 : upgrade.is(ModItems.CERTUS_UPGRADE.get()) ? 1 : 0;
+        if (mode == 0 || tool.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0) >= mode) return ItemStack.EMPTY;
         var result = tool.copyWithCount(1);
-        result.set(MasterForge.AE_UPGRADE.get(), mode);
+        result.set(ModDataComponents.AE_UPGRADE.get(), mode);
         return result;
     }
 
     public static InteractionResult use(UseOnContext ctx, ToolType type) {
         if (ctx.getPlayer() == null) return InteractionResult.PASS;
-        if (ctx.getPlayer().isShiftKeyDown() && ctx.getItemInHand().getOrDefault(MasterForge.AE_UPGRADE.get(), 0) == 2
+        if (ctx.getPlayer().isShiftKeyDown() && ctx.getItemInHand().getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0) == 2
             && ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof IInWorldGridNodeHost) {
             if (!ctx.getLevel().isClientSide()) {
-                ctx.getItemInHand().set(MasterForge.AE_TARGET.get(), GlobalPos.of(ctx.getLevel().dimension(), ctx.getClickedPos()));
+                ctx.getItemInHand().set(ModDataComponents.AE_TARGET.get(), GlobalPos.of(ctx.getLevel().dimension(), ctx.getClickedPos()));
                 ctx.getPlayer().sendOverlayMessage(Component.translatable("message.masterforge.ae_bound"));
             }
             return InteractionResult.SUCCESS;
@@ -114,7 +115,7 @@ public final class AeRouting {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         var weapon = event.getSource().getWeaponItem();
         if (weapon == null || weapon.isEmpty()) weapon = player.getMainHandItem();
-        if (weapon.getOrDefault(MasterForge.AE_UPGRADE.get(), 0) == 2
+        if (weapon.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0) == 2
             && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) {
             var quartz = BuiltInRegistries.ITEM.getValue(Identifier.parse("ae2:certus_quartz_crystal"));
             var pos = event.getEntity().position();
@@ -126,12 +127,12 @@ public final class AeRouting {
     }
 
     private static void route(ServerPlayer player, ItemStack tool, java.util.Collection<ItemEntity> drops) {
-        if (!(tool.getItem() instanceof ModularTool) || tool.getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        int mode = tool.getOrDefault(MasterForge.AE_UPGRADE.get(), 0);
+        if (!(tool.getItem() instanceof ModularTool) || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        int mode = tool.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0);
         if (mode == 0 || !(player.level() instanceof ServerLevel level)) return;
-        var anchor = tool.get(MasterForge.AE_TARGET.get());
+        var anchor = tool.get(ModDataComponents.AE_TARGET.get());
         appeng.api.networking.IGrid grid = null;
-        if (mode == 2 && anchor != null && anchor.dimension().equals(level.dimension()) && level.hasChunkAt(anchor.pos())
+        if (mode == 2 && anchor != null && anchor.dimension().equals(level.dimension()) && level.isLoaded(anchor.pos())
             && level.getBlockEntity(anchor.pos()) instanceof IInWorldGridNodeHost host) {
             for (var face : Direction.values()) {
                 var node = host.getGridNode(face);

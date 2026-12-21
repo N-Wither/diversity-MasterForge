@@ -1,6 +1,10 @@
 package community.masterforge.client;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -60,11 +64,11 @@ public final class ClientEvents {
             if(metal == community.masterforge.smeltery.Metal.WATER || metal == community.masterforge.smeltery.Metal.LAVA
                 || metal == community.masterforge.smeltery.Metal.MILK) continue;
             var tint = net.neoforged.neoforge.client.fluid.FluidTintSources.constant(metal.color);
-            boolean slime = community.masterforge.smeltery.MoltenFluids.isIslandSlime(metal);
+            boolean slime = ModFluids.isIslandSlime(metal);
             var model = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
                 slime ? slimeTexture("slime_liquid") : still, slime ? slimeTexture("slime_liquid_flow") : flowing, null, tint);
-            event.register(model, community.masterforge.smeltery.MoltenFluids.source(metal),
-                community.masterforge.smeltery.MoltenFluids.flowing(metal));
+            event.register(model, ModFluids.source(metal),
+                ModFluids.flowing(metal));
         }
     }
 
@@ -74,32 +78,32 @@ public final class ClientEvents {
     }
 
     private void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(MasterForge.PIGGYBACK_CARRIER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(MasterForge.FANCY_FRAME_ENTITY.get(), FancyFrameRenderer::new);
-        event.registerEntityRenderer(MasterForge.MODULAR_PROJECTILE.get(), ModularProjectileRenderer::new);
-        event.registerEntityRenderer(MasterForge.GLOWBALL_PROJECTILE.get(),
+        event.registerEntityRenderer(ModEntities.PIGGYBACK_CARRIER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.FANCY_FRAME_ENTITY.get(), FancyFrameRenderer::new);
+        event.registerEntityRenderer(ModEntities.MODULAR_PROJECTILE.get(), ModularProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.GLOWBALL_PROJECTILE.get(),
             context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, .8F, true));
-        event.registerEntityRenderer(MasterForge.BLUE_SLIME.get(), BlueSlimeRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.CASTING_ENTITY.get(), CastingRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.FAUCET_ENTITY.get(), FaucetRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.RACK_ENTITY.get(), RackRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.SMELTERY_ENTITY.get(), SmelteryRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.SEARED_TANK_ENTITY.get(), SearedTankRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.TINKER_TANK_ENTITY.get(), TinkerTankRenderer::new);
-        event.registerBlockEntityRenderer(MasterForge.FLUID_CHANNEL_ENTITY.get(), FluidChannelRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLUE_SLIME.get(), BlueSlimeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CASTING_ENTITY.get(), CastingRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FAUCET_ENTITY.get(), FaucetRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RACK_ENTITY.get(), RackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SMELTERY_ENTITY.get(), SmelteryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SEARED_TANK_ENTITY.get(), SearedTankRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TINKER_TANK_ENTITY.get(), TinkerTankRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_CHANNEL_ENTITY.get(), FluidChannelRenderer::new);
     }
     private void screens(RegisterMenuScreensEvent event) {
-        event.register(MasterForge.WOODEN_HOPPER_MENU.get(), WoodenHopperScreen::new);
-        event.register(MasterForge.PATTERN_CHEST_MENU.get(), PartStorageScreen::new);
-        event.register(MasterForge.PART_CHEST_MENU.get(), PartStorageScreen::new);
-        event.register(MasterForge.SMELTERY_MENU.get(), SmelteryScreen::new);
-        event.register(MasterForge.SEARED_FURNACE_MENU.get(), SearedFurnaceScreen::new);
-        event.register(MasterForge.TINKER_TANK_MENU.get(), TinkerTankScreen::new);
-        event.register(MasterForge.STENCIL_MENU.get(), PartTableScreen::new);
-        event.register(MasterForge.PART_BUILDER_MENU.get(), PartTableScreen::new);
-        event.register(MasterForge.CRAFTING_STATION_MENU.get(), CraftingStationScreen::new);
-        event.register(MasterForge.TOOL_STATION_MENU.get(), ToolStationScreen::new);
-        event.register(MasterForge.TOOL_FORGE_MENU.get(), ToolStationScreen::new);
-        event.register(MasterForge.ARMOR_FORGE_MENU.get(), ToolStationScreen::new);
+        event.register(ModMenus.WOODEN_HOPPER_MENU.get(), WoodenHopperScreen::new);
+        event.register(ModMenus.PATTERN_CHEST_MENU.get(), PartStorageScreen::new);
+        event.register(ModMenus.PART_CHEST_MENU.get(), PartStorageScreen::new);
+        event.register(ModMenus.SMELTERY_MENU.get(), SmelteryScreen::new);
+        event.register(ModMenus.SEARED_FURNACE_MENU.get(), SearedFurnaceScreen::new);
+        event.register(ModMenus.TINKER_TANK_MENU.get(), TinkerTankScreen::new);
+        event.register(ModMenus.STENCIL_MENU.get(), PartTableScreen::new);
+        event.register(ModMenus.PART_BUILDER_MENU.get(), PartTableScreen::new);
+        event.register(ModMenus.CRAFTING_STATION_MENU.get(), CraftingStationScreen::new);
+        event.register(ModMenus.TOOL_STATION_MENU.get(), ToolStationScreen::new);
+        event.register(ModMenus.TOOL_FORGE_MENU.get(), ToolStationScreen::new);
+        event.register(ModMenus.ARMOR_FORGE_MENU.get(), ToolStationScreen::new);
     }
 }

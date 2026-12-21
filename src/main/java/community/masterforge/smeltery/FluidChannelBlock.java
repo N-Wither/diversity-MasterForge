@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,14 +36,14 @@ public final class FluidChannelBlock extends BaseEntityBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FluidChannelEntity(pos, state); }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if(!(level instanceof ServerLevel server)) return null;
-        return createTickerHelper(type, MasterForge.FLUID_CHANNEL_ENTITY.get(), (world, pos, block, channel) -> channel.tick(server));
+        return createTickerHelper(type, ModBlockEntities.FLUID_CHANNEL_ENTITY.get(), (world, pos, block, channel) -> channel.tick(server));
     }
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state,

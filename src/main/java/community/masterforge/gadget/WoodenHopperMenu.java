@@ -1,6 +1,6 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModMenus;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +17,7 @@ public final class WoodenHopperMenu extends AbstractContainerMenu {
     }
 
     public WoodenHopperMenu(int id, Inventory player, Container hopper) {
-        super(MasterForge.WOODEN_HOPPER_MENU.get(), id);
+        super(ModMenus.WOODEN_HOPPER_MENU.get(), id);
         this.hopper = hopper;
         checkContainerSize(hopper, 1);
         addSlot(new Slot(hopper, 0, 80, 20));

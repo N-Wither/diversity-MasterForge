@@ -1,6 +1,9 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +22,7 @@ public final class NonmetalCastingCheck {
         var center = new BlockPos(8, 168, 8);
         var controller = center.north(2);
         var tankPos = center.west(2);
-        var bricks = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var bricks = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(int x = -2; x <= 2; x++) {
             for(int z = -2; z <= 2; z++) {
                 boolean wall = Math.abs(x) == 2 || Math.abs(z) == 2;
@@ -27,8 +30,8 @@ public final class NonmetalCastingCheck {
                 level.setBlockAndUpdate(center.offset(x, wall ? 0 : -1, z), bricks);
             }
         }
-        level.setBlockAndUpdate(controller, MasterForge.SMELTERY_CONTROLLER.get().defaultBlockState());
-        level.setBlockAndUpdate(tankPos, MasterForge.SEARED_TANK.get().defaultBlockState()
+        level.setBlockAndUpdate(controller, ModBlocks.SMELTERY_CONTROLLER.get().defaultBlockState());
+        level.setBlockAndUpdate(tankPos, ModBlocks.SEARED_TANK.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         var furnace = (SmelteryEntity)level.getBlockEntity(controller);
         furnace.refreshStructure(level, controller);
@@ -54,7 +57,7 @@ public final class NonmetalCastingCheck {
         pig.discard();
 
         var basinPos = tankPos.west().below();
-        level.setBlockAndUpdate(basinPos, MasterForge.CASTING_BASIN.get().defaultBlockState());
+        level.setBlockAndUpdate(basinPos, ModBlocks.CASTING_BASIN.get().defaultBlockState());
         var basin = (CastingEntity)level.getBlockEntity(basinPos);
         furnace.select(Metal.OBSIDIAN);
         check(basin.pour(furnace) && furnace.amountMb(Metal.OBSIDIAN) == 0, "obsidian did not enter the empty basin");
@@ -66,7 +69,7 @@ public final class NonmetalCastingCheck {
             check(tank.fluids().insert(0, FluidResource.of(Fluids.LAVA), 1000, tx) == 1000, "lava fuel could not be stored");
             tx.commit();
         }
-        var faucetState = MasterForge.FAUCET.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
+        var faucetState = ModBlocks.FAUCET.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
         level.setBlock(basinPos.above(), faucetState, Block.UPDATE_ALL);
         check(basin.place(Items.OAK_PLANKS.getDefaultInstance()), "plank was rejected from the basin");
         var faucet = (FaucetEntity)level.getBlockEntity(basinPos.above());
@@ -92,7 +95,7 @@ public final class NonmetalCastingCheck {
         check(tank.amount() == 750 && basin.visibleRecipeFluid().getAmount() == 250, "resumed faucet did not stop at exactly 250 mB");
         basin.tick();
         finish(basin, 100);
-        check(basin.take().is(MasterForge.LAVAWOOD_ITEM.get()) && basin.take().isEmpty(), "lavawood did not consume the plank");
+        check(basin.take().is(ModItems.LAVAWOOD_ITEM.get()) && basin.take().isEmpty(), "lavawood did not consume the plank");
 
         check(basin.place(Items.DYED_TERRACOTTA.blue().getDefaultInstance()), "dyed terracotta was rejected from the basin");
         var fluid = basin.fluids(Direction.UP);
@@ -131,53 +134,53 @@ public final class NonmetalCastingCheck {
     }
 
     private static void checkClayCast(ServerLevel level, BlockPos pos) {
-        var state = MasterForge.CASTING_TABLE.get().defaultBlockState();
+        var state = ModBlocks.CASTING_TABLE.get().defaultBlockState();
         level.setBlockAndUpdate(pos, state);
         var table = (CastingEntity)level.getBlockEntity(pos);
         var kind = community.masterforge.tool.ToolPartItem.Kind.HEAD;
-        var sample = MasterForge.part(community.masterforge.tool.Material.STONE, kind);
+        var sample = ModParts.part(community.masterforge.tool.Material.STONE, kind);
         check(table.place(sample), "clay cast master could not be placed");
         try(var tx = Transaction.openRoot()) {
-            int added = table.fluids(Direction.UP).insert(0, MoltenFluids.resource(Metal.CLAY), 320, tx);
+            int added = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.CLAY), 320, tx);
             check(added == 288, "cast creation used the wrong amount of clay");
             tx.commit();
         }
         table.tick();
         finish(table, table.cooling());
         var cast = table.take();
-        check(cast.is(MasterForge.clayCast(kind).getItem()) && table.take().isEmpty(), "clay casting retained the master");
+        check(cast.is(ModParts.clayCast(kind).getItem()) && table.take().isEmpty(), "clay casting retained the master");
         check(table.place(cast), "clay cast could not be placed");
         try(var tx = Transaction.openRoot()) {
-            int added = table.fluids(Direction.UP).insert(0, MoltenFluids.resource(Metal.IRON), 700, tx);
+            int added = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.IRON), 700, tx);
             check(added == 288, "clay cast used the wrong amount of iron");
             tx.commit();
         }
         table.tick();
         finish(table, table.cooling());
-        check(table.take().is(MasterForge.part(community.masterforge.tool.Material.IRON, kind).getItem())
+        check(table.take().is(ModParts.part(community.masterforge.tool.Material.IRON, kind).getItem())
             && table.take().isEmpty(), "single-use cast did not disappear");
         var shard = community.masterforge.tool.ToolPartItem.Kind.SHARD;
-        check(table.place(MasterForge.cast(shard)), "shard cast could not be placed");
+        check(table.place(ModParts.cast(shard)), "shard cast could not be placed");
         try(var tx = Transaction.openRoot()) {
-            int accepted = table.fluids(Direction.UP).insert(0, MoltenFluids.resource(Metal.COBALT), 144, tx);
+            int accepted = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.COBALT), 144, tx);
             check(accepted == 72, "shard cast did not accept exactly half an ingot");
             tx.commit();
         }
         table.tick();
         finish(table, table.cooling());
-        check(table.take().is(MasterForge.part(community.masterforge.tool.Material.COBALT, shard).getItem())
-            && table.take().is(MasterForge.cast(shard).getItem()), "cobalt shard or reusable cast lost");
+        check(table.take().is(ModParts.part(community.masterforge.tool.Material.COBALT, shard).getItem())
+            && table.take().is(ModParts.cast(shard).getItem()), "cobalt shard or reusable cast lost");
 
     }
 
     private static void checkMoltenBuckets(ServerLevel level, BlockPos pos) {
-        var state = MasterForge.CASTING_TABLE.get().defaultBlockState();
+        var state = ModBlocks.CASTING_TABLE.get().defaultBlockState();
         level.setBlockAndUpdate(pos, state);
         var table = (CastingEntity)level.getBlockEntity(pos);
-        check(table.place(MasterForge.INGOT_CAST.get().getDefaultInstance())
+        check(table.place(ModItems.INGOT_CAST.get().getDefaultInstance())
             && table.canInteractWithFluidContainer(), "reusable ingot cast rejected a handheld fluid container");
-        check(table.take().is(MasterForge.INGOT_CAST.get()), "reusable cast could not be removed");
-        var fluid = MoltenFluids.source(Metal.IRON);
+        check(table.take().is(ModItems.INGOT_CAST.get()), "reusable cast could not be removed");
+        var fluid = ModFluids.source(Metal.IRON);
         check(table.place(Items.BUCKET.getDefaultInstance()), "empty bucket rejected from metal casting");
         try(var tx = Transaction.openRoot()) {
             check(table.fluids(Direction.UP).insert(0, FluidResource.of(fluid), 1600, tx) == 1000,
@@ -196,7 +199,7 @@ public final class NonmetalCastingCheck {
             && level.getFluidState(placement).isEmpty(), "picking up molten iron did not conserve the source");
         check(table.place(Items.BUCKET.getDefaultInstance()), "empty bucket rejected from milk casting");
         try(var tx = Transaction.openRoot()) {
-            check(table.fluids(Direction.UP).insert(0, MoltenFluids.resource(Metal.MILK), 1000, tx) == 1000,
+            check(table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.MILK), 1000, tx) == 1000,
                 "native milk could not be transferred");
             tx.commit();
         }
@@ -207,7 +210,7 @@ public final class NonmetalCastingCheck {
     }
 
     private static void checkBucketMold(ServerLevel level, BlockPos pos) {
-        var block = MasterForge.CASTING_TABLE.get();
+        var block = ModBlocks.CASTING_TABLE.get();
         var state = block.defaultBlockState();
         level.setBlockAndUpdate(pos, state);
         var table = (CastingEntity)level.getBlockEntity(pos);
@@ -232,7 +235,7 @@ public final class NonmetalCastingCheck {
         check(furnace.drainVolume(Metal.BLOOD, 20), "could not reset the furnace for sorting");
         try(var tx = Transaction.openRoot()) {
             for(var metal : java.util.List.of(Metal.GLASS, Metal.GOLD, Metal.MUD)) {
-                check(furnace.liquids().insert(metal.ordinal(), MoltenFluids.resource(metal), 137, tx) == 137,
+                check(furnace.liquids().insert(metal.ordinal(), ModFluids.resource(metal), 137, tx) == 137,
                     "could not insert liquid layer " + metal);
             }
             tx.commit();

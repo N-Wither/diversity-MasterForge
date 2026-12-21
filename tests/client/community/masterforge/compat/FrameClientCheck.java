@@ -1,5 +1,6 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import community.masterforge.gadget.FancyFrame;
 import java.util.Set;
@@ -42,13 +43,13 @@ final class FrameClientCheck {
             for(var pos : BlockPos.betweenClosed(SUPPORT.offset(-2, -1, 0), SUPPORT.offset(2, 1, 0))) {
                 level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState());
             }
-            var clear = MasterForge.frameItem(FancyFrame.Style.CLEAR);
+            var clear = ModItems.frameItem(FancyFrame.Style.CLEAR);
             clear.useOn(new UseOnContext(level, host, InteractionHand.MAIN_HAND, clear.getDefaultInstance(), hit(SUPPORT.west())));
-            var golden = MasterForge.frameItem(FancyFrame.Style.GOLD);
+            var golden = ModItems.frameItem(FancyFrame.Style.GOLD);
             golden.useOn(new UseOnContext(level, host, InteractionHand.MAIN_HAND, golden.getDefaultInstance(), hit(SUPPORT.east())));
             level.getEntitiesOfClass(FancyFrame.class, new AABB(SUPPORT.east().north()), frame -> frame.style() == FancyFrame.Style.GOLD)
                 .getFirst().setItem(Items.DIAMOND.getDefaultInstance());
-            host.getInventory().setItem(0, MasterForge.frameItem(FancyFrame.Style.COBALT).getDefaultInstance());
+            host.getInventory().setItem(0, ModItems.frameItem(FancyFrame.Style.COBALT).getDefaultInstance());
             var map = MapItem.create(level, 40, 20, (byte)0, true, false);
             var colors = MapItem.getSavedData(map, level);
             for(int y = 0; y < 128; y++) {
@@ -68,7 +69,7 @@ final class FrameClientCheck {
         var player = mc.player;
         if(++ticks > 180) throw new AssertionError("fancy frame client check timed out at stage " + stage);
         if(stage == 0) {
-            var expected = MasterForge.frameItem(FancyFrame.Style.COBALT);
+            var expected = ModItems.frameItem(FancyFrame.Style.COBALT);
             player.getInventory().setSelectedSlot(0);
             if(!player.getMainHandItem().is(expected) || player.getX() < 44 || !mc.level.getBlockState(SUPPORT).is(Blocks.SMOOTH_STONE)) return;
             mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit(SUPPORT));

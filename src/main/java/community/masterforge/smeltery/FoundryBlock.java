@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -51,12 +52,12 @@ public final class FoundryBlock extends BaseEntityBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
     @Override protected VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             net.minecraft.world.phys.shapes.CollisionContext context) {
-        return this == MasterForge.CASTING_TABLE.get() ? TABLE_SHAPE : Shapes.block();
+        return this == ModBlocks.CASTING_TABLE.get() ? TABLE_SHAPE : Shapes.block();
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -66,8 +67,8 @@ public final class FoundryBlock extends BaseEntityBlock {
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if(level.isClientSide()) return null;
         return casting
-            ? createTickerHelper(type, MasterForge.CASTING_ENTITY.get(), (world, pos, block, table) -> table.tick())
-            : createTickerHelper(type, MasterForge.SMELTERY_ENTITY.get(), (world, pos, block, furnace) -> {
+            ? createTickerHelper(type, ModBlockEntities.CASTING_ENTITY.get(), (world, pos, block, table) -> table.tick())
+            : createTickerHelper(type, ModBlockEntities.SMELTERY_ENTITY.get(), (world, pos, block, furnace) -> {
                 furnace.tickStructure(world, pos);
             });
     }

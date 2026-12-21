@@ -1,8 +1,8 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import community.masterforge.MasterForge;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +16,7 @@ record PartSkin() implements SelectItemModelProperty<String> {
     @Override
     public @Nullable String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner,
                                 int seed, ItemDisplayContext context) {
-        var material = stack.get(MasterForge.PACK_PART_MATERIAL.get());
+        var material = stack.get(ModDataComponents.PACK_PART_MATERIAL.get());
         return material == null ? null : material.id;
     }
 

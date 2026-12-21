@@ -1,6 +1,7 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -40,7 +41,7 @@ public final class MomsSpaghetti extends Item {
 
     @Override public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if(!(entity instanceof Player player) || level.isClientSide() || !player.canEat(false) || stack.getDamageValue() >= PORTIONS) return stack;
-        int toppings = stack.getOrDefault(MasterForge.SPAGHETTI_TOPPINGS.get(), 0);
+        int toppings = stack.getOrDefault(ModDataComponents.SPAGHETTI_TOPPINGS.get(), 0);
         player.getFoodData().eat(2 + ((toppings & MEAT) != 0 ? 1 : 0), (toppings & SAUCE) != 0 ? .4F : .2F);
         player.awardStat(Stats.ITEM_USED.get(this));
         player.playSound(SoundEvents.PLAYER_BURP, .5F, .95F);
@@ -51,7 +52,7 @@ public final class MomsSpaghetti extends Item {
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
             Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.masterforge.spaghetti_portions", PORTIONS - stack.getDamageValue(), PORTIONS));
-        int toppings = stack.getOrDefault(MasterForge.SPAGHETTI_TOPPINGS.get(), 0);
+        int toppings = stack.getOrDefault(ModDataComponents.SPAGHETTI_TOPPINGS.get(), 0);
         if((toppings & SAUCE) != 0) tooltip.accept(Component.translatable("tooltip.masterforge.spaghetti_sauce"));
         if((toppings & MEAT) != 0) tooltip.accept(Component.translatable("tooltip.masterforge.spaghetti_meat"));
     }
@@ -62,7 +63,7 @@ public final class MomsSpaghetti extends Item {
         int toppings = 0;
         for(var stack : input.items()) {
             if(stack.isEmpty()) continue;
-            if(stack.is(MasterForge.MOMS_SPAGHETTI.get())) {
+            if(stack.is(ModItems.MOMS_SPAGHETTI.get())) {
                 if(!meal.isEmpty()) return ItemStack.EMPTY;
                 meal = stack;
             } else if(stack.is(Items.WHEAT)) {
@@ -73,11 +74,11 @@ public final class MomsSpaghetti extends Item {
                 toppings |= topping;
             }
         }
-        int existing = meal.getOrDefault(MasterForge.SPAGHETTI_TOPPINGS.get(), 0);
+        int existing = meal.getOrDefault(ModDataComponents.SPAGHETTI_TOPPINGS.get(), 0);
         if(meal.isEmpty() || (wheat == 0 && toppings == 0) || wheat > meal.getDamageValue() || (existing & toppings) != 0) return ItemStack.EMPTY;
         var result = meal.copy();
         result.setDamageValue(meal.getDamageValue() - wheat);
-        if(toppings != 0) result.set(MasterForge.SPAGHETTI_TOPPINGS.get(), existing | toppings);
+        if(toppings != 0) result.set(ModDataComponents.SPAGHETTI_TOPPINGS.get(), existing | toppings);
         return result;
     }
 

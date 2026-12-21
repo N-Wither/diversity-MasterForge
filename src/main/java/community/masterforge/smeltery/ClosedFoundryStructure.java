@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.MasterForge;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,11 +68,11 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
         for(int x = -1; x <= width; x++) {
             for(int z = -1; z <= depth; z++) {
                 BlockPos pos = at(origin, side, inward, x, -1, z);
-                if(!level.hasChunkAt(pos)) return Check.failed(Problem.UNLOADED, pos);
+                if(!level.isLoaded(pos)) return Check.failed(Problem.UNLOADED, pos);
                 if(pos.equals(controller)) continue;
                 var state = level.getBlockState(pos);
                 boolean frame = edge(x, width) || edge(z, depth);
-                if(layout == Layout.TANK && state.is(MasterForge.SMELTERY_DRAIN.get())) drains.add(pos);
+                if(layout == Layout.TANK && state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
                 if(frame && layout == Layout.FURNACE) {
                     if(SearedTankEntity.isTank(state)) tanks.add(pos);
                 } else if(frame ? !tankFrame(state) : !floorBlock(state, layout)) {
@@ -97,7 +98,7 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
                     if(sideX || sideZ) {
                         if(pos.equals(controller)) continue;
                         if(layout == Layout.TANK) {
-                            if(state.is(MasterForge.SMELTERY_DRAIN.get())) drains.add(pos);
+                            if(state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
                             if(roof && !tankFrame(state) && !partialRoof(state)) return Check.failed(Problem.ROOF, pos);
                             if(!roof && !tankWall(state)) return Check.failed(Problem.WALL, pos);
                         } else if((roof || sideX && sideZ) && SearedTankEntity.isTank(state)) {
@@ -106,7 +107,7 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
                             return Check.failed(Problem.WALL, pos);
                         }
                     } else if(roof) {
-                        if(layout == Layout.TANK && state.is(MasterForge.SMELTERY_DRAIN.get())) drains.add(pos);
+                        if(layout == Layout.TANK && state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
                         if(!(partialRoof(state) || (layout == Layout.TANK ? tankWall(state) : state.is(SearedMasonry.FULL_BLOCKS)))) {
                             return Check.failed(Problem.ROOF, pos);
                         }
@@ -141,7 +142,7 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
 
     private static boolean floorBlock(BlockState state, Layout layout) {
         return layout == Layout.FURNACE ? state.is(SearedMasonry.FULL_BLOCKS)
-            : tankFrame(state) || state.is(MasterForge.SEARED_GLASS.get());
+            : tankFrame(state) || state.is(ModBlocks.SEARED_GLASS.get());
     }
 
     private static boolean tankWall(BlockState state) {
@@ -149,7 +150,7 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
     }
 
     private static boolean tankFrame(BlockState state) {
-        return state.is(SearedMasonry.FULL_BLOCKS) || state.is(MasterForge.SMELTERY_DRAIN.get());
+        return state.is(SearedMasonry.FULL_BLOCKS) || state.is(ModBlocks.SMELTERY_DRAIN.get());
     }
 
     private static boolean partialRoof(BlockState state) {

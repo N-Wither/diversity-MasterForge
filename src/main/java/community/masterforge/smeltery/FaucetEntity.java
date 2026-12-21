@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +36,7 @@ public final class FaucetEntity extends BlockEntity {
     }
 
     public FaucetEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.FAUCET_ENTITY.get(), pos, state);
+        super(ModBlockEntities.FAUCET_ENTITY.get(), pos, state);
     }
 
     public FluidStack visibleFluid() { return fluid.isEmpty() ? FluidStack.EMPTY : fluid.toStack(1); }

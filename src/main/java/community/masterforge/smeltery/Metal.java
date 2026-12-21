@@ -1,6 +1,8 @@
 package community.masterforge.smeltery;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
 import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
@@ -11,35 +13,35 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     IRON(0xFFA81212, () -> Items.IRON_INGOT, () -> Items.IRON_BLOCK, () -> Items.RAW_IRON),
     GOLD(0xFFF6D609, () -> Items.GOLD_INGOT, () -> Items.GOLD_BLOCK, () -> Items.RAW_GOLD),
     COPPER(0xFFD97939, () -> Items.COPPER_INGOT, () -> Items.COPPER_BLOCK.weathering().unaffected(), () -> Items.RAW_COPPER),
-    TIN(0xFFC8D4DE, () -> MasterForge.TIN_INGOT.get(), () -> MasterForge.TIN_BLOCK_ITEM.get(), () -> MasterForge.RAW_TIN.get()),
-    BRONZE(0xFFCB903D, () -> MasterForge.BRONZE_INGOT.get(), () -> MasterForge.BRONZE_BLOCK_ITEM.get(), () -> MasterForge.BRONZE_INGOT.get()),
-    COBALT(0xFF2376DD, () -> MasterForge.COBALT_INGOT.get(), () -> MasterForge.COBALT_BLOCK_ITEM.get(), () -> MasterForge.COBALT_ORE_ITEM.get()),
-    ARDITE(0xFFDC7025, () -> MasterForge.ARDITE_INGOT.get(), () -> MasterForge.ARDITE_BLOCK_ITEM.get(), () -> MasterForge.ARDITE_ORE_ITEM.get()),
-    MANYULLYN(0xFFA76CD7, () -> MasterForge.MANYULLYN_INGOT.get(), () -> MasterForge.MANYULLYN_BLOCK_ITEM.get(), () -> MasterForge.MANYULLYN_INGOT.get()),
-    PIGIRON(0xFFEF9E9B, () -> MasterForge.PIGIRON_INGOT.get(), () -> MasterForge.PIGIRON_BLOCK_ITEM.get(), () -> MasterForge.PIGIRON_INGOT.get()),
-    KNIGHTSLIME(0xFFF18FF0, () -> MasterForge.KNIGHTSLIME_INGOT.get(), () -> MasterForge.KNIGHTSLIME_BLOCK_ITEM.get(), () -> MasterForge.KNIGHTSLIME_INGOT.get()),
-    BLOOD(0xFFAD2539, () -> MasterForge.BLOOD_SLIMEBALL.get(), () -> Items.AIR, () -> Items.ROTTEN_FLESH),
+    TIN(0xFFC8D4DE, () -> ModItems.TIN_INGOT.get(), () -> ModItems.TIN_BLOCK_ITEM.get(), () -> ModItems.RAW_TIN.get()),
+    BRONZE(0xFFCB903D, () -> ModItems.BRONZE_INGOT.get(), () -> ModItems.BRONZE_BLOCK_ITEM.get(), () -> ModItems.BRONZE_INGOT.get()),
+    COBALT(0xFF2376DD, () -> ModItems.COBALT_INGOT.get(), () -> ModItems.COBALT_BLOCK_ITEM.get(), () -> ModItems.COBALT_ORE_ITEM.get()),
+    ARDITE(0xFFDC7025, () -> ModItems.ARDITE_INGOT.get(), () -> ModItems.ARDITE_BLOCK_ITEM.get(), () -> ModItems.ARDITE_ORE_ITEM.get()),
+    MANYULLYN(0xFFA76CD7, () -> ModItems.MANYULLYN_INGOT.get(), () -> ModItems.MANYULLYN_BLOCK_ITEM.get(), () -> ModItems.MANYULLYN_INGOT.get()),
+    PIGIRON(0xFFEF9E9B, () -> ModItems.PIGIRON_INGOT.get(), () -> ModItems.PIGIRON_BLOCK_ITEM.get(), () -> ModItems.PIGIRON_INGOT.get()),
+    KNIGHTSLIME(0xFFF18FF0, () -> ModItems.KNIGHTSLIME_INGOT.get(), () -> ModItems.KNIGHTSLIME_BLOCK_ITEM.get(), () -> ModItems.KNIGHTSLIME_INGOT.get()),
+    BLOOD(0xFFAD2539, () -> ModItems.BLOOD_SLIMEBALL.get(), () -> Items.AIR, () -> Items.ROTTEN_FLESH),
     CLAY(0xFF9C6254, () -> Items.BRICK, () -> Items.TERRACOTTA, () -> Items.CLAY_BALL),
-    PURPLE_SLIME(0xFF992FBD, () -> MasterForge.PURPLE_SLIMEBALL.get(), () -> Items.AIR, () -> MasterForge.PURPLE_SLIMEBALL.get()),
-    SEARED_STONE(0xFF52555C, () -> MasterForge.SEARED_BRICK.get(), () -> MasterForge.SEARED_BRICKS_ITEM.get(), () -> Items.COBBLESTONE),
-    BLUE_SLIME(0xFF58CACC, () -> MasterForge.BLUE_SLIMEBALL.get(), () -> Items.AIR, () -> MasterForge.BLUE_SLIMEBALL.get()),
-    ALUMINUM(0xFFCCD9DD, () -> MasterForge.ALUMINUM_INGOT.get(), () -> MasterForge.ALUMINUM_BLOCK_ITEM.get(), () -> MasterForge.RAW_ALUMINUM.get()),
-    ALUBRASS(0xFFE4BB66, () -> MasterForge.ALUBRASS_INGOT.get(), () -> MasterForge.ALUBRASS_BLOCK_ITEM.get(), () -> MasterForge.ALUBRASS_INGOT.get()),
+    PURPLE_SLIME(0xFF992FBD, () -> ModItems.PURPLE_SLIMEBALL.get(), () -> Items.AIR, () -> ModItems.PURPLE_SLIMEBALL.get()),
+    SEARED_STONE(0xFF52555C, () -> ModItems.SEARED_BRICK.get(), () -> ModItems.SEARED_BRICKS_ITEM.get(), () -> Items.COBBLESTONE),
+    BLUE_SLIME(0xFF58CACC, () -> ModItems.BLUE_SLIMEBALL.get(), () -> Items.AIR, () -> ModItems.BLUE_SLIMEBALL.get()),
+    ALUMINUM(0xFFCCD9DD, () -> ModItems.ALUMINUM_INGOT.get(), () -> ModItems.ALUMINUM_BLOCK_ITEM.get(), () -> ModItems.RAW_ALUMINUM.get()),
+    ALUBRASS(0xFFE4BB66, () -> ModItems.ALUBRASS_INGOT.get(), () -> ModItems.ALUBRASS_BLOCK_ITEM.get(), () -> ModItems.ALUBRASS_INGOT.get()),
     OBSIDIAN(0xFF3F2C57, () -> Items.OBSIDIAN, () -> Items.OBSIDIAN, () -> Items.OBSIDIAN),
     EMERALD(0xFF48E478, () -> Items.EMERALD, () -> Items.EMERALD_BLOCK, () -> Items.EMERALD_ORE),
-    GLASS(0xFFABD4D8, () -> Items.GLASS_PANE, () -> MasterForge.CLEAR_GLASS_ITEM.get(), () -> Items.SAND),
-    MUD(0xFF836247, () -> MasterForge.MUD_BRICK.get(), () -> MasterForge.MUD_BRICKS_ITEM.get(), () -> Items.DIRT),
+    GLASS(0xFFABD4D8, () -> Items.GLASS_PANE, () -> ModItems.CLEAR_GLASS_ITEM.get(), () -> Items.SAND),
+    MUD(0xFF836247, () -> ModItems.MUD_BRICK.get(), () -> ModItems.MUD_BRICKS_ITEM.get(), () -> Items.DIRT),
     WATER(0xFF456FC7, () -> Items.WATER_BUCKET, () -> Items.AIR, () -> Items.ICE),
     LAVA(0xFFFFFFFF, () -> Items.LAVA_BUCKET, () -> Items.AIR, () -> Items.LAVA_BUCKET),
     MILK(0xFFF6EFE0, () -> Items.MILK_BUCKET, () -> Items.AIR, () -> Items.MILK_BUCKET),
     BLAZING_BLOOD(0xFFFF851B, () -> Items.AIR, () -> Items.AIR, () -> Items.BLAZE_ROD),
-    ROSE_GOLD(0xFFF3A384, () -> MasterForge.ROSE_GOLD_INGOT.get(), () -> Items.AIR, () -> MasterForge.ROSE_GOLD_INGOT.get()),
-    OSMIUM(0xFF8BB4DD, () -> MasterForge.OSMIUM_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    LEAD(0xFF827598, () -> MasterForge.LEAD_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    SILVER(0xFFD6E2F0, () -> MasterForge.SILVER_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    NICKEL(0xFFCEC392, () -> MasterForge.NICKEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    ZINC(0xFF98B9A3, () -> MasterForge.ZINC_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    STEEL(0xFF727F91, () -> MasterForge.STEEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR);
+    ROSE_GOLD(0xFFF3A384, () -> ModItems.ROSE_GOLD_INGOT.get(), () -> Items.AIR, () -> ModItems.ROSE_GOLD_INGOT.get()),
+    OSMIUM(0xFF8BB4DD, () -> ModItems.OSMIUM_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    LEAD(0xFF827598, () -> ModItems.LEAD_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    SILVER(0xFFD6E2F0, () -> ModItems.SILVER_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    NICKEL(0xFFCEC392, () -> ModItems.NICKEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    ZINC(0xFF98B9A3, () -> ModItems.ZINC_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
+    STEEL(0xFF727F91, () -> ModItems.STEEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR);
 
     public final int color;
     private final Supplier<Item> ingot, block, raw;
@@ -120,7 +122,7 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
             default -> false;
         };
     }
-    public int ingotCastVolume() { return this == SEARED_STONE ? 72 : MoltenFluids.INGOT; }
+    public int ingotCastVolume() { return this == SEARED_STONE ? 72 : ModFluids.INGOT; }
     public int temperature() {
         return switch(this) {
             case IRON -> 769;
@@ -164,7 +166,7 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
 
     public int castMetalVolume() {
         return switch(this) {
-            case GOLD, ALUBRASS -> MoltenFluids.INGOT;
+            case GOLD, ALUBRASS -> ModFluids.INGOT;
             default -> 0;
         };
     }
@@ -172,7 +174,7 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
         return switch(this) {
             case SEARED_STONE -> 288;
             case CLAY -> 576;
-            default -> canForge() ? MoltenFluids.INGOT * 9 : 0;
+            default -> canForge() ? ModFluids.INGOT * 9 : 0;
         };
     }
 

@@ -1,8 +1,8 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModRecipes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -75,8 +75,8 @@ public record TableCastingRecipe(Optional<Ingredient> mold, SizedFluidIngredient
     @Override public boolean isSpecial() { return true; }
     @Override public boolean showNotification() { return false; }
     @Override public String group() { return ""; }
-    @Override public RecipeSerializer<TableCastingRecipe> getSerializer() { return MasterForge.TABLE_CASTING_SERIALIZER.get(); }
-    @Override public RecipeType<TableCastingRecipe> getType() { return MasterForge.TABLE_CASTING_TYPE.get(); }
+    @Override public RecipeSerializer<TableCastingRecipe> getSerializer() { return ModRecipes.TABLE_CASTING.serializer().get(); }
+    @Override public RecipeType<TableCastingRecipe> getType() { return ModRecipes.TABLE_CASTING.type().get(); }
     @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
     @Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.FURNACE_MISC; }
 }

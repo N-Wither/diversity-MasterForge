@@ -37,7 +37,7 @@ final class LumberChopping {
         while(!pending.isEmpty()) {
             BlockPos pos = pending.removeFirst();
             if(!pos.equals(origin)) {
-                if(!level.hasChunkAt(pos) || !level.mayInteract(player, pos)
+                if(!level.isLoaded(pos) || !level.mayInteract(player, pos)
                     || !level.getBlockState(pos).is(broken.getBlock())) continue;
                 logs.add(pos);
                 if(logs.size() >= MAX_LOGS) return false;
@@ -66,7 +66,7 @@ final class LumberChopping {
     private static boolean hasCanopy(ServerLevel level, BlockPos log) {
         int leaves = 0;
         for(BlockPos pos : BlockPos.betweenClosed(log.offset(-1, 0, -1), log.offset(1, 2, 1))) {
-            if(!level.hasChunkAt(pos)) continue;
+            if(!level.isLoaded(pos)) continue;
             var state = level.getBlockState(pos);
             if(state.is(BlockTags.LEAVES) && !state.getOptionalValue(BlockStateProperties.PERSISTENT).orElse(false)
                 && ++leaves >= 5) return true;
@@ -85,7 +85,7 @@ final class LumberChopping {
             return;
         }
         BlockPos pos = job.logs().removeFirst();
-        if(job.level().hasChunkAt(pos) && job.level().mayInteract(player, pos)) {
+        if(job.level().isLoaded(pos) && job.level().mayInteract(player, pos)) {
             var state = job.level().getBlockState(pos);
             if(state.is(job.log()) && state.canHarvestBlock(job.level(), pos, player)) {
                 if(!player.gameMode.destroyBlock(pos) || job.level().getBlockState(pos).is(job.log())) JOBS.remove(player);

@@ -1,5 +1,7 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModItems;
+import community.masterforge.IngredientItems;
 import community.masterforge.MasterForge;
 import community.masterforge.gadget.DryingRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -21,7 +23,7 @@ final class DryingCategory implements IRecipeCategory<DryingRecipe> {
     private final IDrawable arrow;
 
     DryingCategory(IGuiHelper gui) {
-        icon = gui.createDrawableItemLike(MasterForge.DRYING_RACK_ITEM.get());
+        icon = gui.createDrawableItemLike(ModItems.DRYING_RACK_ITEM.get());
         arrow = gui.getRecipeArrow();
     }
 
@@ -32,7 +34,7 @@ final class DryingCategory implements IRecipeCategory<DryingRecipe> {
     @Override public IDrawable getIcon() { return icon; }
 
     @Override public void setRecipe(IRecipeLayoutBuilder builder, DryingRecipe recipe, IFocusGroup focuses) {
-        builder.addInputSlot(16, 5).setStandardSlotBackground().addItemStacks(recipe.ingredient().items().map(ItemStack::new).toList());
+        builder.addInputSlot(16, 5).setStandardSlotBackground().addItemStacks(IngredientItems.stream(recipe.ingredient()).map(ItemStack::new).toList());
         builder.addOutputSlot(79, 5).setOutputSlotBackground().add(recipe.output().create());
     }
 

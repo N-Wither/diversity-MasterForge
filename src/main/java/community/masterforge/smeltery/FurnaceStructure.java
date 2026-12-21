@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -23,13 +23,13 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
         var state = level.getBlockState(port);
         var fallback = new Check(null, Problem.FLOOR, port.below(), Integer.MAX_VALUE);
         if(!state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) return fallback;
-        boolean isController = state.is(MasterForge.SMELTERY_CONTROLLER.get());
-        if(!isController && !SearedTankEntity.isTank(state) && !state.is(MasterForge.SMELTERY_DRAIN.get())) return fallback;
+        boolean isController = state.is(ModBlocks.SMELTERY_CONTROLLER.get());
+        if(!isController && !SearedTankEntity.isTank(state) && !state.is(ModBlocks.SMELTERY_DRAIN.get())) return fallback;
         Direction inward = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
         if (isController) {
             var first = port.relative(inward);
             int down = 0;
-            while (down < MAX_HEIGHT && level.hasChunkAt(first.below(down + 1))
+            while (down < MAX_HEIGHT && level.isLoaded(first.below(down + 1))
                 && level.isEmptyBlock(first.below(down + 1))) down++;
             var base = first.below(down);
             var left = inward.getCounterClockWise();
@@ -75,7 +75,7 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
     private static int airRun(Level level, BlockPos origin, Direction direction) {
         for (int i = 1; i <= MAX_WIDTH; i++) {
             var next = origin.relative(direction, i);
-            if (!level.hasChunkAt(next) || !level.isEmptyBlock(next)) return i - 1;
+            if (!level.isLoaded(next) || !level.isEmptyBlock(next)) return i - 1;
         }
         return MAX_WIDTH;
     }
@@ -87,7 +87,7 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
     static boolean chunksLoaded(Level level, BlockPos origin, int width, int depth) {
         for (int cx = (origin.getX() - 1) >> 4; cx <= (origin.getX() + width) >> 4; cx++) {
             for (int cz = (origin.getZ() - 1) >> 4; cz <= (origin.getZ() + depth) >> 4; cz++) {
-                if (!level.hasChunkAt(new BlockPos(cx << 4, origin.getY(), cz << 4))) return false;
+                if (!level.isLoaded(new BlockPos(cx << 4, origin.getY(), cz << 4))) return false;
             }
         }
         return true;
@@ -120,10 +120,10 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
                         if(!state.is(SearedMasonry.FULL_BLOCKS)) issue = Problem.FLOOR;
                     } else if(!edgeX && !edgeZ) {
                         if(!state.isAir()) issue = Problem.INTERIOR;
-                    } else if(!state.is(SearedMasonry.FULL_BLOCKS) && !state.is(MasterForge.SEARED_GLASS.get())) {
-                        boolean control = state.is(MasterForge.SMELTERY_CONTROLLER.get());
+                    } else if(!state.is(SearedMasonry.FULL_BLOCKS) && !state.is(ModBlocks.SEARED_GLASS.get())) {
+                        boolean control = state.is(ModBlocks.SMELTERY_CONTROLLER.get());
                         boolean fuel = SearedTankEntity.isTank(state);
-                        boolean drain = state.is(MasterForge.SMELTERY_DRAIN.get());
+                        boolean drain = state.is(ModBlocks.SMELTERY_DRAIN.get());
                         if(control || fuel || drain) {
                             Direction outward = edgeX ? (x == -1 ? Direction.WEST : Direction.EAST) : (z == -1 ? Direction.NORTH : Direction.SOUTH);
                             if(control && state.getValue(BlockStateProperties.HORIZONTAL_FACING) != outward) issue = Problem.FACING;

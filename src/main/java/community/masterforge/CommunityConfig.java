@@ -1,5 +1,7 @@
 package community.masterforge;
 
+import community.masterforge.registry.ModAttachments;
+import community.masterforge.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -63,19 +65,18 @@ public final class CommunityConfig {
     @SubscribeEvent
     public static void giveStartingGuide(PlayerEvent.PlayerLoggedInEvent event) {
         if(!(event.getEntity() instanceof ServerPlayer player) || !SPAWN_WITH_BOOK.get()
-                || player.getData(MasterForge.RECEIVED_GUIDE.get())) return;
+                || player.getData(ModAttachments.RECEIVED_GUIDE.get())) return;
         var inventory = player.getInventory();
-        if(!inventory.contains(stack -> net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(stack)
-                .filter(MasterForge.WORKSHOP_BOOK::equals).isPresent())) {
+        if (!inventory.contains(stack -> stack.is(ModItems.WORKSHOP_GUIDE.get()))) {
             int slot = inventory.getFreeSlot();
             if(slot >= 0) {
-                inventory.setItem(slot, MasterForge.workshopGuide());
+                inventory.setItem(slot, ModItems.workshopGuide());
                 inventory.setChanged();
                 player.connection.send(inventory.createInventoryUpdatePacket(slot));
-            } else if(player.drop(MasterForge.workshopGuide(), false, net.minecraft.util.Prediction.SERVER_ONLY) == null) {
+            } else if(player.drop(ModItems.workshopGuide(), false, net.minecraft.util.Prediction.SERVER_ONLY) == null) {
                 return;
             }
         }
-        player.setData(MasterForge.RECEIVED_GUIDE.get(), true);
+        player.setData(ModAttachments.RECEIVED_GUIDE.get(), true);
     }
 }

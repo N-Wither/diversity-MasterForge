@@ -34,21 +34,15 @@ public record PackMaterial(Ingredient ingredient, Material base, int color, int 
 
     public static final ResourceKey<Registry<PackMaterial>> KEY = ResourceKey.createRegistryKey(
         Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "tool_material"));
-    private static final ResourceKey<Registry<PackMaterial>> LEGACY_KEY = ResourceKey.createRegistryKey(
-        Identifier.fromNamespaceAndPath(MasterForge.LEGACY_MOD_ID, "tool_material"));
 
     public static java.util.stream.Stream<net.minecraft.core.Holder.Reference<PackMaterial>> definitions(
             net.minecraft.core.RegistryAccess registries) {
-        var current = registries.lookupOrThrow(KEY);
-        var legacyOnly = registries.lookup(LEGACY_KEY).stream()
-            .flatMap(net.minecraft.core.HolderLookup.RegistryLookup::listElements)
-            .filter(entry -> current.get(ResourceKey.create(KEY, entry.key().identifier())).isEmpty());
-        return java.util.stream.Stream.concat(current.listElements(), legacyOnly);
+        return registries.lookupOrThrow(KEY).listElements();
     }
 
     public static final Codec<PackMaterial> CODEC = RecordCodecBuilder.create(fields -> fields.group(
         Ingredient.CODEC.fieldOf("ingredient").forGetter(PackMaterial::ingredient),
-        Material.LEGACY.fieldOf("base").forGetter(PackMaterial::base),
+        Material.BUILTIN_CODEC.fieldOf("base").forGetter(PackMaterial::base),
         Codec.intRange(0, 0xFFFFFF).fieldOf("color").forGetter(PackMaterial::color),
         Codec.intRange(1, 1000000).fieldOf("head_durability").forGetter(PackMaterial::headDurability),
         Codec.floatRange(0, 10000).fieldOf("speed").forGetter(PackMaterial::speed),
@@ -79,12 +73,10 @@ public record PackMaterial(Ingredient ingredient, Material base, int color, int 
 
     public static net.minecraft.core.Holder<PackMaterial> resolve(
             net.minecraft.core.RegistryAccess registries, Identifier id) {
-        return registries.lookupOrThrow(KEY).get(ResourceKey.create(KEY, id))
-            .orElseGet(() -> registries.lookupOrThrow(LEGACY_KEY).getOrThrow(ResourceKey.create(LEGACY_KEY, id)));
+        return registries.lookupOrThrow(KEY).getOrThrow(ResourceKey.create(KEY, id));
     }
 
     public static void register(NewDatapackRegistryEvent event) {
         event.worldRegistry(KEY, CODEC, CODEC);
-        event.worldRegistry(LEGACY_KEY, CODEC, CODEC);
     }
 }

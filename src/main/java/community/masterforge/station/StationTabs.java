@@ -1,6 +1,6 @@
 package community.masterforge.station;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.parts.PartStorageEntity;
 import community.masterforge.parts.PartStorageMenu;
 import community.masterforge.parts.PartTableMenu;
@@ -51,8 +51,8 @@ public final class StationTabs {
     }
 
     public static List<Block> blocks() {
-        return List.of(MasterForge.STENCIL_TABLE.get(), MasterForge.PART_BUILDER.get(), MasterForge.TOOL_STATION.get(),
-            MasterForge.PATTERN_CHEST.get(), MasterForge.PART_CHEST.get(), MasterForge.TOOL_FORGE.get(), MasterForge.CRAFTING_STATION.get());
+        return List.of(ModBlocks.STENCIL_TABLE.get(), ModBlocks.PART_BUILDER.get(), ModBlocks.TOOL_STATION.get(),
+            ModBlocks.PATTERN_CHEST.get(), ModBlocks.PART_CHEST.get(), ModBlocks.TOOL_FORGE.get(), ModBlocks.CRAFTING_STATION.get());
     }
 
     public static int mask(ContainerLevelAccess access) {
@@ -95,7 +95,7 @@ public final class StationTabs {
             if(result[index] == null) result[index] = pos;
             for(Direction direction : Direction.Plane.HORIZONTAL) {
                 var next = pos.relative(direction);
-                if(next.distManhattan(origin) <= 4 && level.hasChunkAt(next) && visited.add(next)) queue.add(next);
+                if(next.distManhattan(origin) <= 4 && level.isLoaded(next) && visited.add(next)) queue.add(next);
             }
         }
         return result;

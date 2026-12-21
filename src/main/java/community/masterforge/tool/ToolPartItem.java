@@ -1,7 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import java.util.function.Consumer;
-import community.masterforge.MasterForge;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +46,7 @@ public class ToolPartItem extends Item {
         public static final com.mojang.serialization.Codec<Kind> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Kind::values);
     }
     public static Material materialOf(ItemStack stack, Material fallback) {
-        return stack.getOrDefault(MasterForge.PACK_PART_MATERIAL.get(), fallback);
+        return stack.getOrDefault(ModDataComponents.PACK_PART_MATERIAL.get(), fallback);
     }
 
     public final Material material;
@@ -61,16 +61,6 @@ public class ToolPartItem extends Item {
     public static Component packName(Material material, Kind kind) {
         return Component.translatable("item.masterforge.material_equipment", material.displayName(),
             Component.translatable("part.masterforge." + kind.id()));
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level,
-                              net.minecraft.world.entity.Entity owner, net.minecraft.world.entity.EquipmentSlot slot) {
-        var model = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
-        if (model != null && model.getNamespace().equals(MasterForge.LEGACY_MOD_ID)) {
-            stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,
-                net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, model.getPath()));
-        }
     }
 
     @Override
@@ -93,7 +83,7 @@ public class ToolPartItem extends Item {
             actual.packTraits().forEach(trait -> output.accept(trait.tooltip()));
         }
         if(kind == Kind.BOLT_CORE) {
-            var shaft = stack.getOrDefault(community.masterforge.MasterForge.BOLT_SHAFT.get(), Material.WOOD);
+            var shaft = stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD);
             output.accept(Component.translatable("tooltip.masterforge.bolt_shaft",
                 Component.translatable("item.masterforge." + shaft.id + "_arrow_shaft")));
         }

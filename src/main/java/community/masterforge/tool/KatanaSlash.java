@@ -1,6 +1,6 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,11 +15,11 @@ final class KatanaSlash {
     static boolean release(ItemStack blade, Level level, LivingEntity user, int ticks) {
         if (!(user instanceof Player player) || ticks < 1) return false;
         if (!(level instanceof ServerLevel server)) return true;
-        var parts = blade.get(MasterForge.COMPOSITION.get());
+        var parts = blade.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return false;
         int seconds = ticks / 20;
         int cost = 2 + seconds;
-        if (blade.getOrDefault(MasterForge.BROKEN.get(), false)) return false;
+        if (blade.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
 
         float damage = (float) (1 + ToolModifiers.of(blade).attack(
             MaterialTraits.baseAttack(blade, parts, ToolType.BROADSWORD)) + AlienGrowth.attack(blade, parts));
