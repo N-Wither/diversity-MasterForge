@@ -1,5 +1,6 @@
 package community.masterforge.parts;
 
+import community.masterforge.station.StationTabs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -46,7 +47,7 @@ public final class PartStorageBlock extends BaseEntityBlock {
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
         if(level instanceof ServerLevel && level.getBlockEntity(pos) instanceof PartStorageEntity storage) {
-            player.openMenu(storage);
+            player.openMenu(StationTabs.menu(player, storage, storage.getDisplayName()));
         }
         return InteractionResult.SUCCESS;
     }
