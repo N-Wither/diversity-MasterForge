@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import community.masterforge.tool.ToolModifiers;
+import community.masterforge.tool.ToolModifiers.Upgrade;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -109,7 +112,49 @@ public final class FoundrySmoke {
         System.out.println("ARMORY RANGED PASSED");
     }
 
+    private static void verifyWorkshop(GameTestHelper helper) {
+        var player=helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var registry=helper.getLevel().registryAccess();
+        var level=helper.getLevel();
+        var grid=CraftingInput.of(2,1,java.util.List.of(new ItemStack(Items.BOOK),new ItemStack(MasterForge.GROUT.get())));
+        var book=level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,grid,level)
+            .orElseThrow().value().assemble(grid);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(book,MasterForge.workshopGuide()),"Crafted and issued guides differ");
+        helper.assertTrue(net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(book)
+            .filter(MasterForge.WORKSHOP_BOOK::equals).isPresent(),"Expected native guidebook");
+        helper.assertTrue(net.aquiferic.diversitycore.api.datapack.DatapackCatalog.book(level.getServer(),MasterForge.WORKSHOP_BOOK)
+            .isPresent(),"Workshop guide not registered");
+        var granite=community.masterforge.tool.PackMaterial.find(registry,new ItemStack(Items.GRANITE)).orElseThrow();
+        var blackstone=community.masterforge.tool.PackMaterial.find(registry,new ItemStack(Items.BLACKSTONE)).orElseThrow();
+        helper.assertTrue(granite.key().equals(blackstone.key()) && granite.value().allTraits().count()==2,"Scrap stone grouping");
+        helper.assertTrue(community.masterforge.tool.PackMaterial.find(registry,new ItemStack(Items.HEART_OF_THE_SEA)).isEmpty(),"Heart must be upgrade only");
+        var pos=new BlockPos(1,1,1);
+        helper.setBlock(pos,MasterForge.STENCIL_TABLE.get());
+        var access=net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(),helper.absolutePos(pos));
+        var menu=new community.masterforge.parts.PartTableMenu(1,player.getInventory(),access,true);
+        menu.getSlot(0).set(new ItemStack(MasterForge.BLANK_PATTERN.get(),28));
+        menu.removed(player);
+        var again=new community.masterforge.parts.PartTableMenu(2,player.getInventory(),access,true);
+        helper.assertTrue(again.getSlot(0).getItem().getCount()==28,"Stencil storage on reopen");
+        again.getSlot(0).set(ItemStack.EMPTY);
+        again.removed(player);
+        helper.setBlock(pos,net.minecraft.world.level.block.Blocks.AIR);
+        var tool=MasterForge.createTool(ToolType.PICKAXE.composition(Material.IRON,Material.WOOD,Material.IRON),ToolType.PICKAXE);
+        tool.set(MasterForge.MODIFIERS.get(),new ToolModifiers(java.util.Map.of(Upgrade.BEHEADING,3,Upgrade.SILKTOUCH,1)));
+        java.util.function.BiFunction<ItemStack,net.minecraft.world.item.Item,CraftingInput> input =
+            (item,mat)->CraftingInput.of(2,1,java.util.List.of(item,new ItemStack(mat)));
+        var errors=new java.util.ArrayList<net.minecraft.network.chat.Component>();
+        helper.assertTrue(ToolModifiers.assemble(input.apply(tool,Items.DIAMOND),errors::add).isEmpty() && errors.size()==1,"Missing upgrade warning");
+        helper.assertTrue(ToolModifiers.assemble(input.apply(tool,Items.HEART_OF_THE_SEA),errors::add).isEmpty() && errors.size()==2,"Missing ability warning");
+        for(var item : java.util.List.of(Items.ECHO_SHARD,Items.DIAMOND,Items.DRAGON_BREATH,Items.HEART_OF_THE_SEA)) {
+            tool=ToolModifiers.assemble(input.apply(tool,item));
+            helper.assertTrue(!tool.isEmpty(),"Cannot upgrade with "+item);
+        }
+        helper.assertTrue(ToolModifiers.of(tool).points(Upgrade.OCEAN)==1,"Ocean ability");
+    }
+
     private static void test(GameTestHelper helper) {
+        verifyWorkshop(helper);
         // Pre-fourth-part component, with the original 0.40 item and material IDs.
         var oldSword=com.google.gson.JsonParser.parseString("""
             {"id":"masterforge:broadsword","count":1,"components":{"masterforge:composition":{
@@ -255,6 +300,16 @@ public final class FoundrySmoke {
                 for (int tick = 0; tick < 120 && table.cooling() > 0; tick++) table.tick();
                 helper.assertTrue(table.visibleCast().isEmpty() && table.hasCooledResult(),
                     "Consumed mold stays consumed and the cast product remains");
+                var master=table.take();
+                helper.assertTrue(table.place(master.copy()),"Place casting master");
+                try(var tx=Transaction.openRoot()) {
+                    var gold=MoltenFluids.resource(Metal.GOLD);
+                    int volume=(int)fluid.getCapacityAsLong(0,gold);
+                    helper.assertTrue(volume>0 && fluid.insert(0,gold,volume,tx)==volume,"Gold around master");
+                    tx.commit();
+                }
+                table.tick();
+                helper.assertTrue(table.formingCast() && table.displayedItem().is(master.getItem()),"Master must remain visible during cooling");
                 helper.succeed();
             });
         });

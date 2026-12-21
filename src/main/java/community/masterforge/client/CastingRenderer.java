@@ -33,6 +33,7 @@ final class CastingRenderer implements BlockEntityRenderer<CastingEntity, Castin
         boolean basinBlock;
         float surface;
         TextureAtlasSprite cast;
+        boolean formingCast;
         MoltenGeometry.Appearance liquid;
         Direction faucet;
     }
@@ -49,6 +50,7 @@ final class CastingRenderer implements BlockEntityRenderer<CastingEntity, Castin
         state.basin = table.isBasin();
         var cast = table.visibleCast();
         state.cast = null;
+        state.formingCast = table.formingCast();
         if(!cast.isEmpty()) {
             var id = BuiltInRegistries.ITEM.getKey(cast.getItem());
             state.cast = context.sprites().get(new SpriteId(TextureAtlas.LOCATION_ITEMS,
@@ -91,7 +93,7 @@ final class CastingRenderer implements BlockEntityRenderer<CastingEntity, Castin
         }
         if(!state.item.isEmpty()) {
             pose.pushPose();
-            pose.translate(0.5F, state.basinBlock ? 0.56F : state.basin ? 0.5F : 0.96F, 0.5F);
+            pose.translate(0.5F, state.basinBlock ? 0.56F : state.basin ? 0.5F : state.formingCast ? state.surface + .012F : 0.96F, 0.5F);
             if(!state.basin) pose.rotateDegrees(Axis.XP, 90F);
             float scale = state.basinBlock ? 0.75F : 0.68F;
             pose.scale(scale, scale, scale);

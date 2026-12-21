@@ -10,20 +10,20 @@
   "extra_durability": 23,
   "traits": [
     {
-      "name": "灌注余热",
-      "description": "采掘矿石时，获得 6.5 秒急迫。",
-      "trigger": "mine",
-      "condition": "#c:ores",
-      "effect": "haste",
-      "strength": 130
+      "name": "轻快",
+      "description": "挖掘速度提高 30%。",
+      "trigger": "speed",
+      "condition": "always",
+      "effect": "speedup",
+      "strength": 30
     },
     {
-      "name": "灌盾热启动",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到火焰伤害时，获得 6.5 秒速度。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_fire",
-      "effect": "speed",
-      "strength": 130
+      "name": "耐磨",
+      "description": "采掘时有 20% 的概率恢复 3 点工具耐久。",
+      "trigger": "mine",
+      "condition": "always",
+      "effect": "repair",
+      "strength": 3
     }
   ]
 }

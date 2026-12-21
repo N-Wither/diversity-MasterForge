@@ -106,17 +106,17 @@ public final class FoundryClientCheck {
             case 8 -> {
                 if(ticks % 20 != 0) return;
                 var id = client.player.getUUID();
-                server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().setItem(8, MasterForge.WORKSHOP_GUIDE.get().getDefaultInstance()));
+                server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().setItem(8, MasterForge.workshopGuide()));
                 stage++;
             }
             case 9 -> {
                 client.player.getInventory().setSelectedSlot(8);
-                if(!client.player.getMainHandItem().is(MasterForge.WORKSHOP_GUIDE.get()) || ticks % 10 != 0) return;
+                if(!net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(client.player.getMainHandItem()).filter(MasterForge.WORKSHOP_BOOK::equals).isPresent() || ticks % 10 != 0) return;
                 client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
                 stage++;
             }
             case 10 -> {
-                if(!(client.gui.screen() instanceof GuideBookScreen)) return;
+                if(client.gui.screen()==null || !client.gui.screen().getClass().getSimpleName().equals("GuidebookScreen")) return;
                 enteredBook = ticks;
                 stage++;
             }
@@ -126,115 +126,12 @@ public final class FoundryClientCheck {
                 stage++;
             }
             case 12 -> {
-                if(ticks - enteredBook < 15 || !(client.gui.screen() instanceof GuideBookScreen book)) return;
-                int spread = Math.min(346, book.width - 12);
-                var click = new net.minecraft.client.input.MouseButtonEvent((book.width - spread) / 2 + 22,
-                    (book.height - 172) / 2 + 51, new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
-                if(!book.mouseClicked(click, false) || !book.chapterId().equals("assembly")) {
-                    throw new AssertionError("chapter list did not open the assembly chapter");
-                }
-                enteredBook = ticks;
-                stage++;
-            }
-            case 13 -> {
-                if(ticks - enteredBook < 10) return;
-                grab(client, "foundry-023-guide-chapter.png");
-                stage++;
-            }
-            case 14 -> {
-                if(ticks - enteredBook < 15 || !(client.gui.screen() instanceof GuideBookScreen book)) return;
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 22, top + 79, button), false);
-                if(!book.chapterId().equals("furnace")) throw new AssertionError("guide furnace section");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + spread - 25, top + 154, button), false);
-                if(!book.chapterId().equals("furnace_structure")) throw new AssertionError("guide structure page");
-                book.mouseScrolled(left + spread / 2 + 20, top + 72, 0, -1);
-                if(book.visibleStructureLayer() != 1) throw new AssertionError("guide layer navigation");
-                enteredBook = ticks;
-                stage++;
-            }
-            case 15 -> {
-                if(ticks - enteredBook < 10) return;
-                grab(client, "foundry-023-guide-structure.png");
-                stage++;
-            }
-            case 16 -> {
-                if(!(client.gui.screen() instanceof GuideBookScreen book)) return;
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 22, top + 120, button), false);
-                if(!book.chapterId().equals("material_catalog")) throw new AssertionError("material directory missing");
-                enteredBook = ticks;
-                stage = 116;
-            }
-            case 116 -> {
-                if(ticks - enteredBook < 8 || !(client.gui.screen() instanceof GuideBookScreen book)) return;
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                grab(client, "materials-031-catalog.png");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + spread / 2 + 15, top + 40, button), false);
-                if(!book.chapterId().equals("material_wood")) throw new AssertionError("material icon did not open its details");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 60, top + 151, button), false);
-                if(!book.chapterId().equals("material_catalog")) throw new AssertionError("return to material directory did not work");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + spread / 2 + 15, top + 40, button), false);
-                enteredBook = ticks;
-                stage = 17;
-            }
-            case 17 -> {
-                if(ticks - enteredBook < 10 || !(client.gui.screen() instanceof GuideBookScreen book)) return;
-                grab(client, "materials-024-guide.png");
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                int region = left + spread / 2;
-                if(!book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(region + 105, top + 129, button), false)) {
-                    throw new AssertionError("material traits tab did not respond");
-                }
-                enteredBook = ticks;
-                stage = 117;
-            }
-            case 117 -> {
-                if(ticks - enteredBook < 8 || !(client.gui.screen() instanceof GuideBookScreen book)) return;
-                grab(client, "materials-031-traits.png");
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                if(!book.mouseScrolled(left + 22, top + 70, 0, -1)) throw new AssertionError("second guide contents page missing");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 22, top + 36, button), false);
-                if(!book.chapterId().equals("upgrade_fins")) throw new AssertionError("modifier pages missing");
-                enteredBook = ticks;
-                stage = 18;
-            }
-            case 18 -> {
-                if(ticks - enteredBook < 10) return;
-                grab(client, "materials-024-upgrade.png");
-                if(!(client.gui.screen() instanceof GuideBookScreen book)) return;
-                int spread = Math.min(346, book.width - 12);
-                int left = (book.width - spread) / 2;
-                int top = (book.height - 172) / 2;
-                var button = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 22, top + 50, button), false);
-                if(!book.chapterId().equals("tool_shortbow")) throw new AssertionError("guide ranged tools section missing");
-                book.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + spread - 25, top + 154, button), false);
-                if(!book.chapterId().equals("tool_longbow")) throw new AssertionError("guide bow assembly page missing");
-                enteredBook = ticks;
                 checkUpgradeModels(client);
-                System.out.println("MATERIAL_GUIDE_CHECK_PASSED: live material and modifier pages in the book");
-                stage++;
+                stage=19;
             }
             case 19 -> {
                 if(ticks - enteredBook < 12 || ticks % 20 != 0) return;
-                grab(client, "guide-029-ranged.png");
-                System.out.println("FOUNDRY_CLIENT_CHECK_PASSED: cooking, liquid layers, renderer data, section links and structure pages");
+                System.out.println("FOUNDRY_CLIENT_CHECK_PASSED: cooking, liquid layers, renderer data, native Core guide");
                 client.gui.setScreen(null);
                 var id = client.player.getUUID();
                 server.execute(() -> {
@@ -249,7 +146,7 @@ public final class FoundryClientCheck {
                     host.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                     host.teleportTo(host.level(), 4.5, 153, -.5, Set.of(), 0F, 0F, false);
                     host.getInventory().setItem(8, new ItemStack(Items.GLASS_BOTTLE));
-                    host.getInventory().setItem(7, MasterForge.WORKSHOP_GUIDE.get().getDefaultInstance());
+                    host.getInventory().setItem(7, MasterForge.workshopGuide());
                     var material = community.masterforge.tool.Material.ENDSTONE;
                     var wood = community.masterforge.tool.Material.WOOD;
                     var type = community.masterforge.tool.ToolType.PICKAXE;

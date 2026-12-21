@@ -16,7 +16,7 @@ try{
  const shared=['armory/materials','textures/item/material_parts/masterforge/builtin','textures/item/material_parts/fallback','textures/item/workshop_molds','textures/gui/parts','items/pack_part']
  for(const dir of shared)for(const f of files(source+dir))copy(source,legacy,dir+'/'+f)
  for(const dir of ['items','models/item','textures/entity/equipment/humanoid','textures/entity/equipment/humanoid_baby','textures/entity/equipment/humanoid_leggings'])fs.mkdirSync(legacy+dir,{recursive:true})
- for(const name of files(source+'models/item/armory').filter(n=>!n.startsWith('part_')&&!n.includes('_release_')&&!/_(compact|glow|wear\d)\.json/.test(n)))
+ for(const name of files(source+'models/item/armory').filter(n=>!n.startsWith('part_')&&!n.startsWith('held_')&&!n.includes('_release_')&&!/_(compact|glow|wear\d)\.json/.test(n)))
    copy(source,legacy,'models/item/'+name)
  require('./classic.cjs')(legacy,work+'/preview/')
  for(const f of files(original))copy(original,legacy,f)

@@ -7,5 +7,23 @@
   "attack": 2.9,
   "handle_multiplier": 1.1,
   "handle_durability": 45,
-  "extra_durability": 30
+  "extra_durability": 30,
+  "traits": [
+    {
+      "name": "耐磨",
+      "description": "采掘时有 20% 的概率恢复 2 点工具耐久。",
+      "trigger": "mine",
+      "condition": "always",
+      "effect": "repair",
+      "strength": 2
+    },
+    {
+      "name": "缓冲",
+      "description": "受到的摔落伤害减少 22%。同类减伤只取最高值。",
+      "trigger": "guard",
+      "condition": "#minecraft:is_fall",
+      "effect": "guard",
+      "strength": 22
+    }
+  ]
 }

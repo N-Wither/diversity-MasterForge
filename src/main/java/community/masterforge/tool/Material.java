@@ -93,8 +93,25 @@ public final class Material implements StringRepresentable {
 
     public Material base() { return definition == null ? this : definition.material().base(); }
     public Builtin builtin() { return Builtin.valueOf(base().id.toUpperCase(java.util.Locale.ROOT)); }
+    private boolean bundled() {
+        if (definition == null) return false;
+        String namespace = definition.id().getNamespace();
+        return namespace.equals("masterforge");
+    }
+
+    Material traitSource() { return bundled() ? this : base(); }
+
     public java.util.stream.Stream<PackTrait> packTraits() {
-        return definition == null ? java.util.stream.Stream.empty() : definition.material().allTraits();
+        if (definition == null) return java.util.stream.Stream.empty();
+        var traits = definition.material().allTraits();
+        // Old stacks embed a snapshot. Retire obsolete triggers only for the bundled material sets.
+        if (!bundled()) return traits;
+        return traits
+            .filter(trait -> trait.trigger().equals("guard") || trait.condition().equals("always"))
+            .filter(trait -> switch (trait.effect()) {
+                case "haste","speed","breath","vision","fireproof","slowfall","resist","dolphin","jump","slow","weak","glow" -> false;
+                default -> true;
+            });
     }
 
     public net.minecraft.network.chat.Component displayName() {

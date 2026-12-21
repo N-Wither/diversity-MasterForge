@@ -18,7 +18,7 @@ final class PartStorageScreen extends AbstractContainerScreen<PartStorageMenu> {
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float tick) {
         super.extractBackground(g, mouseX, mouseY, tick);
-        StationArt.tabs(g, leftPos + 4, topPos - 20, menu.stationTabs(), menu.patterns() ? 3 : 4);
+        StationArt.tabs(g, leftPos + 4, topPos - 20, menu.stationTabs(), menu.patterns() ? 3 : 4, mouseX, mouseY);
         StationArt.draw(g, "blank", leftPos, topPos, 0, 0, 176, 166);
         for(int i = 0; i < 27; i++) {
             var slot = menu.getSlot(i);

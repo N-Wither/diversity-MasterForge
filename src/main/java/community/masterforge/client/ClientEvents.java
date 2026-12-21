@@ -17,7 +17,6 @@ public final class ClientEvents {
         bus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
             event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "armory"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) ArmoryVisuals::reload));
-        community.masterforge.guide.BookDefinition.setClientOpener(GuideBookScreen::open);
         community.masterforge.tool.ModularTool.setTooltipDetails(() ->
             com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
             || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT));

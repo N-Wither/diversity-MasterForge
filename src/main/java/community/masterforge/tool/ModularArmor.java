@@ -245,6 +245,10 @@ public final class ModularArmor extends Item {
     }
 
     public static ItemStack applyArmorUpgrade(CraftingInput input) {
+        return applyArmorUpgrade(input,ignored -> {});
+    }
+
+    public static ItemStack applyArmorUpgrade(CraftingInput input, java.util.function.Consumer<Component> warning) {
         var items = input.items().stream().filter(stack -> !stack.isEmpty()).toList();
         if (items.size() < 2 || items.size() > 3) return ItemStack.EMPTY;
         var stack = items.stream().filter(item -> item.getItem() instanceof ModularArmor).findFirst().orElse(ItemStack.EMPTY);
@@ -267,6 +271,7 @@ public final class ModularArmor extends Item {
         progress.put(upgrade, points + 1);
         var result = stack.copyWithCount(1);
         var updated = new ToolModifiers(progress);
+        updated.checkRoom(stack,parts,warning);
         if (!updated.fits(stack, parts)) return ItemStack.EMPTY;
         result.set(MasterForge.MODIFIERS.get(), updated);
         if (upgrade == ToolModifiers.Upgrade.NETHERITE || upgrade == ToolModifiers.Upgrade.DIAMOND
@@ -284,6 +289,9 @@ public final class ModularArmor extends Item {
     }
 
     private ToolModifiers.Upgrade upgradeFor(ItemStack reagent) {
+        if (reagent.is(Items.ECHO_SHARD)) return ToolModifiers.Upgrade.SOCKET;
+        if (reagent.is(Items.DRAGON_BREATH)) return ToolModifiers.Upgrade.ABILITY;
+        if (reagent.is(Items.HEART_OF_THE_SEA)) return ToolModifiers.Upgrade.OCEAN;
         if (reagent.is(Items.DIAMOND)) return ToolModifiers.Upgrade.DIAMOND;
         if (reagent.is(Items.EMERALD)) return ToolModifiers.Upgrade.EMERALD;
         var choices = switch (type) {

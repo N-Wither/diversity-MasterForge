@@ -29,6 +29,11 @@ public final class CommunityJeiPlugin implements IModPlugin {
     @Override public Identifier getPluginUid() { return Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "recipes"); }
 
     @Override public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(community.masterforge.client.PartTableScreen.class,
+            new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.PartTableScreen>() {
+                @Override public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
+                        community.masterforge.client.PartTableScreen screen) { return screen.jeiExtraAreas(); }
+            });
         registration.addGuiContainerHandler(community.masterforge.client.ToolStationScreen.class,
             new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.ToolStationScreen>() {
                 @Override public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(

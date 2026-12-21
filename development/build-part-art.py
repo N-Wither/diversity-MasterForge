@@ -148,7 +148,7 @@ def style_for(key):
     if re.search('bamboo|leather|wood|planks|kelp|hide|membrane|stick|cloth|rod|resin|vine|leaf|feather|string|paper|reed',key):return 'fiber'
     return 'stone'
 materials={}
-for root_data in (project/'src/main/resources/data',project/'datapacks/ominiworld5-masterforge-materials/data'):
+for root_data in (project/'src/main/resources/data',):
     for file in sorted(root_data.glob('*/masterforge/tool_material/**/*.json')):
         ns,_,_,*path=file.relative_to(root_data).parts
         key=ns+':'+Path(*path).with_suffix('').as_posix()

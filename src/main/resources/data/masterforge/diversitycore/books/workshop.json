@@ -1,0 +1,3057 @@
+{
+  "schema": 1,
+  "title": "@book.masterforge.workshop.title",
+  "icon": "diversitycore:guidebook",
+  "cover": "masterforge:textures/item/workshop_guide.png",
+  "layout": {
+    "sidebar": true,
+    "width": 520,
+    "height": 340
+  },
+  "chapters": [
+    {
+      "id": "masterforge:section_intro",
+      "title": "@book.masterforge.workshop.start.title",
+      "entries": [
+        {
+          "id": "masterforge:start",
+          "title": "@book.masterforge.workshop.start.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.start.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:blank_pattern"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:part_builder"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:patterns",
+          "title": "@book.masterforge.workshop.patterns.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.patterns.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:blank_pattern"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:stencil_table"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:pattern_chest"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:part_builder"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:storage",
+          "title": "@book.masterforge.workshop.storage.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.storage.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:part_chest"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:crafting_station"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tool_station"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tool_forge"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_tools",
+      "title": "@book.masterforge.workshop.assembly.title",
+      "entries": [
+        {
+          "id": "masterforge:assembly",
+          "title": "@book.masterforge.workshop.assembly.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.assembly.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tool_station"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tool_forge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:crafting_station",
+          "title": "@book.masterforge.crafting_station.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.crafting_station.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:crafting_station"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_pickaxe",
+          "title": "@item.masterforge.pickaxe",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.pickaxe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_axe",
+          "title": "@item.masterforge.axe",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.axe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_shovel",
+          "title": "@item.masterforge.shovel",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.shovel"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_broadsword",
+          "title": "@item.masterforge.broadsword",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.broadsword"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_hammer",
+          "title": "@item.masterforge.hammer",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.hammer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_excavator",
+          "title": "@item.masterforge.excavator",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.excavator"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_lumberaxe",
+          "title": "@item.masterforge.lumberaxe",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.lumberaxe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_cleaver",
+          "title": "@item.masterforge.cleaver",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.cleaver"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_kama",
+          "title": "@item.masterforge.kama",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.kama"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_scythe",
+          "title": "@item.masterforge.scythe",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.scythe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_mattock",
+          "title": "@item.masterforge.mattock",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.mattock"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_longsword",
+          "title": "@item.masterforge.longsword",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.longsword"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_rapier",
+          "title": "@item.masterforge.rapier",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.rapier"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_battle_sign",
+          "title": "@item.masterforge.battle_sign",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.battle_sign"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_fry_pan",
+          "title": "@item.masterforge.fry_pan",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.fry_pan"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_smeltery",
+      "title": "@book.masterforge.workshop.melting.title",
+      "entries": [
+        {
+          "id": "masterforge:melting",
+          "title": "@book.masterforge.workshop.melting.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.melting.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:smeltery_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_tank"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:casting",
+          "title": "@book.masterforge.workshop.casting.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.casting.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:casting_table"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:casting_basin"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:smeltery_structure",
+          "title": "@book.masterforge.structure.smeltery",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.floor"
+                },
+                {
+                  "type": "text",
+                  "text": ".....\n.BBB.\n.BBB.\n.BBB.\n....."
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.open_wall"
+                },
+                {
+                  "type": "text",
+                  "text": ".CTD.\nB...B\nB...B\nB...B\n.BBB."
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:smeltery_controller",
+                  "text": "C"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_tank",
+                  "text": "T"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:smeltery_drain",
+                  "text": "D"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_bricks"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:smeltery_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_tank"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:smeltery_drain"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:smeltery_heat",
+          "title": "@book.masterforge.workshop.smeltery_heat.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.smeltery_heat.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:smeltery_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_tank"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_seared_furnace",
+      "title": "@book.masterforge.workshop.furnace.title",
+      "entries": [
+        {
+          "id": "masterforge:furnace",
+          "title": "@book.masterforge.workshop.furnace.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.furnace.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_furnace_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_brick_slab"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:furnace_structure",
+          "title": "@book.masterforge.structure.furnace",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.floor"
+                },
+                {
+                  "type": "text",
+                  "text": "BBB\nBBB\nBBB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.chamber"
+                },
+                {
+                  "type": "text",
+                  "text": "XCB\nB.B\nBBB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_furnace_controller",
+                  "text": "C"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_tank",
+                  "text": "X"
+                },
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.roof"
+                },
+                {
+                  "type": "text",
+                  "text": "BBB\nBBB\nBBB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_bricks"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_furnace_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_tank"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_glass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:fuel",
+          "title": "@book.masterforge.workshop.fuel.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.fuel.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_tank"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_tinker_tank",
+      "title": "@book.masterforge.workshop.tank.title",
+      "entries": [
+        {
+          "id": "masterforge:tank",
+          "title": "@book.masterforge.workshop.tank.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.tank.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tinker_tank_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_glass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tank_structure",
+          "title": "@book.masterforge.structure.tank",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.floor"
+                },
+                {
+                  "type": "text",
+                  "text": "BBB\nBBB\nBBB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.chamber"
+                },
+                {
+                  "type": "text",
+                  "text": "XCB\nB.B\nBGB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:tinker_tank_controller",
+                  "text": "C"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "X"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_glass",
+                  "text": "G"
+                },
+                {
+                  "type": "heading",
+                  "text": "@book.masterforge.structure.roof"
+                },
+                {
+                  "type": "text",
+                  "text": "BBB\nBBB\nBBB"
+                },
+                {
+                  "type": "item",
+                  "reference": "masterforge:seared_bricks",
+                  "text": "B"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_bricks"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:tinker_tank_controller"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_glass"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:transfer",
+          "title": "@book.masterforge.workshop.transfer.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.transfer.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:smeltery_drain"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:fluid_channel"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_help",
+      "title": "@book.masterforge.workshop.troubleshooting.title",
+      "entries": [
+        {
+          "id": "masterforge:troubleshooting",
+          "title": "@book.masterforge.workshop.troubleshooting.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.troubleshooting.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:seared_bricks"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_materials",
+      "title": "@book.masterforge.workshop.materials.title",
+      "entries": [
+        {
+          "id": "masterforge:material_catalog",
+          "title": "@book.masterforge.material_catalog.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material_catalog.hint"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_wood",
+          "title": "@material.masterforge.wood",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.wood"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.wood"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_stone",
+          "title": "@material.masterforge.stone",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.stone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.stone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_flint",
+          "title": "@material.masterforge.flint",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.flint"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.flint"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_bone",
+          "title": "@material.masterforge.bone",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.bone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.bone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_cactus",
+          "title": "@material.masterforge.cactus",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.cactus"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.cactus"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_paper",
+          "title": "@material.masterforge.paper",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.paper"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.paper"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_sponge",
+          "title": "@material.masterforge.sponge",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.sponge"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.sponge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_iron",
+          "title": "@material.masterforge.iron",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.iron"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.iron"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_copper",
+          "title": "@material.masterforge.copper",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.copper"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.copper"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_bronze",
+          "title": "@material.masterforge.bronze",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.bronze"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.bronze"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_obsidian",
+          "title": "@material.masterforge.obsidian",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.obsidian"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.obsidian"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_prismarine",
+          "title": "@material.masterforge.prismarine",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.prismarine"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.prismarine"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_netherrack",
+          "title": "@material.masterforge.netherrack",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.netherrack"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.netherrack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_endstone",
+          "title": "@material.masterforge.endstone",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.endstone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.endstone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_firewood",
+          "title": "@material.masterforge.firewood",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.firewood"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.firewood"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_slime",
+          "title": "@material.masterforge.slime",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.slime"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.slime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_blueslime",
+          "title": "@material.masterforge.blueslime",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.blueslime"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.blueslime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_magmaslime",
+          "title": "@material.masterforge.magmaslime",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.magmaslime"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.magmaslime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_pigiron",
+          "title": "@material.masterforge.pigiron",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.pigiron"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.pigiron"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_knightslime",
+          "title": "@material.masterforge.knightslime",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.knightslime"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.knightslime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_cobalt",
+          "title": "@material.masterforge.cobalt",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.cobalt"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.cobalt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_ardite",
+          "title": "@material.masterforge.ardite",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.ardite"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.ardite"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:material_manyullyn",
+          "title": "@material.masterforge.manyullyn",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.material.manyullyn"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.manyullyn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_upgrades",
+      "title": "@book.masterforge.workshop.upgrades.title",
+      "entries": [
+        {
+          "id": "masterforge:upgrade_socket",
+          "title": "@modifier.masterforge.socket",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.socket"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_ability",
+          "title": "@modifier.masterforge.ability",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.ability"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_ocean",
+          "title": "@modifier.masterforge.ocean",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.ocean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_fins",
+          "title": "@modifier.masterforge.fins",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.fins"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_harvestwidth",
+          "title": "@modifier.masterforge.harvestwidth",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.harvestwidth"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_harvestheight",
+          "title": "@modifier.masterforge.harvestheight",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.harvestheight"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_creative",
+          "title": "@modifier.masterforge.creative",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.creative"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:embossment",
+          "title": "@book.masterforge.embossment.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.embossment.body"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_glowing",
+          "title": "@modifier.masterforge.glowing",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.glowing"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_blasting",
+          "title": "@modifier.masterforge.blasting",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.blasting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_diamond",
+          "title": "@modifier.masterforge.diamond",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.diamond"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_emerald",
+          "title": "@modifier.masterforge.emerald",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.emerald"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_haste",
+          "title": "@modifier.masterforge.haste",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.haste"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_sharpness",
+          "title": "@modifier.masterforge.sharpness",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.sharpness"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_reinforced",
+          "title": "@modifier.masterforge.reinforced",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.reinforced"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_fiery",
+          "title": "@modifier.masterforge.fiery",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.fiery"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_webbed",
+          "title": "@modifier.masterforge.webbed",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.webbed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_shulking",
+          "title": "@modifier.masterforge.shulking",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.shulking"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_knockback",
+          "title": "@modifier.masterforge.knockback",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.knockback"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_necrotic",
+          "title": "@modifier.masterforge.necrotic",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.necrotic"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_luck",
+          "title": "@modifier.masterforge.luck",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.luck"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_silktouch",
+          "title": "@modifier.masterforge.silktouch",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.silktouch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_mending_moss",
+          "title": "@modifier.masterforge.mending_moss",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.mending_moss"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_bane_of_arthopods",
+          "title": "@modifier.masterforge.bane_of_arthopods",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.bane_of_arthopods"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_smite",
+          "title": "@modifier.masterforge.smite",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.smite"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_beheading",
+          "title": "@modifier.masterforge.beheading",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.beheading"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:upgrade_soulbound",
+          "title": "@modifier.masterforge.soulbound",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.upgrade.soulbound"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:armory",
+          "title": "@book.masterforge.workshop.armory.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.armory.body"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_ranged",
+      "title": "@book.masterforge.ranged.title",
+      "entries": [
+        {
+          "id": "masterforge:tool_shortbow",
+          "title": "@item.masterforge.shortbow",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.shortbow"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_longbow",
+          "title": "@item.masterforge.longbow",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.longbow"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_crossbow",
+          "title": "@item.masterforge.crossbow",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.crossbow"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_arrow",
+          "title": "@item.masterforge.arrow",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.arrow"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_bolt",
+          "title": "@item.masterforge.bolt",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.bolt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:tool_shuriken",
+          "title": "@item.masterforge.shuriken",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.tool.shuriken"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_wood",
+          "title": "@material.masterforge.wood",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.wood"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_bone",
+          "title": "@material.masterforge.bone",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.shaft.bone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.bone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_blaze",
+          "title": "@material.masterforge.blaze",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.shaft.blaze"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_reed",
+          "title": "@material.masterforge.reed",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.shaft.reed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_ice",
+          "title": "@material.masterforge.ice",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.shaft.ice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:ranged_arrow_shaft_end_rod",
+          "title": "@material.masterforge.end_rod",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.shaft.end_rod"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_gadgets",
+      "title": "@book.masterforge.gadgets",
+      "entries": [
+        {
+          "id": "masterforge:slime_islands",
+          "title": "@book.masterforge.slime_islands.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.slime_islands.body"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:slime_gadgets",
+          "title": "@book.masterforge.slime_gadgets.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.slime_gadgets.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:slime_sling_green"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:slime_boots_blue"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:congealed_blood_slime"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:surface_gadgets",
+          "title": "@book.masterforge.surface_gadgets.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.surface_gadgets.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:glowball"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:punji_sticks"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:drying",
+          "title": "@book.masterforge.drying.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.drying.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:drying_rack"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:item_rack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:wood_transport",
+          "title": "@book.masterforge.wood_transport.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.wood_transport.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:wooden_hopper"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:wood_rail"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:wood_rail_trapdoor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:fancy_frames",
+          "title": "@book.masterforge.fancy_frames.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.fancy_frames.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:fancy_frame_jewel"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:fancy_frame_cobalt"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:fancy_frame_clear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:brownstone",
+          "title": "@book.masterforge.brownstone.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.brownstone.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:rough_brownstone"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:brownstone_pattern_9"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:brownstone_pattern_3"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:dried_clay_bricks"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:piggyback_pack",
+          "title": "@book.masterforge.piggyback_pack.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.piggyback_pack.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:piggyback_pack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:spaghetti",
+          "title": "@book.masterforge.spaghetti.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.spaghetti.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:hard_spaghetti"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:slime_channels",
+          "title": "@book.masterforge.slime_channels.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.slime_channels.body"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:metal_forms",
+          "title": "@book.masterforge.metal_forms.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.metal_forms.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:iron_gear"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:alubrass",
+          "title": "@book.masterforge.alubrass.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.alubrass.body"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:alubrass_ingot_from_nuggets"
+                },
+                {
+                  "type": "recipe_view",
+                  "reference": "masterforge:fancy_frame_alubrass"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masterforge:section_pack_materials",
+      "title": "@book.masterforge.pack_materials",
+      "entries": [
+        {
+          "id": "masterforge:pack_amethyst_shard",
+          "title": "@material.masterforge.amethyst_shard",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:amethyst_shard"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.amethyst_shard"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 4 点耐久。"
+                },
+                {
+                  "type": "text",
+                  "text": "学以致用 · 采掘获得经验时，有 25% 的概率额外获得 3 点经验。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_bamboo",
+          "title": "@material.masterforge.bamboo",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:bamboo"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:stick"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.bamboo"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 18%。"
+                },
+                {
+                  "type": "text",
+                  "text": "击退 · 攻击将敌人推得更远。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_breeze_rod",
+          "title": "@material.masterforge.breeze_rod",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:breeze_rod"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.breeze_rod"
+                },
+                {
+                  "type": "text",
+                  "text": "击退 · 攻击将敌人推得更远。"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 65%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_brick",
+          "title": "@material.masterforge.brick",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:brick"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:nether_brick"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:terracotta"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:clay_ball"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.brick"
+                },
+                {
+                  "type": "text",
+                  "text": "隔热 · 受到的火焰伤害减少 24%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "招架 · 受到的近战伤害减少 10%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_coal",
+          "title": "@material.masterforge.coal",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:coal"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:charcoal"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.coal"
+                },
+                {
+                  "type": "text",
+                  "text": "隔热 · 受到的火焰伤害减少 22%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 16%。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_crying_obsidian",
+          "title": "@material.masterforge.crying_obsidian",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:crying_obsidian"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.crying_obsidian"
+                },
+                {
+                  "type": "text",
+                  "text": "防爆 · 受到的爆炸伤害减少 65%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "汲取 · 命中仍存活的目标时恢复 1 点生命。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_diamond",
+          "title": "@material.masterforge.diamond",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:diamond"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.diamond"
+                },
+                {
+                  "type": "text",
+                  "text": "连锁采掘 · 潜行时连锁采掘相连的同类方块。"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 4 点工具耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_dried_kelp",
+          "title": "@material.masterforge.dried_kelp",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:dried_kelp"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.dried_kelp"
+                },
+                {
+                  "type": "text",
+                  "text": "饱餐 · 击杀目标恢复 1 点饥饿值。"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 18%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_echo_shard",
+          "title": "@material.masterforge.echo_shard",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:echo_shard"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.echo_shard"
+                },
+                {
+                  "type": "text",
+                  "text": "横扫 · 命中时对目标周围的其他敌人造成 3 点伤害。"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 6 点耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_emerald",
+          "title": "@material.masterforge.emerald",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:emerald"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.emerald"
+                },
+                {
+                  "type": "text",
+                  "text": "收纳 · 采掘所得直接放入背包，放不下的留在原地。"
+                },
+                {
+                  "type": "text",
+                  "text": "学以致用 · 采掘获得经验时，有 25% 的概率额外获得 6 点经验。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_ender_pearl",
+          "title": "@material.masterforge.ender_pearl",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:ender_pearl"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.ender_pearl"
+                },
+                {
+                  "type": "text",
+                  "text": "收纳 · 采掘所得直接放入背包，放不下的留在原地。"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 55%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_ghast_tear",
+          "title": "@material.masterforge.ghast_tear",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:ghast_tear"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.ghast_tear"
+                },
+                {
+                  "type": "text",
+                  "text": "乘胜追击 · 击杀目标恢复 5 点生命。"
+                },
+                {
+                  "type": "text",
+                  "text": "破魔 · 受到的魔法伤害减少 35%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_glass",
+          "title": "@material.masterforge.glass",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:glass"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.glass"
+                },
+                {
+                  "type": "text",
+                  "text": "横扫 · 命中时对目标周围的其他敌人造成 1 点伤害。"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 16%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_glowstone_dust",
+          "title": "@material.masterforge.glowstone_dust",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:glowstone_dust"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.glowstone_dust"
+                },
+                {
+                  "type": "text",
+                  "text": "学以致用 · 采掘获得经验时，有 25% 的概率额外获得 4 点经验。"
+                },
+                {
+                  "type": "text",
+                  "text": "隔热 · 受到的火焰伤害减少 25%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_gold_ingot",
+          "title": "@material.masterforge.gold_ingot",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:gold_ingot"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.gold_ingot"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 35%。"
+                },
+                {
+                  "type": "text",
+                  "text": "隔热 · 受到的火焰伤害减少 30%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_granite",
+          "title": "@material.masterforge.granite",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:granite"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:blackstone"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:basalt"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:andesite"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:diorite"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:tuff"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:deepslate"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:calcite"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:sandstone"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:red_sandstone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.granite"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 2 点工具耐久。"
+                },
+                {
+                  "type": "text",
+                  "text": "防爆 · 受到的爆炸伤害减少 25%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_gunpowder",
+          "title": "@material.masterforge.gunpowder",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:gunpowder"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.gunpowder"
+                },
+                {
+                  "type": "text",
+                  "text": "横扫 · 命中时对目标周围的其他敌人造成 2 点伤害。"
+                },
+                {
+                  "type": "text",
+                  "text": "防爆 · 受到的爆炸伤害减少 35%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_heavy_core",
+          "title": "@material.masterforge.heavy_core",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:heavy_core"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.heavy_core"
+                },
+                {
+                  "type": "text",
+                  "text": "横扫 · 命中时对目标周围的其他敌人造成 6 点伤害。"
+                },
+                {
+                  "type": "text",
+                  "text": "击退 · 攻击将敌人推得更远。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_honeycomb",
+          "title": "@material.masterforge.honeycomb",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:honeycomb"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.honeycomb"
+                },
+                {
+                  "type": "text",
+                  "text": "饱餐 · 击杀目标恢复 2 点饥饿值。"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 2 点工具耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_lapis_lazuli",
+          "title": "@material.masterforge.lapis_lazuli",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:lapis_lazuli"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.lapis_lazuli"
+                },
+                {
+                  "type": "text",
+                  "text": "学以致用 · 采掘获得经验时，有 25% 的概率额外获得 7 点经验。"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 3 点耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_leather",
+          "title": "@material.masterforge.leather",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:leather"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:rabbit_hide"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.leather"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 32%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 15%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_nautilus_shell",
+          "title": "@material.masterforge.nautilus_shell",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:nautilus_shell"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.nautilus_shell"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 32%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 4 点耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_nether_star",
+          "title": "@material.masterforge.nether_star",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:nether_star"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.nether_star"
+                },
+                {
+                  "type": "text",
+                  "text": "汲取 · 命中仍存活的目标时恢复 2 点生命。"
+                },
+                {
+                  "type": "text",
+                  "text": "横扫 · 命中时对目标周围的其他敌人造成 6 点伤害。"
+                },
+                {
+                  "type": "text",
+                  "text": "坚韧 · 受到的伤害减少 14%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_netherite_ingot",
+          "title": "@material.masterforge.netherite_ingot",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:netherite_ingot"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.netherite_ingot"
+                },
+                {
+                  "type": "text",
+                  "text": "隔热 · 受到的火焰伤害减少 65%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "坚韧 · 受到的伤害减少 12%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 4 点工具耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_phantom_membrane",
+          "title": "@material.masterforge.phantom_membrane",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:phantom_membrane"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.phantom_membrane"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 75%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "乘胜追击 · 击杀目标恢复 2 点生命。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_popped_chorus_fruit",
+          "title": "@material.masterforge.popped_chorus_fruit",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:popped_chorus_fruit"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.popped_chorus_fruit"
+                },
+                {
+                  "type": "text",
+                  "text": "收纳 · 采掘所得直接放入背包，放不下的留在原地。"
+                },
+                {
+                  "type": "text",
+                  "text": "破魔 · 受到的魔法伤害减少 35%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_prismarine_crystals",
+          "title": "@material.masterforge.prismarine_crystals",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:prismarine_crystals"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.prismarine_crystals"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 4 点耐久。"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 25%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_purpur_block",
+          "title": "@material.masterforge.purpur_block",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:purpur_block"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.purpur_block"
+                },
+                {
+                  "type": "text",
+                  "text": "缓冲 · 受到的摔落伤害减少 45%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "坚韧 · 受到的伤害减少 6%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_quartz",
+          "title": "@material.masterforge.quartz",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:quartz"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.quartz"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 22%。"
+                },
+                {
+                  "type": "text",
+                  "text": "学以致用 · 采掘获得经验时，有 25% 的概率额外获得 3 点经验。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_redstone",
+          "title": "@material.masterforge.redstone",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:redstone"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.redstone"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 40%。"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 1 点工具耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_resin_brick",
+          "title": "@material.masterforge.resin_brick",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:resin_brick"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:resin_clump"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.resin_brick"
+                },
+                {
+                  "type": "text",
+                  "text": "收纳 · 采掘所得直接放入背包，放不下的留在原地。"
+                },
+                {
+                  "type": "text",
+                  "text": "耐磨 · 采掘时有 20% 的概率恢复 2 点工具耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_rose_gold",
+          "title": "@material.masterforge.rose_gold",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "masterforge:rose_gold_ingot"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.rose_gold"
+                },
+                {
+                  "type": "text",
+                  "text": "轻快 · 挖掘速度提高 28%。"
+                },
+                {
+                  "type": "text",
+                  "text": "经验修补 · 优先用采掘所得经验修补工具，每点经验恢复 5 点耐久。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_rotten_flesh",
+          "title": "@material.masterforge.rotten_flesh",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:rotten_flesh"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.rotten_flesh"
+                },
+                {
+                  "type": "text",
+                  "text": "饱餐 · 击杀目标恢复 2 点饥饿值。"
+                },
+                {
+                  "type": "text",
+                  "text": "乘胜追击 · 击杀目标恢复 1 点生命。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_shulker_shell",
+          "title": "@material.masterforge.shulker_shell",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:shulker_shell"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.shulker_shell"
+                },
+                {
+                  "type": "text",
+                  "text": "收纳 · 采掘所得直接放入背包，放不下的留在原地。"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 48%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_spider_eye",
+          "title": "@material.masterforge.spider_eye",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:spider_eye"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.spider_eye"
+                },
+                {
+                  "type": "text",
+                  "text": "汲取 · 命中仍存活的目标时恢复 0.5 点生命。"
+                },
+                {
+                  "type": "text",
+                  "text": "破魔 · 受到的魔法伤害减少 15%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:pack_turtle_scute",
+          "title": "@material.masterforge.turtle_scute",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "item",
+                  "reference": "minecraft:turtle_scute"
+                },
+                {
+                  "type": "item",
+                  "reference": "minecraft:armadillo_scute"
+                },
+                {
+                  "type": "note",
+                  "text": "@book.masterforge.generated.stats.turtle_scute"
+                },
+                {
+                  "type": "text",
+                  "text": "偏转 · 受到的弹射物伤害减少 35%。同类减伤只取最高值。"
+                },
+                {
+                  "type": "text",
+                  "text": "坚韧 · 受到的伤害减少 6%。同类减伤只取最高值。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -72,6 +72,9 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         BLAST_PROTECTION("blast_protection", 1, 3, () -> Items.OBSIDIAN, null, 0),
         PROJECTILE_PROTECTION("projectile_protection", 1, 3, () -> Items.ARROW, null, 0),
         FROST_WALKER("frost_walker", 1, 2, () -> Items.PACKED_ICE, null, 0),
+        SOCKET("socket", 1, 2, () -> Items.ECHO_SHARD, null, 0),
+        ABILITY("ability", 1, 1, () -> Items.DRAGON_BREATH, null, 0),
+        OCEAN("ocean", 1, 1, () -> Items.HEART_OF_THE_SEA, null, 0),
         CREATIVE("creative", 1, 99, () -> MasterForge.CREATIVE_MODIFIER.get(), null, 0);
 
         public final String id;
@@ -101,14 +104,14 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         public int maximum() { return this == LUCK ? 360 : perLevel * levels; }
         public int slots(int points) {
             return switch(this) {
-                case SOULBOUND, CREATIVE, HARVEST_WIDTH, HARVEST_HEIGHT, SILKTOUCH, BLASTING, GLOWING, HIGH_STEP, NIGHT_VISION -> 0;
+                case SOCKET, ABILITY, OCEAN, SOULBOUND, CREATIVE, HARVEST_WIDTH, HARVEST_HEIGHT, SILKTOUCH, BLASTING, GLOWING, HIGH_STEP, NIGHT_VISION -> 0;
                 case LUCK -> points > 0 ? 1 : 0;
                 default -> level(points);
             };
         }
-        int abilitySlots(int points) {
+        public int abilitySlots(int points) {
             return switch (this) {
-                case SILKTOUCH, BLASTING, GLOWING, HIGH_STEP, NIGHT_VISION -> points > 0 ? 1 : 0;
+                case OCEAN, SILKTOUCH, BLASTING, GLOWING, HIGH_STEP, NIGHT_VISION -> points > 0 ? 1 : 0;
                 default -> 0;
             };
         }
@@ -157,6 +160,10 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     public static ItemStack assemble(CraftingInput input) {
+        return assemble(input, ignored -> {});
+    }
+
+    public static ItemStack assemble(CraftingInput input, Consumer<Component> warning) {
         ItemStack fortified = fortify(input);
         if(!fortified.isEmpty()) return fortified;
         ItemStack tool = ItemStack.EMPTY;
@@ -231,6 +238,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         }
         if(!catalyst.isEmpty() && !matchedCatalyst) return ItemStack.EMPTY;
         var next = new ToolModifiers(updated);
+        next.checkRoom(tool, composition, warning);
         if(!next.fits(tool, composition) || !next.enchantmentsCompatible(tool)
             || MaterialTraits.has(tool, composition, Material.FIREWOOD) && hasSilkTouch(tool)) return ItemStack.EMPTY;
         ItemStack result = tool.copy();
@@ -279,6 +287,16 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         var base = of(stack).harvest(head.harvestMaterial);
         var fortified = stack.get(MasterForge.FORTIFIED_MATERIAL.get());
         return fortified != null && harvestRank(fortified.harvestMaterial) > harvestRank(base) ? fortified.harvestMaterial : base;
+    }
+
+    void checkRoom(ItemStack stack, ToolComposition parts, Consumer<Component> warning) {
+        var old = of(stack);
+        int free = totalSlots(stack, parts) - old.used();
+        int abilities = Math.max(baseAbilities(stack),old.usedAbilities()) - old.usedAbilities();
+        if(used() > totalSlots(stack,parts))
+            warning.accept(Component.translatable("gui.masterforge.need_upgrade",used()-old.used(),Math.max(0,free)));
+        else if(usedAbilities()-old.usedAbilities()>abilities)
+            warning.accept(Component.translatable("gui.masterforge.need_ability",usedAbilities()-old.usedAbilities(),abilities));
     }
 
     public boolean fits(ToolComposition composition) {
@@ -397,7 +415,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     private int totalSlots(ItemStack stack, ToolComposition composition) {
-        return writableSlots(MaterialTraits.sources(stack, composition)) + enhancedSlots(composition) + points(Upgrade.CREATIVE);
+        return writableSlots(MaterialTraits.sources(stack, composition)) + enhancedSlots(composition) + points(Upgrade.CREATIVE) + points(Upgrade.SOCKET);
     }
 
     private static int enhancedSlots(ToolComposition composition) {
@@ -414,8 +432,8 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         return progress.entrySet().stream().mapToInt(entry -> entry.getKey().abilitySlots(entry.getValue())).sum();
     }
 
-    private static int baseAbilities(ItemStack stack) {
-        return stack.getItem() instanceof ModularTool tool && tool.type.requiresForge() ? 2 : 1;
+    private int baseAbilities(ItemStack stack) {
+        return (stack.getItem() instanceof ModularTool tool && tool.type.requiresForge() ? 2 : 1) + points(Upgrade.ABILITY);
     }
 
     public Component abilitySlots(ItemStack stack) {

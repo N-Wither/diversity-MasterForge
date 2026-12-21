@@ -10,28 +10,20 @@
   "extra_durability": 50,
   "traits": [
     {
-      "name": "门瑞凝脂",
-      "description": "采掘原木时，掉落物直接进入背包，装不下的照常掉落。",
+      "name": "耐磨",
+      "description": "采掘时有 20% 的概率恢复 4 点工具耐久。",
       "trigger": "mine",
-      "condition": "#minecraft:logs",
+      "condition": "always",
+      "effect": "repair",
+      "strength": 4
+    },
+    {
+      "name": "收纳",
+      "description": "采掘所得直接放入背包，放不下的留在原地。",
+      "trigger": "mine",
+      "condition": "always",
       "effect": "collect",
       "strength": 1
-    },
-    {
-      "name": "门瑞回韧",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到近战伤害时，获得 3 秒抗性提升。",
-      "trigger": "guard",
-      "condition": "melee",
-      "effect": "resist",
-      "strength": 60
-    },
-    {
-      "name": "门瑞补形",
-      "trigger": "mine",
-      "condition": "#minecraft:logs",
-      "effect": "menril",
-      "strength": 6,
-      "description": "每次砍下原木时，立即修复手持工具 6 点耐久。"
     }
   ]
 }

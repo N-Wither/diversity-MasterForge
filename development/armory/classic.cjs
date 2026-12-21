@@ -152,8 +152,7 @@ for(let [i,n] of names.entries()){
     else if((x+y)%7===3)zone=3
  }
 
- let depth=armor?.54:bow?.67:order[p.layer]==='0'?.83:order[p.layer]==='1'?1.04:edge?.42:Math.abs(x+y-31)<2?.85:.64
- if(i===10&&order[p.layer]!=='0')depth=1.5
+ let depth=armor?.39:bow?.42:.32
  p.depth=depth;p.idx=tint(p.layer,mask,zone);p.edge=edge
  }
  function piece(x,y,end,p,index,depth){
@@ -239,7 +238,7 @@ for(let [i,n] of names.entries()){
    json(out+name,{parent:armor?'minecraft:item/generated':'minecraft:item/handheld',textures:base.textures,display:base.display})
    let simple={type:'minecraft:model',model:'masterforge:item/'+name,
      tints:[...order].map(layer=>({type:'masterforge:tool_material',layer:+layer}))}
-   return {type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail}
+   return require('./held.cjs')(out,json,n,suffix,{type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail},true)
  }
  json(root+'items/'+n,{model:{type:'minecraft:condition',property:'masterforge:broken_tool',on_true:compact('_broken',refs._broken),on_false:compact('',intact)}})
 }
@@ -304,7 +303,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  let border=Math.min(x,y,31-x,31-y),cut=hole(x,y)
  if(cut&&suffix!=='pattern')return null
  let adjacent=hole(x+1,y)||hole(x-1,y)||hole(x,y+1)||hole(x,y-1)
- let strength=cut?.38:adjacent?.54:border===0?.46:border===1?(x===1||y===1?1.37:.69):border===2?.81:((x+y)%17<4?1.11:.98)
+ let strength=cut?.24:adjacent?(hole(x,y-1)?1.38:.56):border===0?.46:border===1?(x===1||y===1?1.37:.69):border===2?.81:((x+y)%17<4?1.11:.98)
  return palette.map((v,i)=>Math.min(255,Math.round(v*strength+(strength>1&&i===2?42:0))))
  })
  }
@@ -350,7 +349,7 @@ for(let [name,shape] of Object.entries(silhouettes)){
      if((dx||dy)&&shape(x+dx,y+dy))continue
      faces[side]={texture:'#part',uv:side==='north'?[u+.5,v,u,v+.5]:[u,v,u+.5,v+.5],tintindex}
    }
-   elements.push({from:[u,15.5-v,7.5],to:[u+.5,16-v,8.5],faces})
+   elements.push({from:[u,15.5-v,7.68],to:[u+.5,16-v,8.32],faces})
  }
  json(out+'armory/part_'+name,{gui_light:'front',textures:{particle:'#part',part:'masterforge:item/material_parts/fallback/'+name},elements})
  json(root+'items/pack_part/'+name,{model:{type:'minecraft:model',model:'masterforge:item/armory/part_'+name,tints}},2)

@@ -32,7 +32,20 @@ final class StationArt {
         draw(g, "panel", x + width - 4, y, sourceX + 122, sourceY, 4, 82);
     }
 
-    static void tabs(GuiGraphicsExtractor g, int x, int y, int mask, int selected) {
+    private static long switchDeadline;
+    private static double cursorX,cursorY;
+    private static int destination;
+    private static final String[] TABS={"stencil","parts","tools","patterns","storage","forge","crafting"};
+
+    static void tabs(GuiGraphicsExtractor g, int x, int y, int mask, int selected, int mx, int my) {
+        if(switchDeadline!=0 && selected==destination) {
+            if(System.nanoTime()<switchDeadline) {
+                var mc=net.minecraft.client.Minecraft.getInstance();
+                org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow(mc.getWindow().handle(),(float)cursorX,(float)cursorY);
+                mc.mouseHandler.resyncMousePosition();
+            }
+            switchDeadline=0;
+        }
         var blocks = community.masterforge.station.StationTabs.blocks();
         int left = x;
         for(int i = 0; i < blocks.size(); i++) {
@@ -40,6 +53,11 @@ final class StationArt {
             g.fill(left, y, left + 22, y + 21, i == selected ? 0xFFC6C6C6 : 0xFF8B8B8B);
             g.outline(left, y, 22, 21, 0xFF555555);
             g.item(new net.minecraft.world.item.ItemStack(blocks.get(i)), left + 3, y + 3);
+            if(mx>=left && mx<left+22 && my>=y && my<y+21) {
+                g.setComponentTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, java.util.List.of(
+                    blocks.get(i).getName(),net.minecraft.network.chat.Component.translatable("gui.masterforge.tab."+TABS[i])
+                        .withStyle(net.minecraft.ChatFormatting.GRAY)),mx,my);
+            }
             left += 23;
         }
     }
@@ -52,6 +70,11 @@ final class StationArt {
             if((mask & (1 << index)) == 0) continue;
             if(visible-- != 0) continue;
             if(index == selected) return false;
+            destination=index;
+            cursorX=minecraft.mouseHandler.xpos();
+            cursorY=minecraft.mouseHandler.ypos();
+            switchDeadline=System.nanoTime()+2_000_000_000L;
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK,1F));
             minecraft.gameMode.handleInventoryButtonClick(container, community.masterforge.station.StationTabs.FIRST_BUTTON + index);
             return true;
         }

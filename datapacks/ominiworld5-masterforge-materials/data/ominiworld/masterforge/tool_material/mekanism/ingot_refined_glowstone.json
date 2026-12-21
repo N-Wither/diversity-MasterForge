@@ -10,20 +10,20 @@
   "extra_durability": 34,
   "traits": [
     {
-      "name": "辉光巡线",
-      "description": "黑暗中正确采掘时，获得 7 秒速度。",
-      "trigger": "mine",
-      "condition": "dark",
-      "effect": "speed",
-      "strength": 140
+      "name": "轻快",
+      "description": "挖掘速度提高 48%。",
+      "trigger": "speed",
+      "condition": "always",
+      "effect": "speedup",
+      "strength": 48
     },
     {
-      "name": "精辉照明",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到弹射物伤害时，获得 16 秒夜视。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_projectile",
-      "effect": "vision",
-      "strength": 320
+      "name": "学以致用",
+      "description": "采掘获得经验时，有 25% 的概率额外获得 6 点经验。",
+      "trigger": "mine",
+      "condition": "always",
+      "effect": "xp",
+      "strength": 6
     }
   ]
 }

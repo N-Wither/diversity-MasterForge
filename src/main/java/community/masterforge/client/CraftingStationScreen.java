@@ -23,7 +23,7 @@ final class CraftingStationScreen extends AbstractContainerScreen<CraftingStatio
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float time) {
         super.extractBackground(g, mouseX, mouseY, time);
         int main = leftPos + menu.mainX();
-        StationArt.tabs(g, main + 4, topPos - 20, menu.stationTabs(), StationTabs.CRAFTING_STATION);
+        StationArt.tabs(g, main + 4, topPos - 20, menu.stationTabs(), StationTabs.CRAFTING_STATION, mouseX, mouseY);
         StationArt.draw(g, "blank", main, topPos, 0, 0, 176, 166);
         for(int i = 0; i < 10; i++) {
             var slot = menu.getSlot(i);

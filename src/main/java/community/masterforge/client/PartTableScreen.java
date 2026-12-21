@@ -27,11 +27,11 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
                 if(menu.clickMenuButton(minecraft.player, index)) {
                     minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
                 }
-            }).bounds(leftPos - 86 + index % 4 * 22, topPos + 4 + index / 4 * 22, 18, 18)
+            }).bounds(leftPos - 83 + index % 4 * 20, topPos + 4 + index / 4 * 20, 18, 18)
                 .build((builder) -> new Button(builder) {
                     @Override protected void extractContents(GuiGraphicsExtractor graphics, int x, int y, float tick) {
                         StationArt.choice(graphics, getX(), getY(), menu.selection() == index, isHoveredOrFocused(), true);
-                        graphics.item(MasterForge.pattern(kind), getX() + 2, getY());
+                        graphics.item(MasterForge.pattern(kind), getX() + 1, getY() + 1);
                     }
                 });
             button.setTooltip(Tooltip.create(button.getMessage()));
@@ -42,11 +42,16 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
 
     @Override protected void containerTick() {
         super.containerTick();
+        int visible = 0;
         for(Kind kind : Kind.values()) {
             if(!kind.patternable()) continue;
             Button button = patterns[kind.ordinal()];
             if(button != null) {
                 button.visible = menu.stencil || menu.hasBlankPattern() || menu.hasStoredPattern(kind);
+                if(button.visible) {
+                    button.setPosition(leftPos-83+visible%4*20, topPos+4+visible/4*20);
+                    visible++;
+                }
                 button.active = menu.stencil || menu.hasBlankPattern() || !menu.getSlot(0).hasItem();
             }
         }
@@ -59,9 +64,9 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
 
     @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        StationArt.tabs(graphics, leftPos + 4, topPos - 20, menu.stationTabs(), menu.stencil ? 0 : 1);
+        StationArt.tabs(graphics, leftPos + 4, topPos - 20, menu.stationTabs(), menu.stencil ? 0 : 1, mouseX, mouseY);
         StationArt.draw(graphics, menu.stencil ? "stenciltable" : "partbuilder", leftPos, topPos, 0, 0, 176, 166);
-        graphics.textWithWordWrap(font, hint(), leftPos + 8, topPos + 18, 162, 0xFF404040, false);
+        graphics.textWithWordWrap(font, hint(), leftPos + 8, topPos + 16, 162, 0xFF404040, false);
         if(!menu.stencil) {
             Kind kind = menu.activePattern();
             var cut = kind == null ? null : PartProduction.cut(minecraft.level.registryAccess(), kind, menu.getSlot(1).getItem());
@@ -78,6 +83,11 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int x, int y) {
         g.text(font, title, 8, 6, 0xFF404040, false);
+    }
+
+    public java.util.List<net.minecraft.client.renderer.Rect2i> jeiExtraAreas() {
+        return java.util.List.of(new net.minecraft.client.renderer.Rect2i(leftPos-85,topPos,85,166),
+                new net.minecraft.client.renderer.Rect2i(leftPos,topPos-21,176,21));
     }
 
     private Component hint() {

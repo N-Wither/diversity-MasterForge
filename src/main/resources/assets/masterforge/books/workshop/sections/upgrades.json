@@ -1,5 +1,20 @@
 [
   {
+    "name": "upgrade_socket",
+    "type": "upgrade",
+    "data": "pages/upgrade_socket.json"
+  },
+  {
+    "name": "upgrade_ability",
+    "type": "upgrade",
+    "data": "pages/upgrade_ability.json"
+  },
+  {
+    "name": "upgrade_ocean",
+    "type": "upgrade",
+    "data": "pages/upgrade_ocean.json"
+  },
+  {
     "name": "upgrade_fins",
     "type": "upgrade",
     "data": "pages/upgrade_fins.json"

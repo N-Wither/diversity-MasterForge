@@ -4,34 +4,26 @@
   "color": 4288211,
   "head_durability": 270,
   "speed": 5.4,
-  "attack": 3.0,
+  "attack": 3,
   "handle_multiplier": 1.06,
   "handle_durability": 55,
   "extra_durability": 27,
   "traits": [
     {
-      "name": "群青识脉",
-      "description": "采掘青金石矿石时，用粒子标记紧邻的同种方块所在方向。",
+      "name": "学以致用",
+      "description": "采掘获得经验时，有 25% 的概率额外获得 7 点经验。",
       "trigger": "mine",
-      "condition": "minecraft:lapis_ore,minecraft:deepslate_lapis_ore",
-      "effect": "probe",
-      "strength": 1
+      "condition": "always",
+      "effect": "xp",
+      "strength": 7
     },
     {
-      "name": "群青辨咒",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到魔法伤害时，获得 13 秒夜视。",
-      "trigger": "guard",
-      "condition": "magic",
-      "effect": "vision",
-      "strength": 260
-    },
-    {
-      "name": "青金铭修",
+      "name": "经验修补",
+      "description": "优先用采掘所得经验修补工具，每点经验恢复 3 点耐久。",
       "trigger": "mine",
       "condition": "always",
       "effect": "xp_mend",
-      "strength": 8,
-      "description": "采掘所得经验优先修复手持工具，每点经验修复 8 点耐久。"
+      "strength": 3
     }
   ]
 }

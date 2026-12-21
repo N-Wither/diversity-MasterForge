@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.50.0'
+version = '0.51.1'
 group = 'community.masterforge'
 base { archivesName = mod_name }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -39,6 +39,7 @@ repositories {
     }
 }
 dependencies {
+    implementation files('libs/diversitycore-0.3.1.jar')
     def neoMantle = 'curse.maven:neomantle-1809664:9645607'
     compileOnly neoMantle
     compileOnly 'maven.modrinth:ae2:PDPQ4WfW'
@@ -56,26 +57,39 @@ dependencies {
     }
 }
 
-def ominiworldMaterials = tasks.register('ominiworldMaterials', Zip) {
-    from 'datapacks/ominiworld5-masterforge-materials'
-    archiveFileName = 'ominiworld5-masterforge-materials.zip'
-    destinationDirectory = layout.buildDirectory.dir('distributions')
-}
-tasks.named('assemble') { dependsOn ominiworldMaterials }
-
-tasks.register('ominiworldMasterForge', Jar) {
-    archiveClassifier = 'ominiworld5'
-    from sourceSets.main.output
-    from('datapacks/ominiworld5-masterforge-materials') { include 'data/**' }
-}
-
 // Obsolete pre-armory overlays stay in source for older pack authors.
-sourceSets.main.resources.exclude('assets/masterforge/models/item/overlays/**',
+sourceSets.main.resources.exclude('assets/masterforge/books/**',
+    'assets/masterforge/**/ominiworld/**',
+    'assets/masterforge/models/item/overlays/**',
     'assets/masterforge/textures/item/overlays/**')
 
 tasks.withType(Jar).configureEach {
     includeEmptyDirs = false
     from('LICENSE') { into 'META-INF' }
+}
+
+// Catch stale resource outputs and missing classes when switching between smoke and distribution builds.
+tasks.named('jar') {
+    doLast {
+        def prefix = 'data/masterforge/masterforge/tool_material/'
+        def expected = file("src/main/resources/${prefix}").listFiles()
+            .findAll { it.name.endsWith('.json') }.collect { prefix + it.name }.toSet()
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            for (entry in ['community/masterforge/MasterForge.class',
+                           'community/masterforge/tool/OceanUpgrade.class',
+                           'data/masterforge/diversitycore/books/workshop.json']) {
+                if (!zip.getEntry(entry)) throw new GradleException("Missing ${entry} in ${archiveFileName.get()}")
+            }
+            if (zip.getEntry('community/masterforge/guide/BookItem.class') ||
+                zip.getEntry('community/masterforge/client/GuideBookScreen.class') ||
+                zip.getEntry('assets/masterforge/items/workshop_guide.json')) {
+                throw new GradleException('Legacy guide content in distribution')
+            }
+            def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.json') }
+                .collect { it.name }.toSet()
+            if (actual != expected) throw new GradleException("Stale or missing tool materials in ${archiveFileName.get()}")
+        }
+    }
 }
 
 apply from: 'gradle/foundry.gradle'

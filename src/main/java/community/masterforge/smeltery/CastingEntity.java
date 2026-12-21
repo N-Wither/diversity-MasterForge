@@ -114,7 +114,12 @@ public final class CastingEntity extends BlockEntity {
     }
 
     public boolean isBasin() { return getBlockState().is(MasterForge.CASTING_BASIN.get()); }
+    public boolean formingCast() {
+        return !isBasin() && cooling > 0 && isCast(result) && !consumedCast.isEmpty() && !isCast(consumedCast);
+    }
+
     public ItemStack displayedItem() {
+        if(formingCast()) return consumedCast;
         return cooling > 0 && (recipeFluid.isEmpty() || !mold.isEmpty()) || result.isEmpty() ? mold : result;
     }
     public ItemStack visibleCast() {
@@ -255,7 +260,7 @@ public final class CastingEntity extends BlockEntity {
         recipeFluid = liquid == null ? resource.toStack(plan.volume()) : FluidStack.EMPTY;
         result = plan.result();
         if(plan.consume()) {
-            if(isCast(mold)) consumedCast = mold;
+            if(isCast(mold) || isCast(plan.result())) consumedCast = mold;
             mold = ItemStack.EMPTY;
         }
         intake.clear();

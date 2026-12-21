@@ -225,8 +225,7 @@ for(let [i,n] of names.entries()){
 
 
 
- let depth=armor?.54:bow?.67:order[p.layer]==='0'?.83:order[p.layer]==='1'?1.04:edge?.42:Math.abs(x+y-15)<2?.85:.64
- if(i===10&&order[p.layer]!=='0')depth=1.5
+ let depth=armor?.39:bow?.42:.32
  p.depth=depth;p.idx=tint(p.layer,mask,zone);p.edge=edge
  }
  function piece(x,y,end,p,index,depth){
@@ -315,7 +314,7 @@ for(let [i,n] of names.entries()){
    json(out+name,{parent:armor?'minecraft:item/generated':'minecraft:item/handheld',textures:base.textures,display:base.display})
    let simple={type:'minecraft:model',model:'masterforge:item/'+name,
      tints:[...order].map(layer=>({type:'masterforge:tool_material',layer:+layer}))}
-   return {type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail}
+   return require('./held.cjs')(out,json,n,suffix,{type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail},false)
  }
  json(root+'items/'+n,{model:{type:'minecraft:condition',property:'masterforge:broken_tool',on_true:compact('_broken',refs._broken),on_false:compact('',intact)}})
 }
@@ -359,11 +358,24 @@ function fit(pixels,size){
  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
  let scale=Math.max(x1-x0+1,y1-y0+1)/size
  return (x,y)=>{
- let u=Math.round((x-7.5)*scale+(x1+x0)/2),v=Math.round((y-7.5)*scale+(y1+y0)/2)
- if(u<x0||u>x1||v<y0||v>y1)return null
- let p=pixels[v*32+u]
- if(!p)return null
- let tone=p.l<68?0:p.l<130?1:p.l<194?2:3
+ // Resolve the source footprint before quantizing, keeping a single connected edge.
+ function sample(a,b){
+   const u=(a-7.5)*scale+(x1+x0)/2,v=(b-7.5)*scale+(y1+y0)/2
+   if(u<x0-.5||u>x1+.5||v<y0-.5||v>y1+.5)return null
+   let lum=0,hits=0
+   for(let iy=-1;iy<=1;iy++)for(let ix=-1;ix<=1;ix++){
+     const px=Math.round(u+ix*scale/3),py=Math.round(v+iy*scale/3)
+     if(px<x0||px>x1||py<y0||py>y1)continue
+     const q=pixels[py*32+px]
+     if(q){hits++;lum+=q.l}
+   }
+   return hits>=3?lum/hits:null
+ }
+ const l=sample(x,y)
+ if(l===null)return null
+ const lit=sample(x-1,y)===null||sample(x,y-1)===null
+ const shadow=sample(x+1,y)===null||sample(x,y+1)===null
+ const tone=lit&&shadow?(l>145?3:1):lit?(l>100?3:2):shadow?(l>190?1:0):l<95?1:l<222?2:3
  return {tone,l:ramp[tone]}
  }
 }
@@ -389,7 +401,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  let border=Math.min(x,y,15-x,15-y),cut=hole(x,y)
  if(cut&&suffix!=='pattern')return null
  let adjacent=hole(x+1,y)||hole(x-1,y)||hole(x,y+1)||hole(x,y-1)
- let strength=cut?.38:adjacent?.54:border===0?.46:border===1?(x===1||y===1?1.37:.69):border===2?.81:((x+y)%17<4?1.11:.98)
+ let strength=cut?.24:adjacent?(hole(x,y-1)?1.38:.56):border===0?.46:border===1?(x===1||y===1?1.37:.69):border===2?.81:((x+y)%17<4?1.11:.98)
  return palette.map((v,i)=>Math.min(255,Math.round(v*strength+(strength>1&&i===2?42:0))))
  })
  }
@@ -416,6 +428,11 @@ for(let file of builtins){
   return p.tone===1?Math.round(mid*.53+9):p.tone===2?mid:Math.round(channel(palette?.edge??base)*.55+115)
  })
  })
+ if(fs.existsSync(root+'items/'+key+'.json')){
+   const tints=Array.from({length:16},(_,mask)=>({type:'masterforge:tool_material',layer:2,mask}))
+   if(kind==='bolt_core')tints.push({type:'masterforge:tool_material',layer:0,mask:8})
+   json(root+'items/'+key,{model:{type:'minecraft:model',model:'masterforge:item/armory/part_'+kind,tints}})
+ }
  count++
 }
 console.log('Part types',Object.keys(partArt).length,'builtin sprites',count)
@@ -438,7 +455,7 @@ for(let [name,shape] of Object.entries(silhouettes)){
      if((dx||dy)&&shape(x+dx,y+dy))continue
      faces[side]={texture:'#ink',uv:side==='north'?[u+1,v,u,v+1]:[u,v,u+1,v+1],tintindex}
    }
-   elements.push({from:[u,15-v,7.5],to:[u+1,16-v,8.5],faces})
+   elements.push({from:[u,15-v,7.68],to:[u+1,16-v,8.32],faces})
  }
  if(name==='bolt_core'){
    for(let x=1;x<=10;x++){

@@ -63,8 +63,8 @@ final class ArmoryGallery extends Screen {
     private static void exercisePreview(ToolStationScreen screen) {
         for(int y=0;y<screen.height;y+=5) for(int x=0;x<screen.width;x+=5) {
             if(!screen.mouseScrolled(x,y,0,1)) continue;
-            var left=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(0,0));
-            var right=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(1,0));
+            var left=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0));
+            var right=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT,0));
             if(!screen.mouseClicked(left,false) || !screen.mouseDragged(left,22,12)
                     || !screen.mouseReleased(left) || !screen.mouseClicked(right,false))
                 throw new AssertionError("Preview input failed");
@@ -197,6 +197,59 @@ final class ArmoryGallery extends Screen {
                 if(gallery.page==10) community.masterforge.compat.GalleryJei.show(true);
                 if(gallery.page==11) game.gui.setScreen(gallery);
                 if(gallery.page==15) {
+                    var menu=new community.masterforge.parts.PartTableMenu(0,game.player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.NULL,true);
+                    menu.getSlot(0).set(new ItemStack(MasterForge.BLANK_PATTERN.get(),28));
+                    game.gui.setScreen(new PartTableScreen(menu,game.player.getInventory(),MasterForge.STENCIL_TABLE.get().getName()));
+                }
+                if(gallery.page==16) {
+                    var menu=new community.masterforge.station.ToolStationMenu(0,game.player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.NULL,true);
+                    var gear=gallery.tool(ToolType.CLEAVER,Material.MANYULLYN);
+                    gear.set(MasterForge.MODIFIERS.get(),new ToolModifiers(Map.of(ToolModifiers.Upgrade.BEHEADING,3)));
+                    menu.getSlot(0).set(gear);
+                    menu.getSlot(1).set(new ItemStack(net.minecraft.world.item.Items.DIAMOND));
+                    if(menu.slotWarning()==null) throw new AssertionError("Missing slot warning");
+                    game.gui.setScreen(new ToolStationScreen(menu,game.player.getInventory(),MasterForge.TOOL_FORGE.get().getName()));
+                }
+                if(gallery.page==17) {
+                    var server=game.getSingleplayerServer();
+                    var uuid=game.player.getUUID();
+                    game.gui.setScreen(null);
+                    server.execute(()->{
+                        var player=server.getPlayerList().getPlayer(uuid);
+                        var guide=MasterForge.workshopGuide();
+                        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,guide);
+                        guide.getItem().use(player.level(),player,net.minecraft.world.InteractionHand.MAIN_HAND);
+                    });
+                    return;
+                }
+                if(gallery.page==18) {
+                    if(game.gui.screen()==null || !game.gui.screen().getClass().getSimpleName().equals("GuidebookScreen"))
+                        throw new AssertionError("Core book did not open");
+                    var stack=game.player.getMainHandItem();
+                    if (!MasterForge.WORKSHOP_BOOK.equals(net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(stack).orElseThrow()))
+                        throw new AssertionError("Wrong native book ID");
+                    System.out.println("CORE GUIDE OPEN PASSED");
+                }
+                if(gallery.page==18) {
+                    var screen=game.gui.screen();
+                    var click=new net.minecraft.client.input.MouseButtonEvent(screen.width*.13,screen.height*.42,
+                        new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0));
+                    if(!screen.mouseClicked(click,false)) throw new AssertionError("Core sidebar entry not clickable");
+                }
+                if(gallery.page==19 || gallery.page==20) {
+                    var last=game.player.getMainHandItem().get(net.aquiferic.diversitycore.datapack.Guidebooks.LAST_READ_ENTRY.get());
+                    if(!net.minecraft.resources.Identifier.parse("masterforge:patterns").equals(last))
+                        throw new AssertionError("Unexpected reading position "+last);
+                    if(gallery.page==19) {
+                        game.gui.screen().onClose();
+                        game.gameMode.useItem(game.player,net.minecraft.world.InteractionHand.MAIN_HAND);
+                        return;
+                    }
+                    if(game.gui.screen()==null || !game.gui.screen().getClass().getSimpleName().equals("GuidebookScreen"))
+                        throw new AssertionError("Core did not reopen");
+                    System.out.println("NATIVE GUIDE RESUME PASSED");
+                }
+                if(gallery.page>=20) {
                     System.out.println("ARMORY GALLERY COMPLETE");
                     game.stop();
                 }

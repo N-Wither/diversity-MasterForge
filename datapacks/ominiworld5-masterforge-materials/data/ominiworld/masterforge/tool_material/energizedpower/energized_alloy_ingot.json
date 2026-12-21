@@ -10,20 +10,20 @@
   "extra_durability": 30,
   "traits": [
     {
-      "name": "激能步频",
-      "description": "冲刺时正确采掘时，获得 5.5 秒速度。",
-      "trigger": "mine",
-      "condition": "sprinting",
-      "effect": "speed",
-      "strength": 110
+      "name": "轻快",
+      "description": "挖掘速度提高 42%。",
+      "trigger": "speed",
+      "condition": "always",
+      "effect": "speedup",
+      "strength": 42
     },
     {
-      "name": "激能应急推进",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到弹射物伤害时，获得 5.75 秒速度。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_projectile",
-      "effect": "speed",
-      "strength": 115
+      "name": "横扫",
+      "description": "命中时对目标周围的其他敌人造成 3 点伤害。",
+      "trigger": "hit",
+      "condition": "always",
+      "effect": "shockwave",
+      "strength": 3
     }
   ]
 }

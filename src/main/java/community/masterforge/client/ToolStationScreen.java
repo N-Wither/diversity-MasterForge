@@ -67,7 +67,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
                 ? ToolStationMenu.armorIcon(i) : MasterForge.toolItem(types[i - 1]).getDefaultInstance();
             var icon = stack.copy();
             if(i>0) icon.set(MasterForge.COMPOSITION.get(), new community.masterforge.tool.ToolComposition(
-                community.masterforge.tool.Material.IRON, community.masterforge.tool.Material.WOOD,
+                community.masterforge.tool.Material.IRON, community.masterforge.tool.Material.COBALT,
                 community.masterforge.tool.Material.BRONZE));
             Component label = i == 0 ? Component.translatable("gui.masterforge.station.repair") : stack.getHoverName();
             var button = Button.builder(label, b -> {
@@ -90,9 +90,9 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
 
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         if(previewHit(event.x(),event.y()) && menu.getCarried().isEmpty()) {
-            if(event.button() == 1 || doubleClick) {
+            if(event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT || doubleClick) {
                 zoom = 1; yaw = pitch = 0; rotating = false;
-            } else if(event.button() == 0) rotating = true;
+            } else if(event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) rotating = true;
             return true;
         }
         return (!menu.armorForge() && StationArt.clickTab(minecraft, menu.containerId, menu.stationTabs(), menu.activeTab(),
@@ -101,10 +101,12 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float tick) {
         super.extractBackground(g, mouseX, mouseY, tick);
-        if (!menu.armorForge()) StationArt.tabs(g, leftPos + 4, topPos - 20, menu.stationTabs(), menu.activeTab());
+        if (!menu.armorForge()) StationArt.tabs(g, leftPos + 4, topPos - 20, menu.stationTabs(), menu.activeTab(), mouseX, mouseY);
         StationArt.draw(g, "toolstation", leftPos, topPos, 0, 0, 176, 174);
         for(int i = 0; i < menu.visibleInputCount(); i++) {
             var slot = menu.getSlot(i);
+            if (menu.mode()==0 && i==0)
+                g.fill(leftPos+slot.x-3,topPos+slot.y-3,leftPos+slot.x+19,topPos+slot.y+19,0xFF8A672D);
             StationArt.slot(g, leftPos + slot.x, topPos + slot.y);
         }
         int beamY = menu.forge() ? 187 : 180;
@@ -121,24 +123,33 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             if(composition != null) {
                 var modifiers = community.masterforge.tool.ToolModifiers.of(stack);
                 g.textWithWordWrap(font, modifiers.slots(stack, composition), leftPos + 186, topPos + 44, panelWidth() - 14, 0xFFFFFFFF, false);
+                g.text(font, modifiers.abilitySlots(stack), leftPos + 186, topPos + 55, 0xFF91E8FF, false);
                 var details = new java.util.ArrayList<Component>();
+                if(menu.slotWarning()!=null) details.add(menu.slotWarning().copy().withStyle(net.minecraft.ChatFormatting.RED));
                 modifiers.addTooltips(details::add);
                 community.masterforge.tool.MaterialTraits.addTooltips(stack, composition, details::add);
                 if(!details.isEmpty()) {
                     g.textWithWordWrap(font, details.getFirst(), leftPos + 186, topPos + 66, panelWidth() - 14, 0xFFFFFFFF, false);
                     if(isHovering(179, 44, panelWidth(), 40, mouseX, mouseY)) {
+                        details.add(Component.translatable("gui.masterforge.slot_help"));
                         g.setComponentTooltipForNextFrame(font, details, mouseX, mouseY);
                     }
                 }
             }
         }
-        if (menu.armorForge() || menu.armorMode()) {
+        if (menu.armorForge() || menu.armorMode() || stack.getItem() instanceof community.masterforge.tool.ModularArmor) {
             StationArt.infoPanel(g, leftPos + 179, topPos + 8, panelWidth(), true);
             StationArt.draw(g, "toolstation", leftPos + 179, topPos, 0, beamY, panelWidth(), 7);
             var label = stack.isEmpty() && menu.armorMode() ? ToolStationMenu.armorIcon(menu.mode()).getHoverName()
                 : stack.isEmpty() ? Component.translatable("screen.masterforge.forge_armor") : stack.getHoverName();
             g.textWithWordWrap(font, label, leftPos + 186, topPos + 17, panelWidth() - 14, 0xFFF4DB9A, false);
-            g.textWithWordWrap(font, Component.translatable(menu.armorMode() ? "screen.masterforge.armor_parts_hint" : "screen.masterforge.forge_armor_hint"),
+            var armorParts = stack.get(MasterForge.COMPOSITION.get());
+            if (armorParts!=null) {
+                var mods=community.masterforge.tool.ToolModifiers.of(stack);
+                g.text(font,mods.slots(stack,armorParts),leftPos+186,topPos+34,0xFFFFFFFF,false);
+                g.text(font,mods.abilitySlots(stack),leftPos+186,topPos+46,0xFF91E8FF,false);
+                if(menu.slotWarning()!=null) g.textWithWordWrap(font,menu.slotWarning(),leftPos+186,topPos+60,panelWidth()-14,0xFFFF7777,false);
+            } else g.textWithWordWrap(font, Component.translatable(menu.armorMode() ? "screen.masterforge.armor_parts_hint" : "screen.masterforge.forge_armor_hint"),
                 leftPos + 186, topPos + 46, panelWidth() - 14, 0xFFFFFFFF, false);
         }
         boolean draft = stack.isEmpty() && menu.mode()>0;

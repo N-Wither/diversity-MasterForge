@@ -10,20 +10,20 @@
   "extra_durability": 45,
   "traits": [
     {
-      "name": "翠砂凝华",
-      "description": "采掘绿宝石矿石时，若有经验掉落，有 25% 概率额外获得 5 点经验。",
+      "name": "收纳",
+      "description": "采掘所得直接放入背包，放不下的留在原地。",
       "trigger": "mine",
-      "condition": "minecraft:emerald_ore,minecraft:deepslate_emerald_ore",
-      "effect": "xp",
-      "strength": 5
+      "condition": "always",
+      "effect": "collect",
+      "strength": 1
     },
     {
-      "name": "翠光退敌",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到近战伤害时，使攻击者获得 5 秒发光。",
-      "trigger": "guard",
-      "condition": "melee",
-      "effect": "glow",
-      "strength": 100
+      "name": "学以致用",
+      "description": "采掘获得经验时，有 25% 的概率额外获得 6 点经验。",
+      "trigger": "mine",
+      "condition": "always",
+      "effect": "xp",
+      "strength": 6
     }
   ]
 }

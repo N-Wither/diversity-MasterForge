@@ -64,15 +64,15 @@ public final class CommunityConfig {
     public static void giveStartingGuide(PlayerEvent.PlayerLoggedInEvent event) {
         if(!(event.getEntity() instanceof ServerPlayer player) || !SPAWN_WITH_BOOK.get()
                 || player.getData(MasterForge.RECEIVED_GUIDE.get())) return;
-        var book = MasterForge.WORKSHOP_GUIDE.get();
         var inventory = player.getInventory();
-        if(!inventory.contains(stack -> stack.is(book))) {
+        if(!inventory.contains(stack -> net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(stack)
+                .filter(MasterForge.WORKSHOP_BOOK::equals).isPresent())) {
             int slot = inventory.getFreeSlot();
             if(slot >= 0) {
-                inventory.setItem(slot, book.getDefaultInstance());
+                inventory.setItem(slot, MasterForge.workshopGuide());
                 inventory.setChanged();
                 player.connection.send(inventory.createInventoryUpdatePacket(slot));
-            } else if(player.drop(book.getDefaultInstance(), false, net.minecraft.util.Prediction.SERVER_ONLY) == null) {
+            } else if(player.drop(MasterForge.workshopGuide(), false, net.minecraft.util.Prediction.SERVER_ONLY) == null) {
                 return;
             }
         }

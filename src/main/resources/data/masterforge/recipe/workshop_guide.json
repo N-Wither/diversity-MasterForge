@@ -6,6 +6,14 @@
     "masterforge:grout"
   ],
   "result": {
-    "id": "masterforge:workshop_guide"
+    "id": "diversitycore:guidebook",
+    "components": {
+      "minecraft:custom_data": {
+        "book": "masterforge:workshop"
+      },
+      "minecraft:item_name": {
+        "translate": "book.masterforge.workshop.title"
+      }
+    }
   }
 }

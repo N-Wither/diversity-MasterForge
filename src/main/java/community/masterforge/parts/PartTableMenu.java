@@ -24,7 +24,9 @@ public final class PartTableMenu extends AbstractContainerMenu {
     private final DataSlot availablePatterns = DataSlot.standalone();
     private final DataSlot selection = DataSlot.standalone();
     private final SimpleContainer output = new SimpleContainer(1);
-    private final SimpleContainer input = new SimpleContainer(2) {
+    private final SimpleContainer input;
+    private final boolean persistent;
+    private final SimpleContainer temporary = new SimpleContainer(2) {
         @Override public void setChanged() {
             super.setChanged();
             slotsChanged(this);
@@ -39,6 +41,9 @@ public final class PartTableMenu extends AbstractContainerMenu {
         stationTabs.set(StationTabs.mask(access));
         this.owner = inventory.player;
         this.stencil = stencil;
+        input = stencil ? access.evaluate((level,pos) -> level.getBlockEntity(pos) instanceof StencilTableBlock.Storage storage
+                ? storage.blanks : temporary, temporary) : temporary;
+        persistent = input != temporary;
         resultIndex = stencil ? 1 : 2;
         addDataSlot(selection);
         addDataSlot(availablePatterns);
@@ -159,7 +164,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
 
     @Override public void broadcastChanges() {
         int mask = findAdjacentPatterns();
-        if(mask != availablePatterns.get()) {
+        if(persistent || mask != availablePatterns.get()) {
             availablePatterns.set(mask);
             output.setItem(0, preview());
         }
@@ -172,7 +177,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
 
     @Override public void removed(Player player) {
         super.removed(player);
-        if(!player.level().isClientSide()) clearContainer(player, input);
+        if(!persistent && !player.level().isClientSide()) clearContainer(player, input);
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {

@@ -27,10 +27,10 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     private final SimpleContainer input;
     private boolean consuming;
     private String toolName = "";
-    private static final int[][] REPAIR_POSITIONS = {{14,31},{34,31},{54,31},{14,53},{34,53},{54,53}};
+    private static final int[][] REPAIR_POSITIONS = {{41,38},{13,25},{13,51},{69,25},{69,51},{41,61}};
 
     private int[][] positions() {
-        if (armorForge) return new int[][] {{25,30},{47,30},{25,52},{47,52}};
+        if (armorForge) return new int[][] {{41,38},{15,38},{67,38},{41,61}};
         if(mode() == 0) return REPAIR_POSITIONS;
         if (armorMode()) return new int[][] {{34,23},{16,50},{52,50}};
         return switch(ToolType.values()[mode() - 1]) {
@@ -97,6 +97,10 @@ public final class ToolStationMenu extends AbstractContainerMenu {
                 try {
                     for(int i = 0; i < visibleInputCount(); i++) {
                         var spent = input.removeItem(i, 1);
+                        if(spent.is(net.minecraft.world.item.Items.DRAGON_BREATH) && !player.level().isClientSide()) {
+                            player.getInventory().placeItemBackInInventory(net.minecraft.world.item.Items.GLASS_BOTTLE.getDefaultInstance(),
+                                net.minecraft.util.Prediction.SERVER_ONLY);
+                        }
                         if(stack.is(MasterForge.MOMS_SPAGHETTI.get()) && spent.is(net.minecraft.world.item.Items.BEETROOT_SOUP)
                             && !player.level().isClientSide()) {
                             player.getInventory().placeItemBackInInventory(net.minecraft.world.item.Items.BOWL.getDefaultInstance(),
@@ -159,7 +163,11 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         positionParts();
     }
 
+    private net.minecraft.network.chat.Component slotWarning;
+    public net.minecraft.network.chat.Component slotWarning() { return slotWarning; }
+
     private ItemStack calculateResult() {
+        slotWarning = null;
         var contents = new ArrayList<ItemStack>(visibleInputCount());
         for(int i = 0; i < visibleInputCount(); i++) contents.add(input.getItem(i));
         CraftingInput crafting = CraftingInput.of(contents.size(), 1, contents);
@@ -172,7 +180,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         if (armorForge || contents.stream().anyMatch(stack -> stack.getItem() instanceof ModularArmor)) {
             var armor = ModularArmor.assemble(crafting);
             if (!armor.isEmpty()) return named(armor);
-            var armorUpgrade = ModularArmor.applyArmorUpgrade(crafting);
+            var armorUpgrade = ModularArmor.applyArmorUpgrade(crafting, message -> slotWarning = message);
             if (!armorUpgrade.isEmpty()) return named(armorUpgrade);
             var upgradedArmor = ModularArmor.applySoulbound(crafting);
             return named(upgradedArmor.isEmpty() ? ModularArmor.repair(crafting) : upgradedArmor);
@@ -191,7 +199,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         if(!embossed.isEmpty()) return named(embossed);
         ItemStack replaced = community.masterforge.tool.PartReplacement.assemble(crafting);
         if(!replaced.isEmpty()) return named(replaced);
-        ItemStack upgraded = community.masterforge.tool.ToolModifiers.assemble(crafting);
+        ItemStack upgraded = community.masterforge.tool.ToolModifiers.assemble(crafting, message -> slotWarning = message);
         return named(upgraded.isEmpty() ? new RepairRecipe().assemble(crafting) : upgraded);
     }
 
@@ -247,7 +255,13 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             if(!moveItemStackTo(stack, inputCount() + 1, slots.size(), true)) return ItemStack.EMPTY;
         } else if(index < inputCount()) {
             if(!moveItemStackTo(stack, inputCount() + 1, slots.size(), false)) return ItemStack.EMPTY;
-        } else if(!moveItemStackTo(stack, 0, visibleInputCount(), false)) return ItemStack.EMPTY;
+        } else {
+            boolean gear = stack.getItem() instanceof community.masterforge.tool.ModularTool || stack.getItem() instanceof ModularArmor;
+            if (mode() == 0 && gear) {
+                if (!moveItemStackTo(stack,0,1,false)) return ItemStack.EMPTY;
+            } else if (!moveItemStackTo(stack,mode()==0 ? 1 : 0,visibleInputCount(),false)
+                    && !(mode()==0 && moveItemStackTo(stack,0,1,false))) return ItemStack.EMPTY;
+        }
         if(stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         if(stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player, stack);

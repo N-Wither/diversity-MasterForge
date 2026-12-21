@@ -10,20 +10,20 @@
   "extra_durability": 21,
   "traits": [
     {
-      "name": "铅幕",
-      "description": "近战命中亡灵时，使目标获得 6 秒虚弱。",
-      "trigger": "hit",
-      "condition": "undead",
-      "effect": "weak",
-      "strength": 120
+      "name": "偏转",
+      "description": "受到的弹射物伤害减少 40%。同类减伤只取最高值。",
+      "trigger": "guard",
+      "condition": "#minecraft:is_projectile",
+      "effect": "guard",
+      "strength": 40
     },
     {
-      "name": "铅室隔咒",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到魔法伤害减少 32%。同时满足多条时取最高值。",
+      "name": "防爆",
+      "description": "受到的爆炸伤害减少 38%。同类减伤只取最高值。",
       "trigger": "guard",
-      "condition": "magic",
+      "condition": "#minecraft:is_explosion",
       "effect": "guard",
-      "strength": 32
+      "strength": 38
     }
   ]
 }

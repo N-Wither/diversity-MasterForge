@@ -3,27 +3,27 @@
   "base": "prismarine",
   "color": 10975976,
   "head_durability": 320,
-  "speed": 6.0,
+  "speed": 6,
   "attack": 3.4,
   "handle_multiplier": 1.05,
   "handle_durability": 50,
   "extra_durability": 25,
   "traits": [
     {
-      "name": "晶簇回响",
-      "description": "采掘成熟紫水晶簇时，掉落物直接进入背包，装不下的照常掉落。",
+      "name": "经验修补",
+      "description": "优先用采掘所得经验修补工具，每点经验恢复 4 点耐久。",
       "trigger": "mine",
-      "condition": "minecraft:amethyst_cluster",
-      "effect": "collect",
-      "strength": 1
+      "condition": "always",
+      "effect": "xp_mend",
+      "strength": 4
     },
     {
-      "name": "晶颤止步",
-      "description": "手持此材料工具或穿戴此材料锻造盔甲时，受到近战伤害时，使攻击者获得 2.75 秒缓慢。",
-      "trigger": "guard",
-      "condition": "melee",
-      "effect": "slow",
-      "strength": 55
+      "name": "学以致用",
+      "description": "采掘获得经验时，有 25% 的概率额外获得 3 点经验。",
+      "trigger": "mine",
+      "condition": "always",
+      "effect": "xp",
+      "strength": 3
     }
   ]
 }

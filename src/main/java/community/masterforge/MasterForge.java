@@ -147,7 +147,7 @@ public final class MasterForge {
     public static final DeferredItem<BlockItem> TOOL_STATION_ITEM = ITEMS.registerSimpleBlockItem("tool_station", TOOL_STATION);
 
     public static final DeferredBlock<PartTableBlock> STENCIL_TABLE = BLOCKS.registerBlock("stencil_table",
-        properties -> new PartTableBlock(properties, true), properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).noOcclusion());
+        community.masterforge.parts.StencilTableBlock::new, properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).noOcclusion());
     public static final DeferredBlock<PartTableBlock> PART_BUILDER = BLOCKS.registerBlock("part_builder",
         properties -> new PartTableBlock(properties, false), properties -> properties.mapColor(MapColor.WOOD).strength(2.5F).noOcclusion());
     // TEXTURE_REWORK[masterforge:stencil_table]: replace stencil work surface and table sides.
@@ -176,6 +176,8 @@ public final class MasterForge {
     public static final Supplier<BlockEntityType<community.masterforge.station.CraftingStationEntity>> CRAFTING_STATION_ENTITY =
         BLOCK_ENTITIES.register("crafting_station", () -> new BlockEntityType<>(
             community.masterforge.station.CraftingStationEntity::new, CRAFTING_STATION.get()));
+    public static final Supplier<BlockEntityType<community.masterforge.parts.StencilTableBlock.Storage>> STENCIL_STORAGE =
+        BLOCK_ENTITIES.register("stencil_table", () -> new BlockEntityType<>(community.masterforge.parts.StencilTableBlock.Storage::new, STENCIL_TABLE.get()));
     public static final Supplier<BlockEntityType<PartStorageEntity>> PART_STORAGE_ENTITY = BLOCK_ENTITIES.register("part_storage",
         () -> new BlockEntityType<>(PartStorageEntity::new, PATTERN_CHEST.get(), PART_CHEST.get()));
     public static final Supplier<MenuType<PartStorageMenu>> PATTERN_CHEST_MENU = MENUS.register("pattern_chest",
@@ -284,10 +286,14 @@ public final class MasterForge {
         properties -> new SearedTankItem(SEARED_TANK.get(), properties.useBlockDescriptionPrefix()));
     // TEXTURE_REWORK[masterforge:faucet]: revise spout surfaces and outlet.
     public static final DeferredItem<BlockItem> FAUCET_ITEM = ITEMS.registerSimpleBlockItem("faucet", FAUCET);
-    // TEXTURE_REWORK[masterforge:workshop_guide]: give the workshop manual a dedicated cover.
-    public static final DeferredItem<community.masterforge.guide.BookItem> WORKSHOP_GUIDE =
-        ITEMS.registerItem("workshop_guide", properties -> new community.masterforge.guide.BookItem(properties,
-            Identifier.fromNamespaceAndPath(MOD_ID, "workshop")));
+    public static final Identifier WORKSHOP_BOOK = Identifier.fromNamespaceAndPath(MOD_ID, "workshop");
+
+    public static ItemStack workshopGuide() {
+        var stack = net.aquiferic.diversitycore.api.datapack.DatapackCatalog.createBookStack(WORKSHOP_BOOK);
+        stack.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
+            net.minecraft.network.chat.Component.translatable("book.masterforge.workshop.title"));
+        return stack;
+    }
 
     public static final DeferredBlock<community.masterforge.smeltery.FluidChannelBlock> FLUID_CHANNEL =
         BLOCKS.registerBlock("fluid_channel", community.masterforge.smeltery.FluidChannelBlock::new,
@@ -694,9 +700,10 @@ public final class MasterForge {
     public static final DeferredItem<BlockItem> CONSECRATED_SOIL_ITEM = ITEMS.registerSimpleBlockItem("consecrated_soil", CONSECRATED_SOIL);
     private static final DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENTS =
         DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES, MOD_ID);
+    // Keep the attachment ID readable in existing worlds. The previous delivered flag referred to the removed item.
     static final Supplier<net.neoforged.neoforge.attachment.AttachmentType<Boolean>> RECEIVED_GUIDE =
         ATTACHMENTS.register("received_guide", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> false)
-            .serialize(com.mojang.serialization.Codec.BOOL.optionalFieldOf("delivered", false)).copyOnDeath().build());
+            .serialize(com.mojang.serialization.Codec.BOOL.optionalFieldOf("native_delivered", false)).copyOnDeath().build());
     public static final Supplier<net.neoforged.neoforge.attachment.AttachmentType<List<ItemStack>>> SOULBOUND_TOOLS =
         ATTACHMENTS.register("soulbound_tools", () -> net.neoforged.neoforge.attachment.AttachmentType
             .<List<ItemStack>>builder(() -> List.of()).serialize(ItemStack.CODEC.listOf().fieldOf("tools")).build());
@@ -1843,7 +1850,7 @@ public final class MasterForge {
                 .title(Component.translatable("itemGroup.masterforge"))
                 .icon(() -> SEARED_BRICK.get().getDefaultInstance())
                 .displayItems((parameters, output) -> {
-                    output.accept(WORKSHOP_GUIDE.get());
+                    output.accept(workshopGuide());
                     output.accept(CERTUS_UPGRADE.get());
                     output.accept(FLUIX_UPGRADE.get());
                     output.accept(POWER_CELL_ITEM.get());

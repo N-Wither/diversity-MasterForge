@@ -1,6 +1,18 @@
 # MasterForge
 
-MasterForge 是为 **Ominiworld 5** 开发的匠魂风格模组。玩家可以用不同材料制作部件，在工具装配台组合工具、武器和盔甲，并通过冶炼、浇铸和更换部件扩展装备的能力。游戏内手册提供材料属性和词条说明。
+MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部件，在工具装配台组合工具、武器和盔甲，并通过冶炼、浇铸和更换部件扩展装备的能力。游戏内手册提供材料属性和词条说明。
+
+## 工坊指南和强化
+
+客户端和服务端都需要安装 DiversityCore 0.3.1 或更高的兼容版本。玩家首次进入时会收到原生工坊指南，也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+
+选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
+
+| 每次使用 | 效果 | 每件装备上限 |
+| --- | --- | --- |
+| 回响碎片 ×1 | 强化槽 +1 | 2 次 |
+| 龙息 ×1 | 能力槽 +1 | 1 次 |
+| 海洋之心 ×1 | 主手持有工具或穿戴盔甲时在水下呼吸，占一个能力槽 | 1 次 |
 
 ## 装备图标与材料配色
 
@@ -29,7 +41,7 @@ MasterForge 是为 **Ominiworld 5** 开发的匠魂风格模组。玩家可以�
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.50.0 |
+| MasterForge | 0.51.1 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |
@@ -40,14 +52,13 @@ MasterForge 是为 **Ominiworld 5** 开发的匠魂风格模组。玩家可以�
 在仓库根目录运行以下命令。Windows 上可用 `gradlew.bat`。
 
 ```sh
-./gradlew build ominiworldMasterForge
+./gradlew build
 ```
 
-构建产物位于 `build/libs/`。带 `-ominiworld5` 后缀的 JAR 内置 O5 材料数据。普通构建和 O5 构建使用同一个模组 ID，每个实例只安装其中一份。联机时客户端和服务端使用相同构建。
+构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.1.jar，发布包不内嵌依赖。
 
 - `src/main/java/` 包含模组逻辑。
 - `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
-- `datapacks/ominiworld5-masterforge-materials/` 包含 O5 专用材料数据。
 - `development/` 包含部件和盔甲的贴图生成脚本。
 
 ## 冶炼与浇铸自动化

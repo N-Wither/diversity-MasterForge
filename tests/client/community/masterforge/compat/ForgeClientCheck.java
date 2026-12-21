@@ -334,7 +334,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 host.getInventory().setItem(5, MasterForge.PURPLE_SLIME_SAPLING_ITEM.get().getDefaultInstance());
                 host.getInventory().setItem(6, MasterForge.MAGMA_SLIME_SAPLING_ITEM.get().getDefaultInstance());
                 host.getInventory().setItem(7, MasterForge.BLUE_SLIME_BUCKET.get().getDefaultInstance());
-                host.getInventory().setItem(8, MasterForge.WORKSHOP_GUIDE.get().getDefaultInstance());
+                host.getInventory().setItem(8, MasterForge.workshopGuide());
             });
             stage = 13;
         }

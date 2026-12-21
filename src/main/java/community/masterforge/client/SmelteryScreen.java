@@ -90,11 +90,11 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
             scrollTo(event.y());
             return true;
         }
-        if(event.button() == 0 && isHovering(FUEL_X, TOP, 12, 52, event.x(), event.y())) {
+        if(event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && isHovering(FUEL_X, TOP, 12, 52, event.x(), event.y())) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, SmelteryMenu.CYCLE_FUEL);
             return true;
         }
-        if(event.button() == 1 && isHovering(LIQUID_X, TOP, 52, 52, event.x(), event.y())) {
+        if(event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && isHovering(LIQUID_X, TOP, 52, 52, event.x(), event.y())) {
             if(showList && ++sortOrder == 3) { showList = false; sortOrder = 0; }
             else if(!showList) {
                 sortOrder = 0;

@@ -32,23 +32,23 @@ public final class MaterialTraits {
 
     record Sources(ToolComposition composition, ToolType type, Embossment embossment, boolean embossedHead) {
         boolean head(Material material) {
-            if(composition.head().base() == material || embossedHead && embossment.material() == material) return true;
+            if(composition.head().traitSource() == material || embossedHead && embossment.material() == material) return true;
             if(type == null) return false;
-            return type.isHeadPart(type.parts.getFirst()) && composition.handle().base() == material
-                || type.parts.size() > 2 && type.isHeadPart(type.parts.get(2)) && composition.binding().base() == material
-                || type.parts.size() > 3 && type.isHeadPart(type.parts.get(3)) && composition.fourthOrBinding().base() == material;
+            return type.isHeadPart(type.parts.getFirst()) && composition.handle().traitSource() == material
+                || type.parts.size() > 2 && type.isHeadPart(type.parts.get(2)) && composition.binding().traitSource() == material
+                || type.parts.size() > 3 && type.isHeadPart(type.parts.get(3)) && composition.fourthOrBinding().traitSource() == material;
         }
 
         boolean has(Material material) {
             if(type == null) {
-                return composition.handle().base() == material || composition.binding().base() == material
-                    || composition.fourth().map(Material::base).orElse(null) == material
-                    || composition.head().base() == material && !overridesDefaultOnHead(material);
+                return composition.handle().traitSource() == material || composition.binding().traitSource() == material
+                    || composition.fourth().map(Material::traitSource).orElse(null) == material
+                    || composition.head().traitSource() == material && !overridesDefaultOnHead(material);
             }
-            if(composition.handle().base() == material && defaultPart(type.parts.getFirst(), material)
-                    || composition.head().base() == material && defaultPart(type.head, material)
-                    || type.parts.size() > 2 && composition.binding().base() == material && defaultPart(type.parts.get(2), material)
-                    || type.parts.size() > 3 && composition.fourthOrBinding().base() == material && defaultPart(type.parts.get(3), material)) return true;
+            if(composition.handle().traitSource() == material && defaultPart(type.parts.getFirst(), material)
+                    || composition.head().traitSource() == material && defaultPart(type.head, material)
+                    || type.parts.size() > 2 && composition.binding().traitSource() == material && defaultPart(type.parts.get(2), material)
+                    || type.parts.size() > 3 && composition.fourthOrBinding().traitSource() == material && defaultPart(type.parts.get(3), material)) return true;
             return embossment != null && embossment.material() == material && defaultPart(embossment.part(), material);
         }
 
