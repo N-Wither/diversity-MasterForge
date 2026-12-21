@@ -32,20 +32,9 @@ final class StationArt {
         draw(g, "panel", x + width - 4, y, sourceX + 122, sourceY, 4, 82);
     }
 
-    private static long switchDeadline;
-    private static double cursorX,cursorY;
-    private static int destination;
     private static final String[] TABS={"stencil","parts","tools","patterns","storage","forge","crafting"};
 
     static void tabs(GuiGraphicsExtractor g, int x, int y, int mask, int selected, int mx, int my) {
-        if(switchDeadline!=0 && selected==destination) {
-            if(System.nanoTime()<switchDeadline) {
-                var mc=net.minecraft.client.Minecraft.getInstance();
-                org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow(mc.getWindow().handle(),(float)cursorX,(float)cursorY);
-                mc.mouseHandler.resyncMousePosition();
-            }
-            switchDeadline=0;
-        }
         var blocks = community.masterforge.station.StationTabs.blocks();
         int left = x;
         for(int i = 0; i < blocks.size(); i++) {
@@ -70,10 +59,6 @@ final class StationArt {
             if((mask & (1 << index)) == 0) continue;
             if(visible-- != 0) continue;
             if(index == selected) return false;
-            destination=index;
-            cursorX=minecraft.mouseHandler.xpos();
-            cursorY=minecraft.mouseHandler.ypos();
-            switchDeadline=System.nanoTime()+2_000_000_000L;
             minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK,1F));
             minecraft.gameMode.handleInventoryButtonClick(container, community.masterforge.station.StationTabs.FIRST_BUTTON + index);
             return true;
