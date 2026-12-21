@@ -1,6 +1,7 @@
 package community.masterforge.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.TinkerTankMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -56,7 +57,7 @@ final class TinkerTankScreen extends AbstractContainerScreen<TinkerTankMenu> {
             layerBottom[slot] = bottom;
             var fluid = menu.fluid(slot);
             var key = BuiltInRegistries.FLUID.getKey(fluid);
-            var metal = community.masterforge.smeltery.MoltenFluids.metal(fluid);
+            var metal = ModFluids.metal(fluid);
             int color = metal != null ? metal.color : fluid == Fluids.WATER ? 0xFF417BCC : fluid == Fluids.LAVA ? 0xFFFF7734
                 : 0xFF000000 | ((key.hashCode() & 0x007F7F7F) + 0x00404040);
             graphics.fill(leftPos + 8, topPos + top, leftPos + 114, topPos + bottom, color);

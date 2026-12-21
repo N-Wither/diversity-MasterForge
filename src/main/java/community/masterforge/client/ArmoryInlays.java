@@ -1,14 +1,19 @@
 package community.masterforge.client;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.tool.ToolModifiers;
+import net.aquiferic.diversitycore.util.Chroma;
 import net.minecraft.world.item.ItemStack;
-
 import static community.masterforge.tool.ToolModifiers.Upgrade.*;
 
 /** Each zone reserves independent pixels for different upgrades. First matching inlay wins. */
 final class ArmoryInlays {
-    private record Detail(ToolModifiers.Upgrade upgrade, int bits, int color) {}
+    private record Detail(ToolModifiers.Upgrade upgrade, int bits, int color, int shadow) {
+        Detail(ToolModifiers.Upgrade upgrade, int bits, int color) {
+            this(upgrade, bits, color, ArmoryVisuals.Finish.shiftedShadow(Chroma.parse(color), Chroma.darken(color, 0.33)));
+        }
+    }
+
     private static final Detail[][] ZONES = {
         {},
         { new Detail(MENDING_MOSS, 2, 0x81d75a), new Detail(SILKTOUCH, 1, 0xffdc78),
@@ -34,9 +39,9 @@ final class ArmoryInlays {
     // The small sprites have at most three usable bands per material. Reserve the
     // middle band for the first upgrade and the other bands for additional ones.
     static int indexed(ItemStack stack, int zone, int tone, int base, long tick) {
-        int module = stack.getOrDefault(MasterForge.AE_UPGRADE.get(), 0);
+        int module = stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0);
         if(zone == 3 && tone == 3 && module > 0) return module == 1 ? 0x76ebff : 0xc172ff;
-        var mods = stack.get(MasterForge.MODIFIERS.get());
+        var mods = stack.get(ModDataComponents.MODIFIERS.get());
         if(mods == null || mods.progress().isEmpty()) return base;
         int index = zone == 2 || tone == 2 ? 0 : tone == 1 ? 1 : 2;
         for(var detail : ZONES[zone]) {
@@ -45,8 +50,8 @@ final class ArmoryInlays {
             int strength = 128 + 96 * Math.min(points, detail.upgrade.maximum()) / detail.upgrade.maximum();
             if(ArmoryVisuals.ANIMATION.get() && (detail.upgrade == FIERY || detail.upgrade == HASTE))
                 strength += (int)(22 * Math.sin(tick * .19));
-            int dye = tone == 1 ? ArmoryVisuals.mix(detail.color,0x15152e,96) : detail.color;
-            return ArmoryVisuals.mix(base,dye,strength);
+            int dye = tone == 1 ? detail.shadow : detail.color;
+            return Chroma.mix(base, dye, strength / 256.0);
         }
         return base;
     }
@@ -54,10 +59,10 @@ final class ArmoryInlays {
     static int apply(ItemStack stack, int zone, int mask, int base, long tick) {
         if(zone == 0) return base;
         if(zone == 3 && (mask & 2) != 0) {
-            int module = stack.getOrDefault(MasterForge.AE_UPGRADE.get(), 0);
+            int module = stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0);
             if(module > 0) return module == 1 ? 0x76ebff : 0xc172ff;
         }
-        var mods = stack.get(MasterForge.MODIFIERS.get());
+        var mods = stack.get(ModDataComponents.MODIFIERS.get());
         if(mods == null || mods.progress().isEmpty()) return base;
         for(var detail : ZONES[zone]) {
             // Noisy surfaces get small inlays. Plain areas take a wider band at high levels.
@@ -69,7 +74,7 @@ final class ArmoryInlays {
             int strength = Math.min(245, 145 + 100 * Math.min(points, maximum) / maximum);
             if(ArmoryVisuals.ANIMATION.get() && (detail.upgrade == FIERY || detail.upgrade == HASTE))
                 strength += (int)(22 * Math.sin(tick * .19 + mask));
-            return ArmoryVisuals.mix(base, detail.color, strength);
+            return Chroma.mix(base, detail.color, strength / 256.0);
         }
         return base;
     }

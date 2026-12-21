@@ -20,7 +20,7 @@ final class FoundryDrainLinks {
         if(!(level instanceof ServerLevel world)) return null;
         var links = OWNERS.get(world);
         var controller = links == null ? null : links.get(drain);
-        if(controller == null || !world.hasChunkAt(controller)) return null;
+        if(controller == null || !world.isLoaded(controller)) return null;
         var entity = world.getBlockEntity(controller);
         return entity == null || entity.isRemoved() ? null : entity;
     }
@@ -46,7 +46,7 @@ final class FoundryDrainLinks {
 
     private static void updateDrain(ServerLevel world, BlockPos drain, BlockPos controller) {
         world.invalidateCapabilities(drain);
-        if(world.hasChunkAt(drain) && world.getBlockEntity(drain) instanceof FoundryDrainEntity entity) {
+        if(world.isLoaded(drain) && world.getBlockEntity(drain) instanceof FoundryDrainEntity entity) {
             entity.link(controller);
         }
     }

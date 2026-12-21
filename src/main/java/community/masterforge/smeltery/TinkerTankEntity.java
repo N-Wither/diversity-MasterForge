@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModDataComponents;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -35,7 +36,7 @@ public final class TinkerTankEntity extends BlockEntity {
     public List<FluidStack> visibleFluids() { return visibleFluids; }
 
     public TinkerTankEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.TINKER_TANK_ENTITY.get(), pos, state);
+        super(ModBlockEntities.TINKER_TANK_ENTITY.get(), pos, state);
     }
 
     private final class Storage extends FluidStacksResourceHandler {
@@ -131,12 +132,12 @@ public final class TinkerTankEntity extends BlockEntity {
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if(total() > 0) components.set(MasterForge.STORED_TANK_FLUIDS.get(), storage.copyToList().stream().map(FluidStack::copy).toList());
+        if(total() > 0) components.set(ModDataComponents.STORED_TANK_FLUIDS.get(), storage.copyToList().stream().map(FluidStack::copy).toList());
     }
 
     @Override protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        var fluids = components.get(MasterForge.STORED_TANK_FLUIDS.get());
+        var fluids = components.get(ModDataComponents.STORED_TANK_FLUIDS.get());
         if(fluids != null) storage.restore(fluids);
     }
 

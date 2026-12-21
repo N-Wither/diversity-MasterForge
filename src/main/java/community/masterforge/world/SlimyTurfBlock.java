@@ -1,6 +1,6 @@
 package community.masterforge.world;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -40,16 +40,16 @@ public final class SlimyTurfBlock extends Block implements BonemealableBlock {
         if(!level.isEmptyBlock(target)) return;
         boolean fern = random.nextInt(8) == 0;
         Block plant;
-        if(magma) plant = fern ? MasterForge.ORANGE_SLIME_FERN.get() : MasterForge.ORANGE_SLIME_GRASS.get();
-        else if(random.nextBoolean()) plant = fern ? MasterForge.BLUE_SLIME_FERN.get() : MasterForge.BLUE_SLIME_GRASS.get();
-        else plant = fern ? MasterForge.PURPLE_SLIME_FERN.get() : MasterForge.PURPLE_SLIME_GRASS.get();
+        if(magma) plant = fern ? ModBlocks.ORANGE_SLIME_FERN.get() : ModBlocks.ORANGE_SLIME_GRASS.get();
+        else if(random.nextBoolean()) plant = fern ? ModBlocks.BLUE_SLIME_FERN.get() : ModBlocks.BLUE_SLIME_GRASS.get();
+        else plant = fern ? ModBlocks.PURPLE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_GRASS.get();
         var next = plant.defaultBlockState();
         if(next.canSurvive(level, target)) level.setBlockAndUpdate(target, next);
     }
 
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if(!level.isAreaLoaded(pos, 2) || level.getMaxLocalRawBrightness(pos.above()) < 9) return;
-        Block dirt = magma ? MasterForge.MAGMA_SLIMY_DIRT.get() : MasterForge.SLIMY_DIRT.get();
+        Block dirt = magma ? ModBlocks.MAGMA_SLIMY_DIRT.get() : ModBlocks.SLIMY_DIRT.get();
         for(int i = 0; i < 4; i++) {
             BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
             if(level.getBlockState(target).is(dirt) && level.getBlockState(target.above()).isAir()

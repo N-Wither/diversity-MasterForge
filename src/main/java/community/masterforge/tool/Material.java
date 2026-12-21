@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModItems;
+import community.masterforge.IngredientItems;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.tags.ItemTags;
@@ -9,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
 import java.util.function.Supplier;
-import community.masterforge.MasterForge;
 
 public final class Material implements StringRepresentable {
     public static final Material WOOD = new Material("wood", 35, 2F, 2F, 1F, 25, 15, ToolMaterial.WOOD, 0x997142, false, () -> Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ItemTags.PLANKS)));
@@ -21,7 +22,7 @@ public final class Material implements StringRepresentable {
     public static final Material PAPER = new Material("paper", 12, 0.51F, 0.05F, 0.10F, 5, 15, ToolMaterial.WOOD, 0xFFFFFF, false, () -> Ingredient.of(Items.PAPER));
     public static final Material SPONGE = new Material("sponge", 1050, 3.02F, 0F, 1.2F, 250, 250, ToolMaterial.WOOD, 0xCACC4E, false, () -> Ingredient.of(Items.SPONGE));
     public static final Material COPPER = new Material("copper", 210, 5.30F, 3F, 1.05F, 30, 100, ToolMaterial.IRON, 0xED9F07, true, () -> Ingredient.of(Items.COPPER_INGOT));
-    public static final Material BRONZE = new Material("bronze", 430, 6.80F, 3.5F, 1.10F, 70, 80, ToolMaterial.DIAMOND, 0xE3BD68, true, () -> Ingredient.of(MasterForge.BRONZE_INGOT.get()));
+    public static final Material BRONZE = new Material("bronze", 430, 6.80F, 3.5F, 1.10F, 70, 80, ToolMaterial.DIAMOND, 0xE3BD68, true, () -> Ingredient.of(ModItems.BRONZE_INGOT.get()));
     public static final Material OBSIDIAN = new Material("obsidian", 139, 7.07F, 4.2F, .9F, -100, 90, ToolMaterial.NETHERITE, 0x601CC4, false, () -> Ingredient.of(Items.OBSIDIAN));
     public static final Material PRISMARINE = new Material("prismarine", 430, 5.5F, 6.2F, .6F, -150, 100, ToolMaterial.STONE, 0x7EDEBC, false,
         () -> Ingredient.of(Items.PRISMARINE_SHARD, Items.PRISMARINE));
@@ -29,37 +30,37 @@ public final class Material implements StringRepresentable {
     public static final Material ENDSTONE = new Material("endstone", 420, 3.23F, 3.23F, .85F, 0, 42, ToolMaterial.DIAMOND, 0xE0D890, false,
         () -> Ingredient.of(Items.END_STONE));
     public static final Material SLIME = new Material("slime", 1000, 4.24F, 1.8F, .7F, 0, 350, ToolMaterial.WOOD, 0x82C873, false,
-        () -> Ingredient.of(MasterForge.GREEN_SLIME_CRYSTAL.get()));
+        () -> Ingredient.of(ModItems.GREEN_SLIME_CRYSTAL.get()));
     public static final Material BLUESLIME = new Material("blueslime", 780, 4.03F, 1.8F, 1.3F, -50, 200, ToolMaterial.WOOD, 0x74C8C7, false,
-        () -> Ingredient.of(MasterForge.BLUE_SLIME_CRYSTAL.get()));
+        () -> Ingredient.of(ModItems.BLUE_SLIME_CRYSTAL.get()));
     public static final Material MAGMASLIME = new Material("magmaslime", 600, 2.1F, 7F, .85F, -200, 150, ToolMaterial.WOOD, 0xFF960D, false,
-        () -> Ingredient.of(MasterForge.MAGMA_SLIME_CRYSTAL.get()));
+        () -> Ingredient.of(ModItems.MAGMA_SLIME_CRYSTAL.get()));
     public static final Material FIREWOOD = new Material("firewood", 550, 6F, 5.5F, 1F, -200, 150, ToolMaterial.WOOD, 0xCC5300, false,
-        () -> Ingredient.of(MasterForge.FIREWOOD_ITEM.get()));
+        () -> Ingredient.of(ModItems.FIREWOOD_ITEM.get()));
     public static final Material COBALT = new Material("cobalt", 780, 12F, 4.1F, .9F, 100, 300, ToolMaterial.NETHERITE, 0x2376DD, true,
-        () -> Ingredient.of(MasterForge.COBALT_INGOT.get()));
+        () -> Ingredient.of(ModItems.COBALT_INGOT.get()));
     public static final Material ARDITE = new Material("ardite", 990, 3.5F, 3.6F, 1.4F, -200, 450, ToolMaterial.NETHERITE, 0xDC7025, true,
-        () -> Ingredient.of(MasterForge.ARDITE_INGOT.get()));
+        () -> Ingredient.of(ModItems.ARDITE_INGOT.get()));
     public static final Material MANYULLYN = new Material("manyullyn", 820, 7.02F, 8.72F, .5F, 250, 50, ToolMaterial.NETHERITE, 0xA76CD7, true,
-        () -> Ingredient.of(MasterForge.MANYULLYN_INGOT.get()));
+        () -> Ingredient.of(ModItems.MANYULLYN_INGOT.get()));
     public static final Material PIGIRON = new Material("pigiron", 380, 6.2F, 4.5F, 1.2F, 0, 170, ToolMaterial.IRON, 0xEF9E9B, true,
-        () -> Ingredient.of(MasterForge.PIGIRON_INGOT.get()));
+        () -> Ingredient.of(ModItems.PIGIRON_INGOT.get()));
     public static final Material KNIGHTSLIME = new Material("knightslime", 850, 5.8F, 5.1F, .5F, 500, 125, ToolMaterial.DIAMOND, 0xF18FF0, true,
-        () -> Ingredient.of(MasterForge.KNIGHTSLIME_INGOT.get()));
+        () -> Ingredient.of(ModItems.KNIGHTSLIME_INGOT.get()));
     public static final Material STRING = new Material("string", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xFFFFFF, false, () -> Ingredient.of(Items.STRING));
     public static final Material FEATHER = new Material("feather", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xFFFFFF, false, () -> Ingredient.of(Items.FEATHER));
     public static final Material VINE = new Material("vine", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x668F35, false, () -> Ingredient.of(Items.VINE));
     public static final Material LEAF = new Material("leaf", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x719747, false, () -> Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ItemTags.LEAVES)));
     public static final Material SLIMEVINE_BLUE = new Material("slimevine_blue", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x74C8C7, false,
-        () -> Ingredient.of(MasterForge.BLUE_SLIME_VINE_ITEM.get()));
+        () -> Ingredient.of(ModItems.BLUE_SLIME_VINE_ITEM.get()));
     public static final Material SLIMEVINE_PURPLE = new Material("slimevine_purple", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xC873C8, false,
-        () -> Ingredient.of(MasterForge.PURPLE_SLIME_VINE_ITEM.get()));
+        () -> Ingredient.of(ModItems.PURPLE_SLIME_VINE_ITEM.get()));
     public static final Material SLIMELEAF_BLUE = new Material("slimeleaf_blue", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x74C8C7, false,
-        () -> Ingredient.of(MasterForge.BLUE_SLIME_FOLIAGE_ITEM.get()));
+        () -> Ingredient.of(ModItems.BLUE_SLIME_FOLIAGE_ITEM.get()));
     public static final Material SLIMELEAF_ORANGE = new Material("slimeleaf_orange", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xFF960D, false,
-        () -> Ingredient.of(MasterForge.ORANGE_SLIME_FOLIAGE_ITEM.get()));
+        () -> Ingredient.of(ModItems.ORANGE_SLIME_FOLIAGE_ITEM.get()));
     public static final Material SLIMELEAF_PURPLE = new Material("slimeleaf_purple", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xC873C8, false,
-        () -> Ingredient.of(MasterForge.PURPLE_SLIME_FOLIAGE_ITEM.get()));
+        () -> Ingredient.of(ModItems.PURPLE_SLIME_FOLIAGE_ITEM.get()));
     public static final Material BLAZE = new Material("blaze", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xF9C150, false, () -> Ingredient.of(Items.BLAZE_ROD));
     public static final Material REED = new Material("reed", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x99B94F, false, () -> Ingredient.of(Items.SUGAR_CANE));
     public static final Material ICE = new Material("ice", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x9BD3F3, false, () -> Ingredient.of(Items.PACKED_ICE));
@@ -76,12 +77,12 @@ public final class Material implements StringRepresentable {
         ).apply(fields, Definition::new));
     }
 
-    static final Codec<Material> LEGACY = Codec.STRING.comapFlatMap(
+    static final Codec<Material> BUILTIN_CODEC = Codec.STRING.comapFlatMap(
         id -> java.util.Arrays.stream(BUILTINS).filter(material -> material.id.equals(id)).findFirst()
             .map(com.mojang.serialization.DataResult::success)
             .orElseGet(() -> com.mojang.serialization.DataResult.error(() -> "Unknown material " + id)),
         material -> material.id);
-    public static final Codec<Material> CODEC = Codec.either(LEGACY, Definition.CODEC).xmap(
+    public static final Codec<Material> CODEC = Codec.either(BUILTIN_CODEC, Definition.CODEC).xmap(
         either -> either.map(material -> material, definition -> fromPack(definition.id(), definition.material())),
         material -> material.definition == null ? com.mojang.datafixers.util.Either.left(material)
             : com.mojang.datafixers.util.Either.right(material.definition));
@@ -119,7 +120,7 @@ public final class Material implements StringRepresentable {
         var key = definition.id();
         var path = key.getPath();
         var fallback = path.substring(path.lastIndexOf('/') + 1).replace('_', ' ');
-        var ingredientName = definition.material().ingredient().items()
+        var ingredientName = IngredientItems.stream(definition.material().ingredient())
             .map(item -> new net.minecraft.world.item.ItemStack(item.value()).getHoverName())
             .findFirst();
         return net.minecraft.network.chat.Component.translatableWithFallback(
@@ -133,9 +134,6 @@ public final class Material implements StringRepresentable {
     public boolean fromPack() { return definition != null; }
 
     public static Material fromPack(net.minecraft.resources.Identifier id, PackMaterial data) {
-        if (id.getNamespace().equals(community.masterforge.MasterForge.LEGACY_MOD_ID)) {
-            id = net.minecraft.resources.Identifier.fromNamespaceAndPath(community.masterforge.MasterForge.MOD_ID, id.getPath());
-        }
         Material material = new Material(id.toString(), data.headDurability(), data.speed(), data.attack(),
             data.handleMultiplier(), data.handleDurability(), data.extraDurability(), data.base().harvestMaterial,
             data.color(), data.castOnly(), data::ingredient);
@@ -194,7 +192,7 @@ public final class Material implements StringRepresentable {
     }
 
     public java.util.stream.Stream<ItemStack> ingredients() {
-        return repairIngredient.get().items().map(ItemStack::new);
+        return IngredientItems.stream(repairIngredient.get()).map(ItemStack::new);
     }
 
     /** Number of items needed for one unit of this material. */

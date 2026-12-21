@@ -1,7 +1,8 @@
 {
   "schema": 1,
-  "title": "@book.masterforge.workshop.title",
-  "icon": "diversitycore:guidebook",
+  "title": "@item.masterforge.workshop_guide",
+  "icon": "masterforge:workshop_guide",
+  "stylesheet": "masterforge:workshop_guide",
   "cover": "masterforge:textures/item/workshop_guide.png",
   "layout": {
     "sidebar": true,
@@ -408,45 +409,35 @@
             {
               "elements": [
                 {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.floor"
+                  "type": "structure",
+                  "structure": {
+                    "palette": {
+                      "B": "masterforge:seared_bricks",
+                      "C": "masterforge:smeltery_controller[facing=north]",
+                      "T": "masterforge:seared_tank",
+                      "D": "masterforge:smeltery_drain[facing=north]"
+                    },
+                    "layers": [
+                      [
+                        ".....",
+                        ".BBB.",
+                        ".BBB.",
+                        ".BBB.",
+                        "....."
+                      ],
+                      [
+                        ".CTD.",
+                        "B...B",
+                        "B...B",
+                        "B...B",
+                        ".BBB."
+                      ]
+                    ]
+                  }
                 },
                 {
                   "type": "text",
-                  "text": ".....\n.BBB.\n.BBB.\n.BBB.\n....."
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.open_wall"
-                },
-                {
-                  "type": "text",
-                  "text": ".CTD.\nB...B\nB...B\nB...B\n.BBB."
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:smeltery_controller",
-                  "text": "C"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_tank",
-                  "text": "T"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:smeltery_drain",
-                  "text": "D"
+                  "text": "@book.masterforge.structure.scroll"
                 },
                 {
                   "type": "recipe_view",
@@ -525,53 +516,35 @@
             {
               "elements": [
                 {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.floor"
+                  "type": "structure",
+                  "structure": {
+                    "palette": {
+                      "B": "masterforge:seared_bricks",
+                      "C": "masterforge:seared_furnace_controller[facing=north]",
+                      "X": "masterforge:seared_tank"
+                    },
+                    "layers": [
+                      [
+                        "BBB",
+                        "BBB",
+                        "BBB"
+                      ],
+                      [
+                        "XCB",
+                        "B.B",
+                        "BBB"
+                      ],
+                      [
+                        "BBB",
+                        "BBB",
+                        "BBB"
+                      ]
+                    ]
+                  }
                 },
                 {
                   "type": "text",
-                  "text": "BBB\nBBB\nBBB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.chamber"
-                },
-                {
-                  "type": "text",
-                  "text": "XCB\nB.B\nBBB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_furnace_controller",
-                  "text": "C"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_tank",
-                  "text": "X"
-                },
-                {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.roof"
-                },
-                {
-                  "type": "text",
-                  "text": "BBB\nBBB\nBBB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
+                  "text": "@book.masterforge.structure.scroll"
                 },
                 {
                   "type": "recipe_view",
@@ -646,58 +619,35 @@
             {
               "elements": [
                 {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.floor"
+                  "type": "structure",
+                  "structure": {
+                    "palette": {
+                      "B": "masterforge:seared_bricks",
+                      "C": "masterforge:tinker_tank_controller[facing=north]",
+                      "G": "masterforge:seared_glass"
+                    },
+                    "layers": [
+                      [
+                        "BBB",
+                        "BBB",
+                        "BBB"
+                      ],
+                      [
+                        "BCB",
+                        "B.B",
+                        "BGB"
+                      ],
+                      [
+                        "BBB",
+                        "BBB",
+                        "BBB"
+                      ]
+                    ]
+                  }
                 },
                 {
                   "type": "text",
-                  "text": "BBB\nBBB\nBBB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.chamber"
-                },
-                {
-                  "type": "text",
-                  "text": "XCB\nB.B\nBGB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:tinker_tank_controller",
-                  "text": "C"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "X"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_glass",
-                  "text": "G"
-                },
-                {
-                  "type": "heading",
-                  "text": "@book.masterforge.structure.roof"
-                },
-                {
-                  "type": "text",
-                  "text": "BBB\nBBB\nBBB"
-                },
-                {
-                  "type": "item",
-                  "reference": "masterforge:seared_bricks",
-                  "text": "B"
+                  "text": "@book.masterforge.structure.scroll"
                 },
                 {
                   "type": "recipe_view",

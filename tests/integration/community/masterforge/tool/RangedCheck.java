@@ -1,6 +1,9 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModMobEffects;
+import community.masterforge.registry.ModParts;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.station.ToolStationMenu;
 import java.util.List;
@@ -14,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.phys.AABB;
-
 import static community.masterforge.tool.ToolPartItem.Kind.*;
 
 public final class RangedCheck {
@@ -29,19 +31,19 @@ public final class RangedCheck {
         check(PartProduction.cut(ARROW_SHAFT, new ItemStack(Items.COBBLESTONE, 64)) == null, "stone turned into an arrow shaft");
         check(PartProduction.cut(BOLT_CORE, new ItemStack(Items.BONE, 64)) == null, "bolt core skipped casting");
 
-        var shortbow = assemble(ToolType.SHORTBOW, limb.part(), MasterForge.part(Material.BONE, BOW_LIMB), string.part());
-        var longbow = assemble(ToolType.LONGBOW, limb.part(), MasterForge.part(Material.IRON, BOW_LIMB),
-            MasterForge.part(Material.WOOD, LARGE_PLATE), string.part());
-        var crossbow = assemble(ToolType.CROSSBOW, MasterForge.part(Material.WOOD, TOUGH_TOOL_ROD),
-            MasterForge.part(Material.WOOD, BOW_LIMB), MasterForge.part(Material.WOOD, TOUGH_BINDING), string.part());
-        var arrows = assemble(ToolType.ARROW, MasterForge.part(Material.WOOD, ARROW_SHAFT),
-            MasterForge.part(Material.IRON, ARROW_HEAD), fletching.part());
-        var bolts = assemble(ToolType.BOLT, fletching.part(), MasterForge.boltCore(Material.BRONZE, Material.BONE));
-        var shuriken = assemble(ToolType.SHURIKEN, MasterForge.part(Material.WOOD, KNIFE_BLADE),
-            MasterForge.part(Material.IRON, KNIFE_BLADE), MasterForge.part(Material.BONE, KNIFE_BLADE), MasterForge.part(Material.FLINT, KNIFE_BLADE));
-        check(bolts.get(MasterForge.COMPOSITION.get()).handle() == Material.BONE, "bolt lost shaft material");
-        check(shortbow.get(MasterForge.COMPOSITION.get()).binding() == Material.STRING, "bow lost string material");
-        check(shuriken.get(MasterForge.COMPOSITION.get()).fourth().orElseThrow() == Material.FLINT, "shuriken lost fourth blade");
+        var shortbow = assemble(ToolType.SHORTBOW, limb.part(), ModParts.part(Material.BONE, BOW_LIMB), string.part());
+        var longbow = assemble(ToolType.LONGBOW, limb.part(), ModParts.part(Material.IRON, BOW_LIMB),
+            ModParts.part(Material.WOOD, LARGE_PLATE), string.part());
+        var crossbow = assemble(ToolType.CROSSBOW, ModParts.part(Material.WOOD, TOUGH_TOOL_ROD),
+            ModParts.part(Material.WOOD, BOW_LIMB), ModParts.part(Material.WOOD, TOUGH_BINDING), string.part());
+        var arrows = assemble(ToolType.ARROW, ModParts.part(Material.WOOD, ARROW_SHAFT),
+            ModParts.part(Material.IRON, ARROW_HEAD), fletching.part());
+        var bolts = assemble(ToolType.BOLT, fletching.part(), ModParts.boltCore(Material.BRONZE, Material.BONE));
+        var shuriken = assemble(ToolType.SHURIKEN, ModParts.part(Material.WOOD, KNIFE_BLADE),
+            ModParts.part(Material.IRON, KNIFE_BLADE), ModParts.part(Material.BONE, KNIFE_BLADE), ModParts.part(Material.FLINT, KNIFE_BLADE));
+        check(bolts.get(ModDataComponents.COMPOSITION.get()).handle() == Material.BONE, "bolt lost shaft material");
+        check(shortbow.get(ModDataComponents.COMPOSITION.get()).binding() == Material.STRING, "bow lost string material");
+        check(shuriken.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.FLINT, "shuriken lost fourth blade");
         check(((ModularBow)shortbow.getItem()).drawTime(shortbow) < ((ModularBow)longbow.getItem()).drawTime(longbow),
             "shortbow should draw faster than longbow");
         var station = new ToolStationMenu(49, player.getInventory(), ContainerLevelAccess.NULL, false);
@@ -87,14 +89,14 @@ public final class RangedCheck {
             && ModularAmmo.remaining(bolts) == boltCount - 1, "reloaded crossbow did not fire exactly once");
         var firedBolt = shots(level, player).stream()
             .filter(shot -> shot.pickup == ModularProjectile.Pickup.ALLOWED).findFirst().orElseThrow();
-        check(firedBolt.getPickupItemStackOrigin().is(MasterForge.BOLT.get()), "projectile lost bolt identity");
+        check(firedBolt.getPickupItemStackOrigin().is(ModItems.BOLT.get()), "projectile lost bolt identity");
         shots(level, player).forEach(ModularProjectile::discard);
 
         int blades = ModularAmmo.remaining(shuriken);
         player.setItemSlot(EquipmentSlot.MAINHAND, shuriken);
         check(shuriken.getItem().use(level, player, InteractionHand.MAIN_HAND).consumesAction()
             && ModularAmmo.remaining(shuriken) == blades - 1
-            && shots(level, player).getFirst().getPickupItemStackOrigin().is(MasterForge.SHURIKEN.get()), "shuriken throw or wear");
+            && shots(level, player).getFirst().getPickupItemStackOrigin().is(ModItems.SHURIKEN.get()), "shuriken throw or wear");
         shots(level, player).forEach(ModularProjectile::discard);
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
@@ -103,10 +105,10 @@ public final class RangedCheck {
 
     private static void checkSplitArrows(ServerLevel level, ServerPlayer player, ItemStack shortbow, ModularBow bow, ItemStack arrows) {
         var embossed = Embossment.assemble(CraftingInput.of(6, 1, List.of(arrows,
-            MasterForge.part(Material.BONE, ARROW_SHAFT), new ItemStack(MasterForge.GREEN_SLIME_CRYSTAL.get()),
-            new ItemStack(MasterForge.BLUE_SLIME_CRYSTAL.get()), new ItemStack(MasterForge.MAGMA_SLIME_CRYSTAL.get()),
+            ModParts.part(Material.BONE, ARROW_SHAFT), new ItemStack(ModItems.GREEN_SLIME_CRYSTAL.get()),
+            new ItemStack(ModItems.BLUE_SLIME_CRYSTAL.get()), new ItemStack(ModItems.MAGMA_SLIME_CRYSTAL.get()),
             new ItemStack(Items.GOLD_BLOCK))));
-        check(!embossed.isEmpty() && embossed.get(MasterForge.COMPOSITION.get()).handle() == Material.WOOD,
+        check(!embossed.isEmpty() && embossed.get(ModDataComponents.COMPOSITION.get()).handle() == Material.WOOD,
             "bone shaft could not emboss wooden arrows without replacing their shaft");
         player.setItemSlot(EquipmentSlot.OFFHAND, embossed);
         boolean sawSplit = false;
@@ -130,25 +132,25 @@ public final class RangedCheck {
 
     private static void checkMaterialImpact(ServerLevel level, ServerPlayer player) {
         var frag = new ToolComposition(Material.BONE, Material.IRON, Material.IRON, java.util.Optional.of(Material.IRON));
-        var stars = MasterForge.createTool(frag, ToolType.SHURIKEN);
+        var stars = ToolStacks.createTool(frag, ToolType.SHURIKEN);
         check(MaterialTraits.sources(stars, frag).head(Material.BONE), "first shuriken blade lost its head trait");
-        var prismarine = MasterForge.createTool(ToolType.ARROW.composition(Material.PRISMARINE, Material.WOOD, Material.FEATHER), ToolType.ARROW);
+        var prismarine = ToolStacks.createTool(ToolType.ARROW.composition(Material.PRISMARINE, Material.WOOD, Material.FEATHER), ToolType.ARROW);
         prismarine.setDamageValue(36);
         var arrowStack = ModularAmmo.takeShot(prismarine, player, net.minecraft.world.InteractionHand.MAIN_HAND);
-        check(arrowStack.get(MasterForge.SHOT_WEAR.get()) == 36, "arrow lost bundle wear at launch");
+        check(arrowStack.get(ModDataComponents.SHOT_WEAR.get()) == 36, "arrow lost bundle wear at launch");
         var arrow = new ModularProjectile(level, player, arrowStack, Items.BOW.getDefaultInstance());
         var victim = net.minecraft.world.entity.EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         float health = victim.getHealth();
         check(victim.hurtServer(level, level.damageSources().arrow(arrow, player), 3F), "prismarine arrow did not hit");
         check(Math.abs(health - victim.getHealth() - (3 + 2 * Math.log1p(36D / 72))) < .01,
             "jagged arrow damage did not use the saved bundle wear");
-        check(!arrow.getPickupItem().has(MasterForge.SHOT_WEAR.get()), "projectile wear snapshot leaked into a recovered stack");
+        check(!arrow.getPickupItem().has(ModDataComponents.SHOT_WEAR.get()), "projectile wear snapshot leaked into a recovered stack");
 
-        var bone = MasterForge.createTool(ToolType.ARROW.composition(Material.BONE, Material.WOOD, Material.FEATHER), ToolType.ARROW);
+        var bone = ToolStacks.createTool(ToolType.ARROW.composition(Material.BONE, Material.WOOD, Material.FEATHER), ToolType.ARROW);
         var boneArrow = new ModularProjectile(level, player, bone, Items.BOW.getDefaultInstance());
         var other = net.minecraft.world.entity.EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         check(other.hurtServer(level, level.damageSources().arrow(boneArrow, player), 3F)
-            && other.hasEffect(MasterForge.SPLINTERED), "bone arrowhead did not splinter on impact");
+            && other.hasEffect(ModMobEffects.SPLINTERED), "bone arrowhead did not splinter on impact");
     }
 
     private static List<ModularProjectile> shots(ServerLevel level, ServerPlayer player) {
@@ -158,7 +160,7 @@ public final class RangedCheck {
 
     private static ItemStack assemble(ToolType type, ItemStack... parts) {
         var result = AssemblyRecipe.assembleAtStation(CraftingInput.of(parts.length, 1, List.of(parts)), type);
-        check(result.is(MasterForge.toolItem(type)), "bad assembly for " + type.id);
+        check(result.is(ToolStacks.toolItem(type)), "bad assembly for " + type.id);
         return result;
     }
 

@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -14,10 +16,10 @@ final class ModifierEnchantments {
 
     @SubscribeEvent public static void apply(GetEnchantmentLevelEvent event) {
         var stack = event.getStack();
-        if (stack.getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        var modifiers = stack.get(MasterForge.MODIFIERS.get());
+        if (stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        var modifiers = stack.get(ModDataComponents.MODIFIERS.get());
         if (modifiers == null) return;
-        if (stack.is(MasterForge.FORGED_BOOTS.get())) {
+        if (stack.is(ModItems.FORGED_BOOTS.get())) {
             int frostWalker = modifiers.points(ToolModifiers.Upgrade.FROST_WALKER);
             if (frostWalker > 0) enchant(event, Enchantments.FROST_WALKER, frostWalker);
             return;

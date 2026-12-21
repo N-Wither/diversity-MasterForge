@@ -1,18 +1,18 @@
 package community.masterforge.compat;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.CastingEntity;
 import community.masterforge.smeltery.FoundryBlock;
 import community.masterforge.smeltery.FoundryDrainEntity;
 import community.masterforge.smeltery.FoundryPortBlock;
 import community.masterforge.smeltery.Metal;
-import community.masterforge.smeltery.MoltenFluids;
 import community.masterforge.smeltery.SmelteryEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -99,7 +99,7 @@ public final class FoundryJadePlugin implements IWailaPlugin {
                 int amount = data.getIntOr(metal.id(), 0);
                 if(amount <= 0) continue;
                 used += amount;
-                var line = fluidLine(MoltenFluids.source(metal).getFluidType().getDescription(), amount);
+                var line = fluidLine(ModFluids.source(metal).getFluidType().getDescription(), amount);
                 tooltip.add(metal.id().equals(data.getStringOr("selected", "")) ? Component.literal("▶ ").append(line) : line);
             }
             int capacity = data.getIntOr("capacity", 0);

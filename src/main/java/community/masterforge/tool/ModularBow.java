@@ -1,6 +1,6 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -34,7 +34,7 @@ public final class ModularBow extends ModularTool {
     }
 
     private ProjectileMaterials.Limb limbs(ItemStack weapon) {
-        var parts = weapon.getOrDefault(MasterForge.COMPOSITION.get(), type.composition(Material.WOOD, Material.WOOD, Material.WOOD));
+        var parts = weapon.getOrDefault(ModDataComponents.COMPOSITION.get(), type.composition(Material.WOOD, Material.WOOD, Material.WOOD));
         var head = ProjectileMaterials.limb(parts.head());
         if(type == ToolType.CROSSBOW) return new ProjectileMaterials.Limb(head.drawSpeed(), head.range(), head.damage() * 1.5F);
         var other = ProjectileMaterials.limb(parts.handle());
@@ -49,7 +49,7 @@ public final class ModularBow extends ModularTool {
             default -> 45;
         };
         float boost = 1F + .004F * ToolModifiers.of(weapon).points(ToolModifiers.Upgrade.HASTE);
-        ToolComposition parts = weapon.get(MasterForge.COMPOSITION.get());
+        ToolComposition parts = weapon.get(ModDataComponents.COMPOSITION.get());
         if(parts != null && parts.contains(Material.COBALT)) boost *= 1.1F;
         return Math.max(4, Math.round(base / (limbs(weapon).drawSpeed() * boost)));
     }
@@ -83,14 +83,14 @@ public final class ModularBow extends ModularTool {
 
     private ItemStack creativeAmmo() {
         return type == ToolType.CROSSBOW
-            ? MasterForge.createTool(ToolType.BOLT.composition(Material.IRON, Material.WOOD, Material.FEATHER), ToolType.BOLT)
+            ? ToolStacks.createTool(ToolType.BOLT.composition(Material.IRON, Material.WOOD, Material.FEATHER), ToolType.BOLT)
             : new ItemStack(Items.ARROW);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         var weapon = player.getItemInHand(hand);
-        if(weapon.getOrDefault(MasterForge.BROKEN.get(), false)) return InteractionResult.PASS;
+        if(weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return InteractionResult.PASS;
         var loaded = weapon.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
         if(type == ToolType.CROSSBOW && !loaded.isEmpty()) {
             if(level instanceof ServerLevel server) {
@@ -107,7 +107,7 @@ public final class ModularBow extends ModularTool {
 
     @Override
     public boolean releaseUsing(ItemStack weapon, Level level, LivingEntity user, int remaining) {
-        if(!(user instanceof Player player) || weapon.getOrDefault(MasterForge.BROKEN.get(), false)) return false;
+        if(!(user instanceof Player player) || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         if(type == ToolType.CROSSBOW && weapon.has(DataComponents.CHARGED_PROJECTILES)) return false;
         var source = ammunition(player);
         if(source.isEmpty()) return false;
@@ -154,7 +154,7 @@ public final class ModularBow extends ModularTool {
             case LONGBOW -> 2.5F;
             default -> 3F;
         };
-        var parts = ammo.get(MasterForge.COMPOSITION.get());
+        var parts = ammo.get(ModDataComponents.COMPOSITION.get());
         float velocity = speed * limb.range() * (draw * draw * (draw + 2F) / 3F);
         float uncertainty = switch(type) {
             case SHORTBOW -> 1F;

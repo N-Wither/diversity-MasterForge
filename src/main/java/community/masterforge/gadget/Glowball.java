@@ -1,6 +1,7 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
 import community.masterforge.tool.ModifierGlowBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
@@ -29,16 +30,16 @@ public final class Glowball extends ThrowableItemProjectile {
     }
 
     private Glowball(Level level, LivingEntity owner, ItemStack stack) {
-        super(MasterForge.GLOWBALL_PROJECTILE.get(), owner, level, stack);
+        super(ModEntities.GLOWBALL_PROJECTILE.get(), owner, level, stack);
     }
 
     private Glowball(Level level, Position pos, ItemStack stack) {
-        super(MasterForge.GLOWBALL_PROJECTILE.get(), pos.x(), pos.y(), pos.z(), level, stack);
+        super(ModEntities.GLOWBALL_PROJECTILE.get(), pos.x(), pos.y(), pos.z(), level, stack);
     }
 
     @Override
     protected Item getDefaultItem() {
-        return MasterForge.GLOWBALL.get();
+        return ModItems.GLOWBALL.get();
     }
 
     @Override

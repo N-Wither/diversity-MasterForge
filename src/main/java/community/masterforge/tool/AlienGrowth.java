@@ -1,8 +1,8 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,7 @@ public record AlienGrowth(int durabilityPool, int speedPool, int durability, int
     static void tick(ItemStack tool, ToolComposition composition, Entity holder) {
         if(!MaterialTraits.head(tool, composition, Material.ENDSTONE) || !(holder instanceof LivingEntity living)
             || holder instanceof FakePlayer || holder.tickCount % TICK_INTERVAL != 0 || living.getUseItem() == tool) return;
-        AlienGrowth old = tool.get(MasterForge.ALIEN_GROWTH.get());
+        AlienGrowth old = tool.get(ModDataComponents.ALIEN_GROWTH.get());
         if(old == null) {
             int durability = 0;
             int speed = 0;
@@ -48,14 +48,14 @@ public record AlienGrowth(int durabilityPool, int speedPool, int durability, int
         } else {
             next = new AlienGrowth(old.durabilityPool, old.speedPool, Math.min(old.durability + 1, old.durabilityPool), old.speed, old.attack);
         }
-        if(!next.equals(tool.get(MasterForge.ALIEN_GROWTH.get()))) {
-            tool.set(MasterForge.ALIEN_GROWTH.get(), next);
-            MasterForge.applyComposition(tool, composition);
+        if(!next.equals(tool.get(ModDataComponents.ALIEN_GROWTH.get()))) {
+            tool.set(ModDataComponents.ALIEN_GROWTH.get(), next);
+            ToolStacks.applyComposition(tool, composition);
         }
     }
 
     private static AlienGrowth active(ItemStack stack, ToolComposition composition) {
-        return MaterialTraits.head(stack, composition, Material.ENDSTONE) ? stack.get(MasterForge.ALIEN_GROWTH.get()) : null;
+        return MaterialTraits.head(stack, composition, Material.ENDSTONE) ? stack.get(ModDataComponents.ALIEN_GROWTH.get()) : null;
     }
 
     public static int durability(ItemStack stack, ToolComposition composition) {

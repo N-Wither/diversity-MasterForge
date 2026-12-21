@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -45,14 +45,14 @@ public final class SearedFurnaceBlock extends BaseEntityBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new SearedFurnaceEntity(pos, state); }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if(!(level instanceof ServerLevel server)) return null;
-        return createTickerHelper(type, MasterForge.SEARED_FURNACE_ENTITY.get(), (world, pos, block, furnace) -> furnace.tick(server));
+        return createTickerHelper(type, ModBlockEntities.SEARED_FURNACE_ENTITY.get(), (world, pos, block, furnace) -> furnace.tick(server));
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

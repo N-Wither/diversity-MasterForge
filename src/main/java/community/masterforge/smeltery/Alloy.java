@@ -1,8 +1,8 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModRecipes;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -111,8 +111,8 @@ public record Alloy(List<SizedFluidIngredient> ingredients, FluidStackTemplate r
     @Override public boolean isSpecial() { return true; }
     @Override public boolean showNotification() { return false; }
     @Override public String group() { return ""; }
-    @Override public RecipeSerializer<Alloy> getSerializer() { return MasterForge.ALLOY_SERIALIZER.get(); }
-    @Override public RecipeType<Alloy> getType() { return MasterForge.ALLOY_TYPE.get(); }
+    @Override public RecipeSerializer<Alloy> getSerializer() { return ModRecipes.ALLOY.serializer().get(); }
+    @Override public RecipeType<Alloy> getType() { return ModRecipes.ALLOY.type().get(); }
     @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
     @Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.FURNACE_MISC; }
 }

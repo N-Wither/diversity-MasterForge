@@ -1,5 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModItems;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ModularAmmo;
@@ -103,8 +105,8 @@ public final class RangedClientCheck {
                 stage++;
             }
             case 1 -> {
-                if(player.getY() < 148 || !player.getMainHandItem().is(MasterForge.SHORTBOW.get())
-                    || !player.getOffhandItem().is(MasterForge.MODULAR_ARROW.get())) return;
+                if(player.getY() < 148 || !player.getMainHandItem().is(ModItems.SHORTBOW.get())
+                    || !player.getOffhandItem().is(ModItems.MODULAR_ARROW.get())) return;
                 if(ticks % 10 != 0 || client.gui.screen() != null) return;
                 ammunitionBefore = ModularAmmo.remaining(player.getOffhandItem());
                 beginUse(client);
@@ -144,7 +146,7 @@ public final class RangedClientCheck {
                 stage++;
             }
             case 4 -> {
-                if(!player.getMainHandItem().is(MasterForge.CROSSBOW.get()) || !player.getOffhandItem().is(MasterForge.BOLT.get())) return;
+                if(!player.getMainHandItem().is(ModItems.CROSSBOW.get()) || !player.getOffhandItem().is(ModItems.BOLT.get())) return;
                 if(ticks % 10 != 0) return;
                 ammunitionBefore = ModularAmmo.remaining(player.getOffhandItem());
                 beginUse(client);
@@ -182,13 +184,13 @@ public final class RangedClientCheck {
                 stage++;
             }
             case 9 -> {
-                if(!player.getMainHandItem().is(MasterForge.SHURIKEN.get())) return;
+                if(!player.getMainHandItem().is(ModItems.SHURIKEN.get())) return;
                 client.gameMode.useItem(player, InteractionHand.MAIN_HAND);
                 stage++;
             }
             case 10 -> {
                 var thrown = client.level.getEntitiesOfClass(ModularProjectile.class,
-                    new AABB(player.blockPosition()).inflate(12), projectile -> projectile.thrownItem().is(MasterForge.SHURIKEN.get()));
+                    new AABB(player.blockPosition()).inflate(12), projectile -> projectile.thrownItem().is(ModItems.SHURIKEN.get()));
                 if(thrown.isEmpty()) return;
                 capture(client, "ranged-021-shuriken.png");
                 System.out.println("RANGED_CLIENT_CHECK_PASSED: input packets, charged bow render, icy hit, crossbow preload and synchronized shuriken");
@@ -224,10 +226,10 @@ public final class RangedClientCheck {
             ToolType.ARROW, ToolType.SHURIKEN);
         for(int slot = 0; slot < types.size(); slot++) {
             var type = types.get(slot);
-            player.getInventory().setItem(slot, MasterForge.createTool(
+            player.getInventory().setItem(slot, ToolStacks.createTool(
                 type.composition(Material.COBALT, Material.BONE, Material.WOOD), type));
         }
-        player.getInventory().setItem(6, MasterForge.TOOL_STATION_ITEM.get().getDefaultInstance());
+        player.getInventory().setItem(6, ModItems.TOOL_STATION_ITEM.get().getDefaultInstance());
         player.getInventory().setItem(7, community.masterforge.station.ToolStationForgeBlock.stack(community.masterforge.smeltery.Metal.MANYULLYN));
         player.getInventory().setItem(8, ItemStack.EMPTY);
         player.getInventory().setSelectedSlot(0);
@@ -243,9 +245,9 @@ public final class RangedClientCheck {
 
     private static void equip(ServerPlayer player, ToolType launcher, ToolType ammo) {
         player.setItemSlot(EquipmentSlot.MAINHAND,
-            MasterForge.createTool(launcher.composition(Material.IRON, Material.WOOD, Material.WOOD), launcher));
+            ToolStacks.createTool(launcher.composition(Material.IRON, Material.WOOD, Material.WOOD), launcher));
         player.setItemSlot(EquipmentSlot.OFFHAND, ammo == null ? ItemStack.EMPTY
-            : MasterForge.createTool(ammo.composition(ammo == ToolType.BOLT ? Material.IRON : Material.STONE, Material.ICE, Material.FEATHER), ammo));
+            : ToolStacks.createTool(ammo.composition(ammo == ToolType.BOLT ? Material.IRON : Material.STONE, Material.ICE, Material.FEATHER), ammo));
     }
 
     private static void beginUse(Minecraft client) {

@@ -1,6 +1,6 @@
 package community.masterforge.client;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import community.masterforge.gadget.FancyFrame;
 import community.masterforge.gadget.FancyFrameSurface;
 import net.minecraft.client.renderer.block.BlockModelResolver;
@@ -19,7 +19,7 @@ final class FancyFrameRenderer extends ItemFrameRenderer<FancyFrame> {
     @Override public void extractRenderState(FancyFrame frame, ItemFrameRenderState state, float partialTick) {
         super.extractRenderState(frame, state, partialTick);
         if(!state.isInvisible) {
-            var surface = MasterForge.FANCY_FRAME_SURFACE.get().defaultBlockState()
+            var surface = ModBlocks.FANCY_FRAME_SURFACE.get().defaultBlockState()
                 .setValue(FancyFrameSurface.STYLE, frame.style()).setValue(FancyFrameSurface.MAP, state.mapId != null);
             models.update(state.frameModel, surface, BLOCK_DISPLAY_CONTEXT);
         }

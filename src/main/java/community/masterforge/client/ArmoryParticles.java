@@ -1,6 +1,6 @@
 package community.masterforge.client;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.tool.ModularTool;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolType;
@@ -25,14 +25,14 @@ final class ArmoryParticles {
             return;
         }
         var stack = player.getMainHandItem();
-        var composition = stack.get(MasterForge.COMPOSITION.get());
+        var composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(!(stack.getItem() instanceof ModularTool tool) || composition == null) {
             lastSlot = -1;
             return;
         }
         var material = ArmoryVisuals.finish(composition.head());
         int slot = player.getInventory().getSelectedSlot();
-        boolean broken = stack.getOrDefault(MasterForge.BROKEN.get(), false);
+        boolean broken = stack.getOrDefault(ModDataComponents.BROKEN.get(), false);
         boolean same = slot == lastSlot && lastItem == tool.type.ordinal();
         boolean repaired = same && stack.getDamageValue() < lastDamage;
         boolean snapped = same && broken && !wasBroken;

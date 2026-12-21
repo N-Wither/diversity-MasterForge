@@ -4,7 +4,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 ## 工坊指南和强化
 
-客户端和服务端都需要安装 DiversityCore 0.3.1 或更高的兼容版本。玩家首次进入时会收到原生工坊指南，也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+客户端和服务端都需要安装 DiversityCore 0.3.2 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
 
 选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
 
@@ -16,7 +16,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 ## 装备图标与材料配色
 
-武器、工具、盔甲和部件图标使用 16×16 像素。每件装备共用轮廓色，每种部件最多用三档材料色，另保留磨损、发光和透明各一色。穿戴模型使用独立的 64×32 UV 展开图。资源包可以覆盖 `assets/masterforge/armory/materials/*.json` 中的颜色与纹理样式。
+武器、工具、盔甲和部件图标使用 16×16 像素。每件装备共用轮廓色，每种部件最多用三档材料色，另保留磨损、发光和透明各一色。穿戴模型使用独立的 64×32 UV 展开图。资源包可以覆盖 `assets/masterforge/armory/materials/*.json` 中的颜色与纹理样式。调色板设置 "hue_shift": true 时，暖色阴影向红色偏移，冷色阴影向蓝色偏移，高光略偏暖。省略该字段或设为 false 可保留手工配色。
 
 使用 Node.js 22.15 或更新版本，从项目根目录执行 `node development/armory/generate.cjs` 生成装备资源，执行 `node development/armory/check.cjs` 检查尺寸、色数和模型引用。`development/armory/import-icons.cjs` 用于将物品目录下不符合规格的方形 RGBA 图标原地转换，运行前请保留原稿。
 
@@ -41,7 +41,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.51.1 |
+| MasterForge | 0.52.0 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |
@@ -55,7 +55,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 ./gradlew build
 ```
 
-构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.1.jar，发布包不内嵌依赖。
+构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.2.jar，发布包不内嵌依赖。
 
 - `src/main/java/` 包含模组逻辑。
 - `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
@@ -92,9 +92,9 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 - 测试脚本会加入模拟物品和标签，仅用于测试。正式构建时省略 `-I`。
 
 
-## 从旧命名空间升级
+## 命名空间
 
-现有存档可通过旧注册 ID 的别名读取方块、物品、流体、实体和组件。旧目录 `data/<pack>/tinkers2/tool_material/` 仍可加载，同一材料 ID 同时出现在两个目录时优先使用 `masterforge` 定义。先在存档副本上验证。自定义资源包、命令、函数、标签与配方 ID 的直接引用应更新到 `masterforge`。
+模组注册项统一使用 `masterforge` 命名空间。自定义工具材料放在 `data/<pack>/masterforge/tool_material/` 目录下。旧命名空间不再受支持。
 
 ## 许可
 

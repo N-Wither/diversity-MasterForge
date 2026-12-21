@@ -1,9 +1,15 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
 import community.masterforge.parts.PartProduction;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
+import community.masterforge.registry.ModRecipes;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolPartItem.Kind;
+import community.masterforge.tool.ToolStacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,20 +17,20 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public final class CastingCheck {
     public static void run(ServerLevel level) {
@@ -34,32 +40,32 @@ public final class CastingCheck {
         BlockPos drain = center.north(2).east();
         BlockPos outlet = drain.north();
         BlockPos vessel = outlet.below();
-        level.setBlockAndUpdate(controller, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.NORTH));
+        level.setBlockAndUpdate(controller, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
         check(FurnaceStructure.find(level, controller) == null, "bare controller formed");
         for(int x = -2; x <= 2; x++) {
             for(int z = -2; z <= 2; z++) {
                 if(Math.abs(x) == 2 && Math.abs(z) == 2) continue;
                 boolean wall = Math.abs(x) == 2 || Math.abs(z) == 2;
                 BlockPos pos = center.offset(x, wall ? 0 : -1, z);
-                level.setBlockAndUpdate(pos, MasterForge.SEARED_BRICKS.get().defaultBlockState());
+                level.setBlockAndUpdate(pos, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
             }
         }
-        level.setBlockAndUpdate(controller, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.NORTH));
-        level.setBlockAndUpdate(tank, facing(MasterForge.SEARED_TANK.get(), Direction.NORTH));
-        level.setBlockAndUpdate(drain, facing(MasterForge.SMELTERY_DRAIN.get(), Direction.NORTH));
+        level.setBlockAndUpdate(controller, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
+        level.setBlockAndUpdate(tank, facing(ModBlocks.SEARED_TANK.get(), Direction.NORTH));
+        level.setBlockAndUpdate(drain, facing(ModBlocks.SMELTERY_DRAIN.get(), Direction.NORTH));
         var floor = center.below();
         level.setBlockAndUpdate(floor, Blocks.AIR.defaultBlockState());
         var check = FurnaceStructure.inspect(level, controller);
         check(check.problem() == FurnaceStructure.Problem.FLOOR && check.position().equals(floor), "wrong floor diagnostic");
-        level.setBlockAndUpdate(floor, MasterForge.SEARED_BRICKS.get().defaultBlockState());
-        level.setBlockAndUpdate(tank, MasterForge.SEARED_BRICKS.get().defaultBlockState());
+        level.setBlockAndUpdate(floor, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
+        level.setBlockAndUpdate(tank, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
         check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.TANK, "missing tank diagnosis");
-        level.setBlockAndUpdate(tank, facing(MasterForge.SEARED_TANK.get(), Direction.NORTH));
-        level.setBlockAndUpdate(controller, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.SOUTH));
+        level.setBlockAndUpdate(tank, facing(ModBlocks.SEARED_TANK.get(), Direction.NORTH));
+        level.setBlockAndUpdate(controller, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.SOUTH));
         check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.FACING, "reversed panel diagnosis");
-        level.setBlockAndUpdate(controller, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.NORTH));
-        level.setBlockAndUpdate(tank, facing(MasterForge.SEARED_TANK.get(), Direction.EAST));
-        level.setBlockAndUpdate(drain, facing(MasterForge.SMELTERY_DRAIN.get(), Direction.SOUTH));
+        level.setBlockAndUpdate(controller, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
+        level.setBlockAndUpdate(tank, facing(ModBlocks.SEARED_TANK.get(), Direction.EAST));
+        level.setBlockAndUpdate(drain, facing(ModBlocks.SMELTERY_DRAIN.get(), Direction.SOUTH));
         check(FurnaceStructure.find(level, controller) != null, "decorative port rotation blocked formation");
         check(FurnaceStructure.find(level, tank) != null && FurnaceStructure.find(level, drain) != null,
             "rotated tank or drain failed to find controller");
@@ -67,7 +73,7 @@ public final class CastingCheck {
         check(FurnaceStructure.find(level, drain).controller().equals(controller), "drain did not link");
         ((SmelteryEntity)level.getBlockEntity(controller)).refreshStructure(level, controller);
         var liquid = level.getCapability(Capabilities.Fluid.BLOCK, drain, Direction.NORTH);
-        var moltenGold = MoltenFluids.resource(Metal.GOLD);
+        var moltenGold = ModFluids.resource(Metal.GOLD);
         check(liquid != null, "smeltery drain did not expose molten metal");
         try(var tx = Transaction.openRoot()) {
             check(liquid.insert(Metal.GOLD.ordinal(), moltenGold, 37, tx) == 37, "fractional pipe insertion failed");
@@ -90,8 +96,8 @@ public final class CastingCheck {
 
         checkMasonry(level, center, controller);
         check(FurnaceStructure.find(level, tank).tank().equals(tank), "tank did not link");
-        level.setBlockAndUpdate(outlet, facing(MasterForge.FAUCET.get(), Direction.NORTH));
-        level.setBlockAndUpdate(vessel, MasterForge.CASTING_TABLE.get().defaultBlockState());
+        level.setBlockAndUpdate(outlet, facing(ModBlocks.FAUCET.get(), Direction.NORTH));
+        level.setBlockAndUpdate(vessel, ModBlocks.CASTING_TABLE.get().defaultBlockState());
         var furnace = (SmelteryEntity) level.getBlockEntity(controller);
         var table = (CastingEntity) level.getBlockEntity(vessel);
         check(!furnace.start(Metal.GOLD), "dry furnace heated metal");
@@ -99,16 +105,16 @@ public final class CastingCheck {
         var storage = (SearedTankEntity) level.getBlockEntity(tank);
         tankStorage(level, storage, tank);
         fillTank(storage, FluidType.BUCKET_VOLUME);
-        check(table.place(MasterForge.part(Material.WOOD, Kind.HEAD)), "sample insertion");
+        check(table.place(ModParts.part(Material.WOOD, Kind.HEAD)), "sample insertion");
         check(!pour(level, outlet), "poured without metal");
         melt(furnace, Metal.GOLD, 1);
         check(storage.amount() == FluidType.BUCKET_VOLUME - SmelteryEntity.LAVA_PER_BURN, "melting did not draw tank lava");
         level.setBlockAndUpdate(center.south(2), Blocks.AIR.defaultBlockState());
         check(!pour(level, outlet), "damaged structure poured");
-        level.setBlockAndUpdate(center.south(2), MasterForge.SEARED_BRICKS.get().defaultBlockState());
-        level.setBlockAndUpdate(outlet, facing(MasterForge.FAUCET.get(), Direction.EAST));
+        level.setBlockAndUpdate(center.south(2), ModBlocks.SEARED_BRICKS.get().defaultBlockState());
+        level.setBlockAndUpdate(outlet, facing(ModBlocks.FAUCET.get(), Direction.EAST));
         check(!pour(level, outlet), "misoriented faucet poured");
-        level.setBlockAndUpdate(outlet, facing(MasterForge.FAUCET.get(), Direction.NORTH));
+        level.setBlockAndUpdate(outlet, facing(ModBlocks.FAUCET.get(), Direction.NORTH));
         check(pour(level, outlet) && table.streaming() && table.liquid() == Metal.GOLD, "gold stream");
         check(!pour(level, outlet) && table.take().isEmpty(), "cooling did not lock");
         var restored = (CastingEntity) BlockEntity.loadStatic(vessel, table.getBlockState(),
@@ -118,14 +124,14 @@ public final class CastingCheck {
         check(!table.streaming() && table.liquid() == Metal.GOLD, "stream did not end before cooling");
         finish(table);
         var cast = table.take();
-        check(cast.is(MasterForge.cast(Kind.HEAD).getItem()) && table.take().isEmpty(), "mold or sample result");
+        check(cast.is(ModParts.cast(Kind.HEAD).getItem()) && table.take().isEmpty(), "mold or sample result");
         check(table.place(cast), "mold placement");
         melt(furnace, Metal.IRON, 2);
         check(pour(level, outlet), "iron casting failed");
         finish(table);
-        check(table.take().is(MasterForge.part(Material.IRON, Kind.HEAD).getItem()), "wrong iron part");
+        check(table.take().is(ModParts.part(Material.IRON, Kind.HEAD).getItem()), "wrong iron part");
         check(table.take().is(cast.getItem()), "cast was consumed");
-        level.setBlockAndUpdate(vessel, MasterForge.CASTING_BASIN.get().defaultBlockState());
+        level.setBlockAndUpdate(vessel, ModBlocks.CASTING_BASIN.get().defaultBlockState());
         var basin = (CastingEntity) level.getBlockEntity(vessel);
         check(!basin.place(cast), "basin accepted cast");
         melt(furnace, Metal.GOLD, 9);
@@ -136,7 +142,7 @@ public final class CastingCheck {
         for(Direction edge : Direction.Plane.HORIZONTAL) {
             for(int offset = -1; offset <= 1; offset++) {
                 var wall = center.above().relative(edge, 2).relative(edge.getClockWise(), offset);
-                level.setBlockAndUpdate(wall, MasterForge.SEARED_BRICKS.get().defaultBlockState());
+                level.setBlockAndUpdate(wall, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
             }
         }
         check(FurnaceStructure.find(level, controller).height() == 2, "upper ring was not recognized");
@@ -148,7 +154,7 @@ public final class CastingCheck {
         check(!furnace.drain(Metal.IRON, 0), "invalid amount drained");
         melt(furnace, Metal.COPPER, 3);
         check(!furnace.alloy() && furnace.amount(Metal.COPPER) == 3, "partial alloy consumed input");
-        check(furnace.canMelt(new ItemStack(MasterForge.RAW_TIN.get())), "raw tin not accepted");
+        check(furnace.canMelt(new ItemStack(ModItems.RAW_TIN.get())), "raw tin not accepted");
         fillTank(storage, FluidType.BUCKET_VOLUME);
         melt(furnace, Metal.TIN, 1);
         check(furnace.alloy() && furnace.amountMb(Metal.BRONZE) == 8 && furnace.amountMb(Metal.TIN) == 142,
@@ -167,30 +173,30 @@ public final class CastingCheck {
         check(pour(level, outlet) && basin.liquid() == Metal.BRONZE
             && furnace.amount(Metal.BRONZE) == 3, "bronze basin deduction");
         finish(basin);
-        check(basin.take().is(MasterForge.BRONZE_BLOCK_ITEM.get()), "bronze basin output");
-        level.setBlockAndUpdate(vessel, MasterForge.CASTING_TABLE.get().defaultBlockState());
+        check(basin.take().is(ModItems.BRONZE_BLOCK_ITEM.get()), "bronze basin output");
+        level.setBlockAndUpdate(vessel, ModBlocks.CASTING_TABLE.get().defaultBlockState());
         table = (CastingEntity) level.getBlockEntity(vessel);
         check(table.place(cast) && pour(level, outlet), "bronze part casting failed");
         finish(table);
         var bronzeHead = table.take();
-        check(bronzeHead.is(MasterForge.part(Material.BRONZE, Kind.HEAD).getItem())
+        check(bronzeHead.is(ModParts.part(Material.BRONZE, Kind.HEAD).getItem())
             && furnace.amount(Metal.BRONZE) == 1, "wrong bronze part or cost");
         check(table.take().is(cast.getItem()), "bronze casting consumed reusable cast");
         fillTank(storage, FluidType.BUCKET_VOLUME);
-        check(table.place(MasterForge.part(Material.STONE, Kind.LARGE_PLATE)), "large plate sample placement");
+        check(table.place(ModParts.part(Material.STONE, Kind.LARGE_PLATE)), "large plate sample placement");
         melt(furnace, Metal.GOLD, 1);
         furnace.select(Metal.GOLD);
         check(pour(level, outlet), "could not make large plate mold");
         finish(table);
         var plateCast = table.take();
-        check(plateCast.is(MasterForge.cast(Kind.LARGE_PLATE).getItem()) && table.place(plateCast), "large plate cast did not form");
+        check(plateCast.is(ModParts.cast(Kind.LARGE_PLATE).getItem()) && table.place(plateCast), "large plate cast did not form");
         melt(furnace, Metal.IRON, 7);
         furnace.select(Metal.IRON);
         check(!pour(level, outlet) && furnace.amount(Metal.IRON) == 7, "underfilled plate consumed liquid");
         melt(furnace, Metal.IRON, 1);
         check(pour(level, outlet) && furnace.amount(Metal.IRON) == 0, "plate did not drain eight ingots");
         finish(table);
-        check(table.take().is(MasterForge.part(Material.IRON, Kind.LARGE_PLATE).getItem())
+        check(table.take().is(ModParts.part(Material.IRON, Kind.LARGE_PLATE).getItem())
             && table.take().is(plateCast.getItem()), "large plate or cast was lost");
         fillTank(storage, FluidType.BUCKET_VOLUME);
         melt(furnace, Metal.GOLD, 1);
@@ -201,24 +207,24 @@ public final class CastingCheck {
         check(pour(level, outlet), "gold ingot cast failed");
         finish(table);
         var ingotCast = table.take();
-        check(ingotCast.is(MasterForge.INGOT_CAST.get()) && table.take().isEmpty(), "ingot cast or sample consumption");
+        check(ingotCast.is(ModItems.INGOT_CAST.get()) && table.take().isEmpty(), "ingot cast or sample consumption");
         check(table.place(ingotCast) && pour(level, outlet), "bronze ingot casting failed");
         finish(table);
-        check(table.take().is(MasterForge.BRONZE_INGOT.get()) && table.take().is(MasterForge.INGOT_CAST.get())
+        check(table.take().is(ModItems.BRONZE_INGOT.get()) && table.take().is(ModItems.INGOT_CAST.get())
             && furnace.amount(Metal.BRONZE) == 0, "bronze ingot output, cost or cast reuse");
         melt(furnace, Metal.COPPER, 2);
         check(table.place(cast) && pour(level, outlet), "copper part casting failed");
         finish(table);
         var copperHead = table.take();
-        check(copperHead.is(MasterForge.part(Material.COPPER, Kind.HEAD).getItem()), "wrong copper part");
+        check(copperHead.is(ModParts.part(Material.COPPER, Kind.HEAD).getItem()), "wrong copper part");
         var mixedTool = new community.masterforge.tool.AssemblyRecipe().assemble(
             net.minecraft.world.item.crafting.CraftingInput.of(3, 1, java.util.List.of(
-                bronzeHead, MasterForge.part(Material.WOOD, Kind.HANDLE), MasterForge.part(Material.STONE, Kind.BINDING))));
-        check(!mixedTool.isEmpty() && mixedTool.get(MasterForge.COMPOSITION.get()).head() == Material.BRONZE, "bronze tool assembly");
+                bronzeHead, ModParts.part(Material.WOOD, Kind.HANDLE), ModParts.part(Material.STONE, Kind.BINDING))));
+        check(!mixedTool.isEmpty() && mixedTool.get(ModDataComponents.COMPOSITION.get()).head() == Material.BRONZE, "bronze tool assembly");
         mixedTool.setDamageValue(50);
         var repaired = new community.masterforge.tool.RepairRecipe().assemble(
             net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(
-                mixedTool, new net.minecraft.world.item.ItemStack(MasterForge.BRONZE_INGOT.get()))));
+                mixedTool, new net.minecraft.world.item.ItemStack(ModItems.BRONZE_INGOT.get()))));
         check(!repaired.isEmpty() && repaired.getDamageValue() < 50, "bronze tool repair");
         automation(level, furnace, controller, table, vessel, outlet, cast, storage);
         multipleTanks(level, furnace, controller, center, storage);
@@ -229,14 +235,14 @@ public final class CastingCheck {
                 boolean edgeX = x == -1 || x == 7, edgeZ = z == -1 || z == 7;
                 if(edgeX && edgeZ) continue;
                 if(edgeX || edgeZ) {
-                    for(int y = 0; y < 3; y++) level.setBlockAndUpdate(big.offset(x, y, z), MasterForge.SEARED_BRICKS.get().defaultBlockState());
-                } else level.setBlockAndUpdate(big.offset(x, -1, z), MasterForge.SEARED_BRICKS.get().defaultBlockState());
+                    for(int y = 0; y < 3; y++) level.setBlockAndUpdate(big.offset(x, y, z), ModBlocks.SEARED_BRICKS.get().defaultBlockState());
+                } else level.setBlockAndUpdate(big.offset(x, -1, z), ModBlocks.SEARED_BRICKS.get().defaultBlockState());
             }
         }
         var highController = big.offset(3, 2, -1);
         var highTank = big.offset(4, 1, -1);
-        level.setBlockAndUpdate(highController, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.NORTH));
-        level.setBlockAndUpdate(highTank, facing(MasterForge.SEARED_TANK.get(), Direction.NORTH));
+        level.setBlockAndUpdate(highController, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
+        level.setBlockAndUpdate(highTank, facing(ModBlocks.SEARED_TANK.get(), Direction.NORTH));
         var bigFurnace = (SmelteryEntity) level.getBlockEntity(highController);
         bigFurnace.tickStructure(level, highController);
         check(bigFurnace.inputCount() == 147 && bigFurnace.center().equals(big), "high controller did not find 7x7 floor");
@@ -245,16 +251,16 @@ public final class CastingCheck {
         var wallCheck = FurnaceStructure.inspect(level, highController);
         check(wallCheck.problem() == FurnaceStructure.Problem.WALL && wallCheck.position().equals(missingWall), "missing wall misdiagnosed as floor");
         BlockPos tall = new BlockPos(44, -32, 0);
-        level.setBlockAndUpdate(tall.below(), MasterForge.SEARED_BRICKS.get().defaultBlockState());
+        level.setBlockAndUpdate(tall.below(), ModBlocks.SEARED_BRICKS.get().defaultBlockState());
         for(int y = 0; y < 256; y++) {
             level.setBlockAndUpdate(tall.above(y), Blocks.AIR.defaultBlockState());
             for(Direction direction : Direction.Plane.HORIZONTAL) {
-                level.setBlockAndUpdate(tall.above(y).relative(direction), MasterForge.SEARED_BRICKS.get().defaultBlockState());
+                level.setBlockAndUpdate(tall.above(y).relative(direction), ModBlocks.SEARED_BRICKS.get().defaultBlockState());
             }
         }
         var tallController = tall.north();
-        level.setBlockAndUpdate(tallController, facing(MasterForge.SMELTERY_CONTROLLER.get(), Direction.NORTH));
-        level.setBlockAndUpdate(tall.west(), facing(MasterForge.SEARED_TANK.get(), Direction.WEST));
+        level.setBlockAndUpdate(tallController, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
+        level.setBlockAndUpdate(tall.west(), facing(ModBlocks.SEARED_TANK.get(), Direction.WEST));
         var tallFurnace = (SmelteryEntity) level.getBlockEntity(tallController);
         tallFurnace.tickStructure(level, tallController);
         check(tallFurnace.height() == 256 && tallFurnace.inputCount() == 256, "256-layer furnace not recognized");
@@ -309,9 +315,9 @@ public final class CastingCheck {
         level.setBlockAndUpdate(wall, stairs.defaultBlockState());
         check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.WALL,
             "stairs incorrectly sealed the furnace");
-        level.setBlockAndUpdate(wall, MasterForge.SEARED_GLASS.get().defaultBlockState());
+        level.setBlockAndUpdate(wall, ModBlocks.SEARED_GLASS.get().defaultBlockState());
         check(FurnaceStructure.find(level, controller) != null, "seared glass is not a valid furnace wall");
-        level.setBlockAndUpdate(floor, MasterForge.SEARED_GLASS.get().defaultBlockState());
+        level.setBlockAndUpdate(floor, ModBlocks.SEARED_GLASS.get().defaultBlockState());
         check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.FLOOR,
             "seared glass incorrectly accepted as furnace floor");
         level.setBlockAndUpdate(floor, tiles.defaultBlockState());
@@ -319,13 +325,13 @@ public final class CastingCheck {
         var glassRecipeKey = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("masterforge", "seared_glass"));
         var glassRecipe = (net.minecraft.world.item.crafting.CraftingRecipe)
             level.getServer().getRecipeManager().byKey(glassRecipeKey).orElseThrow().value();
-        var brick = MasterForge.SEARED_BRICK.get().getDefaultInstance();
+        var brick = ModItems.SEARED_BRICK.get().getDefaultInstance();
         var empty = ItemStack.EMPTY;
         var glassInput = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(
             empty, brick, empty, brick, Items.GLASS.getDefaultInstance(), brick, empty, brick, empty));
-        check(glassRecipe.matches(glassInput, level) && glassRecipe.assemble(glassInput).is(MasterForge.SEARED_GLASS_ITEM.get()),
+        check(glassRecipe.matches(glassInput, level) && glassRecipe.assemble(glassInput).is(ModItems.SEARED_GLASS_ITEM.get()),
             "seared glass cross recipe");
-        var glass = MasterForge.SEARED_GLASS.get();
+        var glass = ModBlocks.SEARED_GLASS.get();
         var separate = wall.south(4);
         level.setBlockAndUpdate(separate, glass.defaultBlockState());
         level.setBlockAndUpdate(separate.east(), glass.defaultBlockState());
@@ -381,11 +387,11 @@ public final class CastingCheck {
         insertLiquid(furnace, Metal.CLAY, 1);
         check(furnace.alloy() && furnace.amountMb(Metal.PIGIRON) == 144 && furnace.totalMb() == 144,
             "pig iron did not consume exact fractional inputs");
-        var table = new CastingEntity(controller.above(), MasterForge.CASTING_TABLE.get().defaultBlockState());
+        var table = new CastingEntity(controller.above(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         furnace.select(Metal.PIGIRON);
-        check(table.place(MasterForge.cast(Kind.BINDING)) && table.pour(furnace), "pig iron binding did not cast");
+        check(table.place(ModParts.cast(Kind.BINDING)) && table.pour(furnace), "pig iron binding did not cast");
         finish(table);
-        check(table.take().is(MasterForge.part(Material.PIGIRON, Kind.BINDING).getItem()), "wrong pig iron casting output");
+        check(table.take().is(ModParts.part(Material.PIGIRON, Kind.BINDING).getItem()), "wrong pig iron casting output");
 
         insertLiquid(furnace, Metal.IRON, 144);
         insertLiquid(furnace, Metal.PURPLE_SLIME, 250);
@@ -395,12 +401,12 @@ public final class CastingCheck {
         furnace.select(Metal.KNIGHTSLIME);
         check(table.pour(furnace), "knightslime binding did not cast");
         finish(table);
-        check(table.take().is(MasterForge.part(Material.KNIGHTSLIME, Kind.BINDING).getItem()), "wrong knightslime casting output");
+        check(table.take().is(ModParts.part(Material.KNIGHTSLIME, Kind.BINDING).getItem()), "wrong knightslime casting output");
         insertLiquid(furnace, Metal.ALUMINUM, 432);
         insertLiquid(furnace, Metal.COPPER, 144);
         completeAlloy(furnace, Metal.ALUBRASS, 576);
         furnace.select(Metal.ALUBRASS);
-        check(table.take().is(MasterForge.cast(Kind.BINDING).getItem())
+        check(table.take().is(ModParts.cast(Kind.BINDING).getItem())
             && table.place(Items.IRON_INGOT.getDefaultInstance()) && table.pour(furnace)
             && furnace.amountMb(Metal.ALUBRASS) == 432, "aluminum brass did not form a cast at 144 mB");
         check(furnace.drainVolume(Metal.ALUBRASS, 432), "could not clear aluminum brass fixture");
@@ -424,7 +430,7 @@ public final class CastingCheck {
 
     private static void insertLiquid(SmelteryEntity furnace, Metal metal, int volume) {
         try(var transaction = Transaction.openRoot()) {
-            check(furnace.liquids().insert(metal.ordinal(), MoltenFluids.resource(metal), volume, transaction) == volume,
+            check(furnace.liquids().insert(metal.ordinal(), ModFluids.resource(metal), volume, transaction) == volume,
                 "failed to fill " + metal);
             transaction.commit();
         }
@@ -443,17 +449,17 @@ public final class CastingCheck {
                 for(int y = 0; y < 128 && !(cobalt && ardite); y++) {
                     for(int x = 0; x < 16; x++) for(int z = 0; z < 16; z++) {
                         var state = chunk.getBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z));
-                        cobalt |= state.is(MasterForge.COBALT_ORE.get());
-                        ardite |= state.is(MasterForge.ARDITE_ORE.get());
+                        cobalt |= state.is(ModBlocks.COBALT_ORE.get());
+                        ardite |= state.is(ModBlocks.ARDITE_ORE.get());
                     }
                 }
             }
         }
         check(cobalt && ardite, "Nether ore generation did not produce both ores");
-        var cobaltState = MasterForge.COBALT_ORE.get().defaultBlockState();
+        var cobaltState = ModBlocks.COBALT_ORE.get().defaultBlockState();
         check(!new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(cobaltState)
             && new ItemStack(Items.NETHERITE_PICKAXE).isCorrectToolForDrops(cobaltState), "Nether ore harvest tier");
-        var netherTool = MasterForge.createTool(new community.masterforge.tool.ToolComposition(Material.COBALT, Material.ARDITE, Material.MANYULLYN),
+        var netherTool = ToolStacks.createTool(new community.masterforge.tool.ToolComposition(Material.COBALT, Material.ARDITE, Material.MANYULLYN),
             community.masterforge.tool.ToolType.PICKAXE);
         check(netherTool.getDestroySpeed(Blocks.STONE.defaultBlockState()) >= 12F
             && netherTool.isCorrectToolForDrops(cobaltState), "Nether alloy stats");
@@ -462,28 +468,28 @@ public final class CastingCheck {
             if(count > 0) furnace.drain(metal, count);
         }
         var tankPos = controller.west();
-        level.setBlockAndUpdate(tankPos, facing(MasterForge.SEARED_TANK.get(), Direction.NORTH));
+        level.setBlockAndUpdate(tankPos, facing(ModBlocks.SEARED_TANK.get(), Direction.NORTH));
         var activeTank = (SearedTankEntity)level.getBlockEntity(tankPos);
         fillTank(activeTank, FluidType.BUCKET_VOLUME);
         furnace.refreshStructure(level, controller);
-        var cobaltOre = new ItemStack(MasterForge.COBALT_ORE_ITEM.get());
-        var melting = level.getServer().getRecipeManager().recipeMap().byType(MasterForge.MELTING_TYPE.get());
+        var cobaltOre = new ItemStack(ModItems.COBALT_ORE_ITEM.get());
+        var melting = level.getServer().getRecipeManager().recipeMap().byType(ModRecipes.MELTING.type().get());
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(cobaltOre)
             && recipe.value().result().amount() == 288), "cobalt charge value");
-        var toolPart = MasterForge.part(Material.COBALT, Kind.HAMMER_HEAD);
+        var toolPart = ModParts.part(Material.COBALT, Kind.HAMMER_HEAD);
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(toolPart)
             && recipe.value().result().amount() == PartProduction.castingVolume(Kind.HAMMER_HEAD)),
             "recycling a cobalt part did not preserve its casting volume");
-        var cobaltBlock = MasterForge.COBALT_BLOCK_ITEM.get().getDefaultInstance();
+        var cobaltBlock = ModItems.COBALT_BLOCK_ITEM.get().getDefaultInstance();
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(cobaltBlock)
             && recipe.value().result().amount() == 1296), "storage block melt value");
         furnace.input().setItem(0, cobaltOre);
         furnace.tickStructure(level, controller);
-        check(furnace.input().getItem(0).is(MasterForge.COBALT_ORE_ITEM.get())
+        check(furnace.input().getItem(0).is(ModItems.COBALT_ORE_ITEM.get())
             && activeTank.amount() == FluidType.BUCKET_VOLUME, "cobalt ore accepted insufficient lava heat");
         try (var tx = Transaction.openRoot()) {
             check(activeTank.fluids().extract(0, FluidResource.of(Fluids.LAVA), 1000, tx) == 1000, "could not remove lava");
-            check(activeTank.fluids().insert(0, MoltenFluids.resource(Metal.BLAZING_BLOOD), 4000, tx) == 4000,
+            check(activeTank.fluids().insert(0, ModFluids.resource(Metal.BLAZING_BLOOD), 4000, tx) == 4000,
                 "could not supply blazing blood");
             tx.commit();
         }
@@ -492,7 +498,7 @@ public final class CastingCheck {
         check(furnace.input().getItem(0).isEmpty() && furnace.progress(0) > 0,
             "ore did not enter the active melting slot");
         furnace.input().setItem(0, Items.IRON_INGOT.getDefaultInstance());
-        check(furnace.displayedInput(0).is(MasterForge.COBALT_ORE_ITEM.get()),
+        check(furnace.displayedInput(0).is(ModItems.COBALT_ORE_ITEM.get()),
             "a different queued item replaced the active melting preview");
         furnace.input().removeItemNoUpdate(0);
         check(furnace.progress(0) == 3840 && furnace.progress(1) == 372
@@ -508,9 +514,9 @@ public final class CastingCheck {
         var inlet = resumedOre.liquids();
         check(resumedOre.progress(0) == 3839
             && resumedOre.progress(1) == 371, "parallel progress lost on reload");
-        int available = resumedOre.capacityMb() - 3 * MoltenFluids.INGOT;
+        int available = resumedOre.capacityMb() - 3 * ModFluids.INGOT;
         try(var tx = Transaction.openRoot()) {
-            int accepted = inlet.insert(Metal.GOLD.ordinal(), MoltenFluids.resource(Metal.GOLD), resumedOre.capacityMb(), tx);
+            int accepted = inlet.insert(Metal.GOLD.ordinal(), ModFluids.resource(Metal.GOLD), resumedOre.capacityMb(), tx);
             check(accepted == available, "pipe insertion must reserve room for already heating ore");
         }
         check(resumedOre.totalMb() == 0, "aborted pipe insertion left a partial volume");
@@ -528,8 +534,8 @@ public final class CastingCheck {
         tightCapacity.putString("pending", Metal.COBALT.name());
         tightCapacity.putInt("heating_slot", 0);
         tightCapacity.putInt("progress", SmelteryEntity.TICKS_PER_INGOT);
-        tightCapacity.putInt("pending_volume", 2 * MoltenFluids.INGOT);
-        tightCapacity.putInt(Metal.GOLD.id(), furnace.capacityMb() / MoltenFluids.INGOT - 1);
+        tightCapacity.putInt("pending_volume", 2 * ModFluids.INGOT);
+        tightCapacity.putInt(Metal.GOLD.id(), furnace.capacityMb() / ModFluids.INGOT - 1);
         var constrained = (SmelteryEntity)BlockEntity.loadStatic(controller, furnace.getBlockState(),
             tightCapacity, level.registryAccess());
         constrained.setLevel(level);
@@ -547,22 +553,22 @@ public final class CastingCheck {
         completeAlloy(furnace, Metal.MANYULLYN, 144);
         check(furnace.amountMb(Metal.COBALT) == 0 && furnace.amountMb(Metal.ARDITE) == 0,
             "Manyullyn must consume one of each input");
-        var actualTable = new CastingEntity(table.getBlockPos(), MasterForge.CASTING_TABLE.get().defaultBlockState());
-        check(actualTable.place(MasterForge.cast(Kind.ARROW_HEAD)) && !actualTable.pour(furnace),
+        var actualTable = new CastingEntity(table.getBlockPos(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
+        check(actualTable.place(ModParts.cast(Kind.ARROW_HEAD)) && !actualTable.pour(furnace),
             "not enough Manyullyn for arrowhead");
         melt(furnace, Metal.COBALT, 1);
         melt(furnace, Metal.ARDITE, 1);
         completeAlloy(furnace, Metal.MANYULLYN, 288);
         check(actualTable.pour(furnace), "Manyullyn arrowhead casting");
         finish(actualTable);
-        check(actualTable.take().is(MasterForge.part(Material.MANYULLYN, Kind.ARROW_HEAD).getItem()), "wrong Manyullyn part");
+        check(actualTable.take().is(ModParts.part(Material.MANYULLYN, Kind.ARROW_HEAD).getItem()), "wrong Manyullyn part");
         melt(furnace, Metal.COBALT, 2);
-        check(actualTable.take().is(MasterForge.cast(Kind.ARROW_HEAD).getItem()), "cast not reusable");
-        check(actualTable.place(MasterForge.part(Material.END_ROD, Kind.ARROW_SHAFT)) && actualTable.pour(furnace), "bolt core casting");
+        check(actualTable.take().is(ModParts.cast(Kind.ARROW_HEAD).getItem()), "cast not reusable");
+        check(actualTable.place(ModParts.part(Material.END_ROD, Kind.ARROW_SHAFT)) && actualTable.pour(furnace), "bolt core casting");
         finish(actualTable);
         var core = actualTable.take();
-        check(core.is(MasterForge.part(Material.COBALT, Kind.BOLT_CORE).getItem())
-            && core.get(MasterForge.BOLT_SHAFT.get()) == Material.END_ROD && actualTable.take().isEmpty(),
+        check(core.is(ModParts.part(Material.COBALT, Kind.BOLT_CORE).getItem())
+            && core.get(ModDataComponents.BOLT_SHAFT.get()) == Material.END_ROD && actualTable.take().isEmpty(),
             "bolt core lost cast or shaft material");
         System.out.println("NETHER_METALS_CHECK_PASSED: generated ores, harvest level, charge persistence, common capacity, alloy ratio and casting");
     }
@@ -571,8 +577,8 @@ public final class CastingCheck {
                                       SearedTankEntity storage) {
         var gaugePos = center.south(2);
         var windowPos = center.east(2);
-        level.setBlockAndUpdate(gaugePos, MasterForge.SEARED_GAUGE.get().defaultBlockState());
-        level.setBlockAndUpdate(windowPos, MasterForge.SEARED_WINDOW.get().defaultBlockState());
+        level.setBlockAndUpdate(gaugePos, ModBlocks.SEARED_GAUGE.get().defaultBlockState());
+        level.setBlockAndUpdate(windowPos, ModBlocks.SEARED_WINDOW.get().defaultBlockState());
         var gauge = (SearedTankEntity) level.getBlockEntity(gaugePos);
         var window = (SearedTankEntity) level.getBlockEntity(windowPos);
         var lava = FluidResource.of(Fluids.LAVA);
@@ -594,7 +600,7 @@ public final class CastingCheck {
         check(storage.amount() == 0 && window.amount() == SmelteryEntity.LAVA_PER_BURN - 1
             && gauge.amount() == FluidType.BUCKET_VOLUME - SmelteryEntity.LAVA_PER_BURN,
             "furnace did not skip empty or insufficient tanks");
-        level.setBlockAndUpdate(gaugePos, MasterForge.SEARED_BRICKS.get().defaultBlockState());
+        level.setBlockAndUpdate(gaugePos, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
         furnace.refreshStructure(level, controller);
         check(furnace.lavaCapacity() == 2 * SearedTankEntity.CAPACITY
             && !withoutBurn(level, furnace, controller).start(Metal.GOLD), "removed fuel tank could still fuel the furnace");
@@ -627,7 +633,7 @@ public final class CastingCheck {
             tank.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(restored != null && restored.amount() == tank.amount(), "fuel tank save/load");
         var drop = Block.getDrops(tank.getBlockState(), level, pos, tank).getFirst();
-        check(drop.getOrDefault(MasterForge.STORED_LAVA.get(), 0) == tank.amount(), "tank drop lost its lava");
+        check(drop.getOrDefault(ModDataComponents.STORED_LAVA.get(), 0) == tank.amount(), "tank drop lost its lava");
         var placed = new SearedTankEntity(pos, tank.getBlockState());
         placed.applyComponentsFromItemStack(drop);
         check(placed.amount() == tank.amount(), "tank item did not restore lava on placement");
@@ -693,10 +699,10 @@ public final class CastingCheck {
         }
         check(comparator(level, vessel) == 15, "aborted extraction lost casting");
         tickHopper(level, funnel);
-        check(funnel.getItem(0).is(MasterForge.part(Material.IRON, Kind.HEAD).getItem())
+        check(funnel.getItem(0).is(ModParts.part(Material.IRON, Kind.HEAD).getItem())
             && table.displayedItem().is(cast.getItem()) && comparator(level, vessel) == 0, "hopper took wrong result");
         level.neighborChanged(outlet, Blocks.REDSTONE_BLOCK, null);
-        check(!level.getBlockTicks().hasScheduledTick(outlet, MasterForge.FAUCET.get()), "held signal retriggered");
+        check(!level.getBlockTicks().hasScheduledTick(outlet, ModBlocks.FAUCET.get()), "held signal retriggered");
         level.setBlockAndUpdate(power, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(power, Blocks.REDSTONE_BLOCK.defaultBlockState());
         runFaucetTicks(level, outlet);
@@ -704,7 +710,7 @@ public final class CastingCheck {
         finish(table);
         tickHopper(level, funnel);
         check(funnel.getItem(0).getCount() == 2, "second cooled product was not collected");
-        level.setBlockAndUpdate(vessel, MasterForge.CASTING_BASIN.get().defaultBlockState());
+        level.setBlockAndUpdate(vessel, ModBlocks.CASTING_BASIN.get().defaultBlockState());
         var basin = (CastingEntity) level.getBlockEntity(vessel);
         melt(furnace, Metal.GOLD, 9);
         furnace.select(Metal.GOLD);
@@ -721,7 +727,7 @@ public final class CastingCheck {
     private static void checkFuelTemperature(ServerLevel level, SmelteryEntity furnace, BlockPos controller,
                                              SearedTankEntity storage) {
         var lava = FluidResource.of(Fluids.LAVA);
-        var hot = MoltenFluids.resource(Metal.BLAZING_BLOOD);
+        var hot = ModFluids.resource(Metal.BLAZING_BLOOD);
         fillTank(storage, 1000);
         furnace.input().setItem(0, new ItemStack(Items.AMETHYST_SHARD));
         furnace.tickStructure(level, controller);

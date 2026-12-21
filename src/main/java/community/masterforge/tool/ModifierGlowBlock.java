@@ -1,6 +1,6 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -71,11 +71,11 @@ public final class ModifierGlowBlock extends Block {
     }
 
     public static boolean place(ServerLevel level, BlockPos pos, Direction preferredSupport, Entity owner) {
-        if(!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
+        if(!level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
         if(owner != null && !level.mayInteract(owner, pos)) return false;
         var replaced = level.getBlockState(pos);
         if(!replaced.canBeReplaced() || !replaced.getFluidState().isEmpty() || replaced.hasBlockEntity()) return false;
-        var glow = MasterForge.MODIFIER_GLOW.get().defaultBlockState();
+        var glow = ModBlocks.MODIFIER_GLOW.get().defaultBlockState();
         var state = glow.setValue(BlockStateProperties.FACING, preferredSupport);
         if(state.canSurvive(level, pos)) return placeOnSupport(level, pos, state, replaced, owner);
         for(var support : SUPPORTS) {

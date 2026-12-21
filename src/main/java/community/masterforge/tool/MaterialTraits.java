@@ -1,5 +1,9 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModMobEffects;
 import community.masterforge.MasterForge;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -69,7 +73,7 @@ public final class MaterialTraits {
     }
 
     static Sources sources(ItemStack stack, ToolComposition composition) {
-        var embossment = stack.get(MasterForge.EMBOSSMENT.get());
+        var embossment = stack.get(ModDataComponents.EMBOSSMENT.get());
         ToolType type = stack.getItem() instanceof ModularTool tool ? tool.type : null;
         return new Sources(composition, type, embossment,
             embossment != null && stack.getItem() instanceof ModularTool modular && modular.type.isHeadPart(embossment.part()));
@@ -109,7 +113,7 @@ public final class MaterialTraits {
 
     public static void addTooltips(ItemStack stack, ToolComposition composition, Consumer<Component> output) {
         var traits = sources(stack, composition);
-        var embossment = stack.get(MasterForge.EMBOSSMENT.get());
+        var embossment = stack.get(ModDataComponents.EMBOSSMENT.get());
         if(embossment != null) output.accept(Component.translatable("tooltip.masterforge.embossment",
             embossment.material().displayName()));
         if(traits.has(Material.WOOD)) output.accept(tooltip("ecological"));
@@ -167,8 +171,8 @@ public final class MaterialTraits {
         if(!source.isDirect() || (!source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MOB_ATTACK))) return null;
         ItemStack weapon = source.getWeaponItem();
         if(weapon == null || !(weapon.getItem() instanceof ModularTool)
-            || weapon.getOrDefault(MasterForge.BROKEN.get(), false)) return null;
-        return weapon.get(MasterForge.COMPOSITION.get());
+            || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return null;
+        return weapon.get(ModDataComponents.COMPOSITION.get());
     }
 
     @SubscribeEvent
@@ -185,7 +189,7 @@ public final class MaterialTraits {
         }
         var weapon = event.getSource().getWeaponItem();
         var target = event.getEntity();
-        if(weapon.is(MasterForge.RAPIER.get())) event.addReductionModifier(
+        if(weapon.is(ModItems.RAPIER.get())) event.addReductionModifier(
             net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR, (damage, reduction) -> reduction * .5F);
         var attacker = event.getSource().getEntity();
         float extra = ModifierCombat.damageBonus(weapon, target)
@@ -204,18 +208,18 @@ public final class MaterialTraits {
     static float damageBonus(ItemStack weapon, Sources traits, LivingEntity attacker, LivingEntity target, float damage) {
         float extra = 0F;
         if(traits.head(Material.MAGMASLIME) && target.isOnFire()) extra += damage * .35F;
-        int wear = weapon.getOrDefault(MasterForge.SHOT_WEAR.get(), weapon.getDamageValue());
+        int wear = weapon.getOrDefault(ModDataComponents.SHOT_WEAR.get(), weapon.getDamageValue());
         if(traits.head(Material.PRISMARINE)) extra += (float)(Math.log1p(wear / 72D) * 2);
         if(traits.head(Material.FLINT)) extra += Math.clamp((float) wear / Math.max(1, weapon.getMaxDamage()), 0F, 1F);
         if(traits.has(Material.NETHERRACK) && !target.fireImmune()) extra += 4F;
         if(traits.head(Material.NETHERRACK) && attacker != null) extra += 2F * aridBonus(attacker, attacker.blockPosition());
         if(target.getArmorValue() == 0) extra += damage * 0.05F * crudeLevel(traits);
         if(traits.head(Material.BONE)) {
-            MobEffectInstance splinters = target.getEffect(MasterForge.SPLINTERED);
+            MobEffectInstance splinters = target.getEffect(ModMobEffects.SPLINTERED);
             if(splinters != null) extra += 0.3F * (splinters.getAmplifier() + 1);
         }
         if(traits.has(Material.MANYULLYN) && target.getHealth() == target.getMaxHealth()) extra += damage / 2F;
-        if(traits.head(Material.MANYULLYN) && attacker != null) extra += effectLevel(attacker, MasterForge.INSATIABLE) / 3F;
+        if(traits.head(Material.MANYULLYN) && attacker != null) extra += effectLevel(attacker, ModMobEffects.INSATIABLE) / 3F;
         return extra;
     }
 
@@ -233,14 +237,14 @@ public final class MaterialTraits {
             : event.getSource().getWeaponItem(), composition);
         if((traits.has(Material.ENDSTONE) || traits.head(Material.ENDSTONE))
             && event.getEntity() instanceof net.minecraft.world.entity.monster.Enderman) {
-            event.getEntity().addEffect(new MobEffectInstance(MasterForge.ENDERFERENCE, 100, 0), event.getSource().getEntity());
+            event.getEntity().addEffect(new MobEffectInstance(ModMobEffects.ENDERFERENCE, 100, 0), event.getSource().getEntity());
         }
         if(event.getSource().getEntity() instanceof LivingEntity attacker) {
             if(!(event.getSource().getDirectEntity() instanceof ModularProjectile)) {
                 PackTrait.hit(composition, attacker, event.getEntity());
                 ModifierCombat.onHit(event.getSource().getWeaponItem(), attacker, event.getEntity(), event.getHealthDamage());
             }
-            if(traits.head(Material.MANYULLYN)) boost(attacker, MasterForge.INSATIABLE, 100, 10);
+            if(traits.head(Material.MANYULLYN)) boost(attacker, ModMobEffects.INSATIABLE, 100, 10);
             if(!event.getEntity().isAlive()) {
                 if(attacker.level() instanceof ServerLevel level) {
                     var position = event.getEntity().position();
@@ -257,15 +261,15 @@ public final class MaterialTraits {
         }
         if(!traits.head(Material.BONE)) return;
         var target = event.getEntity();
-        var previous = target.getEffect(MasterForge.SPLINTERED);
+        var previous = target.getEffect(ModMobEffects.SPLINTERED);
         int amplifier = previous == null ? 0 : Math.min(5, previous.getAmplifier() + 1);
-        target.addEffect(new MobEffectInstance(MasterForge.SPLINTERED, 40, amplifier, false, true, false),
+        target.addEffect(new MobEffectInstance(ModMobEffects.SPLINTERED, 40, amplifier, false, true, false),
             event.getSource().getEntity());
     }
 
     @SubscribeEvent
     public static void onEnderTeleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderEntity event) {
-        if(event.getEntityLiving().hasEffect(MasterForge.ENDERFERENCE)) event.setCanceled(true);
+        if(event.getEntityLiving().hasEffect(ModMobEffects.ENDERFERENCE)) event.setCanceled(true);
     }
 
     private static void dropBacon(LivingEntity owner, Sources traits, ServerLevel level,
@@ -273,7 +277,7 @@ public final class MaterialTraits {
         if(!traits.head(Material.PIGIRON) || owner.getRandom().nextFloat() >= chance
             || !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS)) return;
         var bacon = new net.minecraft.world.entity.item.ItemEntity(level, position.x, position.y, position.z,
-            MasterForge.BACON.get().getDefaultInstance());
+            ModItems.BACON.get().getDefaultInstance());
         bacon.setDefaultPickUpDelay();
         level.addFreshEntity(bacon);
     }
@@ -295,8 +299,8 @@ public final class MaterialTraits {
         if(!(event.getEntity() instanceof Player defender)
             || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == defender) return;
         var held = defender.getMainHandItem();
-        var parts = held.get(MasterForge.COMPOSITION.get());
-        if(parts != null && has(held, parts, Material.MAGMASLIME) && !held.getOrDefault(MasterForge.BROKEN.get(), false)) {
+        var parts = held.get(ModDataComponents.COMPOSITION.get());
+        if(parts != null && has(held, parts, Material.MAGMASLIME) && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
             attacker.igniteForSeconds(3);
         }
     }
@@ -307,7 +311,7 @@ public final class MaterialTraits {
             spawnSmallSlime(owner, level, position, net.minecraft.world.entity.EntityTypes.SLIME);
         }
         if(traits.has(Material.BLUESLIME)) {
-            spawnSmallSlime(owner, level, position, MasterForge.BLUE_SLIME.get());
+            spawnSmallSlime(owner, level, position, ModEntities.BLUE_SLIME.get());
         }
     }
 
@@ -328,15 +332,15 @@ public final class MaterialTraits {
             || !(magma.level() instanceof ServerLevel level)
             || !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS)) return;
         event.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(level, magma.getX(), magma.getY(), magma.getZ(),
-            new ItemStack(MasterForge.MAGMA_SLIMEBALL.get())));
+            new ItemStack(ModItems.MAGMA_SLIMEBALL.get())));
     }
 
     @SubscribeEvent
     public static void suppressFireDamage(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
         if(!event.getBlocked() || !(event.getEntity() instanceof Player player)) return;
         var tool = player.getItemBlockingWith();
-        var parts = tool == null ? null : tool.get(MasterForge.COMPOSITION.get());
-        if(parts == null || !has(tool, parts, Material.MAGMASLIME) || tool.getOrDefault(MasterForge.BROKEN.get(), false)) return;
+        var parts = tool == null ? null : tool.get(ModDataComponents.COMPOSITION.get());
+        if(parts == null || !has(tool, parts, Material.MAGMASLIME) || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
         if(event.getDamageSource().getEntity() instanceof LivingEntity attacker && attacker != player) attacker.igniteForSeconds(3);
         if(event.getDamageSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
             event.setBlockedDamage(event.getOriginalBlockedDamage());
@@ -350,16 +354,16 @@ public final class MaterialTraits {
         if (event.getInflictedDamage() <= 0F) return;
         ItemStack guard = defender.getMainHandItem();
         float damage = 0F;
-        var composition = guard.get(MasterForge.COMPOSITION.get());
-        if (guard.getItem() instanceof ModularTool tool && !guard.getOrDefault(MasterForge.BROKEN.get(), false)
+        var composition = guard.get(ModDataComponents.COMPOSITION.get());
+        if (guard.getItem() instanceof ModularTool tool && !guard.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 && composition != null && has(guard, composition, Material.CACTUS)) {
             damage = (1F + baseAttack(guard, composition, tool.type)) * 0.5F;
         }
         for (var slot : ModularArmor.SLOTS) {
             var stack = defender.getItemBySlot(slot);
-            var parts = stack.get(MasterForge.COMPOSITION.get());
+            var parts = stack.get(ModDataComponents.COMPOSITION.get());
             if (stack.getItem() instanceof ModularArmor && parts != null
-                    && !stack.getOrDefault(MasterForge.BROKEN.get(), false)
+                    && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
                     && has(stack, parts, Material.CACTUS)) {
                 damage += 0.5F;
             }
@@ -378,8 +382,8 @@ public final class MaterialTraits {
     @SubscribeEvent public static void miningSpeed(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         var tool = player.getMainHandItem();
-        if(!(tool.getItem() instanceof ModularTool) || tool.getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        var composition = tool.get(MasterForge.COMPOSITION.get());
+        if(!(tool.getItem() instanceof ModularTool) || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return;
         var traits = sources(tool, composition);
         float bonus = 0;
@@ -388,7 +392,7 @@ public final class MaterialTraits {
             if(player.level().isRaining()) bonus += rainfall(player) / 1.6F;
         }
         if(traits.head(Material.NETHERRACK)) bonus += aridBonus(player, event.getPosition().orElse(player.blockPosition())) / 10F;
-        if(traits.head(Material.COBALT)) bonus += effectLevel(player, MasterForge.MOMENTUM) / 80F;
+        if(traits.head(Material.COBALT)) bonus += effectLevel(player, ModMobEffects.MOMENTUM) / 80F;
         float speed = event.getNewSpeed() + event.getOriginalSpeed() * bonus;
         if(traits.has(Material.COBALT)) speed *= 1.1F;
         var state = event.getState();
@@ -428,20 +432,20 @@ public final class MaterialTraits {
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
         if(!(event.getBreaker() instanceof LivingEntity owner) || !(event.getTool().getItem() instanceof ModularTool)
-            || event.getTool().getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        var composition = event.getTool().get(MasterForge.COMPOSITION.get());
+            || event.getTool().getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        var composition = event.getTool().get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return;
         var traits = sources(event.getTool(), composition);
         applyMagnetism(owner, traits);
         if(traits.head(Material.COBALT)) {
             float speed = event.getTool().getDestroySpeed(event.getState());
-            boost(owner, MasterForge.MOMENTUM, Math.max(1, (int)(300F / Math.max(.1F, speed))), 32);
+            boost(owner, ModMobEffects.MOMENTUM, Math.max(1, (int)(300F / Math.max(.1F, speed))), 32);
         }
         if(traits.has(Material.ARDITE) && event.getState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
             && owner.getRandom().nextFloat() < .1F) {
             var held = owner.getMainHandItem();
-            if(held.is(event.getTool().getItem()) && composition.equals(held.get(MasterForge.COMPOSITION.get()))
-                && !held.getOrDefault(MasterForge.BROKEN.get(), false)) {
+            if(held.is(event.getTool().getItem()) && composition.equals(held.get(ModDataComponents.COMPOSITION.get()))
+                && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
                 held.setDamageValue(Math.max(0, held.getDamageValue() - 5));
             }
         }
@@ -499,8 +503,8 @@ public final class MaterialTraits {
         Player player = event.getAttackingPlayer();
         if(player == null) return;
         ItemStack held = player.getMainHandItem();
-        if(!(held.getItem() instanceof ModularTool) || held.getOrDefault(MasterForge.BROKEN.get(), false)) return;
-        var composition = held.get(MasterForge.COMPOSITION.get());
+        if(!(held.getItem() instanceof ModularTool) || held.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
+        var composition = held.get(ModDataComponents.COMPOSITION.get());
         if(composition == null || !has(held, composition, Material.COPPER)) return;
         int xp = event.getDroppedExperience();
         float roll = player.getRandom().nextFloat();
@@ -521,7 +525,7 @@ public final class MaterialTraits {
     private static void applyMagnetism(LivingEntity owner, Sources traits) {
         if(traits.has(Material.IRON) || traits.head(Material.IRON)) {
             int amplifier = traits.head(Material.IRON) ? 1 : 0;
-            owner.addEffect(new MobEffectInstance(MasterForge.MAGNETIC, 30, amplifier, false, false, false));
+            owner.addEffect(new MobEffectInstance(ModMobEffects.MAGNETIC, 30, amplifier, false, false, false));
         }
     }
 }

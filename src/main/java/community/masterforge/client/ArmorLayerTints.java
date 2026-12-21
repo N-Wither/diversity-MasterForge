@@ -1,5 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.item.ItemStack;
@@ -8,11 +10,12 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 
 final class ArmorLayerTints implements IClientItemExtensions {
     static void register(RegisterClientExtensionsEvent event) {
-        event.registerItem(new ArmorLayerTints(), MasterForge.FORGED_HELMET.get(), MasterForge.FORGED_CHESTPLATE.get(),
-            MasterForge.FORGED_LEGGINGS.get(), MasterForge.FORGED_BOOTS.get());
+        event.registerItem(new ArmorLayerTints(), ModItems.FORGED_HELMET.get(), ModItems.FORGED_CHESTPLATE.get(),
+            ModItems.FORGED_LEGGINGS.get(), ModItems.FORGED_BOOTS.get());
     }
 
     @Override
+    @SuppressWarnings("rawtypes") // NeoForge declares both model types as raw Model.
     public net.minecraft.client.model.Model getHumanoidArmorModel(ItemStack stack, EquipmentClientInfo.LayerType type,
             net.minecraft.client.model.Model original) {
         var equip = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
@@ -33,7 +36,7 @@ final class ArmorLayerTints implements IClientItemExtensions {
 
     @Override
     public int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int index, int fallbackColor) {
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts != null && layer.textureId().getNamespace().equals(MasterForge.MOD_ID)) {
             return switch (layer.textureId().getPath()) {
                 case "forged_core" -> color(parts.head(), 0);

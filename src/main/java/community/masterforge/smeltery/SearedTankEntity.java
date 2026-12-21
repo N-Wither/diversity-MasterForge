@@ -1,6 +1,8 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
@@ -35,7 +37,7 @@ public final class SearedTankEntity extends BlockEntity {
     private static int temperature(FluidResource fuel) {
         if (fuel.isEmpty()) return 0;
         if (fuel.is(Fluids.LAVA)) return Melting.LAVA_TEMPERATURE;
-        if(fuel.getFluid().is(BLAZING_BLOOD)) return Melting.BLAZING_BLOOD_TEMPERATURE;
+        if(fuel.typeHolder().is(BLAZING_BLOOD)) return Melting.BLAZING_BLOOD_TEMPERATURE;
         String id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fuel.getFluid()).toString();
         for(String entry : community.masterforge.CommunityConfig.EXTRA_FUELS.get().split(",")) {
             String[] pair = entry.strip().split("=");
@@ -64,11 +66,11 @@ public final class SearedTankEntity extends BlockEntity {
     }
 
     public SearedTankEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.SEARED_TANK_ENTITY.get(), pos, state);
+        super(ModBlockEntities.SEARED_TANK_ENTITY.get(), pos, state);
     }
 
     public static boolean isTank(BlockState state) {
-        return state.is(MasterForge.SEARED_TANK.get()) || state.is(MasterForge.SEARED_GAUGE.get()) || state.is(MasterForge.SEARED_WINDOW.get());
+        return state.is(ModBlocks.SEARED_TANK.get()) || state.is(ModBlocks.SEARED_GAUGE.get()) || state.is(ModBlocks.SEARED_WINDOW.get());
     }
 
     public ResourceHandler<FluidResource> fluids() { return lava; }
@@ -103,19 +105,19 @@ public final class SearedTankEntity extends BlockEntity {
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (amount() > 0) {
-            if (fuelTemperature() == Melting.LAVA_TEMPERATURE) components.set(MasterForge.STORED_LAVA.get(), amount());
-            else components.set(MasterForge.STORED_TANK_FLUIDS.get(), java.util.List.of(lava.getResource(0).toStack(amount())));
+            if (fuelTemperature() == Melting.LAVA_TEMPERATURE) components.set(ModDataComponents.STORED_LAVA.get(), amount());
+            else components.set(ModDataComponents.STORED_TANK_FLUIDS.get(), java.util.List.of(lava.getResource(0).toStack(amount())));
         }
     }
 
     @Override protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        var fuel = components.get(MasterForge.STORED_TANK_FLUIDS.get());
+        var fuel = components.get(ModDataComponents.STORED_TANK_FLUIDS.get());
         if (fuel != null && !fuel.isEmpty()) {
             lava.load(fuel.getFirst().copyWithAmount(Math.min(CAPACITY, fuel.getFirst().getAmount())));
             return;
         }
-        var stored = components.get(MasterForge.STORED_LAVA.get());
+        var stored = components.get(ModDataComponents.STORED_LAVA.get());
         if(stored != null) lava.load(stored == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.LAVA, Math.clamp(stored, 0, CAPACITY)));
     }
 

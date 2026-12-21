@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import java.util.BitSet;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -42,7 +42,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
     private int burn;
 
     public SearedFurnaceEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.SEARED_FURNACE_ENTITY.get(), pos, state);
+        super(ModBlockEntities.SEARED_FURNACE_ENTITY.get(), pos, state);
     }
 
     private final class FurnaceInventory extends SimpleContainer implements WorldlyContainer {

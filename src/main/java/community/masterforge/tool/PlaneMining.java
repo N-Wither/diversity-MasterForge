@@ -1,5 +1,6 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.MasterForge;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -49,7 +50,7 @@ final class PlaneMining {
         // Consuming the target before the extra breaks prevents recursive mining.
         TARGETS.remove(player);
         ItemStack held = player.getMainHandItem();
-        if(held != target.held() || held.getOrDefault(MasterForge.BROKEN.get(), false)
+        if(held != target.held() || held.getOrDefault(ModDataComponents.BROKEN.get(), false)
             || !canMine(event.getState(), tool.type) || player.isShiftKeyDown()) return;
         var level = event.getLevel();
         if(tool.type == ToolType.LUMBERAXE && LumberChopping.start(player, held, target.pos(), event.getState())) return;
@@ -71,7 +72,7 @@ final class PlaneMining {
                     if(depth == 0 && u == 0 && v == 0) continue;
                     if(!canContinue(player, held)) return;
                     BlockPos pos = center.relative(horizontal, u).relative(vertical, v);
-                    if(!level.hasChunkAt(pos) || !level.mayInteract(player, pos)
+                    if(!level.isLoaded(pos) || !level.mayInteract(player, pos)
                         || !player.isWithinBlockInteractionRange(pos, 1)) continue;
                     var state = level.getBlockState(pos);
                     if(!canMine(state, tool.type) || !state.canHarvestBlock(level, pos, player)) continue;
@@ -99,6 +100,6 @@ final class PlaneMining {
 
     static boolean canContinue(ServerPlayer player, ItemStack held) {
         return player.isAlive() && !player.isRemoved() && player.getMainHandItem() == held
-            && !held.getOrDefault(MasterForge.BROKEN.get(), false);
+            && !held.getOrDefault(ModDataComponents.BROKEN.get(), false);
     }
 }

@@ -1,6 +1,7 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModRecipes;
 import community.masterforge.parts.PartProduction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,8 +31,8 @@ public final class RepairRecipe extends CustomRecipe {
                 tool = stack;
             }
         }
-        ToolComposition composition = tool.get(MasterForge.COMPOSITION.get());
-        if(composition == null || (!tool.isDamaged() && !tool.getOrDefault(MasterForge.BROKEN.get(), false))) return ItemStack.EMPTY;
+        ToolComposition composition = tool.get(ModDataComponents.COMPOSITION.get());
+        if(composition == null || (!tool.isDamaged() && !tool.getOrDefault(ModDataComponents.BROKEN.get(), false))) return ItemStack.EMPTY;
         var type = ((ModularTool) tool.getItem()).type;
         var repairMaterials = type.repairMaterials(composition);
         int repair = 0;
@@ -56,14 +57,14 @@ public final class RepairRecipe extends CustomRecipe {
         }
         if(units == 0 && repair == 0) return ItemStack.EMPTY;
         ItemStack result = tool.copy();
-        int damage = tool.getOrDefault(MasterForge.BROKEN.get(), false) ? tool.getMaxDamage() : tool.getDamageValue();
+        int damage = tool.getOrDefault(ModDataComponents.BROKEN.get(), false) ? tool.getMaxDamage() : tool.getDamageValue();
         if(units > 0) repair += Math.max(1, units / PartProduction.UNITS_PER_MATERIAL);
         result.setDamageValue(Math.max(0, damage - MaterialTraits.repair(tool, composition, repair)));
-        result.set(MasterForge.BROKEN.get(), false);
+        result.set(ModDataComponents.BROKEN.get(), false);
         ((ModularTool) result.getItem()).updateAttack(result, composition, false);
         return result;
     }
 
     @Override
-    public RecipeSerializer<RepairRecipe> getSerializer() { return MasterForge.REPAIR.get(); }
+    public RecipeSerializer<RepairRecipe> getSerializer() { return ModRecipes.REPAIR.get(); }
 }

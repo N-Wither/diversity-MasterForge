@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +35,7 @@ public final class MendingMoss extends Item {
             if(player.experienceLevel >= LEVEL_COST || player.hasInfiniteMaterials()) {
                 if(!player.hasInfiniteMaterials()) player.giveExperienceLevels(-LEVEL_COST);
                 player.setItemInHand(context.getHand(), net.minecraft.world.item.ItemUtils.createFilledResult(
-                    stack, player, MasterForge.MENDING_MOSS.get().getDefaultInstance()));
+                    stack, player, ModItems.MENDING_MOSS.get().getDefaultInstance()));
                 player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
             } else {
                 player.sendOverlayMessage(Component.translatable("item.masterforge.moss.levels", LEVEL_COST));
@@ -61,14 +63,14 @@ public final class MendingMoss extends Item {
 
     private static int store(ItemStack tool, int incoming) {
         if(!(tool.getItem() instanceof ModularTool) || incoming <= 0) return incoming;
-        int stored = tool.getOrDefault(MasterForge.MOSS_XP.get(), 0);
+        int stored = tool.getOrDefault(ModDataComponents.MOSS_XP.get(), 0);
         int accepted = Math.max(0, Math.min(incoming, capacity(level(tool)) - stored));
-        if(accepted > 0) tool.set(MasterForge.MOSS_XP.get(), stored + accepted);
+        if(accepted > 0) tool.set(ModDataComponents.MOSS_XP.get(), stored + accepted);
         return incoming - accepted;
     }
 
     static void repair(ItemStack stack, ServerLevel world, Player player) {
-        int stored = stack.getOrDefault(MasterForge.MOSS_XP.get(), 0);
+        int stored = stack.getOrDefault(ModDataComponents.MOSS_XP.get(), 0);
         if(stored <= 0 || !stack.isDamaged()) return;
         int level = level(stack);
         if(level <= 0) return;
@@ -77,10 +79,10 @@ public final class MendingMoss extends Item {
         if(!hotbar) return;
 
         long now = world.getGameTime();
-        long last = stack.getOrDefault(MasterForge.MOSS_LAST_REPAIR.get(), 0L);
+        long last = stack.getOrDefault(ModDataComponents.MOSS_LAST_REPAIR.get(), 0L);
         if(last <= now && now - last < REPAIR_INTERVAL) return;
-        stack.set(MasterForge.MOSS_XP.get(), stored - 1);
-        stack.set(MasterForge.MOSS_LAST_REPAIR.get(), now);
+        stack.set(ModDataComponents.MOSS_XP.get(), stored - 1);
+        stack.set(ModDataComponents.MOSS_LAST_REPAIR.get(), now);
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - level - 2));
     }
 }

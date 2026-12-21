@@ -1,5 +1,6 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.MasterForge;
 import java.util.List;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +32,7 @@ final class RangedCombat {
         float initial = event.getAmount();
         float bonus = 0F;
         for(var tool : parts(arrow)) {
-            var composition = tool.get(MasterForge.COMPOSITION.get());
+            var composition = tool.get(ModDataComponents.COMPOSITION.get());
             if(composition != null && MaterialTraits.has(tool, composition, Material.SPONGE)) {
                 event.setCanceled(true);
                 return;
@@ -56,7 +57,7 @@ final class RangedCombat {
         }
         if(!target.isAlive()) return;
         var ammo = arrow.getPickupItemStackOrigin();
-        var composition = ammo.get(MasterForge.COMPOSITION.get());
+        var composition = ammo.get(ModDataComponents.COMPOSITION.get());
         if(ammo.getItem() instanceof ModularAmmo tool && tool.type != ToolType.SHURIKEN
             && ProjectileMaterials.hasShaftTrait(ammo, composition, Material.ICE)) {
             var old = target.getEffect(MobEffects.SLOWNESS);

@@ -1,5 +1,6 @@
 {
   "pattern": "stone",
+  "hue_shift": true,
   "shadow": "#1c1728",
   "base": "#605f70",
   "highlight": "#9995aa",

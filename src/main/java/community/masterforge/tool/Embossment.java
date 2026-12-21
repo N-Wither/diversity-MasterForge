@@ -1,8 +1,9 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.world.item.Item;
@@ -28,8 +29,8 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
     }
 
     public static List<Item> ingredients() {
-        return List.of(MasterForge.GREEN_SLIME_CRYSTAL.get(), MasterForge.BLUE_SLIME_CRYSTAL.get(),
-            MasterForge.MAGMA_SLIME_CRYSTAL.get(), Items.GOLD_BLOCK);
+        return List.of(ModItems.GREEN_SLIME_CRYSTAL.get(), ModItems.BLUE_SLIME_CRYSTAL.get(),
+            ModItems.MAGMA_SLIME_CRYSTAL.get(), Items.GOLD_BLOCK);
     }
 
     public static ItemStack assemble(CraftingInput input) {
@@ -41,13 +42,13 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
         for(ItemStack stack : input.items()) {
             if(stack.isEmpty()) continue;
             if(stack.getItem() instanceof ModularTool) {
-                if(stack.getCount() != 1 || !tool.isEmpty() || stack.has(MasterForge.EMBOSSMENT.get())) return ItemStack.EMPTY;
+                if(stack.getCount() != 1 || !tool.isEmpty() || stack.has(ModDataComponents.EMBOSSMENT.get())) return ItemStack.EMPTY;
                 tool = stack;
             } else if(stack.getItem() instanceof ToolPartItem part) {
                 if(donor != null) return ItemStack.EMPTY;
                 donor = part;
                 if(part.kind == ToolPartItem.Kind.BOLT_CORE) shaft = Optional.of(
-                    ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(MasterForge.BOLT_SHAFT.get(), Material.WOOD)));
+                    ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD)));
             } else {
                 int index = ingredients.indexOf(stack.getItem());
                 if(index < 0 || (reagents & (1 << index)) != 0) return ItemStack.EMPTY;
@@ -56,18 +57,18 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
         }
         if(reagents != (1 << ingredients.size()) - 1 || donor == null || !(tool.getItem() instanceof ModularTool modular)
             || !modular.type.parts.contains(donor.kind) || !eligible(donor.kind, donor.material)) return ItemStack.EMPTY;
-        var composition = tool.get(MasterForge.COMPOSITION.get());
+        var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return ItemStack.EMPTY;
         var result = tool.copy();
-        result.set(MasterForge.EMBOSSMENT.get(), new Embossment(donor.material, donor.kind, shaft));
+        result.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(donor.material, donor.kind, shaft));
         if(!ToolModifiers.of(result).fits(result, composition)
             || MaterialTraits.has(result, composition, Material.FIREWOOD) && ToolModifiers.hasSilkTouch(tool)
             || result.getDamageValue() >= modular.durability(result, composition)) return ItemStack.EMPTY;
         if(MaterialTraits.has(result, composition, Material.SPONGE)
-            && tool.getEnchantments().keySet().stream().anyMatch(enchantment ->
+            && tool.getTagEnchantments().keySet().stream().anyMatch(enchantment ->
                 enchantment.is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)
                     || enchantment.is(net.minecraft.world.item.enchantment.Enchantments.LOOTING))) return ItemStack.EMPTY;
-        MasterForge.applyComposition(result, composition);
+        ToolStacks.applyComposition(result, composition);
         return result;
     }
 }

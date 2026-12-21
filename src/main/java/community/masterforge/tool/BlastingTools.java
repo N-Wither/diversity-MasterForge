@@ -1,5 +1,6 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
 import community.masterforge.MasterForge;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +39,7 @@ final class BlastingTools {
     }
 
     private static int strength(ItemStack stack) {
-        return stack.getItem() instanceof ModularTool && !stack.getOrDefault(MasterForge.BROKEN.get(), false)
+        return stack.getItem() instanceof ModularTool && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
             ? ToolModifiers.of(stack).points(ToolModifiers.Upgrade.BLASTING) : 0;
     }
 }

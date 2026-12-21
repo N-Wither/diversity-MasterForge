@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModMenus;
 import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -27,7 +28,7 @@ public final class TinkerTankMenu extends AbstractContainerMenu {
     public TinkerTankMenu(int id, Inventory player) { this(id, player, ContainerLevelAccess.NULL, null); }
 
     TinkerTankMenu(int id, Inventory player, ContainerLevelAccess access, TinkerTankEntity tank) {
-        super(MasterForge.TINKER_TANK_MENU.get(), id);
+        super(ModMenus.TINKER_TANK_MENU.get(), id);
         this.access = access;
         this.tank = tank;
         for(int slot = 0; slot < FLUID_SLOTS; slot++) {
@@ -77,7 +78,7 @@ public final class TinkerTankMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return stillValid(access, player, MasterForge.TINKER_TANK.get());
+        return stillValid(access, player, ModBlocks.TINKER_TANK.get());
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }

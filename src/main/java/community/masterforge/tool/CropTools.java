@@ -1,6 +1,6 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -50,8 +50,8 @@ final class CropTools {
             .map(BlockPos::immutable).sorted(java.util.Comparator.comparingInt((BlockPos pos) -> pos.getY()).reversed()).toList();
         for(BlockPos pos : targets) {
             var tool = context.getItemInHand();
-            if(tool.getOrDefault(MasterForge.BROKEN.get(), false)) break;
-            if(!server.hasChunkAt(pos) || !server.mayInteract(player, pos) || !player.isWithinBlockInteractionRange(pos, 1)) continue;
+            if(tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) break;
+            if(!server.isLoaded(pos) || !server.mayInteract(player, pos) || !player.isWithinBlockInteractionRange(pos, 1)) continue;
             var state = server.getBlockState(pos);
             if(!isRipe(server, pos, state)) continue;
             if(state.is(Blocks.SUGAR_CANE)) {
@@ -103,12 +103,12 @@ final class CropTools {
     }
 
     static InteractionResult shear(ItemStack stack, Player player, LivingEntity target, InteractionHand hand, boolean wide) {
-        if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) return InteractionResult.PASS;
+        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return InteractionResult.PASS;
         var result = Items.SHEARS.interactLivingEntity(stack, player, target, hand);
         if(!result.consumesAction() || !wide || player.isShiftKeyDown() || !(target.level() instanceof ServerLevel level)) return result;
         for(var other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(1.5),
                 entity -> entity != player && entity != target && entity.isAlive())) {
-            if(stack.getOrDefault(MasterForge.BROKEN.get(), false)) break;
+            if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) break;
             if(!player.isWithinEntityInteractionRange(other, 1)) continue;
             var permission = CommonHooks.onInteractEntity(player, other, hand, Vec3.ZERO);
             if(permission == null) Items.SHEARS.interactLivingEntity(stack, player, other, hand);

@@ -1,8 +1,8 @@
 package community.masterforge.client;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.Metal;
-import community.masterforge.smeltery.MoltenFluids;
 import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -34,7 +34,7 @@ public final class FoundryClientSmoke {
             verify(game, cast);
         }
         for(var metal : new Metal[]{Metal.BLAZING_BLOOD, Metal.GOLD, Metal.OSMIUM}) {
-            var name = MoltenFluids.source(metal).getFluidType().getDescription().getString();
+            var name = ModFluids.source(metal).getFluidType().getDescription().getString();
             if(name.contains("fluid_type.") || name.contains("masterforge:")) throw new AssertionError(name);
             System.out.println("FLUID NAME " + metal + ": " + name);
         }

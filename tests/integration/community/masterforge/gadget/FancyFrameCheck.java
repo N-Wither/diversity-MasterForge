@@ -1,5 +1,7 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +38,7 @@ public final class FancyFrameCheck {
         var anchor = support.north();
         var facing = Direction.NORTH;
         level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
-        var item = MasterForge.frameItem(FancyFrame.Style.COBALT);
+        var item = ModItems.frameItem(FancyFrame.Style.COBALT);
         var hand = InteractionHand.MAIN_HAND;
         var stack = item.getDefaultInstance().copyWithCount(2);
         player.setItemInHand(hand, stack);
@@ -56,7 +58,7 @@ public final class FancyFrameCheck {
         var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         frame.saveWithoutId(saved);
         frame.discard();
-        var reloaded = MasterForge.FANCY_FRAME_ENTITY.get().create(level, EntitySpawnReason.LOAD);
+        var reloaded = ModEntities.FANCY_FRAME_ENTITY.get().create(level, EntitySpawnReason.LOAD);
         reloaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
         check(level.addFreshEntity(reloaded) && reloaded.style() == FancyFrame.Style.COBALT && reloaded.getRotation() == 1
             && reloaded.getFramedMapId(reloaded.getItem()) != null, "frame style, map identity or rotation was lost on load");

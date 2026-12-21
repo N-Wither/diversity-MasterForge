@@ -1,5 +1,8 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,7 +28,7 @@ public final class ModularProjectile extends AbstractArrow {
     public ModularProjectile(EntityType<? extends ModularProjectile> type, Level level) { super(type, level); }
 
     public ModularProjectile(Level level, LivingEntity shooter, ItemStack ammunition, ItemStack weapon) {
-        super(MasterForge.MODULAR_PROJECTILE.get(), shooter, level, ammunition, weapon);
+        super(ModEntities.MODULAR_PROJECTILE.get(), shooter, level, ammunition, weapon);
         updateAppearanceAndFlight();
     }
 
@@ -45,10 +48,10 @@ public final class ModularProjectile extends AbstractArrow {
     private void updateAppearanceAndFlight() {
         ItemStack ammo = getPickupItemStackOrigin();
         entityData.set(FINS, ToolModifiers.of(ammo).points(ToolModifiers.Upgrade.FINS) > 0);
-        entityData.set(THROWN_ITEM, ammo.is(MasterForge.SHURIKEN.get()) ? ammo.copy() : ItemStack.EMPTY);
-        var material = ammo.get(MasterForge.COMPOSITION.get());
+        entityData.set(THROWN_ITEM, ammo.is(ModItems.SHURIKEN.get()) ? ammo.copy() : ItemStack.EMPTY);
+        var material = ammo.get(ModDataComponents.COMPOSITION.get());
         byte flight = 0;
-        if(material != null && !ammo.is(MasterForge.SHURIKEN.get())) {
+        if(material != null && !ammo.is(ModItems.SHURIKEN.get())) {
             if(ProjectileMaterials.hasShaftTrait(ammo, material, Material.BLAZE)) flight = 1;
             else if(ProjectileMaterials.hasShaftTrait(ammo, material, Material.END_ROD)) flight = 2;
         }
@@ -101,7 +104,7 @@ public final class ModularProjectile extends AbstractArrow {
     }
 
     @Override protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
-        var composition = getPickupItemStackOrigin().get(MasterForge.COMPOSITION.get());
+        var composition = getPickupItemStackOrigin().get(ModDataComponents.COMPOSITION.get());
         if(!level().isClientSide() && ProjectileMaterials.hasShaftTrait(ammoStack(), composition, Material.REED)
             && getRandom().nextBoolean()) {
             discard();
@@ -112,13 +115,13 @@ public final class ModularProjectile extends AbstractArrow {
 
     ItemStack ammoStack() { return getPickupItemStackOrigin(); }
 
-    ToolComposition ammoComposition() { return getPickupItemStackOrigin().get(MasterForge.COMPOSITION.get()); }
+    ToolComposition ammoComposition() { return getPickupItemStackOrigin().get(ModDataComponents.COMPOSITION.get()); }
 
     public ItemStack thrownItem() { return entityData.get(THROWN_ITEM); }
 
     @Override protected ItemStack getPickupItem() {
         ItemStack item = super.getPickupItem();
-        item.remove(MasterForge.SHOT_WEAR.get());
+        item.remove(ModDataComponents.SHOT_WEAR.get());
         return item;
     }
 

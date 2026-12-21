@@ -1,6 +1,7 @@
 package community.masterforge.compat;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
 import community.masterforge.gadget.WoodenHopperMenu;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -30,19 +31,19 @@ final class TransportClientCheck {
             var level = host.level();
             level.setBlockAndUpdate(HOPPER.below(), Blocks.BARREL.defaultBlockState());
             level.setBlockAndUpdate(HOPPER.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-            level.setBlockAndUpdate(HOPPER, MasterForge.WOODEN_HOPPER.get().defaultBlockState());
+            level.setBlockAndUpdate(HOPPER, ModBlocks.WOODEN_HOPPER.get().defaultBlockState());
             var rail = HOPPER.east(3);
             level.setBlockAndUpdate(rail.below(), Blocks.BARREL.defaultBlockState());
-            level.setBlockAndUpdate(rail, MasterForge.WOOD_RAIL_TRAPDOOR.get().defaultBlockState());
+            level.setBlockAndUpdate(rail, ModBlocks.WOOD_RAIL_TRAPDOOR.get().defaultBlockState());
             for(int offset : new int[]{-2,-1,1,2}) {
                 var segment = rail.offset(0, 0, offset);
                 level.setBlockAndUpdate(segment.below(), Blocks.STONE.defaultBlockState());
-                level.setBlockAndUpdate(segment, MasterForge.WOOD_RAIL.get().defaultBlockState());
+                level.setBlockAndUpdate(segment, ModBlocks.WOOD_RAIL.get().defaultBlockState());
             }
             host.getInventory().setItem(0, Items.IRON_INGOT.getDefaultInstance().copyWithCount(6));
-            host.getInventory().setItem(1, MasterForge.WOODEN_HOPPER_ITEM.get().getDefaultInstance());
-            host.getInventory().setItem(2, MasterForge.WOOD_RAIL_ITEM.get().getDefaultInstance().copyWithCount(16));
-            host.getInventory().setItem(3, MasterForge.WOOD_RAIL_TRAPDOOR_ITEM.get().getDefaultInstance().copyWithCount(8));
+            host.getInventory().setItem(1, ModItems.WOODEN_HOPPER_ITEM.get().getDefaultInstance());
+            host.getInventory().setItem(2, ModItems.WOOD_RAIL_ITEM.get().getDefaultInstance().copyWithCount(16));
+            host.getInventory().setItem(3, ModItems.WOOD_RAIL_TRAPDOOR_ITEM.get().getDefaultInstance().copyWithCount(8));
             host.getInventory().setItem(4, Items.HOPPER_MINECART.getDefaultInstance());
             host.teleportTo(level, 40.5, 149, 25, Set.of(), 0F, -3F, false);
         });
@@ -52,7 +53,7 @@ final class TransportClientCheck {
         if(stage == 4) return;
         var player = mc.player;
         if(++ticks > 180) throw new AssertionError("wooden hopper client check timed out at stage " + stage);
-        if(stage == 0 && player.getZ() >= 24.9 && mc.level.getBlockState(HOPPER).is(MasterForge.WOODEN_HOPPER.get())) {
+        if(stage == 0 && player.getZ() >= 24.9 && mc.level.getBlockState(HOPPER).is(ModBlocks.WOODEN_HOPPER.get())) {
             mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(new Vec3(40.5, 150.9, 27), Direction.NORTH, HOPPER, false));
             stage = 1;

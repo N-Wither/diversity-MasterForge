@@ -1,8 +1,8 @@
 package community.masterforge.world;
 
+import community.masterforge.registry.ModBlocks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import community.masterforge.MasterForge;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -19,11 +19,11 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public record SlimeTreeFeature(Kind kind) implements Feature {
     public enum Kind implements StringRepresentable {
-        BLUE("blue", () -> MasterForge.CONGEALED_BLUE_SLIME_BLOCK.get(), () -> MasterForge.BLUE_SLIME_FOLIAGE.get(),
-            () -> MasterForge.BLUE_SLIME_VINE.get()),
-        PURPLE("purple", () -> MasterForge.CONGEALED_PURPLE_SLIME_BLOCK.get(), () -> MasterForge.PURPLE_SLIME_FOLIAGE.get(),
-            () -> MasterForge.PURPLE_SLIME_VINE.get()),
-        MAGMA("magma", () -> MasterForge.CONGEALED_MAGMA_SLIME_BLOCK.get(), () -> MasterForge.ORANGE_SLIME_FOLIAGE.get(), null);
+        BLUE("blue", () -> ModBlocks.CONGEALED_BLUE_SLIME_BLOCK.get(), () -> ModBlocks.BLUE_SLIME_FOLIAGE.get(),
+            () -> ModBlocks.BLUE_SLIME_VINE.get()),
+        PURPLE("purple", () -> ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get(), () -> ModBlocks.PURPLE_SLIME_FOLIAGE.get(),
+            () -> ModBlocks.PURPLE_SLIME_VINE.get()),
+        MAGMA("magma", () -> ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get(), () -> ModBlocks.ORANGE_SLIME_FOLIAGE.get(), null);
 
         static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String name;
@@ -41,8 +41,8 @@ public record SlimeTreeFeature(Kind kind) implements Feature {
 
         boolean supports(BlockState soil) {
             return this == MAGMA
-                ? soil.is(MasterForge.MAGMA_SLIMY_SOIL.get()) || soil.is(MasterForge.MAGMA_SLIMY_DIRT.get())
-                : soil.is(MasterForge.SLIMY_SOIL.get()) || soil.is(MasterForge.SLIMY_DIRT.get())
+                ? soil.is(ModBlocks.MAGMA_SLIMY_SOIL.get()) || soil.is(ModBlocks.MAGMA_SLIMY_DIRT.get())
+                : soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get())
                     || soil.getBlock() instanceof SlimyMudBlock;
         }
     }

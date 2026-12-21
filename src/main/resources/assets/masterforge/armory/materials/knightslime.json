@@ -1,5 +1,6 @@
 {
   "pattern": "gel",
+  "hue_shift": true,
   "shadow": "#542675",
   "base": "#a458ca",
   "highlight": "#e485ff",

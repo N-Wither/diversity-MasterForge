@@ -1,5 +1,6 @@
 {
   "pattern": "metal",
+  "hue_shift": true,
   "shadow": "#725e40",
   "base": "#b69f70",
   "highlight": "#e8c88b",

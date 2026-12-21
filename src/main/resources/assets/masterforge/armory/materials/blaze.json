@@ -1,5 +1,6 @@
 {
   "pattern": "ember",
+  "hue_shift": true,
   "shadow": "#a83b00",
   "base": "#ff9325",
   "highlight": "#ffcd37",

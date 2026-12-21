@@ -1,5 +1,7 @@
 package community.masterforge.gadget;
 
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.ModifierGlowBlock;
 import java.util.List;
@@ -58,7 +60,7 @@ public final class GadgetCheck {
         player.setItemSlot(EquipmentSlot.FEET, net.minecraft.world.item.ItemStack.EMPTY);
 
         var point = new BlockPos(12, 150, 12);
-        var spikes = MasterForge.PUNJI_BLOCK.get();
+        var spikes = ModBlocks.PUNJI_BLOCK.get();
         for(var side : Direction.values()) {
             var support = point.relative(side);
             var state = spikes.defaultBlockState().setValue(BlockStateProperties.FACING, side);
@@ -95,7 +97,7 @@ public final class GadgetCheck {
             NeoForge.EVENT_BUS.unregister(protection);
         }
         level.removeBlock(light, false);
-        var glowball = MasterForge.GLOWBALL.get();
+        var glowball = ModItems.GLOWBALL.get();
         var stack = glowball.getDefaultInstance();
         stack.setCount(2);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -107,7 +109,7 @@ public final class GadgetCheck {
         var projectile = level.getEntitiesOfClass(Glowball.class, new AABB(player.blockPosition()).inflate(5), shot -> true).getFirst();
         for(int tick = 0; tick < 12 && projectile.isAlive(); tick++) projectile.tick();
         var placed = level.getBlockState(light);
-        check(!projectile.isAlive() && placed.is(MasterForge.MODIFIER_GLOW.get())
+        check(!projectile.isAlive() && placed.is(ModBlocks.MODIFIER_GLOW.get())
             && placed.getValue(BlockStateProperties.FACING) == Direction.WEST && placed.getLightEmission() == 14,
             "flying glowball did not attach light to the struck wall");
         level.removeBlock(wall, false);
@@ -121,15 +123,15 @@ public final class GadgetCheck {
         dispenserState.tick(level, dispenserPos, level.getRandom());
         var dispensed = level.getEntitiesOfClass(Glowball.class, new AABB(dispenserPos).inflate(5), shot -> true).getFirst();
         for(int tick = 0; tick < 12 && dispensed.isAlive(); tick++) dispensed.tick();
-        check(dispenser.getItem(0).isEmpty() && level.getBlockState(light).is(MasterForge.MODIFIER_GLOW.get()),
+        check(dispenser.getItem(0).isEmpty() && level.getBlockState(light).is(ModBlocks.MODIFIER_GLOW.get()),
             "native dispenser did not consume and launch the glowball");
         var stairSupport = point.offset(-9, 0, 0);
         level.setBlockAndUpdate(stairSupport, Blocks.STONE.defaultBlockState());
-        var ladder = MasterForge.STONE_LADDER.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        var ladder = ModBlocks.STONE_LADDER.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
         check(ladder.is(net.minecraft.tags.BlockTags.CLIMBABLE) && ladder.canSurvive(level, stairSupport.north()),
             "stone ladder does not use native climb and wall support rules");
-        var standing = MasterForge.STONE_TORCH.get().defaultBlockState();
-        var mounted = MasterForge.WALL_STONE_TORCH.get().defaultBlockState()
+        var standing = ModBlocks.STONE_TORCH.get().defaultBlockState();
+        var mounted = ModBlocks.WALL_STONE_TORCH.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
         check(standing.canSurvive(level, stairSupport.above()) && mounted.canSurvive(level, stairSupport.north())
             && standing.getLightEmission() == 14 && mounted.getLightEmission() == 14

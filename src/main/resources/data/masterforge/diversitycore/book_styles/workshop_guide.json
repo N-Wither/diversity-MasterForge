@@ -1,0 +1,49 @@
+{
+  "background-color": "#f5e8c4",
+  "color": "#372710",
+  "heading-color": "#735011",
+  "border-color": "#896315",
+  "rules": {
+    "#sidebar": {
+      "background-color": "#e7d4a3",
+      "border-color": "#896315"
+    },
+    "#search": {
+      "background-color": "#fff7df",
+      "color": "#372710",
+      "border-color": "#997327"
+    },
+    "#title": {
+      "background-color": "#efdcaa",
+      "border-color": "#896315",
+      "font-weight": "bold"
+    },
+    "#toolbar": {
+      "background-color": "#e3cb8f",
+      "border-color": "#997327"
+    },
+    ".category": {
+      "background-color": "#d7b96f",
+      "border-color": "#a27b2c",
+      "color": "#3f2c0d"
+    },
+    ".entry": {
+      "background-color": "#faf0d3",
+      "border-color": "#ceaf6a",
+      "color": "#38270f"
+    },
+    ".selected": {
+      "background-color": "#896315",
+      "border-color": "#61430c",
+      "color": "#fff7df"
+    },
+    ".control": {
+      "background-color": "#fff1c8",
+      "border-color": "#9a7325",
+      "color": "#513506"
+    },
+    "divider": {
+      "background-color": "#b48c3c"
+    }
+  }
+}

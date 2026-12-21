@@ -1,5 +1,7 @@
 package community.masterforge.compat;
 
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.Material;
@@ -33,7 +35,7 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
 
     ToolAssemblyCategory(IGuiHelper gui, boolean forge) {
         this.forge = forge;
-        icon = gui.createDrawableItemLike(forge ? MasterForge.TOOL_FORGE_ITEM.get() : MasterForge.TOOL_STATION_ITEM.get());
+        icon = gui.createDrawableItemLike(forge ? ModItems.TOOL_FORGE_ITEM.get() : ModItems.TOOL_STATION_ITEM.get());
         arrow = gui.getRecipeArrow();
     }
 
@@ -49,18 +51,18 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
                     if(i == 1) {
                         var tips = kind == Kind.BOLT_CORE
                             ? Kind.ARROW_SHAFT.materials().stream()
-                                .map(shaft -> MasterForge.boltCore(head, shaft)).toList()
-                            : List.of(MasterForge.part(head, kind));
+                                .map(shaft -> ModParts.boltCore(head, shaft)).toList()
+                            : List.of(ModParts.part(head, kind));
                         slots.add(tips);
                         continue;
                     }
                     var choices = new ArrayList<ItemStack>();
                     Material example = kind.defaultMaterial(i == 0 ? Material.WOOD : Material.STONE);
-                    choices.add(MasterForge.part(example, kind));
+                    choices.add(ModParts.part(example, kind));
                     for(Material material : Material.values()) {
                         if(material != example && kind.supports(material) && (head != Material.SPONGE || material != Material.FIREWOOD)
                             && (head != Material.FIREWOOD || material != Material.SPONGE)) {
-                            choices.add(MasterForge.part(material, kind));
+                            choices.add(ModParts.part(material, kind));
                         }
                     }
                     slots.add(List.copyOf(choices));

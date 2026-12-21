@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+
 public final class ProjectileMaterials {
     public record Shaft(float multiplier, int bonusRounds) {}
     public record Limb(float drawSpeed, float range, float damage) {}
@@ -10,7 +12,7 @@ public final class ProjectileMaterials {
     static boolean hasShaftTrait(net.minecraft.world.item.ItemStack ammo, ToolComposition parts, Material material) {
         if(parts == null || !(ammo.getItem() instanceof ModularAmmo tool) || tool.type == ToolType.SHURIKEN) return false;
         if(parts.handle() == material) return true;
-        var embossment = ammo.get(community.masterforge.MasterForge.EMBOSSMENT.get());
+        var embossment = ammo.get(ModDataComponents.EMBOSSMENT.get());
         return embossment != null && (embossment.part() == ToolPartItem.Kind.ARROW_SHAFT && embossment.material() == material
             || embossment.shaft().orElse(null) == material);
     }

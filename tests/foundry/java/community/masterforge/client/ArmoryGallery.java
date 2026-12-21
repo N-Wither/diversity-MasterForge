@@ -1,5 +1,10 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.*;
 import net.minecraft.client.Minecraft;
@@ -98,9 +103,9 @@ final class ArmoryGallery extends Screen {
             net.minecraft.world.inventory.ContainerLevelAccess.NULL, true);
         var type = ToolType.BROADSWORD;
         menu.setData(1,type.ordinal()+1);
-        menu.getSlot(0).set(MasterForge.part(Material.WOOD,type.parts.get(0)));
-        menu.getSlot(1).set(MasterForge.part(Material.COBALT,type.parts.get(1)));
-        menu.getSlot(2).set(MasterForge.part(Material.BRONZE,type.parts.get(2)));
+        menu.getSlot(0).set(ModParts.part(Material.WOOD,type.parts.get(0)));
+        menu.getSlot(1).set(ModParts.part(Material.COBALT,type.parts.get(1)));
+        menu.getSlot(2).set(ModParts.part(Material.BRONZE,type.parts.get(2)));
         if(menu.getSlot(menu.inputCount()).getItem().isEmpty())
             throw new AssertionError("No workshop output");
         game.gui.setScreen(new ToolStationScreen(menu,game.player.getInventory(),
@@ -198,17 +203,17 @@ final class ArmoryGallery extends Screen {
                 if(gallery.page==11) game.gui.setScreen(gallery);
                 if(gallery.page==15) {
                     var menu=new community.masterforge.parts.PartTableMenu(0,game.player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.NULL,true);
-                    menu.getSlot(0).set(new ItemStack(MasterForge.BLANK_PATTERN.get(),28));
-                    game.gui.setScreen(new PartTableScreen(menu,game.player.getInventory(),MasterForge.STENCIL_TABLE.get().getName()));
+                    menu.getSlot(0).set(new ItemStack(ModItems.BLANK_PATTERN.get(),28));
+                    game.gui.setScreen(new PartTableScreen(menu,game.player.getInventory(),ModBlocks.STENCIL_TABLE.get().getName()));
                 }
                 if(gallery.page==16) {
                     var menu=new community.masterforge.station.ToolStationMenu(0,game.player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.NULL,true);
                     var gear=gallery.tool(ToolType.CLEAVER,Material.MANYULLYN);
-                    gear.set(MasterForge.MODIFIERS.get(),new ToolModifiers(Map.of(ToolModifiers.Upgrade.BEHEADING,3)));
+                    gear.set(ModDataComponents.MODIFIERS.get(),new ToolModifiers(Map.of(ToolModifiers.Upgrade.BEHEADING,3)));
                     menu.getSlot(0).set(gear);
                     menu.getSlot(1).set(new ItemStack(net.minecraft.world.item.Items.DIAMOND));
                     if(menu.slotWarning()==null) throw new AssertionError("Missing slot warning");
-                    game.gui.setScreen(new ToolStationScreen(menu,game.player.getInventory(),MasterForge.TOOL_FORGE.get().getName()));
+                    game.gui.setScreen(new ToolStationScreen(menu,game.player.getInventory(),ModBlocks.TOOL_FORGE.get().getName()));
                 }
                 if(gallery.page==17) {
                     var server=game.getSingleplayerServer();
@@ -216,7 +221,7 @@ final class ArmoryGallery extends Screen {
                     game.gui.setScreen(null);
                     server.execute(()->{
                         var player=server.getPlayerList().getPlayer(uuid);
-                        var guide=MasterForge.workshopGuide();
+                        var guide=ModItems.workshopGuide();
                         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,guide);
                         guide.getItem().use(player.level(),player,net.minecraft.world.InteractionHand.MAIN_HAND);
                     });
@@ -226,7 +231,7 @@ final class ArmoryGallery extends Screen {
                     if(game.gui.screen()==null || !game.gui.screen().getClass().getSimpleName().equals("GuidebookScreen"))
                         throw new AssertionError("Core book did not open");
                     var stack=game.player.getMainHandItem();
-                    if (!MasterForge.WORKSHOP_BOOK.equals(net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(stack).orElseThrow()))
+                    if (!ModItems.WORKSHOP_BOOK.equals(net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(stack).orElseThrow()))
                         throw new AssertionError("Wrong native book ID");
                     System.out.println("CORE GUIDE OPEN PASSED");
                 }
@@ -258,15 +263,15 @@ final class ArmoryGallery extends Screen {
     }
 
     private ItemStack tool(ToolType type, Material head) {
-        var item = MasterForge.toolItem(type).getDefaultInstance();
-        item.set(MasterForge.COMPOSITION.get(), type.composition(head, Material.WOOD, Material.BRONZE));
+        var item = ToolStacks.toolItem(type).getDefaultInstance();
+        item.set(ModDataComponents.COMPOSITION.get(), type.composition(head, Material.WOOD, Material.BRONZE));
         return item;
     }
 
     private ItemStack armor(int slot, Material head) {
         var item = community.masterforge.station.ToolStationMenu.armorIcon(
             community.masterforge.station.ToolStationMenu.FIRST_ARMOR_MODE + slot);
-        item.set(MasterForge.COMPOSITION.get(), new ToolComposition(head, Material.MANYULLYN, Material.BRONZE));
+        item.set(ModDataComponents.COMPOSITION.get(), new ToolComposition(head, Material.MANYULLYN, Material.BRONZE));
         return item;
     }
 
@@ -308,7 +313,7 @@ final class ArmoryGallery extends Screen {
             }
             for(int col=0;col<11;col++) {
                 var stack = tool(TOOLS.get(page*11+col),Material.IRON);
-                stack.set(MasterForge.BROKEN.get(),true);
+                stack.set(ModDataComponents.BROKEN.get(),true);
                 icon(g,stack,x0+col*cell,y0+4*cell,cell);
             }
         } else if(page==2 || page==13) {
@@ -327,7 +332,7 @@ final class ArmoryGallery extends Screen {
                     var upgrades=new java.util.EnumMap<ToolModifiers.Upgrade,Integer>(ToolModifiers.Upgrade.class);
                     for(var u:ToolModifiers.Upgrade.values()) upgrades.put(u,u.maximum());
                     for(var piece:List.of(state.headEquipment,state.chestEquipment,state.legsEquipment,state.feetEquipment))
-                        piece.set(MasterForge.MODIFIERS.get(),new ToolModifiers(upgrades));
+                        piece.set(ModDataComponents.MODIFIERS.get(),new ToolModifiers(upgrades));
                 }
                 state.bodyRot=180-k*(page==13?60:15);
                 g.entity(state,Math.min(w*.68F,(height-cell)*.44F),new Vector3f(0,1,0),
@@ -344,7 +349,7 @@ final class ArmoryGallery extends Screen {
         } else if(page==5) {
             int i=0,step=Math.min(width/8,height/4);
             for(var kind:ToolPartItem.Kind.values()) {
-                var part=MasterForge.part(kind.defaultMaterial(Material.COBALT),kind);
+                var part=ModParts.part(kind.defaultMaterial(Material.COBALT),kind);
                 icon(g,part,(i%8)*step,(i/8)*step,step);
                 i++;
             }
@@ -353,7 +358,7 @@ final class ArmoryGallery extends Screen {
             var mods = ToolModifiers.Upgrade.values();
             for(int i=0;i<16;i++) {
                 var stack=tool(ToolType.CLEAVER,Material.IRON);
-                stack.set(MasterForge.MODIFIERS.get(),new ToolModifiers(Map.of(mods[i],mods[i].maximum())));
+                stack.set(ModDataComponents.MODIFIERS.get(),new ToolModifiers(Map.of(mods[i],mods[i].maximum())));
                 icon(g,stack,(i%8)*step,i/8*step,step);
             }
             for(int i=0;i<5;i++) {

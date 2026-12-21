@@ -1,6 +1,6 @@
 package community.masterforge.tool;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 
@@ -17,8 +17,8 @@ public final class PartReplacement {
                 tool = stack;
             }
         }
-        ToolComposition original = tool.get(MasterForge.COMPOSITION.get());
-        if(original == null || tool.getOrDefault(MasterForge.BROKEN.get(), false)) return ItemStack.EMPTY;
+        ToolComposition original = tool.get(ModDataComponents.COMPOSITION.get());
+        if(original == null || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
         var type = ((ModularTool) tool.getItem()).type;
         ToolComposition changed = original;
         var replaced = new boolean[type.parts.size()];
@@ -34,7 +34,7 @@ public final class PartReplacement {
             replaced[index] = true;
             ToolComposition next = type == ToolType.BOLT
                 ? type.composition(index == 1 ? ToolPartItem.materialOf(stack, part.material) : changed.head(),
-                    index == 1 ? stack.getOrDefault(MasterForge.BOLT_SHAFT.get(), Material.WOOD) : changed.handle(), index == 0 ? ToolPartItem.materialOf(stack, part.material) : changed.binding())
+                    index == 1 ? stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD) : changed.handle(), index == 0 ? ToolPartItem.materialOf(stack, part.material) : changed.binding())
                 : changed.replace(index, ToolPartItem.materialOf(stack, part.material));
             if(next.equals(changed)) return ItemStack.EMPTY;
             changed = next;
@@ -46,7 +46,7 @@ public final class PartReplacement {
             && ToolModifiers.hasSilkTouch(tool)) return ItemStack.EMPTY;
 
         ItemStack result = tool.copy();
-        MasterForge.applyComposition(result, changed);
+        ToolStacks.applyComposition(result, changed);
         double damageFraction = (double) tool.getDamageValue() / Math.max(1, tool.getMaxDamage());
         int maxDamage = result.getMaxDamage();
         result.setDamageValue((int) Math.clamp(Math.round(damageFraction * maxDamage), 0, maxDamage - 1L));

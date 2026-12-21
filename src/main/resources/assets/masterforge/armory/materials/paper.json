@@ -1,5 +1,6 @@
 {
   "pattern": "fibre",
+  "hue_shift": true,
   "shadow": "#b39b78",
   "base": "#e4d5b3",
   "highlight": "#fff4d8",

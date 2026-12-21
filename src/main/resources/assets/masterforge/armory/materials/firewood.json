@@ -1,5 +1,6 @@
 {
   "pattern": "grain",
+  "hue_shift": true,
   "shadow": "#621d19",
   "base": "#aa5224",
   "highlight": "#f48826",

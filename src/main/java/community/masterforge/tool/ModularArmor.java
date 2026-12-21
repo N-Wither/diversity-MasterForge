@@ -1,5 +1,7 @@
 package community.masterforge.tool;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
@@ -30,21 +32,6 @@ public final class ModularArmor extends Item {
         Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "forged_armor"));
     private final ArmorType type;
 
-    private static void updateEquipmentAsset(ItemStack stack) {
-        var equip = stack.get(DataComponents.EQUIPPABLE);
-        if (equip == null || equip.assetId().isEmpty()) return;
-        var previous = equip.assetId().get();
-        var id = previous.identifier();
-        boolean legacyAsset = id.getNamespace().equals(MasterForge.LEGACY_MOD_ID)
-            && (id.getPath().equals("forged_armor") || id.getPath().startsWith("forged_materials/"));
-        boolean olderVariant = id.getNamespace().equals(MasterForge.MOD_ID) && id.getPath().startsWith("forged_materials/");
-        if (!previous.equals(EquipmentAssets.LEATHER) && !legacyAsset && !olderVariant) return;
-        stack.set(DataComponents.EQUIPPABLE, new Equippable(equip.slot(), equip.equipSound(),
-            java.util.Optional.of(FORGED_ASSET), equip.cameraOverlay(), equip.allowedEntities(),
-            equip.dispensable(), equip.swappable(), equip.damageOnHurt(), equip.equipOnInteract(),
-            equip.canBeSheared(), equip.shearingSound()));
-    }
-
     public ModularArmor(Properties properties, ArmorType type) {
         super(properties.humanoidArmor(ArmorMaterials.LEATHER, type).enchantable(15)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
@@ -57,7 +44,7 @@ public final class ModularArmor extends Item {
 
     public static ItemStack assembleAtStation(CraftingInput input, int armorIndex) {
         var parts = new java.util.ArrayList<ItemStack>(4);
-        parts.add(MasterForge.armorPattern(armorIndex));
+        parts.add(ModItems.armorPattern(armorIndex));
         var found = java.util.EnumSet.noneOf(ToolPartItem.Kind.class);
         for (var stack : input.items()) {
             if (!(stack.getItem() instanceof ToolPartItem part) || !PARTS.contains(part.kind) || !found.add(part.kind)) {
@@ -96,40 +83,39 @@ public final class ModularArmor extends Item {
         else if (pattern) {
             var type = ((Pattern) shell.getItem()).type;
             armor = switch (type) {
-                case HELMET -> MasterForge.FORGED_HELMET.get();
-                case CHESTPLATE -> MasterForge.FORGED_CHESTPLATE.get();
-                case LEGGINGS -> MasterForge.FORGED_LEGGINGS.get();
-                case BOOTS -> MasterForge.FORGED_BOOTS.get();
+                case HELMET -> ModItems.FORGED_HELMET.get();
+                case CHESTPLATE -> ModItems.FORGED_CHESTPLATE.get();
+                case LEGGINGS -> ModItems.FORGED_LEGGINGS.get();
+                case BOOTS -> ModItems.FORGED_BOOTS.get();
                 default -> throw new IllegalStateException("Unsupported armor slot");
             };
         } else {
             core = plate;
-            if (shell.is(Items.LEATHER_HELMET)) armor = MasterForge.FORGED_HELMET.get();
-            else if (shell.is(Items.LEATHER_CHESTPLATE)) armor = MasterForge.FORGED_CHESTPLATE.get();
-            else if (shell.is(Items.LEATHER_LEGGINGS)) armor = MasterForge.FORGED_LEGGINGS.get();
-            else if (shell.is(Items.LEATHER_BOOTS)) armor = MasterForge.FORGED_BOOTS.get();
+            if (shell.is(Items.LEATHER_HELMET)) armor = ModItems.FORGED_HELMET.get();
+            else if (shell.is(Items.LEATHER_CHESTPLATE)) armor = ModItems.FORGED_CHESTPLATE.get();
+            else if (shell.is(Items.LEATHER_LEGGINGS)) armor = ModItems.FORGED_LEGGINGS.get();
+            else if (shell.is(Items.LEATHER_BOOTS)) armor = ModItems.FORGED_BOOTS.get();
             else return ItemStack.EMPTY;
         }
 
         var result = armor.getDefaultInstance();
         var composition = new ToolComposition(core, lining, plate, java.util.Optional.empty());
-        result.set(MasterForge.COMPOSITION.get(), composition);
+        result.set(ModDataComponents.COMPOSITION.get(), composition);
         result.set(DataComponents.DYED_COLOR, new DyedItemColor(plate.color));
-        updateEquipmentAsset(result);
         var modifiers = ToolModifiers.of(shell);
         if (reforge && !modifiers.fits(shell, composition)) return ItemStack.EMPTY;
         result.set(DataComponents.MAX_DAMAGE, armor.durability(composition, modifiers));
-        result.set(MasterForge.ARMOR_DURABILITY_UPGRADED.get(), true);
-        result.set(MasterForge.MODIFIERS.get(), modifiers);
+        result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
+        result.set(ModDataComponents.MODIFIERS.get(), modifiers);
         modifiers.applyNetheriteItemResistance(result);
-        if (reforge && shell.has(MasterForge.ARMOR_VISION.get())) {
-            result.set(MasterForge.ARMOR_VISION.get(), shell.get(MasterForge.ARMOR_VISION.get()));
+        if (reforge && shell.has(ModDataComponents.ARMOR_VISION.get())) {
+            result.set(ModDataComponents.ARMOR_VISION.get(), shell.get(ModDataComponents.ARMOR_VISION.get()));
         }
-        int shield = reforge ? Math.min(shell.getOrDefault(MasterForge.OVERSLIME.get(), 0), composition.overslimeCapacity())
+        int shield = reforge ? Math.min(shell.getOrDefault(ModDataComponents.OVERSLIME.get(), 0), composition.overslimeCapacity())
             : composition.startingOverslime();
-        if (shield > 0) result.set(MasterForge.OVERSLIME.get(), shield);
-        if (shell.getOrDefault(MasterForge.BROKEN.get(), false)) {
-            result.set(MasterForge.BROKEN.get(), true);
+        if (shield > 0) result.set(ModDataComponents.OVERSLIME.get(), shield);
+        if (shell.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
+            result.set(ModDataComponents.BROKEN.get(), true);
         }
         armor.updateArmorAttributes(result, plate, lining);
         result.set(DataComponents.ENCHANTMENTS, shell.getOrDefault(DataComponents.ENCHANTMENTS,
@@ -138,7 +124,7 @@ public final class ModularArmor extends Item {
         if (trim != null) result.set(DataComponents.TRIM, trim);
         if (reforge) {
             long oldMax = (long) shell.getMaxDamage()
-                * (shell.has(MasterForge.ARMOR_DURABILITY_UPGRADED.get()) ? 1 : 5);
+                * (shell.has(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get()) ? 1 : 5);
             double wear = (double) shell.getDamageValue() / Math.max(1L, oldMax);
             result.setDamageValue((int) Math.clamp(Math.round(wear * result.getMaxDamage()),
                 0L, result.getMaxDamage() - 1L));
@@ -165,7 +151,7 @@ public final class ModularArmor extends Item {
     }
 
     private void updateArmorAttributes(ItemStack stack, Material plate, Material lining) {
-        if (stack.getOrDefault(MasterForge.BROKEN.get(), false)) {
+        if (stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder().build());
             return;
         }
@@ -216,13 +202,13 @@ public final class ModularArmor extends Item {
     @Override
     public <T extends net.minecraft.world.entity.LivingEntity> int damageItem(
             ItemStack stack, int amount, @org.jspecify.annotations.Nullable T entity, Consumer<ItemStack> onBroken) {
-        if (stack.getOrDefault(MasterForge.BROKEN.get(), false)) return 0;
+        if (stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return 0;
         if (entity != null && entity.hasInfiniteMaterials()) return 0;
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts != null) amount = ModularTool.absorbOverslime(stack, amount);
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         if (parts == null || amount <= 0 || amount < remaining) return amount;
-        stack.set(MasterForge.BROKEN.get(), true);
+        stack.set(ModDataComponents.BROKEN.get(), true);
         updateArmorAttributes(stack, parts.binding(), parts.handle());
         return Math.max(0, remaining - 1);
     }
@@ -234,13 +220,13 @@ public final class ModularArmor extends Item {
         var catalyst = armor == items.getFirst() ? items.getLast() : items.getFirst();
         var soulbound = ToolModifiers.Upgrade.SOULBOUND;
         var modifiers = ToolModifiers.of(armor);
-        if (!(armor.getItem() instanceof ModularArmor) || !armor.has(MasterForge.COMPOSITION.get())
+        if (!(armor.getItem() instanceof ModularArmor) || !armor.has(ModDataComponents.COMPOSITION.get())
                 || !catalyst.is(soulbound.ingredient.get()) || modifiers.points(soulbound) != 0) return ItemStack.EMPTY;
         var progress = new java.util.EnumMap<ToolModifiers.Upgrade, Integer>(ToolModifiers.Upgrade.class);
         progress.putAll(modifiers.progress());
         progress.put(soulbound, 1);
         var result = armor.copyWithCount(1);
-        result.set(MasterForge.MODIFIERS.get(), new ToolModifiers(progress));
+        result.set(ModDataComponents.MODIFIERS.get(), new ToolModifiers(progress));
         return result;
     }
 
@@ -253,8 +239,8 @@ public final class ModularArmor extends Item {
         if (items.size() < 2 || items.size() > 3) return ItemStack.EMPTY;
         var stack = items.stream().filter(item -> item.getItem() instanceof ModularArmor).findFirst().orElse(ItemStack.EMPTY);
         if (!(stack.getItem() instanceof ModularArmor armor)
-                || stack.getOrDefault(MasterForge.BROKEN.get(), false)) return ItemStack.EMPTY;
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+                || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return ItemStack.EMPTY;
         var ingredients = items.stream().filter(item -> item != stack).toList();
         var upgrade = ingredients.size() == 1 ? armor.upgradeFor(ingredients.getFirst())
@@ -273,12 +259,12 @@ public final class ModularArmor extends Item {
         var updated = new ToolModifiers(progress);
         updated.checkRoom(stack,parts,warning);
         if (!updated.fits(stack, parts)) return ItemStack.EMPTY;
-        result.set(MasterForge.MODIFIERS.get(), updated);
+        result.set(ModDataComponents.MODIFIERS.get(), updated);
         if (upgrade == ToolModifiers.Upgrade.NETHERITE || upgrade == ToolModifiers.Upgrade.DIAMOND
                 || upgrade == ToolModifiers.Upgrade.EMERALD) {
             int max = armor.durability(parts, updated);
             result.set(DataComponents.MAX_DAMAGE, max);
-            result.set(MasterForge.ARMOR_DURABILITY_UPGRADED.get(), true);
+            result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
             if (upgrade == ToolModifiers.Upgrade.EMERALD) {
                 result.setDamageValue(Math.max(0, stack.getDamageValue() - max / 2));
             }
@@ -310,7 +296,7 @@ public final class ModularArmor extends Item {
     static float damageProtection(net.minecraft.world.entity.LivingEntity wearer,
                                   net.minecraft.world.damagesource.DamageSource source) {
         var stack = wearer.getItemBySlot(EquipmentSlot.CHEST);
-        if (!stack.is(MasterForge.FORGED_CHESTPLATE.get()) || stack.getOrDefault(MasterForge.BROKEN.get(), false)
+        if (!stack.is(ModItems.FORGED_CHESTPLATE.get()) || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ENCHANTMENTS)) return 0F;
         var modifiers = ToolModifiers.of(stack);
@@ -331,14 +317,14 @@ public final class ModularArmor extends Item {
     static void toggleNightVision(net.minecraft.server.level.ServerPlayer player) {
         var helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         if (player.isSpectator() || !hasNightVision(helmet)) return;
-        boolean enabled = !helmet.getOrDefault(MasterForge.ARMOR_VISION.get(), false);
-        helmet.set(MasterForge.ARMOR_VISION.get(), enabled);
+        boolean enabled = !helmet.getOrDefault(ModDataComponents.ARMOR_VISION.get(), false);
+        helmet.set(ModDataComponents.ARMOR_VISION.get(), enabled);
         player.sendOverlayMessage(Component.translatable(enabled
             ? "message.masterforge.vision_enabled" : "message.masterforge.vision_disabled"));
     }
 
     private static boolean hasNightVision(ItemStack helmet) {
-        return helmet.is(MasterForge.FORGED_HELMET.get()) && !helmet.getOrDefault(MasterForge.BROKEN.get(), false)
+        return helmet.is(ModItems.FORGED_HELMET.get()) && !helmet.getOrDefault(ModDataComponents.BROKEN.get(), false)
             && ToolModifiers.of(helmet).points(ToolModifiers.Upgrade.NIGHT_VISION) > 0;
     }
 
@@ -348,12 +334,12 @@ public final class ModularArmor extends Item {
         var armor = items.getFirst().getItem() instanceof ModularArmor ? items.getFirst() : items.getLast();
         var material = armor == items.getFirst() ? items.getLast() : items.getFirst();
         if (!(armor.getItem() instanceof ModularArmor item)
-                || !armor.isDamaged() && !armor.getOrDefault(MasterForge.BROKEN.get(), false)) return ItemStack.EMPTY;
-        var parts = armor.get(MasterForge.COMPOSITION.get());
+                || !armor.isDamaged() && !armor.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
+        var parts = armor.get(ModDataComponents.COMPOSITION.get());
         if (parts == null || !parts.head().acceptsRepairMaterial(material)) return ItemStack.EMPTY;
         var repaired = armor.copyWithCount(1);
         repaired.setDamageValue(Math.max(0, armor.getDamageValue() - Math.max(1, armor.getMaxDamage() / 4)));
-        repaired.remove(MasterForge.BROKEN.get());
+        repaired.remove(ModDataComponents.BROKEN.get());
         item.updateArmorAttributes(repaired, parts.binding(), parts.handle());
         return repaired;
     }
@@ -363,20 +349,19 @@ public final class ModularArmor extends Item {
                               net.minecraft.world.entity.Entity owner, EquipmentSlot slot) {
         if (slot == EquipmentSlot.HEAD && owner instanceof net.minecraft.server.level.ServerPlayer player
                 && !player.isSpectator() && player.tickCount % 20 == 0
-                && hasNightVision(stack) && stack.getOrDefault(MasterForge.ARMOR_VISION.get(), false)) {
+                && hasNightVision(stack) && stack.getOrDefault(ModDataComponents.ARMOR_VISION.get(), false)) {
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.NIGHT_VISION, 240, 0, true, false, false));
         }
-        updateEquipmentAsset(stack);
-        if (stack.has(MasterForge.COMPOSITION.get()) && !stack.has(MasterForge.ARMOR_DURABILITY_UPGRADED.get())) {
+        if (stack.has(ModDataComponents.COMPOSITION.get()) && !stack.has(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get())) {
             stack.set(DataComponents.MAX_DAMAGE, (int) Math.clamp(5L * stack.getMaxDamage(), 1L, Integer.MAX_VALUE));
-            stack.set(MasterForge.ARMOR_DURABILITY_UPGRADED.get(), true);
+            stack.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
         }
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         return parts == null ? super.getName(stack)
             : Component.translatable("item.masterforge.material_equipment", parts.binding().displayName(), super.getName(stack));
     }
@@ -394,10 +379,10 @@ public final class ModularArmor extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> output, TooltipFlag flag) {
         ModularTool.appendOverslimeTooltip(stack, output);
-        if (stack.getOrDefault(MasterForge.BROKEN.get(), false)) {
+        if (stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
             output.accept(Component.translatable("tooltip.masterforge.armor_broken"));
         }
-        var parts = stack.get(MasterForge.COMPOSITION.get());
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return;
         var modifiers = ToolModifiers.of(stack);
         modifiers.addTooltips(output);

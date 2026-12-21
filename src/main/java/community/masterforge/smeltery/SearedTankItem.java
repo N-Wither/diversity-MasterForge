@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModDataComponents;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,7 @@ public final class SearedTankItem extends BlockItem {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                           Consumer<Component> tooltip, TooltipFlag flags) {
-        int stored = stack.getOrDefault(MasterForge.STORED_LAVA.get(), 0);
+        int stored = stack.getOrDefault(ModDataComponents.STORED_LAVA.get(), 0);
         if(stored > 0) tooltip.accept(Component.translatable("smeltery.masterforge.tank_amount", stored, SearedTankEntity.CAPACITY)
             .withStyle(ChatFormatting.GRAY));
     }

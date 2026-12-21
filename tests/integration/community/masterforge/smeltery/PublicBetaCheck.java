@@ -1,6 +1,8 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.station.ToolStationMenu;
 import community.masterforge.tool.Material;
@@ -28,18 +30,18 @@ public final class PublicBetaCheck {
         var drain = center.south();
         var tankPos = center.west();
         var faucetPos = drain.south();
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         level.setBlockAndUpdate(center.below(), brick);
         level.setBlockAndUpdate(center.east(), brick);
-        level.setBlockAndUpdate(controller, MasterForge.SMELTERY_CONTROLLER.get().defaultBlockState()
+        level.setBlockAndUpdate(controller, ModBlocks.SMELTERY_CONTROLLER.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        level.setBlockAndUpdate(tankPos, MasterForge.SEARED_TANK.get().defaultBlockState()
+        level.setBlockAndUpdate(tankPos, ModBlocks.SEARED_TANK.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        level.setBlockAndUpdate(drain, MasterForge.SMELTERY_DRAIN.get().defaultBlockState()
+        level.setBlockAndUpdate(drain, ModBlocks.SMELTERY_DRAIN.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(faucetPos, MasterForge.FAUCET.get().defaultBlockState()
+        level.setBlockAndUpdate(faucetPos, ModBlocks.FAUCET.get().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(faucetPos.below(), MasterForge.CASTING_TABLE.get().defaultBlockState());
+        level.setBlockAndUpdate(faucetPos.below(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         var furnace = (SmelteryEntity)level.getBlockEntity(controller);
         var tank = (SearedTankEntity)level.getBlockEntity(tankPos);
         var faucet = (FaucetEntity)level.getBlockEntity(faucetPos);
@@ -51,7 +53,7 @@ public final class PublicBetaCheck {
             tx.commit();
         }
 
-        check(table.place(MasterForge.cast(Kind.HEAD)), "reusable cast placement");
+        check(table.place(ModParts.cast(Kind.HEAD)), "reusable cast placement");
         furnace.input().setItem(0, Items.IRON_INGOT.getDefaultInstance().copyWithCount(2));
         for(int i = 0; i < 2000 && furnace.amountMb(Metal.IRON) < 288; i++) furnace.tickStructure(level, controller);
         check(furnace.amountMb(Metal.IRON) == 288 && furnace.input().getItem(0).isEmpty(), "two iron ingots did not produce exactly 288 mB");
@@ -63,8 +65,8 @@ public final class PublicBetaCheck {
         check(furnace.amountMb(Metal.IRON) == 0, "casting did not consume exactly two ingots");
         for(int i = 0; i < 150 && table.cooling() > 0; i++) table.tick();
         var head = table.take();
-        check(head.is(MasterForge.part(Material.IRON, Kind.HEAD).getItem()), "cast head missing");
-        check(table.take().is(MasterForge.cast(Kind.HEAD).getItem()), "reusable cast was lost");
+        check(head.is(ModParts.part(Material.IRON, Kind.HEAD).getItem()), "cast head missing");
+        check(table.take().is(ModParts.cast(Kind.HEAD).getItem()), "reusable cast was lost");
 
         var handle = PartProduction.cut(Kind.HANDLE, Items.OAK_PLANKS.getDefaultInstance());
         var binding = PartProduction.cut(Kind.BINDING, Items.OAK_PLANKS.getDefaultInstance());
@@ -75,7 +77,7 @@ public final class PublicBetaCheck {
         station.getSlot(1).set(head);
         station.getSlot(2).set(binding.part());
         int result = station.inputCount();
-        check(station.getSlot(result).getItem().is(MasterForge.PICKAXE.get()), "cast part could not enter pickaxe assembly");
+        check(station.getSlot(result).getItem().is(ModItems.PICKAXE.get()), "cast part could not enter pickaxe assembly");
         station.clicked(result, 0, ContainerInput.PICKUP, player);
         ItemStack tool = station.getCarried();
         int durability = tool.getMaxDamage();

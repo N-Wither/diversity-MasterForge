@@ -1,10 +1,15 @@
-package community.masterforge.smeltery;
+package community.masterforge.registry;
 
 import community.masterforge.MasterForge;
+import community.masterforge.smeltery.Metal;
+import community.masterforge.smeltery.MoltenFluidBlock;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.BucketItem;
@@ -12,19 +17,20 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
-public final class MoltenFluids {
+public final class ModFluids {
     public static final int INGOT = 144;
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, MasterForge.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, MasterForge.MOD_ID);
@@ -45,7 +51,7 @@ public final class MoltenFluids {
         }
     }
 
-    private MoltenFluids() {}
+    private ModFluids() {}
 
     public static boolean isIslandSlime(Metal material) {
         return material == Metal.BLUE_SLIME || material == Metal.PURPLE_SLIME;
@@ -69,7 +75,7 @@ public final class MoltenFluids {
             motion = entity.getFluidFallingAdjustedMovement(gravity, falling, motion);
             // 池边有足够空间时抬升实体，使其能越过一格高的池壁。
             if (entity.horizontalCollision && entity.isFree(motion.x, motion.y + 0.6 - entity.getY() + oldY, motion.z)) {
-                motion = motion.with(net.minecraft.core.Direction.Axis.Y, 0.3);
+                motion = motion.with(Direction.Axis.Y, 0.3);
             }
             entity.setDeltaMovement(motion);
             return true;
@@ -82,19 +88,19 @@ public final class MoltenFluids {
             int viscosity = material == Metal.BLUE_SLIME ? 1500 : 1600;
             return properties.temperature(material.temperature()).viscosity(viscosity).density(viscosity)
                 .motionScale(.01D).canSwim(true).canDrown(true)
-                .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_FILL, net.minecraft.sounds.SoundEvents.BUCKET_FILL)
-                .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY);
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
         }
         return properties.temperature(material.temperature()).viscosity(6000).density(3000).lightLevel(material == Metal.BLOOD ? 0 : 8)
-            .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_FILL, net.minecraft.sounds.SoundEvents.BUCKET_FILL_LAVA)
-            .sound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_LAVA);
+            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
+            .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA);
     }
 
     private static BaseFlowingFluid.Properties properties(Metal metal, Supplier<FluidType> type) {
         var properties = new BaseFlowingFluid.Properties(type, SOURCES.get(metal), FLOWS.get(metal));
         return switch(metal) {
-            case BLUE_SLIME -> properties.block(MasterForge.BLUE_SLIME_LIQUID).bucket(MasterForge.BLUE_SLIME_BUCKET).tickRate(12);
-            case PURPLE_SLIME -> properties.block(MasterForge.PURPLE_SLIME_LIQUID).bucket(MasterForge.PURPLE_SLIME_BUCKET).tickRate(14);
+            case BLUE_SLIME -> properties.block(ModBlocks.BLUE_SLIME_LIQUID).bucket(ModItems.BLUE_SLIME_BUCKET).tickRate(12);
+            case PURPLE_SLIME -> properties.block(ModBlocks.PURPLE_SLIME_LIQUID).bucket(ModItems.PURPLE_SLIME_BUCKET).tickRate(14);
             default -> properties.block(BLOCKS.get(metal)).bucket(BUCKETS.get(metal)).tickRate(30);
         };
     }
@@ -118,7 +124,7 @@ public final class MoltenFluids {
     // TEXTURE_REWORK[masterforge:molten_emerald_bucket]: refine the fill and metal rim.
     // TEXTURE_REWORK[masterforge:molten_glass_bucket]: refine the fill and metal rim.
     // TEXTURE_REWORK[masterforge:molten_mud_bucket]: refine the fill and metal rim.
-    public static void registerContainers(DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
+    static void registerContainers(DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
         for(Metal metal : SOURCES.keySet()) {
             if(isIslandSlime(metal)) continue;
             String id = "molten_" + metal.id();
@@ -132,13 +138,13 @@ public final class MoltenFluids {
         }
     }
 
-    public static java.util.stream.Stream<BucketItem> buckets() {
+    public static Stream<BucketItem> buckets() {
         return BUCKETS.values().stream().map(Supplier::get);
     }
 
-    public static void register(IEventBus bus) {
-        MasterForge.registerWithLegacyAliases(TYPES, bus);
-        MasterForge.registerWithLegacyAliases(FLUIDS, bus);
+    static void register(IEventBus bus) {
+        TYPES.register(bus);
+        FLUIDS.register(bus);
     }
 
     public static Fluid source(Metal metal) {

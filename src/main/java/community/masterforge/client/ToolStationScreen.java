@@ -1,5 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.MasterForge;
 import community.masterforge.station.ToolStationMenu;
 import community.masterforge.tool.ToolType;
@@ -64,9 +66,9 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             int mode = i;
             int position = visible++;
             var stack = i == 0 ? Items.IRON_INGOT.getDefaultInstance() : i >= ToolStationMenu.FIRST_ARMOR_MODE
-                ? ToolStationMenu.armorIcon(i) : MasterForge.toolItem(types[i - 1]).getDefaultInstance();
+                ? ToolStationMenu.armorIcon(i) : ToolStacks.toolItem(types[i - 1]).getDefaultInstance();
             var icon = stack.copy();
-            if(i>0) icon.set(MasterForge.COMPOSITION.get(), new community.masterforge.tool.ToolComposition(
+            if(i>0) icon.set(ModDataComponents.COMPOSITION.get(), new community.masterforge.tool.ToolComposition(
                 community.masterforge.tool.Material.IRON, community.masterforge.tool.Material.COBALT,
                 community.masterforge.tool.Material.BRONZE));
             Component label = i == 0 ? Component.translatable("gui.masterforge.station.repair") : stack.getHoverName();
@@ -119,7 +121,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             g.text(font, Component.translatable("tooltip.masterforge.durability",
                 stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()),
                 leftPos + 186, topPos + 30, 0xFFFFFFFF, false);
-            var composition = stack.get(MasterForge.COMPOSITION.get());
+            var composition = stack.get(ModDataComponents.COMPOSITION.get());
             if(composition != null) {
                 var modifiers = community.masterforge.tool.ToolModifiers.of(stack);
                 g.textWithWordWrap(font, modifiers.slots(stack, composition), leftPos + 186, topPos + 44, panelWidth() - 14, 0xFFFFFFFF, false);
@@ -143,7 +145,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             var label = stack.isEmpty() && menu.armorMode() ? ToolStationMenu.armorIcon(menu.mode()).getHoverName()
                 : stack.isEmpty() ? Component.translatable("screen.masterforge.forge_armor") : stack.getHoverName();
             g.textWithWordWrap(font, label, leftPos + 186, topPos + 17, panelWidth() - 14, 0xFFF4DB9A, false);
-            var armorParts = stack.get(MasterForge.COMPOSITION.get());
+            var armorParts = stack.get(ModDataComponents.COMPOSITION.get());
             if (armorParts!=null) {
                 var mods=community.masterforge.tool.ToolModifiers.of(stack);
                 g.text(font,mods.slots(stack,armorParts),leftPos+186,topPos+34,0xFFFFFFFF,false);
@@ -163,7 +165,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
                 var lines = new java.util.ArrayList<Component>();
                 lines.add(Component.translatable("gui.masterforge.preview.controls"));
                 if(draft) lines.add(Component.translatable("gui.masterforge.preview.draft").withStyle(net.minecraft.ChatFormatting.GRAY));
-                var composition = stack.get(MasterForge.COMPOSITION.get());
+                var composition = stack.get(ModDataComponents.COMPOSITION.get());
                 if(composition!=null && !draft) {
                     var materials = Component.empty().append(composition.head().displayName()).append(" / ")
                         .append(composition.handle().displayName()).append(" / ").append(composition.binding().displayName());
@@ -176,8 +178,8 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
                     lines.add(Component.translatable("gui.masterforge.preview.compare"));
                     compare(lines, Component.translatable("gui.masterforge.preview.durability"), old.getMaxDamage(), stack.getMaxDamage());
                     if(stack.getItem() instanceof community.masterforge.tool.ModularTool tool) {
-                        var a = old.get(MasterForge.COMPOSITION.get());
-                        var b = stack.get(MasterForge.COMPOSITION.get());
+                        var a = old.get(ModDataComponents.COMPOSITION.get());
+                        var b = stack.get(ModDataComponents.COMPOSITION.get());
                         if(a!=null && b!=null) {
                             var before = community.masterforge.tool.ToolModifiers.of(old);
                             var after = community.masterforge.tool.ToolModifiers.of(stack);
@@ -203,7 +205,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             if(draft && type != null) {
                 StationArt.infoPanel(g, leftPos + 179, topPos + 8, panelWidth(), menu.forge());
                 StationArt.draw(g, "toolstation", leftPos + 179, topPos, 0, beamY, panelWidth(), 7);
-                g.text(font, MasterForge.toolItem(type).getDefaultInstance().getHoverName(), leftPos + 186, topPos + 17, 0xFFF4DB9A, false);
+                g.text(font, ToolStacks.toolItem(type).getDefaultInstance().getHoverName(), leftPos + 186, topPos + 17, 0xFFF4DB9A, false);
                 g.textWithWordWrap(font, Component.translatable("gui.masterforge.station.tool." + type.id),
                     leftPos + 186, topPos + 34, panelWidth() - 14, 0xFFFFFFFF, false);
             }
@@ -234,12 +236,12 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
             }
         }
         for(int k=0;k<materials.length;k++) if(materials[k]==null) materials[k]=community.masterforge.tool.Material.STONE;
-        var preview = type==null ? ToolStationMenu.armorIcon(menu.mode()) : MasterForge.toolItem(type).getDefaultInstance();
+        var preview = type==null ? ToolStationMenu.armorIcon(menu.mode()) : ToolStacks.toolItem(type).getDefaultInstance();
         var parts = type==null ? new community.masterforge.tool.ToolComposition(materials[0],materials[2],materials[1])
             : type==ToolType.BOLT ? type.composition(materials[1],community.masterforge.tool.Material.WOOD,materials[0])
             : new community.masterforge.tool.ToolComposition(materials[1],materials[0],materials.length>2?materials[2]:materials[0]);
         if(materials.length>3) parts=parts.withFourth(materials[3]);
-        preview.set(MasterForge.COMPOSITION.get(),parts);
+        preview.set(ModDataComponents.COMPOSITION.get(),parts);
         return preview;
     }
 

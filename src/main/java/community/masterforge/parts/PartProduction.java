@@ -1,10 +1,10 @@
 package community.masterforge.parts;
 
-import community.masterforge.MasterForge;
-import community.masterforge.smeltery.MoltenFluids;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModParts;
 import community.masterforge.tool.Material;
-import community.masterforge.tool.ToolPartItem;
 import community.masterforge.tool.ToolPartItem.Kind;
+import community.masterforge.tool.ToolPartItem;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,7 +17,7 @@ public final class PartProduction {
     public record Cut(ItemStack part, int consumed, int offcuts) {
         public ItemStack offcutStack() {
             return offcuts == 0 ? ItemStack.EMPTY
-                : MasterForge.part(ToolPartItem.materialOf(part, ((ToolPartItem) part.getItem()).material), Kind.SHARD).copyWithCount(offcuts);
+                : ModParts.part(ToolPartItem.materialOf(part, ((ToolPartItem) part.getItem()).material), Kind.SHARD).copyWithCount(offcuts);
         }
     }
 
@@ -34,7 +34,7 @@ public final class PartProduction {
     }
 
     public static int castingVolume(Kind kind) {
-        return costUnits(kind) * MoltenFluids.INGOT / UNITS_PER_MATERIAL;
+        return costUnits(kind) * ModFluids.INGOT / UNITS_PER_MATERIAL;
     }
 
     public static Stock stock(ItemStack stack) {
@@ -99,6 +99,6 @@ public final class PartProduction {
         int consumed = count(kind, stock);
         if(input.getCount() < consumed) return null;
         int remaining = consumed * stock.units() - costUnits(kind);
-        return new Cut(MasterForge.part(stock.material(), kind), consumed, stock.material().structural() ? remaining / UNITS_PER_SHARD : 0);
+        return new Cut(ModParts.part(stock.material(), kind), consumed, stock.material().structural() ? remaining / UNITS_PER_SHARD : 0);
     }
 }

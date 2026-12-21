@@ -1,5 +1,9 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
+import community.masterforge.tool.ToolStacks;
 import community.masterforge.MasterForge;
 import community.masterforge.smeltery.SearedFurnaceMenu;
 import community.masterforge.smeltery.TinkerTankMenu;
@@ -52,7 +56,7 @@ public final class FoundryClientCheck {
                 stage++;
             }
             case 1 -> {
-                if(!prepared || !client.level.getBlockState(FURNACE).is(MasterForge.SEARED_FURNACE.get())) return;
+                if(!prepared || !client.level.getBlockState(FURNACE).is(ModBlocks.SEARED_FURNACE.get())) return;
                 if(ticks % 10 == 0) open(client, FURNACE);
                 if(client.player.containerMenu instanceof SearedFurnaceMenu) stage++;
             }
@@ -106,12 +110,12 @@ public final class FoundryClientCheck {
             case 8 -> {
                 if(ticks % 20 != 0) return;
                 var id = client.player.getUUID();
-                server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().setItem(8, MasterForge.workshopGuide()));
+                server.execute(() -> server.getPlayerList().getPlayer(id).getInventory().setItem(8, ModItems.workshopGuide()));
                 stage++;
             }
             case 9 -> {
                 client.player.getInventory().setSelectedSlot(8);
-                if(!net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(client.player.getMainHandItem()).filter(MasterForge.WORKSHOP_BOOK::equals).isPresent() || ticks % 10 != 0) return;
+                if(!net.aquiferic.diversitycore.api.datapack.DatapackCatalog.bookId(client.player.getMainHandItem()).filter(ModItems.WORKSHOP_BOOK::equals).isPresent() || ticks % 10 != 0) return;
                 client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
                 stage++;
             }
@@ -146,14 +150,14 @@ public final class FoundryClientCheck {
                     host.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                     host.teleportTo(host.level(), 4.5, 153, -.5, Set.of(), 0F, 0F, false);
                     host.getInventory().setItem(8, new ItemStack(Items.GLASS_BOTTLE));
-                    host.getInventory().setItem(7, MasterForge.workshopGuide());
+                    host.getInventory().setItem(7, ModItems.workshopGuide());
                     var material = community.masterforge.tool.Material.ENDSTONE;
                     var wood = community.masterforge.tool.Material.WOOD;
                     var type = community.masterforge.tool.ToolType.PICKAXE;
-                    host.getInventory().setItem(6, MasterForge.createTool(type.composition(material, wood, wood), type));
-                    host.getInventory().setItem(5, new ItemStack(MasterForge.EXPANDER_WIDTH.get()));
-                    host.getInventory().setItem(4, new ItemStack(MasterForge.BLUE_SLIME_CRYSTAL.get(), 16));
-                    host.getInventory().setItem(3, new ItemStack(MasterForge.PIGIRON_INGOT.get(), 16));
+                    host.getInventory().setItem(6, ToolStacks.createTool(type.composition(material, wood, wood), type));
+                    host.getInventory().setItem(5, new ItemStack(ModItems.EXPANDER_WIDTH.get()));
+                    host.getInventory().setItem(4, new ItemStack(ModItems.BLUE_SLIME_CRYSTAL.get(), 16));
+                    host.getInventory().setItem(3, new ItemStack(ModItems.PIGIRON_INGOT.get(), 16));
                 });
                 stage++;
             }
@@ -181,7 +185,7 @@ public final class FoundryClientCheck {
                 client.player.closeContainer();
                 server.execute(() -> {
                     var level = testPlayer.level();
-                    level.setBlockAndUpdate(CRAFTING, MasterForge.CRAFTING_STATION.get().defaultBlockState());
+                    level.setBlockAndUpdate(CRAFTING, ModBlocks.CRAFTING_STATION.get().defaultBlockState());
                     level.setBlockAndUpdate(CRAFTING.south(), Blocks.CHEST.defaultBlockState());
                     ((net.minecraft.world.level.block.entity.ChestBlockEntity)level.getBlockEntity(CRAFTING.south()))
                         .setItem(0, Items.DIAMOND.getDefaultInstance());
@@ -190,7 +194,7 @@ public final class FoundryClientCheck {
                 stage++;
             }
             case 23 -> {
-                if(!client.level.getBlockState(CRAFTING).is(MasterForge.CRAFTING_STATION.get()) || ticks % 10 != 0) return;
+                if(!client.level.getBlockState(CRAFTING).is(ModBlocks.CRAFTING_STATION.get()) || ticks % 10 != 0) return;
                 if(client.player.containerMenu instanceof community.masterforge.station.CraftingStationMenu) {
                     enteredBook = ticks;
                     stage++;
@@ -211,9 +215,9 @@ public final class FoundryClientCheck {
                         level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
                     }
                     testPlayer.teleportTo(level, 5.5, 153, -5.3, Set.of(), 0F, 35F, false);
-                    level.setBlockAndUpdate(FAUCET.south(), MasterForge.SEARED_TANK.get().defaultBlockState());
-                    level.setBlockAndUpdate(FAUCET.below(), MasterForge.CASTING_BASIN.get().defaultBlockState());
-                    level.setBlockAndUpdate(FAUCET, MasterForge.FAUCET.get().defaultBlockState());
+                    level.setBlockAndUpdate(FAUCET.south(), ModBlocks.SEARED_TANK.get().defaultBlockState());
+                    level.setBlockAndUpdate(FAUCET.below(), ModBlocks.CASTING_BASIN.get().defaultBlockState());
+                    level.setBlockAndUpdate(FAUCET, ModBlocks.FAUCET.get().defaultBlockState());
                     var tank = level.getCapability(Capabilities.Fluid.BLOCK, FAUCET.south(), Direction.NORTH);
                     var basin = level.getCapability(Capabilities.Item.BLOCK, FAUCET.below(), Direction.UP);
                     try(var tx = Transaction.openRoot()) {
@@ -227,7 +231,7 @@ public final class FoundryClientCheck {
                 stage++;
             }
             case 26 -> {
-                if(!client.level.getBlockState(FAUCET).is(MasterForge.FAUCET.get()) || ticks % 10 != 0) return;
+                if(!client.level.getBlockState(FAUCET).is(ModBlocks.FAUCET.get()) || ticks % 10 != 0) return;
                 open(client, FAUCET);
                 stage++;
             }
@@ -256,7 +260,7 @@ public final class FoundryClientCheck {
     private static void checkUpgradeModels(Minecraft client) {
         var wood = community.masterforge.tool.Material.WOOD;
         var pickaxe = community.masterforge.tool.ToolType.PICKAXE;
-        var tool = MasterForge.createTool(pickaxe.composition(wood, wood, wood), pickaxe);
+        var tool = ToolStacks.createTool(pickaxe.composition(wood, wood, wood), pickaxe);
         var normal = new net.minecraft.client.renderer.item.ItemStackRenderState();
         var enhanced = new net.minecraft.client.renderer.item.ItemStackRenderState();
         var broken = new net.minecraft.client.renderer.item.ItemStackRenderState();
@@ -266,9 +270,9 @@ public final class FoundryClientCheck {
         var upgraded = tool.copy();
         var modifiers = new community.masterforge.tool.ToolModifiers(java.util.Map.of(
             community.masterforge.tool.ToolModifiers.Upgrade.HASTE, 1));
-        upgraded.set(MasterForge.MODIFIERS.get(), modifiers);
+        upgraded.set(ModDataComponents.MODIFIERS.get(), modifiers);
         resolver.updateForLiving(enhanced, upgraded, fixed, client.player);
-        upgraded.set(MasterForge.BROKEN.get(), true);
+        upgraded.set(ModDataComponents.BROKEN.get(), true);
         resolver.updateForLiving(broken, upgraded, fixed, client.player);
         if(normal.isEmpty() || enhanced.isEmpty() || broken.isEmpty()
             || enhanced.getModelBoundingBox().getZsize() <= normal.getModelBoundingBox().getZsize()
@@ -289,28 +293,28 @@ public final class FoundryClientCheck {
         for(var pos : BlockPos.betweenClosed(new BlockPos(-4, 153, -3), new BlockPos(6, 156, 4))) {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
-        var brick = MasterForge.SEARED_BRICKS.get().defaultBlockState();
+        var brick = ModBlocks.SEARED_BRICKS.get().defaultBlockState();
         for(var panel : java.util.List.of(FURNACE, TANK)) {
             var center = panel.south();
             for(var pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
                 if(!pos.equals(center)) level.setBlockAndUpdate(pos, brick);
             }
         }
-        level.setBlockAndUpdate(FURNACE, MasterForge.SEARED_FURNACE.get().defaultBlockState());
-        level.setBlockAndUpdate(FUEL, MasterForge.SEARED_TANK.get().defaultBlockState());
-        level.setBlockAndUpdate(TANK, MasterForge.TINKER_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(FURNACE, ModBlocks.SEARED_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(FUEL, ModBlocks.SEARED_TANK.get().defaultBlockState());
+        level.setBlockAndUpdate(TANK, ModBlocks.TINKER_TANK.get().defaultBlockState());
         var chamber = TANK.south();
         for(var roof : BlockPos.betweenClosed(chamber.offset(-1, 2, -1), chamber.offset(1, 2, 1))) {
             level.setBlockAndUpdate(roof, brick);
         }
         level.setBlockAndUpdate(chamber.above(), Blocks.AIR.defaultBlockState());
-        var glass = MasterForge.SEARED_GLASS.get();
+        var glass = ModBlocks.SEARED_GLASS.get();
         var window = chamber.west();
         level.setBlockAndUpdate(window, glass.defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true));
         level.setBlockAndUpdate(window.above(), glass.defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true));
-        level.setBlockAndUpdate(TANK.north(), MasterForge.FLUID_CHANNEL.get().defaultBlockState().setValue(
+        level.setBlockAndUpdate(TANK.north(), ModBlocks.FLUID_CHANNEL.get().defaultBlockState().setValue(
             net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         var fuel = level.getCapability(Capabilities.Fluid.BLOCK, FUEL, Direction.NORTH);
         try(var tx = Transaction.openRoot()) {

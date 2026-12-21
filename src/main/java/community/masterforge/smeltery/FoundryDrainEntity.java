@@ -1,6 +1,6 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +15,7 @@ public final class FoundryDrainEntity extends BlockEntity {
     private @Nullable BlockPos controller;
 
     public FoundryDrainEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.SMELTERY_DRAIN_ENTITY.get(), pos, state);
+        super(ModBlockEntities.SMELTERY_DRAIN_ENTITY.get(), pos, state);
     }
 
     void link(@Nullable BlockPos pos) {
@@ -26,7 +26,7 @@ public final class FoundryDrainEntity extends BlockEntity {
     public @Nullable BlockEntity controller() {
         if(level == null) return null;
         if(!level.isClientSide()) return FoundryDrainLinks.controllerAt(level, worldPosition);
-        return controller != null && level.hasChunkAt(controller) ? level.getBlockEntity(controller) : null;
+        return controller != null && level.isLoaded(controller) ? level.getBlockEntity(controller) : null;
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {

@@ -1,6 +1,6 @@
 package community.masterforge.world;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,8 +23,8 @@ public final class SlimeVineBlock extends VineBlock {
     private boolean hasHangingSupport(LevelReader level, BlockPos position) {
         BlockPos above = position.above();
         BlockState support = level.getBlockState(above);
-        return support.is(this) || support.is(MasterForge.BLUE_SLIME_FOLIAGE.get())
-            || support.is(MasterForge.PURPLE_SLIME_FOLIAGE.get()) || support.isFaceSturdy(level, above, Direction.DOWN);
+        return support.is(this) || support.is(ModBlocks.BLUE_SLIME_FOLIAGE.get())
+            || support.is(ModBlocks.PURPLE_SLIME_FOLIAGE.get()) || support.isFaceSturdy(level, above, Direction.DOWN);
     }
 
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {

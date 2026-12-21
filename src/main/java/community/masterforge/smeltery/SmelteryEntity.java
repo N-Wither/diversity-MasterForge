@@ -1,9 +1,14 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
-import community.masterforge.CommunityConfig;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import community.masterforge.CommunityConfig;
+import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModRecipes;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
@@ -13,35 +18,34 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class SmelteryEntity extends BlockEntity {
     static final int CAPACITY = 16;
-    private static final int MAX_FLUID = 4 * ((CAPACITY * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_HEIGHT + 8) / 9) * MoltenFluids.INGOT;
+    private static final int MAX_FLUID = 4 * ((CAPACITY * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_HEIGHT + 8) / 9) * ModFluids.INGOT;
     static final int TICKS_PER_INGOT = Melting.STANDARD_TICKS;
     static final int LAVA_PER_BURN = 50;
     static final int TICKS_PER_BURN = 400;
@@ -52,7 +56,7 @@ public final class SmelteryEntity extends BlockEntity {
     private List<net.minecraft.world.item.crafting.RecipeHolder<Alloy>> orderedAlloys = List.of();
     private static final int ALLOY_VOLUME_PER_PULSE = 10;
     private boolean needsAlloyCheck = true;
-    private final RecipeManager.CachedCheck<SingleRecipeInput, Melting> meltingRecipes = RecipeManager.createCheck(MasterForge.MELTING_TYPE.get());
+    private final RecipeManager.CachedCheck<SingleRecipeInput, Melting> meltingRecipes = RecipeManager.createCheck(ModRecipes.MELTING.type().get());
     private final FoundryDrainLinks drainLinks = new FoundryDrainLinks();
     private final Intake input = new Intake();
     private final ResourceHandler<ItemResource> itemIntake = new WorldlyContainerWrapper(input, Direction.UP);
@@ -150,7 +154,7 @@ public final class SmelteryEntity extends BlockEntity {
         }
 
         @Override public boolean isValid(int index, FluidResource resource) {
-            return !isRemoved() && center != null && (resource.isEmpty() || MoltenFluids.resource(MATERIALS[index]).equals(resource));
+            return !isRemoved() && center != null && (resource.isEmpty() || ModFluids.resource(MATERIALS[index]).equals(resource));
         }
 
         @Override public int extract(int index, FluidResource resource, int volume, TransactionContext transaction) {
@@ -158,7 +162,7 @@ public final class SmelteryEntity extends BlockEntity {
         }
 
         void restore(Metal metal, int volume) {
-            stacks.set(metal.ordinal(), volume == 0 ? FluidStack.EMPTY : MoltenFluids.resource(metal).toStack(volume));
+            stacks.set(metal.ordinal(), volume == 0 ? FluidStack.EMPTY : ModFluids.resource(metal).toStack(volume));
             updateLayer(metal);
         }
 
@@ -192,7 +196,7 @@ public final class SmelteryEntity extends BlockEntity {
         private static final Codec<Charge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(-1, SmelteryMenu.MAX_INPUT - 1).fieldOf("slot").forGetter(charge -> charge.slot),
             METAL.fieldOf("metal").forGetter(charge -> charge.metal),
-            Codec.intRange(1, CAPACITY * SmelteryMenu.MAX_INPUT * MoltenFluids.INGOT)
+            Codec.intRange(1, CAPACITY * SmelteryMenu.MAX_INPUT * ModFluids.INGOT)
                 .fieldOf("volume").forGetter(charge -> charge.volume),
             ItemStack.OPTIONAL_CODEC.fieldOf("input").forGetter(charge -> charge.input),
             Melting.TICKS.fieldOf("remaining").forGetter(charge -> charge.remaining),
@@ -237,11 +241,11 @@ public final class SmelteryEntity extends BlockEntity {
     public FurnaceStructure.Check structureCheck() { return structureCheck; }
 
     public SmelteryEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.SMELTERY_ENTITY.get(), pos, state);
+        super(ModBlockEntities.SMELTERY_ENTITY.get(), pos, state);
     }
 
     boolean start(Metal metal) {
-        if(!heating.isEmpty() || availableFuelTemperature() == 0 || !start(-1, metal, MoltenFluids.INGOT, metal.ingot().getDefaultInstance(), TICKS_PER_INGOT, 0)) return false;
+        if(!heating.isEmpty() || availableFuelTemperature() == 0 || !start(-1, metal, ModFluids.INGOT, metal.ingot().getDefaultInstance(), TICKS_PER_INGOT, 0)) return false;
         setChanged();
         return true;
     }
@@ -282,7 +286,7 @@ public final class SmelteryEntity extends BlockEntity {
             var recipe = meltingRecipe(stack);
             if(recipe == null) continue;
             var result = recipe.result();
-            var metal = MoltenFluids.metal(result.fluid().value());
+            var metal = ModFluids.metal(result.fluid().value());
             int volume = result.amount();
             if(metal != null && availableHeat >= recipe.temperature() && start(slot, metal, volume, stack, recipe.heatingTicks(), recipe.temperature())) {
                 input.removeItem(slot, 1);
@@ -394,12 +398,12 @@ public final class SmelteryEntity extends BlockEntity {
 
     private Melting meltingRecipe(ItemStack stack) {
         if(stack.isEmpty() || !(level instanceof ServerLevel server)) return null;
-        var packedMaterial = stack.get(MasterForge.PACK_PART_MATERIAL.get());
+        var packedMaterial = stack.get(ModDataComponents.PACK_PART_MATERIAL.get());
         if (packedMaterial != null && packedMaterial.id.equals(MasterForge.MOD_ID + ":rose_gold")
                 && stack.getItem() instanceof community.masterforge.tool.ToolPartItem part && part.kind.castable()) {
             int amount = community.masterforge.parts.PartProduction.castingVolume(part.kind);
             return new Melting(net.minecraft.world.item.crafting.Ingredient.of(stack.getItem()),
-                new net.neoforged.neoforge.fluids.FluidStackTemplate(MoltenFluids.source(Metal.ROSE_GOLD), amount),
+                new net.neoforged.neoforge.fluids.FluidStackTemplate(ModFluids.source(Metal.ROSE_GOLD), amount),
                 Melting.STANDARD_TICKS, Metal.ROSE_GOLD.temperature());
         }
         return meltingRecipes.getRecipeFor(new SingleRecipeInput(stack), server).map(holder -> holder.value()).orElse(null);
@@ -407,7 +411,7 @@ public final class SmelteryEntity extends BlockEntity {
 
     boolean canMelt(ItemStack stack) {
         var recipe = meltingRecipe(stack);
-        return recipe != null && MoltenFluids.metal(recipe.result().fluid().value()) != null;
+        return recipe != null && ModFluids.metal(recipe.result().fluid().value()) != null;
     }
 
     void refreshStructure(net.minecraft.world.level.Level world, BlockPos pos) {
@@ -458,15 +462,15 @@ public final class SmelteryEntity extends BlockEntity {
         else if(!liquidOrder.contains(material)) liquidOrder.add(material);
     }
 
-    public int amount(Metal metal) { return amountMb(metal) / MoltenFluids.INGOT; }
+    public int amount(Metal metal) { return amountMb(metal) / ModFluids.INGOT; }
     public int amountMb(Metal metal) { return liquidTransfer.getAmountAsInt(metal.ordinal()); }
-    public int totalAmount() { return totalMb() / MoltenFluids.INGOT; }
+    public int totalAmount() { return totalMb() / ModFluids.INGOT; }
     public int totalMb() {
         int amount = 0;
         for(int slot = 0; slot < liquidTransfer.size(); slot++) amount += liquidTransfer.getAmountAsInt(slot);
         return amount;
     }
-    public int capacityMb() { return capacity() * MoltenFluids.INGOT * 4; }
+    public int capacityMb() { return capacity() * ModFluids.INGOT * 4; }
     private int freeVolume() { return Math.max(0, capacityMb() - totalMb()); }
     private int transferSpace() {
         return (int)Math.max(0, freeVolume() - reservedVolume);
@@ -583,7 +587,7 @@ public final class SmelteryEntity extends BlockEntity {
     public BlockPos tank() { return tank; }
 
     private SearedTankEntity fuelTank(BlockPos pos) {
-        if(level == null || !level.hasChunkAt(pos)) return null;
+        if(level == null || !level.isLoaded(pos)) return null;
         return level.getBlockEntity(pos) instanceof SearedTankEntity storage ? storage : null;
     }
 
@@ -667,7 +671,7 @@ public final class SmelteryEntity extends BlockEntity {
         if(!(level instanceof ServerLevel server) || totalMb() == 0) return false;
         var recipes = server.getServer().getRecipeManager().recipeMap();
         if(recipes != lastAlloys) {
-            var ordered = new java.util.ArrayList<>(recipes.byType(MasterForge.ALLOY_TYPE.get()));
+            var ordered = new java.util.ArrayList<>(recipes.byType(ModRecipes.ALLOY.type().get()));
             ordered.sort(java.util.Comparator
                 .<net.minecraft.world.item.crafting.RecipeHolder<Alloy>>comparingInt(
                     holder -> holder.value().ingredients().size())
@@ -694,20 +698,20 @@ public final class SmelteryEntity extends BlockEntity {
 
     boolean drain(Metal metal, int count) {
         if(count <= 0 || count > amount(metal)) return false;
-        return drainVolume(metal, count * MoltenFluids.INGOT);
+        return drainVolume(metal, count * ModFluids.INGOT);
     }
 
     boolean drainVolume(Metal metal, int volume) {
         if(volume <= 0 || amountMb(metal) < volume) return false;
         try(var transaction = Transaction.openRoot()) {
-            if(liquidTransfer.extract(metal.ordinal(), MoltenFluids.resource(metal), volume, transaction) != volume) return false;
+            if(liquidTransfer.extract(metal.ordinal(), ModFluids.resource(metal), volume, transaction) != volume) return false;
             transaction.commit();
         }
         return true;
     }
 
     public List<FluidStack> visibleFluids() {
-        return liquidOrder.stream().map(metal -> MoltenFluids.resource(metal).toStack(amountMb(metal))).toList();
+        return liquidOrder.stream().map(metal -> ModFluids.resource(metal).toStack(amountMb(metal))).toList();
     }
 
     @Override protected void saveAdditional(ValueOutput out) {
@@ -753,12 +757,12 @@ public final class SmelteryEntity extends BlockEntity {
         var savedLiquids = in.read("liquids", FluidStack.CODEC.listOf());
         for(Metal metal : MATERIALS) {
             int legacy = savedLiquids.isPresent() ? 0 : Math.clamp(in.getIntOr(metal.id(), 0), 0, CAPACITY * SmelteryMenu.MAX_INPUT)
-                * MoltenFluids.INGOT + Math.clamp(in.getIntOr(metal.id() + "_remainder", 0), 0, MoltenFluids.INGOT - 1);
+                * ModFluids.INGOT + Math.clamp(in.getIntOr(metal.id() + "_remainder", 0), 0, ModFluids.INGOT - 1);
             liquidTransfer.restore(metal, legacy);
         }
         savedLiquids.ifPresent(stacks -> {
             for(var stack : stacks) {
-                Metal material = MoltenFluids.metal(stack.getFluid());
+                Metal material = ModFluids.metal(stack.getFluid());
                 if(material != null) {
                     liquidTransfer.restore(material, Math.min(stack.getAmount(), MAX_FLUID));
                 }
@@ -795,8 +799,8 @@ public final class SmelteryEntity extends BlockEntity {
         int remaining = Math.clamp(in.getIntOr("progress", 0), 0, TICKS_PER_INGOT);
         int slot = Math.clamp(in.getIntOr("heating_slot", -1), -1, SmelteryMenu.MAX_INPUT - 1);
         int units = Math.clamp(in.getIntOr("pending_amount", 1), 1, 9);
-        int volume = Math.clamp(in.getIntOr("pending_volume", units * MoltenFluids.INGOT), 0,
-            CAPACITY * SmelteryMenu.MAX_INPUT * MoltenFluids.INGOT);
+        int volume = Math.clamp(in.getIntOr("pending_volume", units * ModFluids.INGOT), 0,
+            CAPACITY * SmelteryMenu.MAX_INPUT * ModFluids.INGOT);
         if(metal == null || remaining == 0 || volume == 0) return;
         ItemStack stack = in.read("pending_input", ItemStack.OPTIONAL_CODEC)
             .orElseGet(() -> new ItemStack(metal.ingot(), units));

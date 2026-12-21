@@ -1,7 +1,6 @@
 package community.masterforge.client;
 
 import com.mojang.serialization.MapCodec;
-import community.masterforge.MasterForge;
 import community.masterforge.tool.ToolModifiers;
 import java.util.Optional;
 import net.minecraft.client.multiplayer.ClientLevel;

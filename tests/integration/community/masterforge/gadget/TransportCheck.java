@@ -1,6 +1,6 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +24,7 @@ public final class TransportCheck {
         var pos = new BlockPos(12, 156, 10);
         level.setBlockAndUpdate(pos.below(), Blocks.BARREL.defaultBlockState());
         level.setBlockAndUpdate(pos.above(), Blocks.BARREL.defaultBlockState());
-        level.setBlockAndUpdate(pos, MasterForge.WOODEN_HOPPER.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, ModBlocks.WOODEN_HOPPER.get().defaultBlockState());
         var source = (Container)level.getBlockEntity(pos.above());
         var receiver = (Container)level.getBlockEntity(pos.below());
         var hopper = (WoodenHopperEntity)level.getBlockEntity(pos);
@@ -57,8 +57,8 @@ public final class TransportCheck {
 
         var chain = pos.east(2);
         level.setBlockAndUpdate(chain.below(2), Blocks.BARREL.defaultBlockState());
-        level.setBlockAndUpdate(chain.below(), MasterForge.WOODEN_HOPPER.get().defaultBlockState());
-        level.setBlockAndUpdate(chain, MasterForge.WOODEN_HOPPER.get().defaultBlockState());
+        level.setBlockAndUpdate(chain.below(), ModBlocks.WOODEN_HOPPER.get().defaultBlockState());
+        level.setBlockAndUpdate(chain, ModBlocks.WOODEN_HOPPER.get().defaultBlockState());
         var upper = (WoodenHopperEntity)level.getBlockEntity(chain);
         var lower = (WoodenHopperEntity)level.getBlockEntity(chain.below());
         var vault = (Container)level.getBlockEntity(chain.below(2));
@@ -71,13 +71,13 @@ public final class TransportCheck {
         check(vault.getItem(0).is(Items.GOLD_INGOT) && lower.isEmpty(), "chain did not deliver after its cooldown");
 
         var rail = pos.offset(-5, 0, 0);
-        var unloading = MasterForge.WOOD_RAIL_TRAPDOOR.get().defaultBlockState();
+        var unloading = ModBlocks.WOOD_RAIL_TRAPDOOR.get().defaultBlockState();
         level.setBlockAndUpdate(rail.below(), Blocks.BARREL.defaultBlockState());
         check(unloading.canSurvive(level, rail), "unloading rail cannot sit on a barrel");
         for(int offset = -2; offset <= 2; offset++) {
             var segment = rail.offset(0, 0, offset);
             if(offset != 0) level.setBlockAndUpdate(segment.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(segment, offset == 0 ? unloading : MasterForge.WOOD_RAIL.get().defaultBlockState());
+            level.setBlockAndUpdate(segment, offset == 0 ? unloading : ModBlocks.WOOD_RAIL.get().defaultBlockState());
         }
         var crate = (Container)level.getBlockEntity(rail.below());
         for(int slot = 0; slot < crate.getContainerSize(); slot++) crate.setItem(slot, Items.STONE.getDefaultInstance().copyWithCount(64));
@@ -104,7 +104,7 @@ public final class TransportCheck {
         var curve = rail.offset(-4, 0, 5);
         for(var segment : java.util.List.of(curve, curve.north(), curve.east())) {
             level.setBlockAndUpdate(segment.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(segment, segment.equals(curve) ? unloading : MasterForge.WOOD_RAIL.get().defaultBlockState());
+            level.setBlockAndUpdate(segment, segment.equals(curve) ? unloading : ModBlocks.WOOD_RAIL.get().defaultBlockState());
         }
         check(level.getBlockState(curve).getValue(RailBlock.SHAPE) == RailShape.NORTH_EAST, "wooden rails did not connect around a corner");
         System.out.println("WOOD_TRANSPORT_CHECK_PASSED: one slot, redstone lock, saved 16-tick delay, cart rail traversal and blocked receiver rollback");

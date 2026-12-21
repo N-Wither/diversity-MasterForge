@@ -1,6 +1,8 @@
 package community.masterforge.power;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModDataComponents;
+import community.masterforge.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -42,7 +44,7 @@ public final class PowerCell extends Block implements EntityBlock {
         public final SimpleEnergyHandler handler = new SimpleEnergyHandler(16_000_000, 32_000, 32_000) {
             @Override protected void onEnergyChanged(int old) { setChanged(); }
         };
-        public Storage(BlockPos pos, BlockState state) { super(MasterForge.POWER_CELL_ENTITY.get(), pos, state); }
+        public Storage(BlockPos pos, BlockState state) { super(ModBlockEntities.POWER_CELL_ENTITY.get(), pos, state); }
         @Override protected void saveAdditional(ValueOutput out) {
             super.saveAdditional(out); handler.serialize(out);
         }
@@ -53,7 +55,7 @@ public final class PowerCell extends Block implements EntityBlock {
 
     public static final class Portable extends Item {
         public Portable(Properties properties) {
-            super(properties.stacksTo(1).component(MasterForge.TOOL_ENERGY.get(), 0));
+            super(properties.stacksTo(1).component(ModDataComponents.TOOL_ENERGY.get(), 0));
         }
 
         @Override public InteractionResult useOn(UseOnContext context) { return charge(context); }
@@ -64,23 +66,23 @@ public final class PowerCell extends Block implements EntityBlock {
     }
 
     public static void tooltip(ItemStack stack, java.util.function.Consumer<Component> output) {
-        if (stack.has(MasterForge.TOOL_ENERGY.get())) {
+        if (stack.has(ModDataComponents.TOOL_ENERGY.get())) {
             output.accept(Component.translatable("tooltip.masterforge.power_cell",
-                stack.getOrDefault(MasterForge.TOOL_ENERGY.get(), 0), PORTABLE_CAPACITY));
+                stack.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0), PORTABLE_CAPACITY));
         }
     }
 
     public static InteractionResult charge(UseOnContext context) {
         var stack = context.getItemInHand();
-        if (!stack.has(MasterForge.TOOL_ENERGY.get())) return InteractionResult.PASS;
+        if (!stack.has(ModDataComponents.TOOL_ENERGY.get())) return InteractionResult.PASS;
         var source = context.getLevel().getCapability(Capabilities.Energy.BLOCK, context.getClickedPos(), context.getClickedFace());
         if (source == null) return InteractionResult.PASS;
         if (!context.getLevel().isClientSide()) {
-            int current = stack.getOrDefault(MasterForge.TOOL_ENERGY.get(), 0);
+            int current = stack.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0);
             try (var tx = Transaction.openRoot()) {
                 int moved = source.extract(PORTABLE_CAPACITY - current, tx);
                 tx.commit();
-                stack.set(MasterForge.TOOL_ENERGY.get(), current + moved);
+                stack.set(ModDataComponents.TOOL_ENERGY.get(), current + moved);
             }
             if (context.getPlayer() != null) tooltip(stack, context.getPlayer()::sendOverlayMessage);
         }
@@ -91,7 +93,7 @@ public final class PowerCell extends Block implements EntityBlock {
         if (level == null) return false;
         for (var side : Direction.values()) {
             var pos = controller.relative(side);
-            if (!level.hasChunkAt(pos)) continue;
+            if (!level.isLoaded(pos)) continue;
             var source = level.getCapability(Capabilities.Energy.BLOCK, pos, side.getOpposite());
             if (source == null || source.getAmountAsLong() < amount) continue;
             try (var tx = Transaction.openRoot()) {
@@ -107,20 +109,20 @@ public final class PowerCell extends Block implements EntityBlock {
         var stacks = input.items().stream().filter(stack -> !stack.isEmpty()).toList();
         if (stacks.size() != 2) return ItemStack.EMPTY;
         var tool = stacks.stream().filter(s -> s.getItem() instanceof community.masterforge.tool.ModularTool).findFirst().orElse(ItemStack.EMPTY);
-        var battery = stacks.stream().filter(s -> s.is(MasterForge.PORTABLE_POWER_CELL.get())).findFirst().orElse(ItemStack.EMPTY);
-        if (tool.isEmpty() || battery.isEmpty() || tool.has(MasterForge.TOOL_ENERGY.get())
-            || tool.getOrDefault(MasterForge.BROKEN.get(), false)) return ItemStack.EMPTY;
+        var battery = stacks.stream().filter(s -> s.is(ModItems.PORTABLE_POWER_CELL.get())).findFirst().orElse(ItemStack.EMPTY);
+        if (tool.isEmpty() || battery.isEmpty() || tool.has(ModDataComponents.TOOL_ENERGY.get())
+            || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
         var result = tool.copyWithCount(1);
-        result.set(MasterForge.TOOL_ENERGY.get(), battery.getOrDefault(MasterForge.TOOL_ENERGY.get(), 0));
+        result.set(ModDataComponents.TOOL_ENERGY.get(), battery.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0));
         return result;
     }
 
     public static boolean pay(ItemStack stack, int wear) {
-        if (wear <= 0 || !stack.has(MasterForge.TOOL_ENERGY.get())) return false;
-        int available = stack.getOrDefault(MasterForge.TOOL_ENERGY.get(), 0);
+        if (wear <= 0 || !stack.has(ModDataComponents.TOOL_ENERGY.get())) return false;
+        int available = stack.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0);
         long cost = 120L * wear;
         if (cost > available) return false;
-        stack.set(MasterForge.TOOL_ENERGY.get(), (int) (available - cost));
+        stack.set(ModDataComponents.TOOL_ENERGY.get(), (int) (available - cost));
         return true;
     }
 }

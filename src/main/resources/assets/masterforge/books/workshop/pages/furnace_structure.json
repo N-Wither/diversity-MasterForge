@@ -1,48 +1,31 @@
 {
   "title": "book.masterforge.structure.furnace",
   "text": "book.masterforge.structure.scroll",
-  "layers": [
-    {
-      "title": "book.masterforge.structure.floor",
-      "rows": [
+  "structure": {
+    "palette": {
+      "B": "masterforge:seared_bricks",
+      "C": "masterforge:seared_furnace_controller[facing=north]",
+      "X": "masterforge:seared_tank"
+    },
+    "layers": [
+      [
         "BBB",
         "BBB",
         "BBB"
       ],
-      "palette": {
-        "B": "masterforge:seared_bricks",
-        "C": "masterforge:seared_furnace_controller",
-        "X": "masterforge:seared_tank",
-        "G": "masterforge:seared_glass"
-      }
-    },
-    {
-      "title": "book.masterforge.structure.chamber",
-      "rows": [
+      [
         "XCB",
         "B.B",
         "BBB"
       ],
-      "palette": {
-        "B": "masterforge:seared_bricks",
-        "C": "masterforge:seared_furnace_controller",
-        "X": "masterforge:seared_tank",
-        "G": "masterforge:seared_glass"
-      }
-    },
-    {
-      "title": "book.masterforge.structure.roof",
-      "rows": [
+      [
         "BBB",
         "BBB",
         "BBB"
-      ],
-      "palette": {
-        "B": "masterforge:seared_bricks",
-        "C": "masterforge:seared_furnace_controller",
-        "X": "masterforge:seared_tank",
-        "G": "masterforge:seared_glass"
-      }
-    }
+      ]
+    ]
+  },
+  "items": [
+    "masterforge:seared_glass"
   ]
 }

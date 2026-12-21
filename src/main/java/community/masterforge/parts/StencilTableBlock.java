@@ -1,6 +1,6 @@
 package community.masterforge.parts;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.ContainerHelper;
@@ -21,7 +21,7 @@ public final class StencilTableBlock extends PartTableBlock implements EntityBlo
                 Storage.this.setChanged();
             }
         };
-        public Storage(BlockPos pos, BlockState state) { super(MasterForge.STENCIL_STORAGE.get(),pos,state); }
+        public Storage(BlockPos pos, BlockState state) { super(ModBlockEntities.STENCIL_STORAGE.get(),pos,state); }
         @Override protected void loadAdditional(ValueInput in) {
             super.loadAdditional(in);
             blanks.clearContent();

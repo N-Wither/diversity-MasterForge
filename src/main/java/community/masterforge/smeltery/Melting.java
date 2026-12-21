@@ -1,9 +1,9 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModRecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.MasterForge;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -57,8 +57,8 @@ public record Melting(Ingredient ingredient, FluidStackTemplate result, int tick
     @Override public boolean isSpecial() { return true; }
     @Override public boolean showNotification() { return false; }
     @Override public String group() { return ""; }
-    @Override public RecipeSerializer<Melting> getSerializer() { return MasterForge.MELTING_SERIALIZER.get(); }
-    @Override public RecipeType<Melting> getType() { return MasterForge.MELTING_TYPE.get(); }
+    @Override public RecipeSerializer<Melting> getSerializer() { return ModRecipes.MELTING.serializer().get(); }
+    @Override public RecipeType<Melting> getType() { return ModRecipes.MELTING.type().get(); }
     @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
     @Override public RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.FURNACE_MISC; }
 }

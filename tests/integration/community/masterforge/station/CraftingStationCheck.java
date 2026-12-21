@@ -1,7 +1,7 @@
 package community.masterforge.station;
 
+import community.masterforge.registry.ModBlocks;
 import com.mojang.authlib.GameProfile;
-import community.masterforge.MasterForge;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -21,9 +21,9 @@ public final class CraftingStationCheck {
         var bob = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes("TestViewer".getBytes(StandardCharsets.UTF_8)), "TestViewer"));
         alice.setPos(6.5, 171, 4.5);
         bob.setPos(6.5, 171, 5.5);
-        level.setBlockAndUpdate(pos, MasterForge.CRAFTING_STATION.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, ModBlocks.CRAFTING_STATION.get().defaultBlockState());
         level.setBlockAndUpdate(pos.east(), Blocks.CHEST.defaultBlockState());
-        level.setBlockAndUpdate(pos.west(), MasterForge.TOOL_STATION.get().defaultBlockState());
+        level.setBlockAndUpdate(pos.west(), ModBlocks.TOOL_STATION.get().defaultBlockState());
         var entity = (CraftingStationEntity)level.getBlockEntity(pos);
         var chest = (ChestBlockEntity)level.getBlockEntity(pos.east());
         chest.setItem(0, Items.DIAMOND.getDefaultInstance());

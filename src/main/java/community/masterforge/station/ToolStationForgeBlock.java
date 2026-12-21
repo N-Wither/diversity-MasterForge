@@ -1,6 +1,6 @@
 package community.masterforge.station;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModItems;
 import community.masterforge.smeltery.Metal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -33,7 +33,7 @@ public final class ToolStationForgeBlock extends ToolStationBlock {
     }
 
     public static ItemStack stack(Metal base) {
-        var stack = MasterForge.TOOL_FORGE_ITEM.get().getDefaultInstance();
+        var stack = ModItems.TOOL_FORGE_ITEM.get().getDefaultInstance();
         stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(BASE, base));
         return stack;
     }

@@ -1,7 +1,7 @@
 package community.masterforge.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import static community.masterforge.smeltery.SmelteryMenu.PANEL_X;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.Metal;
 import community.masterforge.smeltery.SmelteryMenu;
 import java.util.ArrayList;
@@ -10,10 +10,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.entity.player.Inventory;
+import static community.masterforge.smeltery.SmelteryMenu.PANEL_X;
 
 final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     private static final Identifier FRAME = Identifier.fromNamespaceAndPath("masterforge", "textures/gui/generic.png");
@@ -211,7 +212,7 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
             Component label = Component.translatable("gui.masterforge.smeltery.liquid_hint", name(hit.metal()), amount);
             if(hit.metal().hasIngotCast() && (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
                     || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT))) {
-                int ingot = community.masterforge.smeltery.MoltenFluids.INGOT;
+                int ingot = ModFluids.INGOT;
                 int block = hit.metal().basinVolume();
                 int nugget = ingot / 9;
                 int remainder = block > 0 ? amount % block : amount;
@@ -307,6 +308,6 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     }
 
     private static Component name(Metal metal) {
-        return community.masterforge.smeltery.MoltenFluids.source(metal).getFluidType().getDescription();
+        return ModFluids.source(metal).getFluidType().getDescription();
     }
 }

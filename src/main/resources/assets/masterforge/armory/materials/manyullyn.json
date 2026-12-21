@@ -1,5 +1,6 @@
 {
   "pattern": "crystal",
+  "hue_shift": true,
   "shadow": "#261136",
   "base": "#8343be",
   "highlight": "#b775f4",

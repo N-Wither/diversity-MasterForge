@@ -1,8 +1,8 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import community.masterforge.MasterForge;
 import community.masterforge.tool.Material;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,8 +18,8 @@ record ToolMaterialTint(int layer, int mask, int zone) implements ItemTintSource
     ).apply(instance, ToolMaterialTint::new));
 
     @Override public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
-        var composition = stack.get(MasterForge.COMPOSITION.get());
-        Material material = composition == null ? stack.getOrDefault(MasterForge.PACK_PART_MATERIAL.get(), stack.getOrDefault(MasterForge.BOLT_SHAFT.get(), Material.WOOD)) : switch(layer) {
+        var composition = stack.get(ModDataComponents.COMPOSITION.get());
+        Material material = composition == null ? stack.getOrDefault(ModDataComponents.PACK_PART_MATERIAL.get(), stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD)) : switch(layer) {
             case 0 -> composition.handle();
             case 1 -> composition.binding();
             case 3 -> composition.fourth().orElse(composition.binding());

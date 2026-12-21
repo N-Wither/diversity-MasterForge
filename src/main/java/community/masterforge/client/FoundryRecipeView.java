@@ -1,5 +1,6 @@
 package community.masterforge.client;
 
+import community.masterforge.registry.ModRecipes;
 import community.masterforge.MasterForge;
 import community.masterforge.gadget.DryingRecipe;
 import community.masterforge.smeltery.TableCastingRecipe;
@@ -35,10 +36,10 @@ public final class FoundryRecipeView {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void recipes(RecipesReceivedEvent event) {
-        alloys = List.copyOf(event.getRecipeMap().byType(MasterForge.ALLOY_TYPE.get()));
-        melting = List.copyOf(event.getRecipeMap().byType(MasterForge.MELTING_TYPE.get()));
-        drying = List.copyOf(event.getRecipeMap().byType(MasterForge.DRYING_TYPE.get()));
-        tableCasting = List.copyOf(event.getRecipeMap().byType(MasterForge.TABLE_CASTING_TYPE.get()));
+        alloys = List.copyOf(event.getRecipeMap().byType(ModRecipes.ALLOY.type().get()));
+        melting = List.copyOf(event.getRecipeMap().byType(ModRecipes.MELTING.type().get()));
+        drying = List.copyOf(event.getRecipeMap().byType(ModRecipes.DRYING.type().get()));
+        tableCasting = List.copyOf(event.getRecipeMap().byType(ModRecipes.TABLE_CASTING.type().get()));
         TableCastingRecipe.setClientRecipes(tableCasting);
     }
 

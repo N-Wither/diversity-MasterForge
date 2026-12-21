@@ -3,28 +3,31 @@ package community.masterforge.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.Metal;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 
 final class MoltenGeometry {
+    static final Identifier ITEM_ATLAS = Identifier.withDefaultNamespace("textures/atlas/items.png");
+    private static final Identifier BLOCK_ATLAS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
+
     static final SpriteId STILL = sprite("molten_metal");
     static final SpriteId SLIME = sprite("slime_liquid");
     private static final SpriteId FLOW = sprite("molten_metal_flow");
     private static final SpriteId SLIME_FLOW = sprite("slime_liquid_flow");
-    static final SpriteId LAVA = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+    static final SpriteId LAVA = new SpriteId(BLOCK_ATLAS,
         Identifier.withDefaultNamespace("block/lava_still"));
 
-    private static final SpriteId WATER = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+    private static final SpriteId WATER = new SpriteId(BLOCK_ATLAS,
         Identifier.withDefaultNamespace("block/water_still"));
-    private static final SpriteId WATER_FLOW = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+    private static final SpriteId WATER_FLOW = new SpriteId(BLOCK_ATLAS,
         Identifier.withDefaultNamespace("block/water_flow"));
-    private static final SpriteId LAVA_FLOW = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+    private static final SpriteId LAVA_FLOW = new SpriteId(BLOCK_ATLAS,
         Identifier.withDefaultNamespace("block/lava_flow"));
 
     private MoltenGeometry() {}
@@ -52,7 +55,7 @@ final class MoltenGeometry {
 
     static Appearance appearance(SpriteGetter sprites, net.neoforged.neoforge.fluids.FluidStack stack) {
         var fluid = stack.getFluid();
-        var metal = community.masterforge.smeltery.MoltenFluids.metal(fluid);
+        var metal = ModFluids.metal(fluid);
         if(metal != null && metal != Metal.WATER && metal != Metal.LAVA && metal != Metal.MILK) return new Appearance(sprites.get(still(metal)), sprites.get(flowing(metal)), metal.color, false);
         var model = net.minecraft.client.Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
         int tint = model.fluidTintSource() == null ? 0xFFFFFFFF : model.fluidTintSource().colorAsStack(stack);
@@ -61,7 +64,7 @@ final class MoltenGeometry {
     }
 
     private static SpriteId sprite(String name) {
-        return new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "block/" + name));
+        return new SpriteId(BLOCK_ATLAS, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "block/" + name));
     }
 
     static void surface(PoseStack pose, SubmitNodeCollector nodes, SpriteGetter sprites, Metal metal,
@@ -154,7 +157,7 @@ final class MoltenGeometry {
         float inset = 1F / 16F;
         float size = 1F - 2F * inset;
         var mesh = CAVITIES.computeIfAbsent(cast.contents(), MoltenGeometry::cavity);
-        nodes.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_ITEMS), (part, vertices) -> {
+        nodes.submitCustomGeometry(pose, RenderTypes.entityCutout(MoltenGeometry.ITEM_ATLAS), (part, vertices) -> {
             var out = cast.wrap(vertices);
             top(part, out, inset, .997F, inset, size, size, 0xFFFFFFFF);
             for(var w : mesh.walls) {
@@ -182,7 +185,7 @@ final class MoltenGeometry {
     }
 
     private static net.minecraft.client.renderer.rendertype.RenderType materialType(boolean translucent) {
-        return translucent ? RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS) : RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS);
+        return translucent ? RenderTypes.entityTranslucent(BLOCK_ATLAS) : RenderTypes.entityCutout(BLOCK_ATLAS);
     }
 
     static void trough(PoseStack pose, SubmitNodeCollector nodes, SpriteGetter sprites, Metal metal,

@@ -1,16 +1,17 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.MasterForge;
 import community.masterforge.parts.PartProduction;
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModParts;
+import community.masterforge.registry.ModRecipes;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolPartItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStackResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -19,8 +20,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStackResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class CastingEntity extends BlockEntity {
     static final int COOLING_TICKS = 60;
@@ -34,7 +39,7 @@ public final class CastingEntity extends BlockEntity {
     private int targetVolume;
     private final RecipeIntake intake = new RecipeIntake();
     private final RecipeManager.CachedCheck<TableCastingRecipe.Input, TableCastingRecipe> castingRecipes =
-        RecipeManager.createCheck(MasterForge.TABLE_CASTING_TYPE.get());
+        RecipeManager.createCheck(ModRecipes.TABLE_CASTING.type().get());
     private boolean stream;
     private long receivedAt;
     private final ItemStackResourceHandler moldHandler = new ItemStackResourceHandler() {
@@ -113,7 +118,7 @@ public final class CastingEntity extends BlockEntity {
         return Math.clamp((level.getGameTime() - receivedAt + partialTick) / 20F, 0F, 1F);
     }
 
-    public boolean isBasin() { return getBlockState().is(MasterForge.CASTING_BASIN.get()); }
+    public boolean isBasin() { return getBlockState().is(ModBlocks.CASTING_BASIN.get()); }
     public boolean formingCast() {
         return !isBasin() && cooling > 0 && isCast(result) && !consumedCast.isEmpty() && !isCast(consumedCast);
     }
@@ -129,9 +134,9 @@ public final class CastingEntity extends BlockEntity {
     }
 
     private static boolean isCast(ItemStack stack) {
-        return stack.getItem() instanceof CastItem || stack.is(MasterForge.INGOT_CAST.get())
-            || stack.is(MasterForge.GEM_CAST.get()) || stack.is(MasterForge.NUGGET_CAST.get())
-            || stack.is(MasterForge.PLATE_CAST.get()) || stack.is(MasterForge.GEAR_CAST.get());
+        return stack.getItem() instanceof CastItem || stack.is(ModItems.INGOT_CAST.get())
+            || stack.is(ModItems.GEM_CAST.get()) || stack.is(ModItems.NUGGET_CAST.get())
+            || stack.is(ModItems.PLATE_CAST.get()) || stack.is(ModItems.GEAR_CAST.get());
     }
 
     public float liquidSurface(float partialTick) {
@@ -160,12 +165,12 @@ public final class CastingEntity extends BlockEntity {
     }
 
     public CastingEntity(BlockPos pos, BlockState state) {
-        super(MasterForge.CASTING_ENTITY.get(), pos, state);
+        super(ModBlockEntities.CASTING_ENTITY.get(), pos, state);
     }
 
     static boolean acceptsLegacyMold(ItemStack stack) {
         return stack.getItem() instanceof CastItem || stack.getItem() instanceof ToolPartItem
-            || stack.is(MasterForge.INGOT_CAST.get()) || Metal.isIngot(stack);
+            || stack.is(ModItems.INGOT_CAST.get()) || Metal.isIngot(stack);
     }
 
     boolean accepts(ItemStack stack) {
@@ -203,7 +208,7 @@ public final class CastingEntity extends BlockEntity {
             return new PourPlan(recipe.fluid().amount(), recipe.ticks(),
                 recipe.assemble(new TableCastingRecipe.Input(mold, resource, isBasin())), recipe.consumeMold(), null);
         }
-        Metal selected = MoltenFluids.metal(resource.getFluid());
+        Metal selected = ModFluids.metal(resource.getFluid());
         if(selected == null || !resource.isComponentsPatchEmpty()) return null;
         if(isBasin()) {
             return !mold.isEmpty() || selected.basinVolume() == 0 ? null
@@ -213,28 +218,28 @@ public final class CastingEntity extends BlockEntity {
         if(mold.getItem() instanceof CastItem cast) {
             var castMaterial = selected == Metal.OBSIDIAN ? Material.OBSIDIAN : material;
             return castMaterial == null ? null : standardPlan(selected, PartProduction.castingVolume(cast.kind),
-                MasterForge.part(castMaterial, cast.kind), cast.disposable);
+                ModParts.part(castMaterial, cast.kind), cast.disposable);
         }
-        if(mold.is(MasterForge.INGOT_CAST.get())) {
+        if(mold.is(ModItems.INGOT_CAST.get())) {
             return !selected.hasIngotCast() ? null : standardPlan(selected, selected.ingotCastVolume(), new ItemStack(selected.castingIngot()), false);
         }
         if(mold.isEmpty() && selected == Metal.BLOOD) {
-            return standardPlan(selected, 160, new ItemStack(MasterForge.BLOOD_SLIMEBALL.get()), false);
+            return standardPlan(selected, 160, new ItemStack(ModItems.BLOOD_SLIMEBALL.get()), false);
         }
         if(Metal.isIngot(mold) && selected.castMetalVolume() > 0) {
-            return standardPlan(selected, selected.castMetalVolume(), new ItemStack(MasterForge.INGOT_CAST.get()), true);
+            return standardPlan(selected, selected.castMetalVolume(), new ItemStack(ModItems.INGOT_CAST.get()), true);
         }
         if(mold.getItem() instanceof ToolPartItem part) {
             if(part.kind == ToolPartItem.Kind.ARROW_SHAFT && material != null) {
                 return standardPlan(selected, PartProduction.castingVolume(ToolPartItem.Kind.BOLT_CORE),
-                    MasterForge.boltCore(material, part.material), true);
+                    ModParts.boltCore(material, part.material), true);
             }
             if(part.kind.castable()) {
                 if(selected == Metal.CLAY && community.masterforge.CommunityConfig.CLAY_CASTS.get()) {
-                    return standardPlan(selected, CastItem.CLAY_VOLUME, MasterForge.clayCast(part.kind), true);
+                    return standardPlan(selected, CastItem.CLAY_VOLUME, ModParts.clayCast(part.kind), true);
                 }
                 if(selected.castMetalVolume() > 0) {
-                    return standardPlan(selected, selected.castMetalVolume(), MasterForge.cast(part.kind), true);
+                    return standardPlan(selected, selected.castMetalVolume(), ModParts.cast(part.kind), true);
                 }
             }
         }
@@ -248,7 +253,7 @@ public final class CastingEntity extends BlockEntity {
     boolean pour(SmelteryEntity source) {
         if(!result.isEmpty() || hasPendingFluid()) return false;
         Metal selected = source.selected();
-        var resource = MoltenFluids.resource(selected);
+        var resource = ModFluids.resource(selected);
         var plan = planFor(resource);
         if(plan == null || !source.drainVolume(selected, plan.volume())) return false;
         startCasting(plan, resource, true);

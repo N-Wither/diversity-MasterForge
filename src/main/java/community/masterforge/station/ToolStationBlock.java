@@ -1,5 +1,6 @@
 package community.masterforge.station;
 
+import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -37,10 +38,10 @@ public class ToolStationBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if(!level.isClientSide()) {
-            if (armorForge) level.setBlockAndUpdate(pos, community.masterforge.MasterForge.TOOL_STATION.get().defaultBlockState());
+            if (armorForge) level.setBlockAndUpdate(pos, ModBlocks.TOOL_STATION.get().defaultBlockState());
             player.openMenu(StationTabs.menu(player, (id, inventory, owner) ->
                 new ToolStationMenu(id, inventory, ContainerLevelAccess.create(level, pos), forge),
-                armorForge ? community.masterforge.MasterForge.TOOL_STATION.get().getName() : getName()));
+                armorForge ? ModBlocks.TOOL_STATION.get().getName() : getName()));
         }
         return InteractionResult.SUCCESS;
     }

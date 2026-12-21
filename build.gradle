@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.51.1'
+version = mod_version
 group = 'community.masterforge'
 base { archivesName = mod_name }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -23,6 +23,17 @@ neoForge {
         register(mod_id) { sourceSet(sourceSets.main) }
     }
 }
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def propertiesToExpand = [mod_version: project.version.toString(), diversitycore_version: diversitycore_version]
+    inputs.properties(propertiesToExpand)
+    expand(propertiesToExpand)
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
@@ -39,7 +50,7 @@ repositories {
     }
 }
 dependencies {
-    implementation files('libs/diversitycore-0.3.1.jar')
+    implementation files("libs/diversitycore-${diversitycore_version}.jar")
     def neoMantle = 'curse.maven:neomantle-1809664:9645607'
     compileOnly neoMantle
     compileOnly 'maven.modrinth:ae2:PDPQ4WfW'
@@ -77,12 +88,16 @@ tasks.named('jar') {
         new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
             for (entry in ['community/masterforge/MasterForge.class',
                            'community/masterforge/tool/OceanUpgrade.class',
-                           'data/masterforge/diversitycore/books/workshop.json']) {
+                           'data/masterforge/diversitycore/books/workshop_guide.json',
+                           'data/masterforge/diversitycore/book_styles/workshop_guide.json',
+                           'assets/masterforge/items/workshop_guide.json',
+                           'assets/masterforge/models/item/workshop_guide.json',
+                           'assets/masterforge/textures/item/workshop_guide.png']) {
                 if (!zip.getEntry(entry)) throw new GradleException("Missing ${entry} in ${archiveFileName.get()}")
             }
             if (zip.getEntry('community/masterforge/guide/BookItem.class') ||
                 zip.getEntry('community/masterforge/client/GuideBookScreen.class') ||
-                zip.getEntry('assets/masterforge/items/workshop_guide.json')) {
+                zip.getEntry('data/masterforge/diversitycore/books/workshop.json')) {
                 throw new GradleException('Legacy guide content in distribution')
             }
             def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.json') }

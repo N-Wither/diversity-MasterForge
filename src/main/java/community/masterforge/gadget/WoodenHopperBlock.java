@@ -1,6 +1,6 @@
 package community.masterforge.gadget;
 
-import community.masterforge.MasterForge;
+import community.masterforge.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +20,7 @@ public final class WoodenHopperBlock extends HopperBlock {
     }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, MasterForge.WOODEN_HOPPER_ENTITY.get(), WoodenHopperEntity::tick);
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.WOODEN_HOPPER_ENTITY.get(), WoodenHopperEntity::tick);
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {

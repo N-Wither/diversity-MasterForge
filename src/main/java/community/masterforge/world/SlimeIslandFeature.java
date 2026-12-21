@@ -1,8 +1,8 @@
 package community.masterforge.world;
 
+import community.masterforge.registry.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import community.masterforge.CommunityConfig;
-import community.masterforge.MasterForge;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -41,13 +41,13 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
         }
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         int variation = random.nextInt(10);
-        var gel = magma ? MasterForge.CONGEALED_MAGMA_SLIME_BLOCK.get().defaultBlockState()
-            : (variation < 2 ? MasterForge.CONGEALED_PURPLE_SLIME_BLOCK.get()
-                : variation < 6 ? MasterForge.CONGEALED_GREEN_SLIME_BLOCK.get()
-                : MasterForge.CONGEALED_BLUE_SLIME_BLOCK.get()).defaultBlockState();
-        var crust = magma ? MasterForge.MAGMA_SLIMY_SOIL.get().defaultBlockState()
-            : MasterForge.SLIMY_SOIL.get().defaultBlockState();
-        var dirt = (magma ? MasterForge.MAGMA_SLIMY_DIRT.get() : MasterForge.SLIMY_DIRT.get()).defaultBlockState();
+        var gel = magma ? ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get().defaultBlockState()
+            : (variation < 2 ? ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get()
+                : variation < 6 ? ModBlocks.CONGEALED_GREEN_SLIME_BLOCK.get()
+                : ModBlocks.CONGEALED_BLUE_SLIME_BLOCK.get()).defaultBlockState();
+        var crust = magma ? ModBlocks.MAGMA_SLIMY_SOIL.get().defaultBlockState()
+            : ModBlocks.SLIMY_SOIL.get().defaultBlockState();
+        var dirt = (magma ? ModBlocks.MAGMA_SLIMY_DIRT.get() : ModBlocks.SLIMY_DIRT.get()).defaultBlockState();
         int radiusX = 10 + random.nextInt(6);
         int radiusZ = 10 + random.nextInt(6);
         int depth = 8 + random.nextInt(4);
@@ -61,27 +61,27 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
             }
         }
         var pool = (magma ? net.minecraft.world.level.block.Blocks.LAVA
-            : variation < 2 ? MasterForge.PURPLE_SLIME_LIQUID.get() : MasterForge.BLUE_SLIME_LIQUID.get()).defaultBlockState();
+            : variation < 2 ? ModBlocks.PURPLE_SLIME_LIQUID.get() : ModBlocks.BLUE_SLIME_LIQUID.get()).defaultBlockState();
         for(int x = -3; x <= 2; x++) {
             for(int z = -5; z <= -1; z++) {
                 if(Math.abs(x) + Math.abs(z + 3) > 4) continue;
                 blocks.put(center.offset(x, 0, z), pool);
-                var rim = magma && random.nextInt(7) == 0 ? MasterForge.CONGEALED_BLOOD_SLIME_BLOCK.get().defaultBlockState() : gel;
+                var rim = magma && random.nextInt(7) == 0 ? ModBlocks.CONGEALED_BLOOD_SLIME_BLOCK.get().defaultBlockState() : gel;
                 blocks.put(center.offset(x, -1, z), rim);
             }
         }
         SlimeTreeFeature.plan(blocks, center.offset(-2, 1, 0), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.PURPLE, -2);
         SlimeTreeFeature.plan(blocks, center.offset(3, 1, 2), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.BLUE, 2);
         if(!placeBlocks(level, blocks, natural && magma ? center.getY() : Integer.MIN_VALUE)) return false;
-        Block grass = magma ? MasterForge.ORANGE_SLIME_GRASS.get() : MasterForge.BLUE_SLIME_GRASS.get();
-        Block fern = magma ? MasterForge.ORANGE_SLIME_FERN.get() : MasterForge.PURPLE_SLIME_FERN.get();
+        Block grass = magma ? ModBlocks.ORANGE_SLIME_GRASS.get() : ModBlocks.BLUE_SLIME_GRASS.get();
+        Block fern = magma ? ModBlocks.ORANGE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_FERN.get();
         for(var entry : blocks.entrySet()) {
             if(entry.getValue() != crust || random.nextInt(4) != 0) continue;
             BlockPos above = entry.getKey().above();
             if(!level.isInsideBuildHeight(above) || !level.ensureCanWrite(above) || !level.getBlockState(above).isAir()) continue;
             Block plant = random.nextInt(4) == 0 ? fern : grass;
             if(!magma && random.nextBoolean()) {
-                plant = plant == fern ? MasterForge.BLUE_SLIME_FERN.get() : MasterForge.PURPLE_SLIME_GRASS.get();
+                plant = plant == fern ? ModBlocks.BLUE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_GRASS.get();
             }
             level.setBlock(above, plant.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
