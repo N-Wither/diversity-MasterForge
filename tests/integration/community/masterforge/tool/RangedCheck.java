@@ -34,7 +34,7 @@ public final class RangedCheck {
         var shortbow = assemble(ToolType.SHORTBOW, limb.part(), ModParts.part(Material.BONE, BOW_LIMB), string.part());
         var longbow = assemble(ToolType.LONGBOW, limb.part(), ModParts.part(Material.IRON, BOW_LIMB),
             ModParts.part(Material.WOOD, LARGE_PLATE), string.part());
-        var crossbow = assemble(ToolType.CROSSBOW, ModParts.part(Material.WOOD, TOUGH_TOOL_ROD),
+        var crossbow = assemble(ToolType.CROSSBOW, ModParts.part(Material.WOOD, TOUGH_HANDLE),
             ModParts.part(Material.WOOD, BOW_LIMB), ModParts.part(Material.WOOD, TOUGH_BINDING), string.part());
         var arrows = assemble(ToolType.ARROW, ModParts.part(Material.WOOD, ARROW_SHAFT),
             ModParts.part(Material.IRON, ARROW_HEAD), fletching.part());

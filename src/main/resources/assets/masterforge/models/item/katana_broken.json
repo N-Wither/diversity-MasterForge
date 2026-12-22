@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "masterforge:item/katana_blade"
-  }
-}
+{"parent":"minecraft:item/handheld","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/katana/handle","layer1":"masterforge:item/katana/broken_blade","layer2":"masterforge:item/katana/guard","layer3":"masterforge:item/katana/binding"}}

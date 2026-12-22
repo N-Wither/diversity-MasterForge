@@ -256,7 +256,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
             if(stack.isEmpty()) continue;
             if(stack.getItem() instanceof ModularTool modular && modular.type.mineable != null && stack.getCount() == 1 && tool.isEmpty()) {
                 tool = stack;
-            } else if(stack.getItem() instanceof ToolPartItem part && part.kind == ToolPartItem.Kind.SHARPENING_KIT && material == null) {
+            } else if(stack.getItem() instanceof ToolPartItem part && part.kind == ToolPartItem.Kind.REPAIR_KIT && material == null) {
                 material = ToolPartItem.materialOf(stack, part.material);
             } else if(stack.is(Items.FLINT) && !flint) {
                 flint = true;
@@ -402,7 +402,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     public float attackSpeed(ToolType type) {
-        return type.attackSpeed * (type == ToolType.AXE || type == ToolType.BROADSWORD ? 1F + 0.004F * points(Upgrade.HASTE) : 1F);
+        return type.attackSpeed * (type == ToolType.AXE || type == ToolType.SWORD ? 1F + 0.004F * points(Upgrade.HASTE) : 1F);
     }
 
     int additionalWidth(ToolType type) {

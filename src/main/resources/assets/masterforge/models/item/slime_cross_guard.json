@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/material_parts/masterforge/builtin/slime_cross_guard"
-  }
-}
+{"parent":"masterforge:item/parts/cross_guard"}

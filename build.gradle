@@ -71,8 +71,16 @@ dependencies {
 // Obsolete pre-armory overlays stay in source for older pack authors.
 sourceSets.main.resources.exclude('assets/masterforge/books/**',
     'assets/masterforge/**/ominiworld/**',
+    'assets/masterforge/models/item/material_parts/**',
+    'assets/masterforge/textures/item/material_parts/**',
     'assets/masterforge/models/item/overlays/**',
     'assets/masterforge/textures/item/overlays/**')
+
+// The legacy art pack builder still reads its templates. Only armor uses them in game.
+sourceSets.main.resources.exclude { entry ->
+    !entry.directory && entry.path.startsWith('assets/masterforge/') &&
+        entry.path.contains('/item/armory/') && !entry.name.startsWith('forged_') && entry.name != 'ink.png'
+}
 
 tasks.withType(Jar).configureEach {
     includeEmptyDirs = false
@@ -88,6 +96,10 @@ tasks.named('jar') {
         new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
             for (entry in ['community/masterforge/MasterForge.class',
                            'community/masterforge/tool/OceanUpgrade.class',
+                           'community/masterforge/client/PaletteItemModel.class',
+                           'assets/masterforge/textures/item/palette_white.png',
+                           'assets/masterforge/textures/item/sword/blade.png',
+                           'assets/masterforge/models/item/parts/axe_head.json',
                            'data/masterforge/diversitycore/books/workshop_guide.json',
                            'data/masterforge/diversitycore/book_styles/workshop_guide.json',
                            'assets/masterforge/items/workshop_guide.json',
@@ -99,6 +111,9 @@ tasks.named('jar') {
                 zip.getEntry('community/masterforge/client/GuideBookScreen.class') ||
                 zip.getEntry('data/masterforge/diversitycore/books/workshop.json')) {
                 throw new GradleException('Legacy guide content in distribution')
+            }
+            if (zip.entries().any { it.name.contains('/item/material_parts/') || it.name.contains('/item/armory/held_') }) {
+                throw new GradleException('Obsolete item assets in distribution. Run cleanProcessResources before build.')
             }
             def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.json') }
                 .collect { it.name }.toSet()

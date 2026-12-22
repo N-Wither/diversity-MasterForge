@@ -206,7 +206,7 @@ public final class ForgeClientCheck implements IModPlugin {
             check(!rendered.getHoverName().getString().contains("item.masterforge"), "endstone tool translation missing");
             System.out.println("MATERIAL_CLIENT_CHECK_PASSED: synchronized alloy and builder recipes, actual Alien inventory growth");
             var recipe = jei.getRecipeManager().createRecipeLookup(ProductionCategory.UPGRADE).get()
-                .filter(entry -> entry.id().getPath().equals("embossment/broadsword/bone_sword_blade")).findFirst().orElseThrow();
+                .filter(entry -> entry.id().getPath().equals("embossment/sword/bone_small_blade")).findFirst().orElseThrow();
             check(recipe.required().size() == 4 && recipe.result().has(ModDataComponents.EMBOSSMENT.get()), "JEI lost embossment recipe");
             var id = player.getUUID();
             server.execute(() -> {
@@ -215,8 +215,8 @@ public final class ForgeClientCheck implements IModPlugin {
                 host.getInventory().setSelectedSlot(8);
                 host.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
                 host.getInventory().setItem(0, ToolStacks.createTool(
-                    new community.masterforge.tool.ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.BROADSWORD));
-                host.getInventory().setItem(1, ModParts.part(Material.BONE, community.masterforge.tool.ToolPartItem.Kind.SWORD_BLADE));
+                    new community.masterforge.tool.ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.SWORD));
+                host.getInventory().setItem(1, ModParts.part(Material.BONE, community.masterforge.tool.ToolPartItem.Kind.SMALL_BLADE));
                 var reagents = community.masterforge.tool.Embossment.ingredients();
                 for(int i = 0; i < reagents.size(); i++) host.getInventory().setItem(i + 2, reagents.get(i).getDefaultInstance());
             });

@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/handheld","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/sword/handle","layer1":"masterforge:item/sword/blade","layer2":"masterforge:item/sword/hilt"}}

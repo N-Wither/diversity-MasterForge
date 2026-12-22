@@ -13,33 +13,31 @@ public enum ToolType {
     PICKAXE("pickaxe", HEAD, BINDING, BlockTags.MINEABLE_WITH_PICKAXE, 1F, 0F, 1.2F),
     AXE("axe", AXE_HEAD, BINDING, BlockTags.MINEABLE_WITH_AXE, 1.1F, 0.5F, 1.1F),
     SHOVEL("shovel", SHOVEL_HEAD, BINDING, BlockTags.MINEABLE_WITH_SHOVEL, 0.9F, 0F, 1F),
-    BROADSWORD("broadsword", SWORD_BLADE, WIDE_GUARD, null, 1F, 1F, 1.6F),
+    SWORD("sword", SMALL_BLADE, HANDLE, null, 1F, 1F, 1.6F),
     HAMMER("hammer", BlockTags.MINEABLE_WITH_PICKAXE, 1.2F, 0.8F, 2.5F, 0.4F, 1, true,
-        TOUGH_TOOL_ROD, HAMMER_HEAD, LARGE_PLATE, LARGE_PLATE),
+        TOUGH_HANDLE, HAMMER_HEAD, LARGE_PLATE, LARGE_PLATE),
     EXCAVATOR("excavator", BlockTags.MINEABLE_WITH_SHOVEL, 1.25F, 0.7F, 1.75F, 0.28F, 1, false,
-        TOUGH_TOOL_ROD, EXCAVATOR_HEAD, LARGE_PLATE, TOUGH_BINDING),
+        TOUGH_HANDLE, EXCAVATOR_HEAD, LARGE_PLATE, TOUGH_BINDING),
     LUMBERAXE("lumberaxe", BlockTags.MINEABLE_WITH_AXE, 1.2F, 2F, 0.8F, 2F, 0.35F, 3, false,
-        List.of(TOUGH_TOOL_ROD, BROAD_AXE_HEAD, LARGE_PLATE, TOUGH_BINDING)),
+        List.of(TOUGH_HANDLE, BROAD_AXE_HEAD, LARGE_PLATE, TOUGH_BINDING)),
     CLEAVER("cleaver", null, 1.56F, 3F / 1.3F, 0.7F, 2F, 1F, 0, false,
-        List.of(TOUGH_TOOL_ROD, LARGE_SWORD_BLADE, LARGE_PLATE, TOUGH_TOOL_ROD)),
+        List.of(TOUGH_HANDLE, LARGE_BLADE, LARGE_PLATE, TOUGH_HANDLE)),
     KAMA("kama", KAMA_HEAD, BINDING, PlantTag.MINEABLE, 1F, 0F, 1.3F),
     SCYTHE("scythe", PlantTag.MINEABLE, 0.75F, 0.9F, 2.2F, 1F, 3, false,
-        TOUGH_TOOL_ROD, SCYTHE_HEAD, TOUGH_BINDING, TOUGH_TOOL_ROD),
+        TOUGH_HANDLE, SCYTHE_HEAD, TOUGH_BINDING, TOUGH_HANDLE),
     MATTOCK("mattock", BlockTags.MINEABLE_WITH_AXE, 0.9F, 3F, 0.9F, 1F, 0.95F, 0, false,
         List.of(HANDLE, AXE_HEAD, SHOVEL_HEAD)),
     KATANA("katana", null, 1F, 1F, 1.8F, 1F, 1F, 0, false,
-        List.of(HANDLE, SWORD_BLADE, CROSS_GUARD, TOUGH_BINDING)),
-    LONGSWORD("longsword", null, 1.1F, 0.5F, 1.4F, 1.05F, 1F, 0, false,
-        List.of(HANDLE, SWORD_BLADE, HAND_GUARD)),
+        List.of(HANDLE, SMALL_BLADE, CROSS_GUARD, TOUGH_BINDING)),
     RAPIER("rapier", null, 0.55F, 0F, 3F, 0.8F, 1F, 0, false,
-        List.of(HANDLE, SWORD_BLADE, CROSS_GUARD)),
+        List.of(HANDLE, SMALL_BLADE, CROSS_GUARD)),
     BATTLE_SIGN("battle_sign", null, 0.86F, 0F, 1.2F, 1F, 1F, 0, false,
         List.of(HANDLE, SIGN_HEAD)),
     FRY_PAN("fry_pan", null, 1F, 0F, 1.4F, 1F, 1F, 0, false,
         List.of(HANDLE, PAN_HEAD)),
     SHORTBOW("shortbow", null, 0.7F, 1.5F, 1F, 1F, 0, false, BOW_LIMB, BOW_LIMB, BOWSTRING),
     LONGBOW("longbow", null, 0.8F, 1.3F, 1.4F, 1F, 0, false, BOW_LIMB, BOW_LIMB, LARGE_PLATE, BOWSTRING),
-    CROSSBOW("crossbow", null, 0.8F, 2F, 1F, 1F, 0, false, TOUGH_TOOL_ROD, BOW_LIMB, TOUGH_BINDING, BOWSTRING),
+    CROSSBOW("crossbow", null, 0.8F, 2F, 1F, 1F, 0, false, TOUGH_HANDLE, BOW_LIMB, TOUGH_BINDING, BOWSTRING),
     ARROW("arrow", null, 1F, 2F, 1F, 1F, 1F, 0, false, List.of(ARROW_SHAFT, ARROW_HEAD, FLETCHING)),
     SHURIKEN("shuriken", null, 1F, 1F, 1F, 1F, 1F, 0, true,
         List.of(KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE)),
@@ -134,7 +132,7 @@ public enum ToolType {
                 * composition.handle().handleMultiplier) + composition.handle().handleDurability);
         }
         int base = Math.round(composition.durability() * durabilityMultiplier);
-        if(this == BROADSWORD) base = Math.round(base * 1.1F);
+        if(this == SWORD) base = Math.round(base * 1.1F);
         return composition.head() == Material.STONE ? (int) Math.max(1L, base * 80L / 100) : base;
     }
 
@@ -151,7 +149,7 @@ public enum ToolType {
 
     boolean isMeleeWeapon() {
         return switch(this) {
-            case AXE, BROADSWORD, HAMMER, CLEAVER, KAMA, SCYTHE, LONGSWORD, RAPIER, KATANA, BATTLE_SIGN, FRY_PAN -> true;
+            case AXE, SWORD, HAMMER, CLEAVER, KAMA, SCYTHE, RAPIER, KATANA, BATTLE_SIGN, FRY_PAN -> true;
             default -> false;
         };
     }

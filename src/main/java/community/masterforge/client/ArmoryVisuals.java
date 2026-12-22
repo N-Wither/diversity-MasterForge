@@ -196,6 +196,16 @@ final class ArmoryVisuals {
         };
     }
 
+    static int palette(Finish f, int shade, long tick) {
+        return switch (shade) {
+            case 0 -> f.shadow;
+            case 1 -> Chroma.mix(f.shadow, f.base, 0.5);
+            case 2 -> f.base;
+            case 3 -> f.highlight;
+            default -> shade(f, 3, tick);
+        };
+    }
+
     static int shade(Finish f, int tone, long tick) {
         if (tone == 0) return 0x211c35;
         if (tone == 1) return f.tones.dark;

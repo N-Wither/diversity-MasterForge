@@ -7,15 +7,30 @@ const ref = id => id.replace(/^masterforge:/,'')
 const types = [...fs.readFileSync('src/main/java/community/masterforge/tool/ToolType.java','utf8')
   .matchAll(/^    [A-Z_]+\("([a-z_]+)"/gm)].map(m => m[1])
 types.push('forged_helmet','forged_chestplate','forged_leggings','forged_boots')
-assert.equal(types.length,26)
+assert.equal(types.length,25)
 const models = new Set(), textures = new Set()
 function inspect(tree) {
   if(!tree || typeof tree !== 'object') return
   if(tree.type==='minecraft:model') {
     const name=ref(tree.model)
-    assert(name.startsWith('item/armory/'),name)
+    assert(!name.includes('/held_'), name)
     const model=read('models/'+name+'.json')
     for(const value of Object.values(model.textures))if(value.startsWith('masterforge:'))textures.add(ref(value))
+    if(model.loader === 'masterforge:palette_item') {
+      const layers = Object.keys(model.textures).filter(key=>key.startsWith('layer'))
+      assert(layers.length > 0 && layers.length <= 5, name)
+      assert.equal(tree.tints.length, 5*layers.length, name)
+      for (const [i,key] of layers.entries()) {
+        const file = ref(model.textures[key])
+        assert(!file.includes('/armory/') && !file.includes('/material_parts/'),file)
+        const png = fs.readFileSync(root+'textures/'+file+'.png')
+        assert.equal(png.readUInt32BE(16),16,file)
+        assert.equal(png.readUInt32BE(20),16,file)
+        for(let shade=0;shade<5;shade++) assert.equal(tree.tints[5*i+shade].shade,shade,name)
+      }
+      models.add(name)
+      return
+    }
     if(name.endsWith('_compact')){
       assert(tree.tints.length>=2)
       for(let i=0;i<tree.tints.length;i++)
@@ -54,15 +69,15 @@ for(const type of types) {
   const item=read('items/'+type+'.json')
   assert.equal(item.model.property,'masterforge:broken_tool')
   inspect(item.model)
-  for(const suffix of ['','_broken']) assert(models.has('item/armory/'+type+suffix),type)
-  if(type.endsWith('bow')) for(let n=0;n<3;n++)assert(models.has('item/armory/'+type+'_draw_'+n))
+  for(const suffix of ['','_broken']) assert(models.has((type.startsWith('forged_')?'item/armory/':'item/')+type+suffix),type)
+  if(type.endsWith('bow')) for(let n=0;n<3;n++)assert(models.has('item/'+type+'_draw_'+n))
 }
 for(const f of fs.readdirSync(root+'items/pack_part')) inspect(read('items/pack_part/'+f))
 for(const file of fs.readdirSync(root+'models/item/armory')) {
-  assert(models.has('item/armory/'+file.replace(/\.json$/,'')),'Unreferenced model '+file)
+  if(file.startsWith('forged_')) assert(models.has('item/armory/'+file.replace(/\.json$/,'')),'Unreferenced model '+file)
 }
 for(const file of fs.readdirSync(root+'textures/item/armory')) {
-  assert(textures.has('item/armory/'+file.replace(/\.png$/,'')),'Unreferenced texture '+file)
+  if(file.startsWith('forged_')) assert(textures.has('item/armory/'+file.replace(/\.png$/,'')),'Unreferenced texture '+file)
 }
 const decode=require('./decode.cjs')
 let checked=0,over=[]
@@ -78,7 +93,7 @@ function validate(file,w=16,h=16){
 }
 for(const file of fs.readdirSync(root+'textures/item'))
  if(file.endsWith('.png'))validate('item/'+file)
-for(const key of ['armory','material_parts','workshop_molds'])
+for(const key of ['armory','workshop_molds'])
  for(const f of fs.readdirSync(root+'textures/item/'+key,{recursive:true}))
   if(f.endsWith('.png'))validate('item/'+key+'/'+f)
 for(const type of ['humanoid','humanoid_baby','humanoid_leggings'])

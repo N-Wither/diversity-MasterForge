@@ -13,8 +13,8 @@ public class MaterialCheck {
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        if(ToolType.BROADSWORD.accepts(Kind.BINDING) || ToolType.AXE.accepts(Kind.HEAD)
-            || ToolType.SHOVEL.accepts(Kind.AXE_HEAD) || !ToolType.BROADSWORD.accepts(Kind.WIDE_GUARD)) {
+        if(ToolType.SWORD.accepts(Kind.BINDING) || ToolType.AXE.accepts(Kind.HEAD)
+            || ToolType.SHOVEL.accepts(Kind.AXE_HEAD) || !ToolType.SWORD.parts.equals(java.util.List.of(Kind.HANDLE, Kind.SMALL_BLADE, Kind.HANDLE))) {
             throw new AssertionError("wrong tool part compatibility");
         }
         int combinations = 0;

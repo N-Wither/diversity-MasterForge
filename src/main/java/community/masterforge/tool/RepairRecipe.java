@@ -40,7 +40,7 @@ public final class RepairRecipe extends CustomRecipe {
         for(int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
             if(stack.isEmpty() || stack == tool) continue;
-            if(stack.getItem() instanceof ToolPartItem part && part.kind == ToolPartItem.Kind.SHARPENING_KIT) {
+            if(stack.getItem() instanceof ToolPartItem part && part.kind == ToolPartItem.Kind.REPAIR_KIT) {
                 if(!repairMaterials.contains(ToolPartItem.materialOf(stack, part.material))) return ItemStack.EMPTY;
                 repair += ToolPartItem.materialOf(stack, part.material).headDurability * 2;
                 continue;

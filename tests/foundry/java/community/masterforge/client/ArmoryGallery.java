@@ -101,7 +101,7 @@ final class ArmoryGallery extends Screen {
     private void showWorkshop(Minecraft game) {
         var menu = new community.masterforge.station.ToolStationMenu(0, game.player.getInventory(),
             net.minecraft.world.inventory.ContainerLevelAccess.NULL, true);
-        var type = ToolType.BROADSWORD;
+        var type = ToolType.SWORD;
         menu.setData(1,type.ordinal()+1);
         menu.getSlot(0).set(ModParts.part(Material.WOOD,type.parts.get(0)));
         menu.getSlot(1).set(ModParts.part(Material.COBALT,type.parts.get(1)));
@@ -119,8 +119,8 @@ final class ArmoryGallery extends Screen {
         if(finish==lastFinish || finish!=ArmoryVisuals.finish(Material.COBALT))
             throw new AssertionError("Material cache did not reuse within or invalidate across reloads");
         lastFinish=finish;
-        var sword = tool(ToolType.BROADSWORD, Material.IRON);
-        var cobalt = tool(ToolType.BROADSWORD, Material.COBALT);
+        var sword = tool(ToolType.SWORD, Material.IRON);
+        var cobalt = tool(ToolType.SWORD, Material.COBALT);
         var compact=new CompactToolModel();
         var remote=new net.minecraft.world.entity.decoration.ArmorStand(
                 EntityTypes.ARMOR_STAND,game.level);
@@ -297,7 +297,7 @@ final class ArmoryGallery extends Screen {
                 g.pose().pushMatrix();
                 g.pose().translate(x+6,y+6);
                 g.pose().scale(4);
-                g.item(tool(ToolType.BROADSWORD,i<2?Material.ICE:Material.SLIME),0,0);
+                g.item(tool(ToolType.SWORD,i<2?Material.ICE:Material.SLIME),0,0);
                 g.pose().popMatrix();
             }
             return;
@@ -343,7 +343,7 @@ final class ArmoryGallery extends Screen {
             int i=0,step=Math.min(width/8,height/4);
             for(var material:Material.values()) {
                 if(!material.structural()) continue;
-                icon(g,tool(ToolType.BROADSWORD,material),(i%8)*step,(i/8)*step,step);
+                icon(g,tool(ToolType.SWORD,material),(i%8)*step,(i/8)*step,step);
                 i++;
             }
         } else if(page==5) {
@@ -362,12 +362,12 @@ final class ArmoryGallery extends Screen {
                 icon(g,stack,(i%8)*step,i/8*step,step);
             }
             for(int i=0;i<5;i++) {
-                var stack=tool(ToolType.BROADSWORD,Material.COBALT);
+                var stack=tool(ToolType.SWORD,Material.COBALT);
                 stack.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE,100);
                 stack.setDamageValue(i*23);
                 icon(g,stack,i*step,2*step,step);
             }
-            StationPreview.draw(g,tool(ToolType.BROADSWORD,Material.MANYULLYN),5*step,2*step,2*step,1,35,10);
+            StationPreview.draw(g,tool(ToolType.SWORD,Material.MANYULLYN),5*step,2*step,2*step,1,35,10);
         }
     }
 
