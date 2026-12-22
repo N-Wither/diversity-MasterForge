@@ -43,7 +43,7 @@ final class ArmoryParticles {
         boolean trail = !broken && ArmoryVisuals.TRAILS.get() && player.isSwinging()
             && player.getCurrentSwing()!=null && player.getCurrentSwing().hand() == InteractionHand.MAIN_HAND
             && (tool.type == ToolType.CLEAVER || tool.type == ToolType.HAMMER || tool.type == ToolType.SCYTHE
-                || tool.type == ToolType.LUMBERAXE || tool.type == ToolType.LONGSWORD);
+                || tool.type == ToolType.LUMBERAXE);
         boolean charging = tool.type.isBow() && player.getUseItem()==stack && player.tickCount % 5 == 0;
         boolean enchanted = material.glow()!=0 || ToolModifiers.of(stack).points(ToolModifiers.Upgrade.FIERY)>0;
         if(!trail && !(ArmoryVisuals.PARTICLES.get() && (repaired || snapped || charging ||

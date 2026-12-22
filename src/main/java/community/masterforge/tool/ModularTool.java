@@ -84,8 +84,8 @@ public class ModularTool extends Item {
             case AXE, LUMBERAXE -> Items.IRON_AXE.canPerformAction(stack, ability);
             case SHOVEL, EXCAVATOR -> Items.IRON_SHOVEL.canPerformAction(stack, ability);
             case PICKAXE, HAMMER -> super.canPerformAction(stack, ability);
-            case BROADSWORD -> ability == ItemAbilities.SWORD_SWEEP;
-            case CLEAVER, LONGSWORD, RAPIER, KATANA, FRY_PAN, SHORTBOW, LONGBOW, CROSSBOW, ARROW, SHURIKEN, BOLT -> false;
+            case SWORD -> ability == ItemAbilities.SWORD_SWEEP;
+            case CLEAVER, RAPIER, KATANA, FRY_PAN, SHORTBOW, LONGBOW, CROSSBOW, ARROW, SHURIKEN, BOLT -> false;
             case BATTLE_SIGN -> Items.SHIELD.canPerformAction(stack, ability);
             case MATTOCK -> Items.IRON_AXE.canPerformAction(stack, ability)
                 || Items.IRON_SHOVEL.canPerformAction(stack, ability) || Items.IRON_HOE.canPerformAction(stack, ability);
@@ -111,7 +111,6 @@ public class ModularTool extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return InteractionResult.PASS;
         return switch(type) {
-            case LONGSWORD -> player.isFallFlying() ? InteractionResult.PASS : WeaponActions.startCharge(player, hand);
             case FRY_PAN, KATANA -> WeaponActions.startCharge(player, hand);
             case RAPIER -> WeaponActions.dodge(player, hand, stack);
             case CLEAVER -> InteractionResult.CONSUME;
@@ -122,7 +121,7 @@ public class ModularTool extends Item {
     @Override
     public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
         return switch(type) {
-            case LONGSWORD, FRY_PAN, KATANA -> net.minecraft.world.item.ItemUseAnimation.BOW;
+            case FRY_PAN, KATANA -> net.minecraft.world.item.ItemUseAnimation.BOW;
             case BATTLE_SIGN -> net.minecraft.world.item.ItemUseAnimation.BLOCK;
             default -> super.getUseAnimation(stack);
         };
@@ -131,7 +130,6 @@ public class ModularTool extends Item {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
         return switch(type) {
-            case LONGSWORD -> 200;
             case KATANA -> 72000;
             case FRY_PAN -> 100;
             case BATTLE_SIGN -> 72000;
@@ -144,7 +142,6 @@ public class ModularTool extends Item {
         if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         int charged = getUseDuration(stack, user) - remaining;
         return switch(type) {
-            case LONGSWORD -> WeaponActions.lunge(user, stack, charged);
             case KATANA -> KatanaSlash.release(stack, level, user, charged);
             case FRY_PAN -> WeaponActions.swingPan(level, user, charged);
             default -> super.releaseUsing(stack, level, user, remaining);
@@ -154,7 +151,7 @@ public class ModularTool extends Item {
     public void updateAttack(ItemStack stack, ToolComposition composition, boolean broken) {
         var attributes = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         var modifiers = ToolModifiers.of(stack);
-        double damage = broken ? 0F : modifiers.attack(MaterialTraits.baseAttack(stack, composition, type == ToolType.KATANA ? ToolType.BROADSWORD : type)) + AlienGrowth.attack(stack, composition);
+        double damage = broken ? 0F : modifiers.attack(MaterialTraits.baseAttack(stack, composition, type == ToolType.KATANA ? ToolType.SWORD : type)) + AlienGrowth.attack(stack, composition);
         if (type == ToolType.KATANA && !broken) damage -= 2;
         double speed = broken ? 0F : modifiers.attackSpeed(type) * (MaterialTraits.has(stack, composition, Material.COBALT) ? 1.1F : 1F) - 4F;
         double knockback = broken ? 0 : modifiers.points(ToolModifiers.Upgrade.KNOCKBACK) * 0.1;
@@ -344,8 +341,9 @@ public class ModularTool extends Item {
     }
 
     private static Component partName(Material material, ToolPartItem.Kind kind) {
-        if(material.fromPack()) return ToolPartItem.packName(material, kind);
-        return Component.translatable("item.masterforge." + material.id + "_" + kind.id());
+        var name = material.fromPack() ? ToolPartItem.packName(material, kind).copy()
+            : Component.translatable("item.masterforge." + material.id + "_" + kind.id());
+        return name.withColor(material.color);
     }
 
     @Override
@@ -361,21 +359,22 @@ public class ModularTool extends Item {
         ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(composition != null && showsTooltipDetails(flag)) {
             var head = partName(composition.head(), type.head);
-            var handle = partName(composition.handle(), type.handle);
             if(type == ToolType.BOLT) output.accept(Component.translatable("tooltip.masterforge.parts", head,
-                Component.translatable("item.masterforge." + composition.handle().id + "_arrow_shaft"),
-                Component.translatable("item.masterforge.feather_fletching")));
-            else if(type.extra == null) output.accept(Component.translatable("tooltip.masterforge.two_parts", head, handle));
-            else output.accept(Component.translatable("tooltip.masterforge.parts", head, handle,
+                partName(composition.handle(), ToolPartItem.Kind.ARROW_SHAFT),
+                partName(composition.binding(), ToolPartItem.Kind.FLETCHING)));
+            else if(type.extra == null) output.accept(Component.translatable("tooltip.masterforge.two_parts", head,
+                partName(composition.handle(), type.handle)));
+            else output.accept(Component.translatable("tooltip.masterforge.parts", head, partName(composition.handle(), type.handle),
                 partName(composition.binding(), type.extra)));
             composition.fourth().ifPresent(plate -> output.accept(Component.translatable("tooltip.masterforge.fourth_part",
                 partName(plate, type.parts.get(3)))));
         }
         if(composition != null && showsTooltipDetails(flag)) {
             if(composition.head().fromPack()) {
-                output.accept(Component.translatable("tooltip.masterforge.pack_repair", composition.head().displayName()));
+                output.accept(Component.translatable("tooltip.masterforge.pack_repair", composition.head().coloredName()));
             } else {
-                output.accept(Component.translatable("tooltip.masterforge.repair." + composition.head().id));
+                output.accept(Component.translatable("tooltip.masterforge.repair." + composition.head().id)
+                    .withColor(composition.head().color));
             }
             MaterialTraits.addTooltips(stack, composition, output);
             if(type == ToolType.CLEAVER) output.accept(Component.translatable("tooltip.masterforge.cleaver_beheading"));
@@ -385,7 +384,7 @@ public class ModularTool extends Item {
                 stack.getOrDefault(ModDataComponents.MOSS_XP.get(), 0), MendingMoss.capacity(mossLevel)));
             var fortified = stack.get(ModDataComponents.FORTIFIED_MATERIAL.get());
             if(fortified != null) output.accept(Component.translatable("tooltip.masterforge.fortified",
-                fortified.displayName()));
+                fortified.coloredName()));
             output.accept(modifiers.slots(stack, composition));
             output.accept(modifiers.abilitySlots(stack));
         }

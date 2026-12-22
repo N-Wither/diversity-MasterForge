@@ -56,7 +56,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ARMOR_FORGE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARMOR_FORGE);
     // TEXTURE_REWORK[masterforge:tool_forge]: revise forge work surface and metal supports.
     public static final DeferredItem<BlockItem> TOOL_FORGE_ITEM = ITEMS.registerItem("tool_forge",
-        properties -> new ToolStationForgeBlock.Item(ModBlocks.TOOL_FORGE.get(), properties));
+        properties -> new ToolStationForgeBlock.Item(ModBlocks.TOOL_FORGE.get(), properties.useBlockDescriptionPrefix()));
     // TEXTURE_REWORK[masterforge:tool_station]: replace provisional artwork; preserve registry ID.
     public static final DeferredItem<BlockItem> TOOL_STATION_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TOOL_STATION);
     // TEXTURE_REWORK[masterforge:stencil_table]: replace stencil work surface and table sides.
@@ -449,17 +449,16 @@ public final class ModItems {
     // TEXTURE_REWORK[masterforge:shovel]: replace provisional layered shovel artwork.
     public static final DeferredItem<ModularTool> SHOVEL = ITEMS.registerItem("shovel",
         properties -> new ModularTool(properties.shovel(ToolMaterial.WOOD, 1.5F, -3F), ToolType.SHOVEL));
-    // TEXTURE_REWORK[masterforge:broadsword]: replace provisional layered sword artwork.
-    public static final DeferredItem<ModularTool> BROADSWORD = ITEMS.registerItem("broadsword",
-        properties -> new ModularTool(properties.sword(ToolMaterial.WOOD, 3F, -2.4F), ToolType.BROADSWORD));
+    // TEXTURE_REWORK[masterforge:sword]: replace provisional layered sword artwork.
+    public static final DeferredItem<ModularTool> SWORD = ITEMS.registerItem("sword",
+        properties -> new ModularTool(properties.sword(ToolMaterial.WOOD, 3F, -2.4F), ToolType.SWORD));
     // TEXTURE_REWORK[masterforge:head_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:handle_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:binding_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:axe_head_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:shovel_head_cast]: replace provisional gold cast silhouette.
-    // TEXTURE_REWORK[masterforge:sword_blade_cast]: replace provisional gold cast silhouette.
-    // TEXTURE_REWORK[masterforge:wide_guard_cast]: replace provisional gold cast silhouette.
-    // TEXTURE_REWORK[masterforge:sharpening_kit_cast]: replace provisional gold cast silhouette.
+    // TEXTURE_REWORK[masterforge:small_blade_cast]: replace provisional gold cast silhouette.
+    // TEXTURE_REWORK[masterforge:repair_kit_cast]: replace provisional gold cast silhouette.
     // TEXTURE_REWORK[masterforge:ingot_cast]: revise the gold ingot mold sprite.
     public static final DeferredItem<Item> INGOT_CAST = ITEMS.registerSimpleItem("ingot_cast");
     // TEXTURE_REWORK[masterforge:gem_cast]: review the gem recess alongside ingot molds.
@@ -495,11 +494,8 @@ public final class ModItems {
     public static final DeferredItem<ModularTool> MATTOCK = ITEMS.registerItem("mattock",
         properties -> new ModularTool(properties.hoe(ToolMaterial.WOOD, 1F, -3.1F), ToolType.MATTOCK));
 
-    // TEXTURE_REWORK[masterforge:longsword]: revise handle, sword blade and hand guard layers.
     public static final DeferredItem<ModularTool> KATANA = ITEMS.registerItem("katana",
         properties -> new ModularTool(properties.sword(ToolMaterial.WOOD, 3F, -2.2F), ToolType.KATANA));
-    public static final DeferredItem<ModularTool> LONGSWORD = ITEMS.registerItem("longsword",
-        properties -> new ModularTool(properties.sword(ToolMaterial.WOOD, 3F, -2.6F), ToolType.LONGSWORD));
 
     // TEXTURE_REWORK[masterforge:rapier]: revise handle, thin blade and cross guard layers.
     public static final DeferredItem<ModularTool> RAPIER = ITEMS.registerItem("rapier",

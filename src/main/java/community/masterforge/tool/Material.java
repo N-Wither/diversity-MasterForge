@@ -129,6 +129,10 @@ public final class Material implements StringRepresentable {
             ingredientName.orElse(net.minecraft.network.chat.Component.literal(fallback)));
     }
 
+    public net.minecraft.network.chat.Component coloredName() {
+        return displayName().copy().withColor(color);
+    }
+
     int extraUpgradeSlots() { return definition == null ? 0 : definition.material().extraUpgradeSlots(); }
 
     public boolean fromPack() { return definition != null; }

@@ -118,8 +118,8 @@ public final class PartProductionCheck {
 
         ItemStack damagedIron = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.IRON, Material.IRON), ToolType.PICKAXE);
         damagedIron.setDamageValue(150);
-        var ironKit = ModParts.part(Material.IRON, Kind.SHARPENING_KIT);
-        var wrongKit = ModParts.part(Material.CACTUS, Kind.SHARPENING_KIT);
+        var ironKit = ModParts.part(Material.IRON, Kind.REPAIR_KIT);
+        var wrongKit = ModParts.part(Material.CACTUS, Kind.REPAIR_KIT);
         check(new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedIron, wrongKit))).isEmpty(),
             "wrong kit material was accepted");
         check(new RepairRecipe().assemble(CraftingInput.of(2, 1, List.of(damagedIron, ironKit))).getDamageValue() == 0,
@@ -143,7 +143,7 @@ public final class PartProductionCheck {
         ItemStack fractured = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
         double extraAttack = fractured.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
         check(extraAttack == 5.5, "fractured must contribute 1.5 damage only once");
-        ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.BROADSWORD);
+        ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, flint);
         var naked = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         var armored = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
@@ -160,7 +160,7 @@ public final class PartProductionCheck {
             "flint bonus bypassed armor condition");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-        ItemStack bone = ToolStacks.createTool(new ToolComposition(Material.BONE, Material.WOOD, Material.FLINT), ToolType.BROADSWORD);
+        ItemStack bone = ToolStacks.createTool(new ToolComposition(Material.BONE, Material.WOOD, Material.FLINT), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, bone);
         var splinterTarget = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         splinterTarget.hurtServer(level, level.damageSources().playerAttack(player), 2F);
@@ -210,7 +210,7 @@ public final class PartProductionCheck {
         check(enchanted.getEnchantments().getLevel(silk) == 1, "player's existing enchantment was discarded");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-        ItemStack cactus = ToolStacks.createTool(new ToolComposition(Material.CACTUS, Material.CACTUS, Material.WOOD), ToolType.BROADSWORD);
+        ItemStack cactus = ToolStacks.createTool(new ToolComposition(Material.CACTUS, Material.CACTUS, Material.WOOD), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, cactus);
         var attacker = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         attacker.getAttribute(Attributes.ARMOR).setBaseValue(20);
@@ -257,14 +257,14 @@ public final class PartProductionCheck {
         check(!builder.getSlot(2).hasItem() && builder.quickMoveStack(player, 2).isEmpty(), "craft below cost");
 
         var chest = (PartStorageEntity) level.getBlockEntity(chestPos);
-        chest.setItem(4, ModParts.pattern(Kind.WIDE_GUARD));
+        chest.setItem(4, ModParts.pattern(Kind.HANDLE));
         var restored = (PartStorageEntity) BlockEntity.loadStatic(chestPos, chest.getBlockState(),
             chest.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(restored != null && ItemStack.isSameItemSameComponents(restored.getItem(4), chest.getItem(4)),
             "pattern not retained in block entity save");
         builder.getSlot(0).set(ItemStack.EMPTY);
         builder.getSlot(1).set(new ItemStack(Items.BONE, 2));
-        check(builder.clickMenuButton(player, Kind.WIDE_GUARD.ordinal()), "stored pattern not recognized");
+        check(builder.clickMenuButton(player, Kind.HANDLE.ordinal()), "stored pattern not recognized");
         check(builder.getSlot(2).hasItem(), "stored pattern did not produce output");
         check(!builder.quickMoveStack(player, 2).isEmpty() && chest.getItem(4).getCount() == 1
             && builder.getSlot(1).getItem().getCount() == 1, "borrowed pattern was consumed or material cost wrong");
@@ -295,7 +295,7 @@ public final class PartProductionCheck {
         check(builder.getSlot(2).hasItem(), "stored pattern did not resume after direct pattern removed");
         var otherBuilder = new PartTableMenu(3, player.getInventory(), access, false);
         otherBuilder.getSlot(1).set(new ItemStack(Items.BONE, 1));
-        check(otherBuilder.clickMenuButton(player, Kind.WIDE_GUARD.ordinal()) && otherBuilder.getSlot(2).hasItem(),
+        check(otherBuilder.clickMenuButton(player, Kind.HANDLE.ordinal()) && otherBuilder.getSlot(2).hasItem(),
             "second menu cannot use stored pattern");
         chest.setItem(4, ItemStack.EMPTY);
         check(!otherBuilder.getSlot(2).mayPickup(player), "second menu accepted stale output");
@@ -382,7 +382,7 @@ public final class PartProductionCheck {
         int hammerMode = ToolType.HAMMER.ordinal() + 1;
         check(!station.clickMenuButton(player, hammerMode), "ordinary station allowed hammer mode");
         check(forge.clickMenuButton(player, hammerMode) && forge.visibleInputCount() == 4, "forge did not expose four slots");
-        forge.getSlot(0).set(ModParts.part(Material.WOOD, Kind.TOUGH_TOOL_ROD).copyWithCount(2));
+        forge.getSlot(0).set(ModParts.part(Material.WOOD, Kind.TOUGH_HANDLE).copyWithCount(2));
         forge.getSlot(1).set(ModParts.part(Material.IRON, Kind.HAMMER_HEAD));
         forge.getSlot(2).set(ModParts.part(Material.BRONZE, Kind.LARGE_PLATE));
         check(!forge.getSlot(forge.inputCount()).hasItem(), "hammer crafted with three parts");
@@ -443,11 +443,11 @@ public final class PartProductionCheck {
 
     private static void checkEmbossment(ServerLevel level, Player player) {
         var parts = new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD);
-        var tool = ToolStacks.createTool(parts, ToolType.BROADSWORD);
+        var tool = ToolStacks.createTool(parts, ToolType.SWORD);
         tool.setDamageValue(10);
         var menu = new community.masterforge.station.ToolStationMenu(32, player.getInventory());
         menu.getSlot(0).set(tool);
-        menu.getSlot(1).set(ModParts.part(Material.BONE, Kind.SWORD_BLADE));
+        menu.getSlot(1).set(ModParts.part(Material.BONE, Kind.SMALL_BLADE));
         var reagents = community.masterforge.tool.Embossment.ingredients();
         for(int i = 0; i < reagents.size() - 1; i++) menu.getSlot(i + 2).set(new ItemStack(reagents.get(i), 2));
         check(!menu.getSlot(menu.inputCount()).hasItem(), "embossment accepted missing gold block");
@@ -463,11 +463,11 @@ public final class PartProductionCheck {
         for(int i = 2; i < 6; i++) check(menu.getSlot(i).getItem().getCount() == 1, "embossment spent wrong reagent count");
         menu.setCarried(ItemStack.EMPTY);
         menu.getSlot(0).set(result);
-        menu.getSlot(1).set(ModParts.part(Material.CACTUS, Kind.SWORD_BLADE));
+        menu.getSlot(1).set(ModParts.part(Material.CACTUS, Kind.SMALL_BLADE));
         check(!menu.getSlot(menu.inputCount()).hasItem(), "tool accepted a second embossment");
 
         var changed = community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(2, 1,
-            List.of(result, ModParts.part(Material.COPPER, Kind.SWORD_BLADE))));
+            List.of(result, ModParts.part(Material.COPPER, Kind.SMALL_BLADE))));
         var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, changed).getOrThrow();
         var restored = ItemStack.CODEC.parse(ops, saved).getOrThrow();
@@ -591,7 +591,7 @@ public final class PartProductionCheck {
     }
 
     private static void checkMaterialUpgrades(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
-        var endstone = ToolStacks.createTool(new ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.BROADSWORD);
+        var endstone = ToolStacks.createTool(new ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, endstone);
         var enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.COMMAND);
         check(enderman != null, "missing enderman fixture");
@@ -727,7 +727,7 @@ public final class PartProductionCheck {
     }
 
     private static void checkMeleeTools(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
-        for(ToolType type : List.of(ToolType.MATTOCK, ToolType.LONGSWORD, ToolType.RAPIER, ToolType.BATTLE_SIGN, ToolType.FRY_PAN)) {
+        for(ToolType type : List.of(ToolType.MATTOCK, ToolType.SWORD, ToolType.RAPIER, ToolType.BATTLE_SIGN, ToolType.FRY_PAN)) {
             var inputs = new java.util.ArrayList<ItemStack>();
             for(var part : type.parts) inputs.add(ModParts.part(Material.IRON, part));
             var input = CraftingInput.of(inputs.size(), 1, inputs);
@@ -750,10 +750,6 @@ public final class PartProductionCheck {
         player.setXRot(0);
         player.setYRot(0);
         player.setDeltaMovement(Vec3.ZERO);
-        var longsword = ToolStacks.createTool(ToolType.LONGSWORD.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.LONGSWORD);
-        check(!longsword.getItem().releaseUsing(longsword, level, player, 197), "unprepared lunge triggered");
-        check(longsword.getItem().releaseUsing(longsword, level, player, 180) && player.getDeltaMovement().z > .9
-            && player.getDeltaMovement().y > .5, "charged longsword did not move forward");
         var rapier = ToolStacks.createTool(ToolType.RAPIER.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.RAPIER);
         player.setItemSlot(EquipmentSlot.MAINHAND, rapier);
         player.setOnGround(true);
@@ -766,7 +762,7 @@ public final class PartProductionCheck {
         armored.getAttribute(Attributes.ARMOR).setBaseValue(20);
         unarmored.getAttribute(Attributes.ARMOR).setBaseValue(20);
         armored.hurtServer(level, level.damageSources().playerAttack(player), 10);
-        player.setItemSlot(EquipmentSlot.MAINHAND, longsword);
+        player.setItemSlot(EquipmentSlot.MAINHAND, ToolStacks.createTool(ToolType.SWORD.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.SWORD));
         unarmored.hurtServer(level, level.damageSources().playerAttack(player), 10);
         check(armored.getHealth() < unarmored.getHealth(), "rapier armor bypass was not applied");
 
@@ -784,7 +780,7 @@ public final class PartProductionCheck {
         check(pan.getItem().releaseUsing(pan, level, player, 70) && armored.getDeltaMovement().z > 2,
             "charged pan did not knock back its target");
         armored.discard();
-        System.out.println("MELEE_TOOLS_CHECK_PASSED: station recipes, mattock tilling, lunge, dodge, armor bypass, sign block and pan knockback");
+        System.out.println("MELEE_TOOLS_CHECK_PASSED: station recipes, mattock tilling, dodge, armor bypass, sign block and pan knockback");
     }
 
     private static void aimAndBreak(net.minecraft.server.level.ServerPlayer player, BlockPos target,
@@ -925,7 +921,7 @@ public final class PartProductionCheck {
         for(int n = 0; n < 5; n++) hammer = modify(hammer, new ItemStack(ModItems.REINFORCEMENT.get()));
         check(!hammer.isEmpty() && ToolModifiers.of(hammer).used() == 5
             && modify(hammer, new ItemStack(Items.DIAMOND)).isEmpty(), "two paper heads must share Writable II");
-        var sword = ToolStacks.createTool(base, ToolType.BROADSWORD);
+        var sword = ToolStacks.createTool(base, ToolType.SWORD);
         var sharp = modify(sword, new ItemStack(Items.QUARTZ_BLOCK));
         check(ToolModifiers.of(sharp).points(ToolModifiers.Upgrade.SHARPNESS) == 4 && ToolModifiers.of(sharp).attack(5F) > 5F, "quartz upgrade");
         var restored = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),

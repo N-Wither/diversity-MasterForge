@@ -25,9 +25,9 @@
     "data": "pages/tool_shovel.json"
   },
   {
-    "name": "tool_broadsword",
+    "name": "tool_sword",
     "type": "tool",
-    "data": "pages/tool_broadsword.json"
+    "data": "pages/tool_sword.json"
   },
   {
     "name": "tool_hammer",
@@ -63,11 +63,6 @@
     "name": "tool_mattock",
     "type": "tool",
     "data": "pages/tool_mattock.json"
-  },
-  {
-    "name": "tool_longsword",
-    "type": "tool",
-    "data": "pages/tool_longsword.json"
   },
   {
     "name": "tool_rapier",

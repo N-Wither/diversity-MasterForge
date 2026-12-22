@@ -9,7 +9,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 public class ToolPartItem extends Item {
-    public enum Kind implements net.minecraft.util.StringRepresentable { HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SWORD_BLADE, WIDE_GUARD, SHARPENING_KIT, HAMMER_HEAD, TOUGH_TOOL_ROD, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_SWORD_BLADE, KAMA_HEAD, SCYTHE_HEAD, HAND_GUARD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD, FLETCHING, KNIFE_BLADE, BOLT_CORE, SHARD, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING;
+    public enum Kind implements net.minecraft.util.StringRepresentable { HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, HAMMER_HEAD, TOUGH_HANDLE, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_BLADE, KAMA_HEAD, SCYTHE_HEAD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD, FLETCHING, KNIFE_BLADE, BOLT_CORE, SHARD, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING;
 
         public boolean supports(Material material) { return switch(this) {
                 case BOWSTRING -> material == Material.STRING || material == Material.VINE
@@ -87,6 +87,6 @@ public class ToolPartItem extends Item {
             output.accept(Component.translatable("tooltip.masterforge.bolt_shaft",
                 Component.translatable("item.masterforge." + shaft.id + "_arrow_shaft")));
         }
-        if(kind == Kind.SHARPENING_KIT) output.accept(Component.translatable("tooltip.masterforge.sharpening_kit"));
+        if(kind == Kind.REPAIR_KIT) output.accept(Component.translatable("tooltip.masterforge.repair_kit"));
     }
 }

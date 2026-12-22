@@ -40,7 +40,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             case PICKAXE -> new int[][] {{15,60},{53,22},{33,42}};
             case AXE, KAMA, MATTOCK -> new int[][] {{22,53},{31,22},{51,34}};
             case SHOVEL -> new int[][] {{33,42},{51,24},{13,62}};
-            case BROADSWORD, LONGSWORD -> new int[][] {{12,62},{48,26},{30,44}};
+            case SWORD -> new int[][] {{12,62},{48,26},{30,44}};
             case KATANA -> new int[][] {{14,58},{52,22},{36,36},{51,58}};
             case RAPIER -> new int[][] {{52,62},{18,26},{32,44}};
             case HAMMER -> new int[][] {{21,52},{44,29},{57,48},{25,16}};

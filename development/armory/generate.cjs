@@ -2,7 +2,7 @@
 const fs=require('node:fs'),z=require('node:zlib')
 const root='src/main/resources/assets/masterforge/',tmp='build/arms/'
 fs.mkdirSync(tmp,{recursive:true})
-const names='broadsword longsword cleaver rapier scythe kama shuriken fry_pan battle_sign axe hammer pickaxe forged_helmet forged_chestplate forged_leggings forged_boots'.split(' ')
+const names='sword - cleaver rapier scythe kama shuriken fry_pan battle_sign axe hammer pickaxe forged_helmet forged_chestplate forged_leggings forged_boots'.split(' ')
 
 // Decode a non-interlaced 128x128 RGBA sheet without installing dependencies.
 function sheet(name){
@@ -117,6 +117,7 @@ function reduce(source,order,i,draw,broken){
  })
 }
 for(let [i,n] of names.entries()){
+ if(n==='-')continue // Unused cell in the original sheet.
  let armor=i>=12&&i<16,order=orders[i],bow=i>=16&&i<=18
  let refs={}
  for(let state of bow?['','_draw_0','_draw_1','_draw_2','_broken']:['','_broken']){
@@ -198,7 +199,7 @@ for(let [i,n] of names.entries()){
  }
  for(let group of groups)if(group.length<7)for(let p of group)delete pixels[p]
  }
- if(!state)full.push(pixels)
+ if(!state)full[i]=pixels
  pixels=reduce(pixels,order,i,draw,broken)
  get=(x,y)=>x<0||x>=16||y<0||y>=16?null:pixels[y*16+x]
  if(!state||draw)previews.push(pixels)
@@ -249,7 +250,7 @@ for(let [i,n] of names.entries()){
  elements.push(cuboid)
  }
  let base={...(template.display?{display:template.display}:{}),gui_light:'front',textures,elements}
- if(i===21)base.display=JSON.parse(fs.readFileSync(out+'longsword.json')).display
+ if(i===21)base.display=JSON.parse(fs.readFileSync(out+'sword.json')).display
  if(!armor&&base.display){
    for(let hand of ['lefthand','righthand']){
      const first=base.display['firstperson_'+hand],third=base.display['thirdperson_'+hand]
@@ -314,7 +315,7 @@ for(let [i,n] of names.entries()){
    json(out+name,{parent:armor?'minecraft:item/generated':'minecraft:item/handheld',textures:base.textures,display:base.display})
    let simple={type:'minecraft:model',model:'masterforge:item/'+name,
      tints:[...order].map(layer=>({type:'masterforge:tool_material',layer:+layer}))}
-   return require('./held.cjs')(out,json,n,suffix,{type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail},false)
+   return {type:'minecraft:condition',property:'masterforge:compact_tool',on_true:simple,on_false:detail}
  }
  json(root+'items/'+n,{model:{type:'minecraft:condition',property:'masterforge:broken_tool',on_true:compact('_broken',refs._broken),on_false:compact('',intact)}})
 }
@@ -325,7 +326,7 @@ png(tmp+'all',640,400,(x,y)=>{
 
 // Isolated part silhouettes are shared by templates, reusable casts, clay casts and slot ghosts.
 
-const isolated='sword_blade large_sword_blade head axe_head handle tough_tool_rod binding tough_binding wide_guard cross_guard hand_guard large_plate armor_plate armor_core armor_lining sharpening_kit'.split(' ')
+const isolated='small_blade large_blade head axe_head handle tough_handle binding tough_binding - cross_guard - large_plate armor_plate armor_core armor_lining repair_kit'.split(' ')
 function cut(sheet,i){
  let result=[]
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
@@ -335,7 +336,7 @@ function cut(sheet,i){
  return result
 }
 let partArt={}
-isolated.forEach((s,i)=>partArt[s]=cut(raw3,i))
+isolated.forEach((s,i)=>{if(s!=='-')partArt[s]=cut(raw3,i)})
 partArt.fletching=cut(raw2,15)
 partArt.arrow_head=cut(raw2,14)
 partArt.bolt_core=partArt.arrow_head
@@ -609,3 +610,6 @@ for(const [metal,hex] of Object.entries(metals))for(const kind of Object.keys(st
    fallback:original.model}},2)
 }
 png(tmp+'stock',768,256,(x,y)=>metalPixel(Object.keys(stock)[y>>6],(x>>2)%16,(y>>2)%16,Object.values(metals)[x>>6])||[37,40,51])
+
+// Preserve the editable 16px item layers after rebuilding the legacy armor assets.
+require('../../art/models.cjs')

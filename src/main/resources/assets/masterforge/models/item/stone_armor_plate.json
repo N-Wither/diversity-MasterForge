@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/material_parts/masterforge/builtin/stone_armor_plate"
-  }
-}
+{"parent":"masterforge:item/parts/armor_plate"}

@@ -21,19 +21,17 @@ shapes={
 'binding':[(5,5),(10,10),(11,9),(6,4),(5,5),(5,10),(6,11),(11,6)],
 'axe_head':[(5,11),(5,5),(10,4),(11,5),(11,9),(7,8),(7,11),(5,11)],
 'shovel_head':[(7,11),(5,8),(5,5),(7,4),(10,4),(11,6),(10,9),(7,11)],
-'sword_blade':[(5,11),(5,9),(10,4),(11,4),(11,6),(6,11),(5,11)],
-'wide_guard':[(4,9),(6,7),(7,7),(8,4),(9,7),(10,7),(12,9),(10,10),(8,8),(6,10),(4,9)],
-'sharpening_kit':[(4,8),(7,5),(11,5),(12,8),(9,10),(5,10),(4,8)],
+'small_blade':[(5,11),(5,9),(10,4),(11,4),(11,6),(6,11),(5,11)],
+'repair_kit':[(4,8),(7,5),(11,5),(12,8),(9,10),(5,10),(4,8)],
 'hammer_head':[(5,5),(11,5),(11,9),(5,9),(5,5),(6,6),(10,6)],
-'tough_tool_rod':[(4,11),(9,4),(11,5),(6,12),(4,11)],
+'tough_handle':[(4,11),(9,4),(11,5),(6,12),(4,11)],
 'large_plate':[(5,5),(11,5),(11,10),(9,12),(5,12),(5,5)],
 'excavator_head':[(5,5),(11,5),(11,9),(8,11),(5,9),(5,5)],
 'tough_binding':[(5,5),(7,5),(11,9),(11,11),(9,11),(5,7),(5,5),(5,11),(7,11),(11,7),(11,5),(9,5)],
 'broad_axe_head':[(4,10),(4,5),(7,4),(11,4),(12,6),(11,10),(8,9),(7,11),(4,10)],
-'large_sword_blade':[(4,11),(4,8),(9,4),(12,4),(11,7),(6,12),(4,11)],
+'large_blade':[(4,11),(4,8),(9,4),(12,4),(11,7),(6,12),(4,11)],
 'kama_head':[(5,10),(5,6),(7,4),(10,4),(11,5),(8,6),(7,8),(7,10),(5,10)],
 'scythe_head':[(4,10),(5,6),(8,4),(12,4),(11,6),(8,7),(7,10)],
-'hand_guard':[(5,5),(5,8),(7,10),(10,10),(11,8),(10,6),(8,6)],
 'cross_guard':[(4,6),(6,6),(8,8),(10,6),(12,6),(10,9),(8,10),(6,9),(4,6)],
 'sign_head':[(4,5),(12,5),(12,9),(4,9),(4,5),(8,9),(8,12)],
 'pan_head':[(5,5),(9,5),(11,7),(10,10),(6,10),(4,8),(5,5),(10,10),(12,12)],
@@ -58,7 +56,7 @@ shapes={
 'boots_forge':[(4,5),(7,5),(7,9),(8,9),(8,12),(4,12),(4,5),(10,5),(12,5),(12,12),(10,12),(10,5)],
 }
 shapes['bolt_core']=[(4,11),(11,4),(12,5),(10,7),(6,12),(4,11)]
-closed={'armor_core','armor_plate','armor_lining','hammer_head','large_plate','shovel_head','excavator_head','sign_head','pan_head','gear','gem','ingot','nugget','plate','head','axe_head','broad_axe_head','arrow_head','sword_blade','large_sword_blade','knife_blade','shard'}
+closed={'armor_core','armor_plate','armor_lining','hammer_head','large_plate','shovel_head','excavator_head','sign_head','pan_head','gear','gem','ingot','nugget','plate','head','axe_head','broad_axe_head','arrow_head','small_blade','large_blade','knife_blade','shard'}
 parts=set(shapes)-{'helmet_forge','chestplate_forge','leggings_forge','boots_forge','ingot','nugget','plate','gear','gem'}
 unsupported={'arrow_shaft','fletching','bowstring','bolt_core'}
 def mask(kind):

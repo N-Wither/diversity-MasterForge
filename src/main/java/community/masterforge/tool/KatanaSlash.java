@@ -22,7 +22,7 @@ final class KatanaSlash {
         if (blade.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
 
         float damage = (float) (1 + ToolModifiers.of(blade).attack(
-            MaterialTraits.baseAttack(blade, parts, ToolType.BROADSWORD)) + AlienGrowth.attack(blade, parts));
+            MaterialTraits.baseAttack(blade, parts, ToolType.SWORD)) + AlienGrowth.attack(blade, parts));
         var eye = player.getEyePosition();
         var forward = player.getLookAngle();
         var end = server.clip(new ClipContext(eye, eye.add(forward.scale(8 + Math.min(16, seconds * 2))),

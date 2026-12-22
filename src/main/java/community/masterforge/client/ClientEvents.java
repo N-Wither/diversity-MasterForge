@@ -17,6 +17,7 @@ public final class ClientEvents {
         net.minecraft.client.KeyMapping.Category.GAMEPLAY);
 
     public ClientEvents(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        MaterialCatalog.register();
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ArmoryVisuals.SPEC);
         bus.addListener((net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) ->
             event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "armory"),
@@ -39,6 +40,7 @@ public final class ClientEvents {
         bus.addListener(this::renderers);
         bus.addListener(this::fluidModels);
         bus.addListener(ArmorLayerTints::register);
+        bus.addListener(PaletteItemModel::register);
         bus.addListener((net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent event) ->
             event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "part_skin"), PartSkin.TYPE));
         bus.addListener((net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent event) ->

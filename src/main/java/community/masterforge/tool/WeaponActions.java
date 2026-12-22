@@ -57,20 +57,6 @@ final class WeaponActions {
         return InteractionResult.SUCCESS;
     }
 
-    static boolean lunge(LivingEntity user, ItemStack stack, int ticks) {
-        if(ticks <= 5 || user.isFallFlying()) return false;
-        if(user instanceof Player player && !player.level().isClientSide()) {
-            player.causeFoodExhaustion(.2F);
-            player.getCooldowns().addCooldown(stack, 3);
-        }
-        user.setSprinting(true);
-        Vec3 look = user.getLookAngle();
-        double speed = Math.min(.925, ticks * .05);
-        user.setDeltaMovement(look.x * speed, user.getDeltaMovement().y + Math.min(.56, .2 + .02 * ticks), look.z * speed);
-        user.needsSync = true;
-        return true;
-    }
-
     static boolean swingPan(Level level, LivingEntity user, int ticks) {
         if(!(level instanceof ServerLevel server) || !(user instanceof Player player) || ticks <= 0) return false;
         var eye = user.getEyePosition();

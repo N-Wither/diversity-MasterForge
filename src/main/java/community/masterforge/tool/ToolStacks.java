@@ -19,7 +19,7 @@ public final class ToolStacks {
             case PICKAXE -> ModItems.PICKAXE.get();
             case AXE -> ModItems.AXE.get();
             case SHOVEL -> ModItems.SHOVEL.get();
-            case BROADSWORD -> ModItems.BROADSWORD.get();
+            case SWORD -> ModItems.SWORD.get();
             case HAMMER -> ModItems.HAMMER.get();
             case EXCAVATOR -> ModItems.EXCAVATOR.get();
             case LUMBERAXE -> ModItems.LUMBERAXE.get();
@@ -27,7 +27,6 @@ public final class ToolStacks {
             case KAMA -> ModItems.KAMA.get();
             case SCYTHE -> ModItems.SCYTHE.get();
             case MATTOCK -> ModItems.MATTOCK.get();
-            case LONGSWORD -> ModItems.LONGSWORD.get();
             case KATANA -> ModItems.KATANA.get();
             case RAPIER -> ModItems.RAPIER.get();
             case BATTLE_SIGN -> ModItems.BATTLE_SIGN.get();

@@ -6,8 +6,7 @@
     "masterforge:binding_cast",
     "masterforge:axe_head_cast",
     "masterforge:shovel_head_cast",
-    "masterforge:sword_blade_cast",
-    "masterforge:wide_guard_cast",
-    "masterforge:sharpening_kit_cast"
+    "masterforge:small_blade_cast",
+    "masterforge:repair_kit_cast"
   ]
 }

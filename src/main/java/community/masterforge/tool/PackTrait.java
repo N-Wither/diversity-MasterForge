@@ -17,19 +17,41 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
-public record PackTrait(String name, String description, String trigger, String condition, String effect, int strength) {
+public record PackTrait(String name, String description, String trigger, String condition, String effect, int strength,
+                        int color, int level) {
+    private static final int DEFAULT_COLOR = -1;
+
+    public PackTrait(String name, String description, String trigger, String condition, String effect, int strength) {
+        this(name, description, trigger, condition, effect, strength, DEFAULT_COLOR, 0);
+    }
+
+    public PackTrait(String name, String description, String trigger, String condition, String effect, int strength, int color) {
+        this(name, description, trigger, condition, effect, strength, color, 0);
+    }
+
     public static final Codec<PackTrait> CODEC = RecordCodecBuilder.create(fields -> fields.group(
         Codec.STRING.fieldOf("name").forGetter(PackTrait::name),
         Codec.STRING.fieldOf("description").forGetter(PackTrait::description),
         Codec.STRING.fieldOf("trigger").forGetter(PackTrait::trigger),
         Codec.STRING.fieldOf("condition").forGetter(PackTrait::condition),
         Codec.STRING.fieldOf("effect").forGetter(PackTrait::effect),
-        Codec.intRange(1, 600).fieldOf("strength").forGetter(PackTrait::strength)
+        Codec.intRange(1, 600).fieldOf("strength").forGetter(PackTrait::strength),
+        Codec.intRange(0, 0xFFFFFF).optionalFieldOf("color", DEFAULT_COLOR).forGetter(PackTrait::color),
+        Codec.intRange(1, 10).optionalFieldOf("level", 0).forGetter(PackTrait::level)
     ).apply(fields, PackTrait::new));
 
     public net.minecraft.network.chat.MutableComponent tooltip() {
-        return Component.literal(name + " · ").append(effect.equals("vein")
-            ? Component.translatable("tooltip.masterforge.vein_limit", VEIN_LIMIT) : Component.literal(description));
+        return guideTrait().tooltip();
+    }
+
+    GuideTrait guideTrait() {
+        return new GuideTrait(GuideTrait.leveledName(Component.literal(name), level), descriptionText(),
+            color == DEFAULT_COLOR ? GuideTrait.defaultColor(name) : color);
+    }
+
+    private Component descriptionText() {
+        return effect.equals("vein")
+            ? Component.translatable("tooltip.masterforge.vein_limit", VEIN_LIMIT) : Component.literal(description);
     }
 
     static Stream<PackTrait> of(ToolComposition parts) {
@@ -45,6 +67,12 @@ public record PackTrait(String name, String description, String trigger, String 
             .flatMap(PackTrait::of);
     }
 
+    private static Stream<PackTrait> distinctEffects(Stream<PackTrait> traits) {
+        return traits.map(trait -> trait.color == DEFAULT_COLOR && trait.level == 0 ? trait
+            : new PackTrait(trait.name, trait.description, trait.trigger, trait.condition, trait.effect, trait.strength))
+            .distinct();
+    }
+
     static void guard(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         if (event.getAmount() <= 0 || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         var wearer = event.getEntity();
@@ -52,7 +80,7 @@ public record PackTrait(String name, String description, String trigger, String 
         var parts = held.get(ModDataComponents.COMPOSITION.get());
         var equipped = parts == null || !(held.getItem() instanceof ModularTool) || held.getOrDefault(ModDataComponents.BROKEN.get(), false)
             ? worn(wearer) : Stream.concat(worn(wearer), of(parts));
-        var applicable = equipped.distinct().filter(trait -> trait.trigger.equals("guard"))
+        var applicable = distinctEffects(equipped).filter(trait -> trait.trigger.equals("guard"))
             .filter(trait -> trait.matchesDamage(event)).toList();
         int protection = applicable.stream().filter(trait -> trait.effect.equals("guard"))
             .mapToInt(PackTrait::strength).max().orElse(0);
@@ -102,7 +130,8 @@ public record PackTrait(String name, String description, String trigger, String 
     }
 
     static float speed(ToolComposition parts, Player owner, BlockState state) {
-        return (float)Stream.concat(of(parts), worn(owner)).distinct().filter(trait -> trait.trigger.equals("speed") && trait.matches(owner, state, null))
+        return (float)distinctEffects(Stream.concat(of(parts), worn(owner)))
+            .filter(trait -> trait.trigger.equals("speed") && trait.matches(owner, state, null))
             .mapToDouble(PackTrait::strength).max().orElse(0) / 100;
     }
 
@@ -145,7 +174,7 @@ public record PackTrait(String name, String description, String trigger, String 
 
     static void mined(ToolComposition parts, LivingEntity owner, BlockDropsEvent event) {
         if (event.getState().requiresCorrectToolForDrops() && !event.getTool().isCorrectToolForDrops(event.getState())) return;
-        var applicable = Stream.concat(of(parts), worn(owner)).distinct()
+        var applicable = distinctEffects(Stream.concat(of(parts), worn(owner)))
             .filter(trait -> trait.trigger.equals("mine") && trait.matches(owner, event.getState(), null)).toList();
         applicable.forEach(trait -> {
             switch (trait.effect) {
@@ -204,7 +233,7 @@ public record PackTrait(String name, String description, String trigger, String 
     }
 
     static void hit(ToolComposition parts, LivingEntity attacker, LivingEntity target) {
-        Stream.concat(of(parts), worn(attacker)).distinct().filter(trait -> trait.trigger.equals(target.isAlive() ? "hit" : "kill")
+        distinctEffects(Stream.concat(of(parts), worn(attacker))).filter(trait -> trait.trigger.equals(target.isAlive() ? "hit" : "kill")
             && trait.matches(attacker, null, target))
             .forEach(trait -> trait.apply(attacker, target));
     }

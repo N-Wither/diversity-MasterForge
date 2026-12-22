@@ -16,13 +16,21 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 ## 装备图标与材料配色
 
-武器、工具、盔甲和部件图标使用 16×16 像素。每件装备共用轮廓色，每种部件最多用三档材料色，另保留磨损、发光和透明各一色。穿戴模型使用独立的 64×32 UV 展开图。资源包可以覆盖 `assets/masterforge/armory/materials/*.json` 中的颜色与纹理样式。调色板设置 "hue_shift": true 时，暖色阴影向红色偏移，冷色阴影向蓝色偏移，高光略偏暖。省略该字段或设为 false 可保留手工配色。
+编辑 `art/parts.aseprite`，用 `art/parts_mapping.csv` 指定每个 16×16 格的输出路径。左上角对应 CSV 的第一行第一列，空单元格保留原位置。路径相对于 `src/main/resources/assets/masterforge/textures/item/`，例如 `sword/blade` 或 `parts/small_blade`。在项目根目录运行以下命令。
 
-使用 Node.js 22.15 或更新版本，从项目根目录执行 `node development/armory/generate.cjs` 生成装备资源，执行 `node development/armory/check.cjs` 检查尺寸、色数和模型引用。`development/armory/import-icons.cjs` 用于将物品目录下不符合规格的方形 RGBA 图标原地转换，运行前请保留原稿。
+```powershell
+./generate-textures.ps1
+```
 
-材质 JSON 可以用 `opacity` 设置明亮版中间色的不透明度，范围 128 到 255。凝胶默认 201，冰为 219，轮廓和高光保持不透明。客户端设置 `animatedMaterials` 控制流光和弓弩回弹，`armorEffects` 控制穿戴强化结构，`compactDistantItems` 控制掉落物和 32 格外的手持模型简化。
+脚本自动查找 Aseprite，按 CSV 导出图集，跳过空单元格和全透明图块。若已安装 Node.js，还会校验物品模型。默认执行 Gradle 的 `processResources`，已启动的客户端按 F3+T 重载即可。仅导出和校验时传入 `-SkipRefresh`。若未找到 Aseprite，可传入 `-AsepritePath "D:\Apps\Aseprite.exe"` 或设置环境变量 `ASEPRITE_PATH`。
 
-旧版 `item/overlays` 模型与纹理留在源码中，不随新版 JAR 分发。直接引用这些旧路径的第三方资源包需要自行包含相应文件。物品注册名和原有材料组件格式不变。
+直接运行 `aseprite -b art/parts.aseprite --script art/export.lua` 时，可在 `--script` 前加 `--script-param output=build/preview` 试导出，或加 `--script-param empty=write` 用透明图块清空已有 PNG。
+
+工具和部件以灰度选择五档颜色。依次用 `#000000`、`#404040`、`#808080`、`#BFBFBF`、`#FFFFFF` 表示深阴影、浅阴影、本色、高光和亮边，透明处不绘制。资源包可以覆盖 `assets/masterforge/armory/materials/*.json`。设置 `"hue_shift": true` 后，暖色阴影向红偏移，冷色阴影向蓝偏移，高光略偏暖。
+
+工具的背包和手持视图共用同一套图层，保留原版物品厚度。内置材料和数据包材料共用 `textures/item/parts/` 的灰度部件。只有新增图层或改变部件对应关系才需要编辑 `art/models.cjs` 并执行 `node art/models.cjs`。用 `node art/models.cjs --check` 和 `node development/armory/check.cjs` 校验模型与贴图。
+
+穿戴模型使用独立的 64×32 UV 展开图。盔甲和旧外观包的生成素材仍保留在源码中。旧的固定材质部件、手持几何模型和 `item/overlays` 不随新版 JAR 分发。
 
 ### 切换外观
 
@@ -41,7 +49,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.52.0 |
+| MasterForge | 0.53.0 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |

@@ -25,6 +25,7 @@ public final class FoundryClientSmoke {
             ArmoryGallery.advance(game);
             return;
         }
+        verifyPaletteItems(game);
         for(var kind : Kind.values()) {
             if(!kind.castable()) continue;
             verify(game, kind.id() + "_cast");
@@ -40,6 +41,37 @@ public final class FoundryClientSmoke {
         }
         System.out.println("MASTERFORGE CLIENT ASSERTIONS PASSED: cast sprites, cavity transparency, translated fluid names");
         game.stop();
+    }
+
+    private static void verifyPaletteItems(Minecraft game) {
+        // The title screen has baked models but no world-bound item components yet.
+        for (var tool : community.masterforge.tool.ToolType.values()) {
+            verifyPaletteModel(game, tool.id, net.minecraft.world.item.ItemDisplayContext.GUI, "item/" + tool.id + "/");
+            verifyPaletteModel(game, tool.id, net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                    "item/" + tool.id + "/");
+        }
+        for (var kind : Kind.values()) {
+            verifyPaletteModel(game, "pack_part/" + kind.id(), net.minecraft.world.item.ItemDisplayContext.GUI, "item/parts/");
+        }
+        verifyPaletteModel(game, "iron_axe_head", net.minecraft.world.item.ItemDisplayContext.GUI, "item/parts/axe_head");
+        var colors = new java.util.HashSet<Integer>();
+        for (int shade = 0; shade < 5; shade++) {
+            colors.add(new ToolMaterialTint(2, -1, 0, shade).calculate(ItemStack.EMPTY, null, null));
+        }
+        if (colors.size() != 5) throw new AssertionError("Expected five distinct wood shades: " + colors);
+        System.out.println("PALETTE ITEMS PASSED");
+    }
+
+    private static void verifyPaletteModel(Minecraft game, String id,
+            net.minecraft.world.item.ItemDisplayContext context, String prefix) {
+        var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
+        game.getModelManager().getItemModel(Identifier.fromNamespaceAndPath("masterforge", id))
+                .update(state, ItemStack.EMPTY, game.getItemModelResolver(), context, null, null, 0);
+        var particle = state.pickParticleMaterial(net.minecraft.util.RandomSource.create(0));
+        if (particle == null || !particle.sprite().contents().name().getPath().startsWith(prefix)
+                || state.getModelBoundingBox().getXsize() <= 0) {
+            throw new AssertionError("Missing palette model for " + id + " in " + context + ": " + particle);
+        }
     }
 
     private static void verify(Minecraft game, String cast) {

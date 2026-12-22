@@ -12,6 +12,8 @@ import community.masterforge.tool.ToolModifiers.Upgrade;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolStacks;
 import community.masterforge.tool.ToolType;
+import community.masterforge.tool.AssemblyRecipe;
+import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
@@ -117,6 +119,22 @@ public final class FoundrySmoke {
         System.out.println("ARMORY RANGED PASSED");
     }
 
+    private static void verifySword(GameTestHelper helper) {
+        var handle = ModParts.part(Material.WOOD, Kind.HANDLE);
+        var blade = ModParts.part(Material.IRON, Kind.SMALL_BLADE);
+        var second = ModParts.part(Material.BONE, Kind.HANDLE);
+        var sword = CraftingInput.of(3, 1, java.util.List.of(handle, blade, second));
+        var rapier = CraftingInput.of(3, 1, java.util.List.of(handle, blade, ModParts.part(Material.BONE, Kind.CROSS_GUARD)));
+        var recipe = new AssemblyRecipe();
+        helper.assertTrue(recipe.assemble(sword).is(ModItems.SWORD.get()), "Two handles produce a sword");
+        helper.assertTrue(recipe.assemble(rapier).is(ModItems.RAPIER.get()), "Cross guard produces a rapier");
+        helper.assertTrue(AssemblyRecipe.assembleAtStation(rapier, ToolType.SWORD).isEmpty(), "No cross guard on swords");
+        var parts = AssemblyRecipe.assembleAtStation(sword, ToolType.SWORD).get(ModDataComponents.COMPOSITION.get());
+        helper.assertTrue(parts != null && parts.handle() == Material.WOOD && parts.binding() == Material.BONE
+                && parts.head() == Material.IRON, "Sword preserves both handle materials");
+        helper.assertTrue(ToolType.KATANA.parts.contains(Kind.CROSS_GUARD), "Katana keeps its cross guard");
+    }
+
     private static void verifyWorkshop(GameTestHelper helper) {
         var player=helper.makeMockServerPlayer(GameType.SURVIVAL);
         var registry=helper.getLevel().registryAccess();
@@ -176,9 +194,10 @@ public final class FoundrySmoke {
 
     private static void test(GameTestHelper helper) {
         verifyWorkshop(helper);
-        // Pre-fourth-part component, with the original 0.40 item and material IDs.
+        verifySword(helper);
+        // Three-part sword with distinct handle materials and no fourth component.
         var oldSword=com.google.gson.JsonParser.parseString("""
-            {"id":"masterforge:broadsword","count":1,"components":{"masterforge:composition":{
+            {"id":"masterforge:sword","count":1,"components":{"masterforge:composition":{
               "head":"iron","handle":"wood","binding":"bronze"}}}
             """);
         var ops=helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);

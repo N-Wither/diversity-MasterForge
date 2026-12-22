@@ -5,9 +5,15 @@ import community.masterforge.registry.ModEntities;
 import community.masterforge.registry.ModItems;
 import community.masterforge.registry.ModMobEffects;
 import community.masterforge.MasterForge;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.damagesource.DamageType;
@@ -49,18 +55,11 @@ public final class MaterialTraits {
                     || composition.fourth().map(Material::traitSource).orElse(null) == material
                     || composition.head().traitSource() == material && !overridesDefaultOnHead(material);
             }
-            if(composition.handle().traitSource() == material && defaultPart(type.parts.getFirst(), material)
-                    || composition.head().traitSource() == material && defaultPart(type.head, material)
-                    || type.parts.size() > 2 && composition.binding().traitSource() == material && defaultPart(type.parts.get(2), material)
-                    || type.parts.size() > 3 && composition.fourthOrBinding().traitSource() == material && defaultPart(type.parts.get(3), material)) return true;
-            return embossment != null && embossment.material() == material && defaultPart(embossment.part(), material);
-        }
-
-        private boolean defaultPart(ToolPartItem.Kind part, Material material) {
-            if(part == ToolPartItem.Kind.ARROW_SHAFT && material == Material.BONE) return false;
-            if(!type.isHeadPart(part) || !overridesDefaultOnHead(material)) return true;
-            // These parts also request a second stat with the standard traits.
-            return part == ToolPartItem.Kind.BOW_LIMB || part == ToolPartItem.Kind.ARROW_HEAD || type == ToolType.SHURIKEN;
+            if(composition.handle().traitSource() == material && defaultPart(type, type.parts.getFirst(), material)
+                    || composition.head().traitSource() == material && defaultPart(type, type.head, material)
+                    || type.parts.size() > 2 && composition.binding().traitSource() == material && defaultPart(type, type.parts.get(2), material)
+                    || type.parts.size() > 3 && composition.fourthOrBinding().traitSource() == material && defaultPart(type, type.parts.get(3), material)) return true;
+            return embossment != null && embossment.material() == material && defaultPart(type, embossment.part(), material);
         }
 
         private static boolean overridesDefaultOnHead(Material material) {
@@ -70,6 +69,13 @@ public final class MaterialTraits {
             };
         }
 
+    }
+
+    private static boolean defaultPart(ToolType type, ToolPartItem.Kind part, Material material) {
+        if(part == ToolPartItem.Kind.ARROW_SHAFT && material == Material.BONE) return false;
+        if(!type.isHeadPart(part) || !Sources.overridesDefaultOnHead(material)) return true;
+        // These parts also request a second stat with the standard traits.
+        return part == ToolPartItem.Kind.BOW_LIMB || part == ToolPartItem.Kind.ARROW_HEAD || type == ToolType.SHURIKEN;
     }
 
     static Sources sources(ItemStack stack, ToolComposition composition) {
@@ -88,7 +94,11 @@ public final class MaterialTraits {
     }
 
     private static int crudeLevel(Sources traits) {
-        return traits.head(Material.FLINT) ? 2 : traits.has(Material.FLINT) ? 1 : 0;
+        return partTraitLevel(traits::has, traits::head, Material.FLINT);
+    }
+
+    private static int partTraitLevel(Predicate<Material> has, Predicate<Material> head, Material material) {
+        return head.test(material) ? 2 : has.test(material) ? 1 : 0;
     }
 
     public static int repair(ItemStack stack, ToolComposition composition, int amount) {
@@ -108,59 +118,162 @@ public final class MaterialTraits {
     }
 
     public static void addGuideTraits(Material material, Consumer<Component> output) {
+        var parts = new ToolComposition(material, material, material);
+        var traits = new Sources(parts, null, null, false);
+        addStandardTraits(traits::has, traits::head, key -> output.accept(tooltip(key)));
+        addShaftTraits(candidate -> material == candidate, key -> output.accept(tooltip(key)));
+        material.packTraits().forEach(trait -> output.accept(trait.tooltip()));
+        addLeveledTraits(traits::has, traits::head, trait -> output.accept(trait.tooltip()));
         GUIDE_TRAITS.forEach(provider -> provider.apply(material).forEach(output));
+    }
+
+    public static java.util.List<GuideTrait> guideTraits(Material material) {
+        var result = new java.util.ArrayList<GuideTrait>();
+        var traits = new Sources(new ToolComposition(material, material, material), null, null, false);
+        addStandardTraits(traits::has, traits::head, key -> result.add(GuideTrait.builtin(key)));
+        addShaftTraits(candidate -> material == candidate, key -> result.add(GuideTrait.builtin(key)));
+        material.packTraits().map(PackTrait::guideTrait).forEach(result::add);
+        addLeveledTraits(traits::has, traits::head, result::add);
+
+        addProvidedGuideTraits(material, result);
+        return result;
+    }
+
+    public enum PartRole {
+        HEAD, HANDLE, OTHER;
+
+        public Component label() {
+            return Component.translatable("book.masterforge.material_catalog.role." + name().toLowerCase(java.util.Locale.ROOT));
+        }
+
+        private static PartRole of(ToolType type, ToolPartItem.Kind part) {
+            if (type.isHeadPart(part)) return HEAD;
+            return switch (part) {
+                case HANDLE, TOUGH_HANDLE, ARROW_SHAFT -> HANDLE;
+                default -> OTHER;
+            };
+        }
+    }
+
+    public record PartTraits(PartRole role, boolean supported, List<GuideTrait> traits) {}
+
+    public static List<PartTraits> guideTraitsByPart(Material material) {
+        var shared = new ArrayList<GuideTrait>();
+        material.packTraits().map(PackTrait::guideTrait).forEach(shared::add);
+        addProvidedGuideTraits(material, shared);
+        var rows = new ArrayList<PartTraits>();
+        for (var role : PartRole.values()) {
+            var supported = EnumSet.noneOf(ToolPartItem.Kind.class);
+            var traits = new LinkedHashMap<GuideTrait, EnumSet<ToolPartItem.Kind>>();
+            for (var type : ToolType.values()) {
+                for (var part : type.parts) {
+                    if (PartRole.of(type, part) != role || !part.supports(material)) continue;
+                    supported.add(part);
+                    addPartGuideTraits(material, type, part,
+                        trait -> traits.computeIfAbsent(trait, ignored -> EnumSet.noneOf(ToolPartItem.Kind.class)).add(part));
+                }
+            }
+            var entries = new ArrayList<GuideTrait>();
+            traits.forEach((trait, parts) -> {
+                if (parts.equals(supported)) {
+                    entries.add(trait);
+                } else {
+                    var partNames = ComponentUtils.formatList(parts,
+                        part -> Component.translatable("part.masterforge." + part.id()));
+                    var description = trait.description().copy().append("\n")
+                        .append(Component.translatable("book.masterforge.material_catalog.applies_to", partNames));
+                    entries.add(new GuideTrait(trait.name(), description, trait.color()));
+                }
+            });
+            if (!supported.isEmpty()) entries.addAll(shared);
+            rows.add(new PartTraits(role, !supported.isEmpty(), List.copyOf(entries)));
+        }
+        return rows;
+    }
+
+    private static void addPartGuideTraits(Material material, ToolType type, ToolPartItem.Kind part, Consumer<GuideTrait> output) {
+        Predicate<Material> has = candidate -> material.traitSource() == candidate && defaultPart(type, part, candidate);
+        Predicate<Material> head = candidate -> material.traitSource() == candidate && type.isHeadPart(part);
+        addStandardTraits(has, head, key -> output.accept(GuideTrait.builtin(key)));
+        if (part == ToolPartItem.Kind.ARROW_SHAFT) {
+            addShaftTraits(candidate -> material == candidate, key -> output.accept(GuideTrait.builtin(key)));
+        }
+        addLeveledTraits(has, head, output);
+    }
+
+    private static void addProvidedGuideTraits(Material material, List<GuideTrait> output) {
+        // Older providers supply a single preformatted line.
+        GUIDE_TRAITS.forEach(provider -> provider.apply(material).forEach(line -> {
+            var parts = line.getString().split("[:：]| · ", 2);
+            String name = parts[0].strip();
+            var description = parts.length > 1 ? Component.literal(parts[1].strip()) : Component.empty();
+            output.add(new GuideTrait(Component.literal(name), description, GuideTrait.defaultColor(name)));
+        }));
     }
 
     public static void addTooltips(ItemStack stack, ToolComposition composition, Consumer<Component> output) {
         var traits = sources(stack, composition);
         var embossment = stack.get(ModDataComponents.EMBOSSMENT.get());
         if(embossment != null) output.accept(Component.translatable("tooltip.masterforge.embossment",
-            embossment.material().displayName()));
-        if(traits.has(Material.WOOD)) output.accept(tooltip("ecological"));
-        if(traits.head(Material.STONE)) output.accept(tooltip("cheapskate"));
-        if(traits.has(Material.STONE)) output.accept(tooltip("cheap"));
-        if(traits.has(Material.BONE)) output.accept(tooltip("fractured"));
-        if(traits.head(Material.BONE)) output.accept(tooltip("splintering"));
-        if(traits.has(Material.IRON) || traits.head(Material.IRON)) output.accept(tooltip("magnetic"));
-        if(traits.has(Material.SPONGE)) output.accept(tooltip("squeaky"));
-        if(traits.has(Material.PAPER) || traits.head(Material.PAPER)) output.accept(tooltip("writable"));
-        if(traits.head(Material.CACTUS)) output.accept(tooltip("prickly"));
-        if(traits.has(Material.CACTUS)) output.accept(tooltip("spiky"));
-        if(traits.has(Material.COPPER)) output.accept(tooltip("established"));
-        if(traits.has(Material.BRONZE)) output.accept(tooltip("dense"));
-        if(traits.has(Material.SLIME) || traits.has(Material.BLUESLIME)) output.accept(tooltip("slimey"));
-        if(traits.head(Material.MAGMASLIME)) output.accept(tooltip("superheat"));
-        if(traits.has(Material.MAGMASLIME)) output.accept(tooltip("flammable"));
-        if(traits.head(Material.ENDSTONE)) output.accept(tooltip("alien"));
-        if(traits.has(Material.ENDSTONE) || traits.head(Material.ENDSTONE)) output.accept(tooltip("enderference"));
-        if(traits.has(Material.FIREWOOD)) output.accept(tooltip("autosmelt"));
-        if(traits.has(Material.PIGIRON)) output.accept(tooltip("tasty"));
-        if(traits.head(Material.PIGIRON)) output.accept(tooltip("baconlicious"));
-        if(traits.has(Material.KNIGHTSLIME)) {
-            output.accept(tooltip("unnatural"));
-            output.accept(tooltip("duritae"));
+            embossment.material().coloredName()));
+        addStandardTraits(traits::has, traits::head, key -> output.accept(GuideTrait.builtin(key).coloredName()));
+        addShaftTraits(material -> ProjectileMaterials.hasShaftTrait(stack, composition, material),
+            key -> output.accept(GuideTrait.builtin(key).coloredName()));
+        PackTrait.of(composition).forEach(trait -> output.accept(trait.guideTrait().coloredName()));
+        addLeveledTraits(traits::has, traits::head, trait -> output.accept(trait.coloredName()));
+    }
+
+    private static void addStandardTraits(Predicate<Material> has, Predicate<Material> head, Consumer<String> output) {
+        if(has.test(Material.WOOD)) output.accept("ecological");
+        if(head.test(Material.STONE)) output.accept("cheapskate");
+        if(has.test(Material.STONE)) output.accept("cheap");
+        if(has.test(Material.BONE)) output.accept("fractured");
+        if(head.test(Material.BONE)) output.accept("splintering");
+        if(has.test(Material.SPONGE)) output.accept("squeaky");
+        if(has.test(Material.PAPER) || head.test(Material.PAPER)) output.accept("writable");
+        if(head.test(Material.CACTUS)) output.accept("prickly");
+        if(has.test(Material.CACTUS)) output.accept("spiky");
+        if(has.test(Material.COPPER)) output.accept("established");
+        if(has.test(Material.BRONZE)) output.accept("dense");
+        if(has.test(Material.SLIME) || has.test(Material.BLUESLIME)) output.accept("slimey");
+        if(head.test(Material.MAGMASLIME)) output.accept("superheat");
+        if(has.test(Material.MAGMASLIME)) output.accept("flammable");
+        if(head.test(Material.ENDSTONE)) output.accept("alien");
+        if(has.test(Material.ENDSTONE) || head.test(Material.ENDSTONE)) output.accept("enderference");
+        if(has.test(Material.FIREWOOD)) output.accept("autosmelt");
+        if(has.test(Material.PIGIRON)) output.accept("tasty");
+        if(head.test(Material.PIGIRON)) output.accept("baconlicious");
+        if(has.test(Material.KNIGHTSLIME)) {
+            output.accept("unnatural");
+            output.accept("duritae");
         }
-        if(traits.head(Material.KNIGHTSLIME)) output.accept(tooltip("crumbling"));
-        if(traits.has(Material.OBSIDIAN)) output.accept(tooltip("duritos"));
-        if(traits.has(Material.PRISMARINE)) output.accept(tooltip("aquadynamic"));
-        if(traits.head(Material.PRISMARINE) || traits.head(Material.FLINT)) output.accept(tooltip("jagged"));
-        if(traits.has(Material.NETHERRACK)) output.accept(tooltip("hellish"));
-        if(traits.head(Material.NETHERRACK)) output.accept(tooltip("aridiculous"));
-        if(traits.head(Material.COBALT)) output.accept(tooltip("momentum"));
-        if(traits.has(Material.COBALT)) output.accept(tooltip("lightweight"));
-        if(traits.head(Material.ARDITE) || traits.head(Material.STONE)) output.accept(tooltip("stonebound"));
-        if(traits.has(Material.ARDITE)) output.accept(tooltip("petramor"));
-        if(traits.head(Material.MANYULLYN)) output.accept(tooltip("insatiable"));
-        if(traits.has(Material.MANYULLYN)) output.accept(tooltip("coldblooded"));
-        if(ProjectileMaterials.hasShaftTrait(stack, composition, Material.BONE)) output.accept(tooltip("splitting"));
-        if(ProjectileMaterials.hasShaftTrait(stack, composition, Material.BLAZE)) output.accept(tooltip("hovering"));
-        if(ProjectileMaterials.hasShaftTrait(stack, composition, Material.REED)) output.accept(tooltip("breakable"));
-        if(ProjectileMaterials.hasShaftTrait(stack, composition, Material.ICE)) output.accept(tooltip("freezing"));
-        if(ProjectileMaterials.hasShaftTrait(stack, composition, Material.END_ROD)) output.accept(tooltip("endspeed"));
-        PackTrait.of(composition)
-            .forEach(trait -> output.accept(trait.tooltip().withStyle(ChatFormatting.GRAY)));
-        int crude = crudeLevel(traits);
-        if(crude > 0) output.accept(tooltip("crude", crude * 5));
+        if(head.test(Material.KNIGHTSLIME)) output.accept("crumbling");
+        if(has.test(Material.OBSIDIAN)) output.accept("duritos");
+        if(has.test(Material.PRISMARINE)) output.accept("aquadynamic");
+        if(head.test(Material.PRISMARINE) || head.test(Material.FLINT)) output.accept("jagged");
+        if(has.test(Material.NETHERRACK)) output.accept("hellish");
+        if(head.test(Material.NETHERRACK)) output.accept("aridiculous");
+        if(head.test(Material.COBALT)) output.accept("momentum");
+        if(has.test(Material.COBALT)) output.accept("lightweight");
+        if(head.test(Material.ARDITE) || head.test(Material.STONE)) output.accept("stonebound");
+        if(has.test(Material.ARDITE)) output.accept("petramor");
+        if(head.test(Material.MANYULLYN)) output.accept("insatiable");
+        if(has.test(Material.MANYULLYN)) output.accept("coldblooded");
+    }
+
+    private static void addShaftTraits(Predicate<Material> has, Consumer<String> output) {
+        if(has.test(Material.BONE)) output.accept("splitting");
+        if(has.test(Material.BLAZE)) output.accept("hovering");
+        if(has.test(Material.REED)) output.accept("breakable");
+        if(has.test(Material.ICE)) output.accept("freezing");
+        if(has.test(Material.END_ROD)) output.accept("endspeed");
+    }
+
+    private static void addLeveledTraits(Predicate<Material> has, Predicate<Material> head, Consumer<GuideTrait> output) {
+        int magnetic = partTraitLevel(has, head, Material.IRON);
+        if (magnetic > 0) output.accept(GuideTrait.builtin("magnetic").withLevel(magnetic));
+        int crude = partTraitLevel(has, head, Material.FLINT);
+        if (crude > 0) output.accept(GuideTrait.builtin("crude", crude * 5).withLevel(crude));
     }
 
     private static Component tooltip(String key, Object... args) {
@@ -523,9 +636,9 @@ public final class MaterialTraits {
     }
 
     private static void applyMagnetism(LivingEntity owner, Sources traits) {
-        if(traits.has(Material.IRON) || traits.head(Material.IRON)) {
-            int amplifier = traits.head(Material.IRON) ? 1 : 0;
-            owner.addEffect(new MobEffectInstance(ModMobEffects.MAGNETIC, 30, amplifier, false, false, false));
+        int level = partTraitLevel(traits::has, traits::head, Material.IRON);
+        if (level > 0) {
+            owner.addEffect(new MobEffectInstance(ModMobEffects.MAGNETIC, 30, level - 1, false, false, false));
         }
     }
 }

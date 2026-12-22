@@ -336,7 +336,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
                 var stoneTool = ToolStacks.createTool(type.composition(Material.STONE, Material.WOOD, Material.WOOD), type);
                 for(var material : List.of(Material.IRON, Material.COPPER, Material.BRONZE, Material.OBSIDIAN)) {
                     addUpgradeExample(examples, type, "fortify_" + material.id, stoneTool,
-                        ModParts.part(material, Kind.SHARPENING_KIT), new ItemStack(Items.FLINT));
+                        ModParts.part(material, Kind.REPAIR_KIT), new ItemStack(Items.FLINT));
                 }
             }
         }
@@ -411,7 +411,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
         registration.addItemStackInfo(ModItems.TOOL_STATION_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
         registration.addItemStackInfo(ModItems.AXE.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
         registration.addItemStackInfo(ModItems.SHOVEL.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
-        registration.addItemStackInfo(ModItems.BROADSWORD.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
+        registration.addItemStackInfo(ModItems.SWORD.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
         registration.addItemStackInfo(ModItems.PICKAXE.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
     }
 

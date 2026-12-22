@@ -21,20 +21,15 @@ public final class ModParts {
     private ModParts() {}
 
     // TEXTURE_REWORK[masterforge:wood_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:wood_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:wood_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:wood_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:stone_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:stone_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:stone_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:stone_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:iron_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:iron_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:iron_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:iron_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:flint_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:flint_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:flint_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:flint_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:bone_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:bone_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:bone_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:bone_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:wood_axe_head]: replace provisional tinted axe head.
     // TEXTURE_REWORK[masterforge:stone_axe_head]: replace provisional tinted axe head.
     // TEXTURE_REWORK[masterforge:iron_axe_head]: replace provisional tinted axe head.
@@ -60,39 +55,35 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:cactus_binding]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:cactus_axe_head]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:cactus_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:cactus_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:cactus_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:cactus_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:paper_head]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:paper_handle]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:paper_binding]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:paper_axe_head]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:paper_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:paper_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:paper_wide_guard]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:paper_small_blade]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:sponge_head]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:sponge_handle]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:sponge_binding]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:sponge_axe_head]: replace provisional tinted part artwork.
     // TEXTURE_REWORK[masterforge:sponge_shovel_head]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:sponge_sword_blade]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:sponge_wide_guard]: replace provisional tinted part artwork.
-    // TEXTURE_REWORK[masterforge:wood_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:stone_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:flint_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:bone_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:iron_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:cactus_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:paper_sharpening_kit]: replace provisional repair kit sprite.
-    // TEXTURE_REWORK[masterforge:sponge_sharpening_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:sponge_small_blade]: replace provisional tinted part artwork.
+    // TEXTURE_REWORK[masterforge:wood_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:stone_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:flint_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:bone_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:iron_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:cactus_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:paper_repair_kit]: replace provisional repair kit sprite.
+    // TEXTURE_REWORK[masterforge:sponge_repair_kit]: replace provisional repair kit sprite.
     static final List<DeferredItem<ToolPartItem>> PARTS = new ArrayList<>();
     // TEXTURE_REWORK[masterforge:head_pattern]: replace the silhouette for this stencil.
     // TEXTURE_REWORK[masterforge:handle_pattern]: replace the silhouette for this stencil.
     // TEXTURE_REWORK[masterforge:binding_pattern]: replace the silhouette for this stencil.
     // TEXTURE_REWORK[masterforge:axe_head_pattern]: replace the silhouette for this stencil.
     // TEXTURE_REWORK[masterforge:shovel_head_pattern]: replace the silhouette for this stencil.
-    // TEXTURE_REWORK[masterforge:sword_blade_pattern]: replace the silhouette for this stencil.
-    // TEXTURE_REWORK[masterforge:wide_guard_pattern]: replace the silhouette for this stencil.
-    // TEXTURE_REWORK[masterforge:sharpening_kit_pattern]: replace repair kit stencil silhouette.
+    // TEXTURE_REWORK[masterforge:small_blade_pattern]: replace the silhouette for this stencil.
+    // TEXTURE_REWORK[masterforge:repair_kit_pattern]: replace repair kit stencil silhouette.
     static final EnumMap<ToolPartItem.Kind, DeferredItem<PatternItem>> PATTERNS =
         new EnumMap<>(ToolPartItem.Kind.class);
     // TEXTURE_REWORK[masterforge:copper_head]: revise copper pickaxe head.
@@ -100,49 +91,43 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:copper_binding]: revise copper binding.
     // TEXTURE_REWORK[masterforge:copper_axe_head]: revise copper axe head.
     // TEXTURE_REWORK[masterforge:copper_shovel_head]: revise copper shovel head.
-    // TEXTURE_REWORK[masterforge:copper_sword_blade]: revise copper sword blade.
-    // TEXTURE_REWORK[masterforge:copper_wide_guard]: revise copper wide guard.
-    // TEXTURE_REWORK[masterforge:copper_sharpening_kit]: revise copper sharpening kit.
+    // TEXTURE_REWORK[masterforge:copper_small_blade]: revise copper sword blade.
+    // TEXTURE_REWORK[masterforge:copper_repair_kit]: revise copper sharpening kit.
     // TEXTURE_REWORK[masterforge:bronze_head]: revise bronze pickaxe head.
     // TEXTURE_REWORK[masterforge:bronze_handle]: revise bronze handle.
     // TEXTURE_REWORK[masterforge:bronze_binding]: revise bronze binding.
     // TEXTURE_REWORK[masterforge:bronze_axe_head]: revise bronze axe head.
     // TEXTURE_REWORK[masterforge:bronze_shovel_head]: revise bronze shovel head.
-    // TEXTURE_REWORK[masterforge:bronze_sword_blade]: revise bronze sword blade.
-    // TEXTURE_REWORK[masterforge:bronze_wide_guard]: revise bronze wide guard.
-    // TEXTURE_REWORK[masterforge:bronze_sharpening_kit]: revise bronze sharpening kit.
+    // TEXTURE_REWORK[masterforge:bronze_small_blade]: revise bronze sword blade.
+    // TEXTURE_REWORK[masterforge:bronze_repair_kit]: revise bronze sharpening kit.
     // TEXTURE_REWORK[masterforge:obsidian_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:obsidian_handle]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:obsidian_binding]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:obsidian_axe_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:obsidian_shovel_head]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:obsidian_sword_blade]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:obsidian_wide_guard]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:obsidian_sharpening_kit]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:obsidian_small_blade]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:obsidian_repair_kit]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:prismarine_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:prismarine_handle]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:prismarine_binding]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:prismarine_axe_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:prismarine_shovel_head]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:prismarine_sword_blade]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:prismarine_wide_guard]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:prismarine_sharpening_kit]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:prismarine_small_blade]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:prismarine_repair_kit]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:netherrack_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:netherrack_handle]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:netherrack_binding]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:netherrack_axe_head]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:netherrack_shovel_head]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:netherrack_sword_blade]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:netherrack_wide_guard]: revise this tinted tool part.
-    // TEXTURE_REWORK[masterforge:netherrack_sharpening_kit]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:netherrack_small_blade]: revise this tinted tool part.
+    // TEXTURE_REWORK[masterforge:netherrack_repair_kit]: revise this tinted tool part.
     // TEXTURE_REWORK[masterforge:firewood_head]: revise the firewood tool-part sprite.
     // TEXTURE_REWORK[masterforge:firewood_handle]: revise the firewood tool-part sprite.
     // TEXTURE_REWORK[masterforge:firewood_binding]: revise the firewood tool-part sprite.
     // TEXTURE_REWORK[masterforge:firewood_axe_head]: revise the firewood tool-part sprite.
     // TEXTURE_REWORK[masterforge:firewood_shovel_head]: revise the firewood tool-part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_sword_blade]: revise the firewood tool-part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_wide_guard]: revise the firewood tool-part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_sharpening_kit]: revise the firewood tool-part sprite.
+    // TEXTURE_REWORK[masterforge:firewood_small_blade]: revise the firewood tool-part sprite.
+    // TEXTURE_REWORK[masterforge:firewood_repair_kit]: revise the firewood tool-part sprite.
     // TEXTURE_REWORK[masterforge:hammer_head_pattern]: revise the template silhouette.
     // TEXTURE_REWORK[masterforge:hammer_head_cast]: revise the cast silhouette.
     // TEXTURE_REWORK[masterforge:bone_hammer_head]: revise the material-specific part sprite.
@@ -159,22 +144,22 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:sponge_hammer_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:stone_hammer_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:wood_hammer_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:tough_tool_rod_pattern]: revise the template silhouette.
-    // TEXTURE_REWORK[masterforge:tough_tool_rod_cast]: revise the cast silhouette.
-    // TEXTURE_REWORK[masterforge:bone_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:bronze_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:cactus_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:copper_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:flint_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:iron_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:netherrack_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:obsidian_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:paper_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:prismarine_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:sponge_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:stone_tough_tool_rod]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:wood_tough_tool_rod]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:tough_handle_pattern]: revise the template silhouette.
+    // TEXTURE_REWORK[masterforge:tough_handle_cast]: revise the cast silhouette.
+    // TEXTURE_REWORK[masterforge:bone_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:bronze_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:cactus_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:copper_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:firewood_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:flint_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:iron_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:netherrack_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:obsidian_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:paper_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:prismarine_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:sponge_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:stone_tough_handle]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:wood_tough_handle]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:large_plate_pattern]: revise the template silhouette.
     // TEXTURE_REWORK[masterforge:large_plate_cast]: revise the cast silhouette.
     // TEXTURE_REWORK[masterforge:bone_large_plate]: revise the material-specific part sprite.
@@ -239,22 +224,22 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:sponge_broad_axe_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:stone_broad_axe_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:wood_broad_axe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:large_sword_blade_pattern]: revise the template silhouette.
-    // TEXTURE_REWORK[masterforge:large_sword_blade_cast]: revise the cast silhouette.
-    // TEXTURE_REWORK[masterforge:bone_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:bronze_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:cactus_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:copper_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:flint_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:iron_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:netherrack_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:obsidian_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:paper_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:prismarine_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:sponge_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:stone_large_sword_blade]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:wood_large_sword_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:large_blade_pattern]: revise the template silhouette.
+    // TEXTURE_REWORK[masterforge:large_blade_cast]: revise the cast silhouette.
+    // TEXTURE_REWORK[masterforge:bone_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:bronze_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:cactus_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:copper_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:firewood_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:flint_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:iron_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:netherrack_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:obsidian_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:paper_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:prismarine_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:sponge_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:stone_large_blade]: revise the material-specific part sprite.
+    // TEXTURE_REWORK[masterforge:wood_large_blade]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:kama_head_pattern]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:kama_head_cast]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:bone_kama_head]: revise the material-specific part sprite.
@@ -287,22 +272,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:sponge_scythe_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:stone_scythe_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:wood_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:hand_guard_pattern]: revise the silhouette.
-    // TEXTURE_REWORK[masterforge:hand_guard_cast]: revise the silhouette.
-    // TEXTURE_REWORK[masterforge:bone_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:bronze_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:cactus_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:copper_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:flint_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:iron_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:netherrack_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:obsidian_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:paper_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:prismarine_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:sponge_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:stone_hand_guard]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:wood_hand_guard]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:cross_guard_pattern]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:cross_guard_cast]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:bone_cross_guard]: revise the material-specific part sprite.
@@ -424,22 +393,20 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:ardite_cross_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_excavator_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_hammer_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_hand_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_kama_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_knife_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_large_plate]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_large_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:ardite_large_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_pan_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_scythe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_sharpening_kit]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:ardite_repair_kit]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_shovel_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_sign_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:ardite_small_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:ardite_tough_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_tough_tool_rod]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_wide_guard]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:ardite_tough_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_arrow_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_binding]: revise Nether metal part sprite.
@@ -449,22 +416,20 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:cobalt_cross_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_excavator_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_hammer_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_hand_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_kama_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_knife_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_large_plate]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_large_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:cobalt_large_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_pan_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_scythe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_sharpening_kit]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:cobalt_repair_kit]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_shovel_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_sign_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:cobalt_small_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_tough_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_tough_tool_rod]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_wide_guard]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:cobalt_tough_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_arrow_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_binding]: revise Nether metal part sprite.
@@ -474,22 +439,20 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:manyullyn_cross_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_excavator_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_hammer_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_hand_guard]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_kama_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_knife_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_large_plate]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_large_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:manyullyn_large_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_pan_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_scythe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_sharpening_kit]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:manyullyn_repair_kit]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_shovel_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_sign_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_sword_blade]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:manyullyn_small_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_tough_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_tough_tool_rod]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_wide_guard]: revise Nether metal part sprite.
+    // TEXTURE_REWORK[masterforge:manyullyn_tough_handle]: revise Nether metal part sprite.
     static final EnumMap<ToolPartItem.Kind, DeferredItem<CastItem>> CASTS = new EnumMap<>(ToolPartItem.Kind.class);
 
     // TEXTURE_REWORK[masterforge:head_clay_cast]: refine the single-use clay impression.
@@ -497,19 +460,17 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:binding_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:axe_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:shovel_head_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:sword_blade_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:wide_guard_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:sharpening_kit_clay_cast]: refine the single-use clay impression.
+    // TEXTURE_REWORK[masterforge:small_blade_clay_cast]: refine the single-use clay impression.
+    // TEXTURE_REWORK[masterforge:repair_kit_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:hammer_head_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:tough_tool_rod_clay_cast]: refine the single-use clay impression.
+    // TEXTURE_REWORK[masterforge:tough_handle_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:large_plate_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:excavator_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:tough_binding_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:broad_axe_head_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:large_sword_blade_clay_cast]: refine the single-use clay impression.
+    // TEXTURE_REWORK[masterforge:large_blade_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:kama_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:scythe_head_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:hand_guard_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:cross_guard_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:sign_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:pan_head_clay_cast]: refine the single-use clay impression.

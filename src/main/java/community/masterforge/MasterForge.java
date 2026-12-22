@@ -1,6 +1,7 @@
 package community.masterforge;
 
 import community.masterforge.registry.ModRegistries;
+import community.masterforge.registry.ModGuidebookPages;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -13,5 +14,6 @@ public final class MasterForge {
     public MasterForge(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, CommunityConfig.SPEC);
         ModRegistries.register(bus);
+        ModGuidebookPages.register();
     }
 }
