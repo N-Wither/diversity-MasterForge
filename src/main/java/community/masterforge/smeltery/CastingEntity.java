@@ -222,9 +222,6 @@ public final class CastingEntity extends BlockEntity {
         if(mold.is(ModItems.INGOT_CAST.get())) {
             return !selected.hasIngotCast() ? null : standardPlan(selected, selected.ingotCastVolume(), new ItemStack(selected.castingIngot()), false);
         }
-        if(mold.isEmpty() && selected == Metal.BLOOD) {
-            return standardPlan(selected, 160, new ItemStack(ModItems.BLOOD_SLIMEBALL.get()), false);
-        }
         if(Metal.isIngot(mold) && selected.castMetalVolume() > 0) {
             return standardPlan(selected, selected.castMetalVolume(), new ItemStack(ModItems.INGOT_CAST.get()), true);
         }

@@ -154,6 +154,11 @@ public final class ModBlocks {
     public static final DeferredBlock<FluidChannelBlock> FLUID_CHANNEL =
         BLOCKS.registerBlock("fluid_channel", FluidChannelBlock::new,
             properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(2F).noOcclusion().requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> ENDER_SLIMY_MUD = BLOCKS.registerSimpleBlock("ender_slimy_mud",
+        props -> props.mapColor(MapColor.COLOR_PURPLE).strength(.5F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> SEARED_LAMP = BLOCKS.registerSimpleBlock("seared_lamp",
+        props -> props.mapColor(MapColor.COLOR_BLACK).strength(1.5F).lightLevel(state -> 15));
+
     static final List<DeferredItem<BlockItem>> SLIME_CHANNELS = List.of(
         // TEXTURE_REWORK[masterforge:slime_channel_green]: refine the green slime and flow arrows.
         slimeChannel("green", MapColor.COLOR_LIGHT_GREEN),
@@ -161,8 +166,6 @@ public final class ModBlocks {
         slimeChannel("blue", MapColor.COLOR_CYAN),
         // TEXTURE_REWORK[masterforge:slime_channel_purple]: refine the purple slime and flow arrows.
         slimeChannel("purple", MapColor.COLOR_PURPLE),
-        // TEXTURE_REWORK[masterforge:slime_channel_blood]: refine the red slime and flow arrows.
-        slimeChannel("blood", MapColor.COLOR_RED),
         // TEXTURE_REWORK[masterforge:slime_channel_magma]: refine the magma slime and flow arrows.
         slimeChannel("magma", MapColor.COLOR_ORANGE));
 
@@ -283,17 +286,13 @@ public final class ModBlocks {
         slimeGel("congealed_magma_slime", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<SlimeBlock> CONGEALED_GREEN_SLIME_BLOCK =
         slimeGel("congealed_green_slime", MapColor.COLOR_LIGHT_GREEN);
-    public static final DeferredBlock<SlimeBlock> CONGEALED_BLOOD_SLIME_BLOCK =
-        slimeGel("congealed_blood_slime", MapColor.COLOR_RED);
     static final List<DeferredItem<BlockItem>> FULL_SLIME_BLOCKS = List.of(
         // TEXTURE_REWORK[masterforge:blue_slime_block]: compare the smooth gel with congealed blue slime.
         fullSlimeBlock("blue_slime_block", MapColor.COLOR_CYAN),
         // TEXTURE_REWORK[masterforge:purple_slime_block]: compare the smooth gel with congealed purple slime.
         fullSlimeBlock("purple_slime_block", MapColor.COLOR_PURPLE),
         // TEXTURE_REWORK[masterforge:magma_slime_block]: compare the smooth gel with congealed magma slime.
-        fullSlimeBlock("magma_slime_block", MapColor.COLOR_ORANGE),
-        // TEXTURE_REWORK[masterforge:blood_slime_block]: compare the smooth gel with congealed blood slime.
-        fullSlimeBlock("blood_slime_block", MapColor.COLOR_RED));
+        fullSlimeBlock("magma_slime_block", MapColor.COLOR_ORANGE));
 
     private static DeferredItem<BlockItem> fullSlimeBlock(String id, MapColor color) {
         return ITEMS.registerSimpleBlockItem(slimeGel(id, color));

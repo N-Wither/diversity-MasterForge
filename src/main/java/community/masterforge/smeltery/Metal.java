@@ -23,7 +23,7 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     MANYULLYN(0xFFA76CD7, () -> ModItems.MANYULLYN_INGOT.get(), () -> ModItems.MANYULLYN_BLOCK_ITEM.get(), () -> ModItems.MANYULLYN_INGOT.get()),
     PIGIRON(0xFFEF9E9B, () -> ModItems.PIGIRON_INGOT.get(), () -> ModItems.PIGIRON_BLOCK_ITEM.get(), () -> ModItems.PIGIRON_INGOT.get()),
     KNIGHTSLIME(0xFFF18FF0, () -> ModItems.KNIGHTSLIME_INGOT.get(), () -> ModItems.KNIGHTSLIME_BLOCK_ITEM.get(), () -> ModItems.KNIGHTSLIME_INGOT.get()),
-    BLOOD(0xFFAD2539, () -> ModItems.BLOOD_SLIMEBALL.get(), () -> Items.AIR, () -> Items.ROTTEN_FLESH),
+    BLOOD(0xFFAD2539, () -> Items.AIR, () -> Items.AIR, () -> Items.ROTTEN_FLESH),
     CLAY(0xFF9C6254, () -> Items.BRICK, () -> Items.TERRACOTTA, () -> Items.CLAY_BALL),
     PURPLE_SLIME(0xFF992FBD, () -> ModItems.PURPLE_SLIMEBALL.get(), () -> Items.AIR, () -> ModItems.PURPLE_SLIMEBALL.get()),
     SEARED_STONE(0xFF52555C, () -> ModItems.SEARED_BRICK.get(), () -> ModItems.SEARED_BRICKS_ITEM.get(), () -> Items.COBBLESTONE),

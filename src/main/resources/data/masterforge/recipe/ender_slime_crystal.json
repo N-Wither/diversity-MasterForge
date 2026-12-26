@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "masterforge:ender_slimy_mud",
+  "result": {
+    "id": "masterforge:ender_slime_crystal"
+  },
+  "cookingtime": 400,
+  "experience": 0.2
+}
