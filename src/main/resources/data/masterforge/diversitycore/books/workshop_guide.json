@@ -1310,7 +1310,7 @@
                 },
                 {
                   "type": "recipe_view",
-                  "reference": "masterforge:congealed_blood_slime"
+                  "reference": "masterforge:slime_sling_terracube"
                 }
               ]
             }

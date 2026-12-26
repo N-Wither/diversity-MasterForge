@@ -13,7 +13,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.cubemob.Slime;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,8 +30,12 @@ public final class SlimeIslandSpawns {
     public static void chooseIslandSlime(LevelEvent.PotentialSpawns event) {
         if(event.getMobCategory() != MobCategory.MONSTER) return;
         var ground = event.getLevel().getBlockState(event.getPos().below());
-        if(ground.is(ModBlocks.SLIMY_SOIL.get())) {
-            add(event, ModEntities.BLUE_SLIME.get(), 15, 2, 4);
+        if (ground.is(ModBlocks.SLIMY_SOIL.get()) || ground.is(ModBlocks.ENDER_SLIMY_MUD.get())) {
+            if (event.getLevel() instanceof ServerLevelAccessor level && level.getLevel().dimension() == Level.END) {
+                add(event, ModEntities.ENDER_SLIME.get(), 10, 2, 4);
+            } else {
+                add(event, ModEntities.BLUE_SLIME.get(), 100, 2, 4);
+            }
         } else if(ground.is(ModBlocks.MAGMA_SLIMY_SOIL.get())) {
             add(event, EntityTypes.MAGMA_CUBE, 150, 4, 6);
         }
@@ -39,11 +46,28 @@ public final class SlimeIslandSpawns {
         event.addSpawnerData(new Weighted<>(new MobSpawnSettings.SpawnerData(type, UniformInt.of(min, max)), weight));
     }
 
-    public static boolean canSpawnBlue(EntityType<Slime> type, LevelAccessor level, EntitySpawnReason reason,
-                                       BlockPos pos, RandomSource random) {
-        if(level.getBlockState(pos.below()).is(ModBlocks.SLIMY_SOIL.get())) {
-            return level.getDifficulty() != Difficulty.PEACEFUL && Slime.checkMobSpawnRules(type, level, reason, pos, random);
+    public static boolean canSpawn(EntityType<Slime> type, ServerLevelAccessor level, EntitySpawnReason reason,
+                                   BlockPos pos, RandomSource random) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (EntitySpawnReason.isSpawner(reason)) return true;
+        BlockPos below = pos.below();
+        var ground = level.getBlockState(below);
+        if (type == ModEntities.TERRACUBE.get()) {
+            if (level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(below).is(FluidTags.WATER)) {
+                return true;
+            }
+            return level.getFluidState(pos).isEmpty() && ground.isValidSpawn(level, below, type)
+                && Monster.isDarkEnoughToSpawn(level, pos, random);
         }
-        return Slime.checkSlimeSpawnRules(type, level, reason, pos, random);
+        boolean end = level.getLevel().dimension() == Level.END;
+        if (type == ModEntities.ENDER_SLIME.get()) {
+            return end && (ground.is(ModBlocks.SLIMY_SOIL.get())
+                || ground.is(ModBlocks.ENDER_SLIMY_MUD.get())
+                || ground.is(ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get()));
+        }
+        return !end && (ground.is(ModBlocks.SLIMY_SOIL.get())
+                || ground.is(ModBlocks.ENDER_SLIMY_MUD.get())
+                || ground.is(ModBlocks.CONGEALED_BLUE_SLIME_BLOCK.get())
+            || Slime.checkSlimeSpawnRules(type, level, reason, pos, random));
     }
 }

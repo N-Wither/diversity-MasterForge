@@ -32,7 +32,7 @@ public final class GadgetCheck {
 
     public static void run(ServerLevel level, Player player) {
         var recipes = level.getServer().getRecipeManager();
-        for(var color : List.of("green", "blue", "purple", "blood", "magma")) {
+        for(var color : List.of("green", "blue", "purple", "magma")) {
             var gel = BuiltInRegistries.ITEM.getValue(id("congealed_" + color + "_slime")).getDefaultInstance();
             var input = new net.minecraft.world.item.crafting.SingleRecipeInput(gel);
             var result = recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level)
@@ -41,12 +41,12 @@ public final class GadgetCheck {
                 "wrong channel smelting result for " + color);
         }
         for(var kind : List.of("slime_sling", "slime_boots")) {
-            for(var variant : List.of("green", "blue", "purple", "magma", "blood")) {
+            for(var variant : List.of("green", "blue", "purple", "magma", "terracube")) {
                 check(recipes.byKey(ResourceKey.create(Registries.RECIPE, id(kind + "_" + variant))).isPresent(),
                     "missing " + kind + " recipe for " + variant);
             }
         }
-        for(var recipe : List.of("congealed_blood_slime", "congealed_green_slime", "punji_sticks", "glowball",
+        for(var recipe : List.of("congealed_green_slime", "punji_sticks", "glowball",
                 "stone_stick", "stone_torch", "stone_ladder")) {
             check(recipes.byKey(ResourceKey.create(Registries.RECIPE, id(recipe))).isPresent(), "missing " + recipe);
         }

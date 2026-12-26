@@ -166,9 +166,6 @@ public final class CommunityJeiPlugin implements IModPlugin {
                     metalInputs(metal, 9), new ItemStack(metal.block()), ItemStack.EMPTY).pouring(metal, metal.basinVolume()));
             }
         }
-        products.add(new ProductionCategory.Entry(id("blood_slimeball"), ItemStack.EMPTY,
-            List.of(new ItemStack(Items.ROTTEN_FLESH, 4)), ModItems.BLOOD_SLIMEBALL.get().getDefaultInstance(), ItemStack.EMPTY)
-            .pouring(Metal.BLOOD, 160));
         for(var holder : community.masterforge.client.FoundryRecipeView.melting()) {
             var recipe = holder.value();
             var output = recipe.result();

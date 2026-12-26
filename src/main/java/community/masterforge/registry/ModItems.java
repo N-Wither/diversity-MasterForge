@@ -171,10 +171,24 @@ public final class ModItems {
     public static final DeferredItem<Item> KNIGHTSLIME_INGOT = ITEMS.registerSimpleItem("knightslime_ingot");
     // TEXTURE_REWORK[masterforge:knightslime_block]: replace provisional storage block texture.
     public static final DeferredItem<BlockItem> KNIGHTSLIME_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.KNIGHTSLIME_BLOCK);
+    public static final DeferredItem<BlockItem> SEARED_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.SEARED_LAMP);
+    public static final DeferredItem<Item> STEEL_SHARD = ITEMS.registerSimpleItem("steel_shard");
+    public static final DeferredItem<Item> KNIGHTMETAL_SHARD = ITEMS.registerSimpleItem("knightmetal_shard");
+    public static final DeferredItem<Item> ENDER_SLIME_CRYSTAL = ITEMS.registerSimpleItem("ender_slime_crystal");
+    public static final DeferredItem<BlockItem> ENDER_SLIMY_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.ENDER_SLIMY_MUD);
+    public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.registerSimpleItem("steel_nugget");
+    public static final DeferredItem<Item> KNIGHTMETAL_NUGGET = ITEMS.registerSimpleItem("knightmetal_nugget");
+    public static final DeferredItem<Item> KNIGHTMETAL_INGOT = ITEMS.registerSimpleItem("knightmetal_ingot");
+    public static final DeferredItem<Item> SKY_EGG = egg("sky_slime_spawn_egg", ModEntities.BLUE_SLIME);
+    public static final DeferredItem<Item> ENDER_EGG = egg("ender_slime_spawn_egg", ModEntities.ENDER_SLIME);
+    public static final DeferredItem<Item> TERRA_EGG = egg("terracube_spawn_egg", ModEntities.TERRACUBE);
+
+    private static DeferredItem<Item> egg(String name, java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<?>> type) {
+        return ITEMS.registerItem(name, props -> new net.minecraft.world.item.SpawnEggItem(props.spawnEgg(type.get())));
+    }
+
     // TEXTURE_REWORK[masterforge:purple_slimeball]: replace provisional tint.
     public static final DeferredItem<Item> PURPLE_SLIMEBALL = ITEMS.registerSimpleItem("purple_slimeball");
-    // TEXTURE_REWORK[masterforge:blood_slimeball]: replace provisional tint.
-    public static final DeferredItem<Item> BLOOD_SLIMEBALL = ITEMS.registerSimpleItem("blood_slimeball");
     // TEXTURE_REWORK[masterforge:bacon]: replace temporary porkchop icon.
     public static final DeferredItem<Item> BACON = ITEMS.registerSimpleItem("bacon",
         properties -> properties.food(new FoodProperties.Builder().nutrition(3).saturationModifier(.5F).build()));
@@ -295,8 +309,6 @@ public final class ModItems {
         slimeDrop("blue", 3, 1F, MobEffects.JUMP_BOOST, 2),
         // TEXTURE_REWORK[masterforge:slimedrop_purple]: refine the solid violet candy.
         slimeDrop("purple", 3, 2F, MobEffects.LUCK, 0),
-        // TEXTURE_REWORK[masterforge:slimedrop_blood]: refine the solid red candy.
-        slimeDrop("blood", 3, 1.5F, MobEffects.HEALTH_BOOST, 0),
         // TEXTURE_REWORK[masterforge:slimedrop_magma]: refine the solid orange candy.
         slimeDrop("magma", 6, 1F, MobEffects.FIRE_RESISTANCE, 0));
 
@@ -347,9 +359,6 @@ public final class ModItems {
     // TEXTURE_REWORK[masterforge:congealed_green_slime]: refine the clumped gel surface.
     static final DeferredItem<BlockItem> CONGEALED_GREEN_SLIME =
         ITEMS.registerSimpleBlockItem(ModBlocks.CONGEALED_GREEN_SLIME_BLOCK);
-    // TEXTURE_REWORK[masterforge:congealed_blood_slime]: refine the clumped gel surface.
-    static final DeferredItem<BlockItem> CONGEALED_BLOOD_SLIME =
-        ITEMS.registerSimpleBlockItem(ModBlocks.CONGEALED_BLOOD_SLIME_BLOCK);
 
     public static final DeferredItem<ModularArmor> FORGED_HELMET = forgedArmor("forged_helmet", ArmorType.HELMET);
     public static final DeferredItem<ModularArmor> FORGED_CHESTPLATE = forgedArmor("forged_chestplate", ArmorType.CHESTPLATE);
@@ -380,8 +389,7 @@ public final class ModItems {
         ITEMS.registerItem("slime_sling_purple", SlimeGadgets.Sling::new),
         // TEXTURE_REWORK[masterforge:slime_sling_magma]: refine the magma pouch and cords.
         ITEMS.registerItem("slime_sling_magma", SlimeGadgets.Sling::new),
-        // TEXTURE_REWORK[masterforge:slime_sling_blood]: refine the red pouch and cords.
-        ITEMS.registerItem("slime_sling_blood", SlimeGadgets.Sling::new),
+        ITEMS.registerItem("slime_sling_terracube", SlimeGadgets.Sling::new),
         // TEXTURE_REWORK[masterforge:slime_boots_green]: refine the green icon and armor layer.
         ITEMS.registerItem("slime_boots_green", props -> new SlimeGadgets.Boots(props, "green")),
         // TEXTURE_REWORK[masterforge:slime_boots_blue]: refine the blue icon and armor layer.
@@ -390,8 +398,7 @@ public final class ModItems {
         ITEMS.registerItem("slime_boots_purple", props -> new SlimeGadgets.Boots(props, "purple")),
         // TEXTURE_REWORK[masterforge:slime_boots_magma]: refine the magma icon and armor layer.
         ITEMS.registerItem("slime_boots_magma", props -> new SlimeGadgets.Boots(props, "magma")),
-        // TEXTURE_REWORK[masterforge:slime_boots_blood]: refine the red icon and armor layer.
-        ITEMS.registerItem("slime_boots_blood", props -> new SlimeGadgets.Boots(props, "blood")));
+        ITEMS.registerItem("slime_boots_terracube", props -> new SlimeGadgets.Boots(props, "terracube")));
     public static final DeferredItem<BlockItem> MAGMA_SLIMY_SOIL_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_SLIMY_SOIL);
     public static final DeferredItem<BlockItem> SLIMY_DIRT_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SLIMY_DIRT);
     public static final DeferredItem<BlockItem> MAGMA_SLIMY_DIRT_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MAGMA_SLIMY_DIRT);

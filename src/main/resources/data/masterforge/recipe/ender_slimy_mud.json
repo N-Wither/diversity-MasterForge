@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "masterforge:purple_slimeball",
+    "masterforge:purple_slimeball",
+    "masterforge:purple_slimeball",
+    "masterforge:purple_slimeball",
+    "minecraft:end_stone",
+    "minecraft:dirt"
+  ],
+  "result": {
+    "id": "masterforge:ender_slimy_mud"
+  }
+}

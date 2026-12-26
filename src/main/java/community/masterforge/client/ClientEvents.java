@@ -85,7 +85,9 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.MODULAR_PROJECTILE.get(), ModularProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.GLOWBALL_PROJECTILE.get(),
             context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, .8F, true));
-        event.registerEntityRenderer(ModEntities.BLUE_SLIME.get(), BlueSlimeRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLUE_SLIME.get(), ctx -> new IslandSlimeRenderer(ctx, "sky_slime", "steel_slime"));
+        event.registerEntityRenderer(ModEntities.ENDER_SLIME.get(), ctx -> new IslandSlimeRenderer(ctx, "ender_slime", "knightmetal_slime"));
+        event.registerEntityRenderer(ModEntities.TERRACUBE.get(), ctx -> new IslandSlimeRenderer(ctx, "terracube", null));
         event.registerBlockEntityRenderer(ModBlockEntities.CASTING_ENTITY.get(), CastingRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FAUCET_ENTITY.get(), FaucetRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RACK_ENTITY.get(), RackRenderer::new);
