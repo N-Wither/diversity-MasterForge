@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/knightslime_block"
-  }
+  "parent": "masterforge:block/knightslime_block"
 }

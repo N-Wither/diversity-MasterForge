@@ -7,7 +7,7 @@ const ref = id => id.replace(/^masterforge:/,'')
 const types = [...fs.readFileSync('src/main/java/community/masterforge/tool/ToolType.java','utf8')
   .matchAll(/^    [A-Z_]+\("([a-z_]+)"/gm)].map(m => m[1])
 types.push('forged_helmet','forged_chestplate','forged_leggings','forged_boots')
-assert.equal(types.length,25)
+assert.equal(types.length,23, 'Expected 19 tools and 4 armor pieces')
 const models = new Set(), textures = new Set()
 function inspect(tree) {
   if(!tree || typeof tree !== 'object') return

@@ -38,7 +38,8 @@ function png(path,w,h,fn){
  fs.writeFileSync(path+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([int(w),int(h),Buffer.from([8,6,0,0,0])])),chunk('IDAT',z.deflateSync(d)),chunk('IEND',Buffer.alloc(0))]))
 }
 
-const more='shortbow crossbow arrow katana lumberaxe excavator mattock shovel'.split(' ')
+// Keep the removed longbow and bolt cells empty so sprite and layer indices stay aligned.
+const more='shortbow - crossbow arrow - katana lumberaxe excavator mattock shovel'.split(' ')
 names.push(...more)
 let out=root+'models/item/',arms=root+'textures/item/armory/'
 for(const dir of [arms,out+'armory/',root+'armory/materials/'])fs.mkdirSync(dir,{recursive:true})
@@ -263,7 +264,7 @@ let partArt={}
 isolated.forEach((s,i)=>{if(s!=='-')partArt[s]=cut(raw3,i)})
 partArt.fletching=cut(raw2,15)
 partArt.arrow_head=cut(raw2,14)
-for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,scythe_head:4,knife_blade:3,sign_head:8,pan_head:7,bow_limb:17,arrow_shaft:19})){
+for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,scythe_head:4,knife_blade:3,sign_head:8,pan_head:7,bow_limb:16,arrow_shaft:19})){
  partArt[key]=full[i].map((p,k)=>{
  let x=k%32,y=k>>5
  if(key==='bow_limb')return y<17&&p.layer===0?p:null
