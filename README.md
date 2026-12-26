@@ -1,20 +1,110 @@
+<div align="center">
+
+<img src="src/main/resources/assets/masterforge/textures/item/workshop_guide.png" width="48" alt="工坊指南">
+
 # MasterForge
 
-MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部件，在工具装配台组合工具、武器和盔甲，并通过冶炼、浇铸和更换部件扩展装备的能力。游戏内手册提供材料属性和词条说明。
+**从一把石镐开始，建一座能铸造整套装备的工坊。**
 
-## 工坊指南和强化
+![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-487344) ![NeoForge 26.3.0.103+](https://img.shields.io/badge/NeoForge-26.3.0.103%2B-b55224) ![Java 25](https://img.shields.io/badge/Java-25-345975) [![DiversityCore 0.3.2+](https://img.shields.io/badge/DiversityCore-0.3.2%2B-654b89)](https://github.com/N-Wither/diversitycore)
 
-客户端和服务端都需要安装 DiversityCore 0.3.2 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+[安装](#安装) · [第一把镐](#第一把镐) · [冶炼与浇铸](#冶炼与浇铸) · [强化与扩槽](#强化与扩槽) · [开发与配置](#开发与配置)
 
-选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
+</div>
 
-| 每次使用 | 效果 | 每件装备上限 |
+MasterForge 是一款匠魂风格的 Minecraft 模组。你可以给石镐装上木柄，等冶炼炉点火后再换上钴镐头。镐头决定能挖什么，手柄影响整把镐的耐久，绑定件也能带来自己的材料特性。换掉哪个部件，成品上对应的颜色就会跟着变。
+
+同一座工坊还能制作大锤、劈刀、弓弩和盔甲。去史莱姆岛找天空史莱姆，或到末地寻找末影史莱姆，带回的材料也能用在装备上。
+
+## 安装
+
+使用 **Minecraft 26.3、Java 25 和 NeoForge 26.3.0.103 或更高的兼容版本**。将 MasterForge 和 [DiversityCore](https://github.com/N-Wither/diversitycore) **0.3.2 或更高的兼容版本**一起放进 `mods/`。联机时，客户端和服务端都需要这两个模组。
+
+首次进入世界会收到**《工坊指南》**。右键打开，点击书中的物品图标查看配方，按 Esc 返回原页。下次打开会接着上次的位置阅读。书丢了，用一本书和一份水泥无序合成即可。
+
+## 第一把镐
+
+把三张工作台挨着摆好，就能用界面上方的标签来回切换。
+
+| 工作台 | 放入什么 | 取出什么 |
 | --- | --- | --- |
-| 回响碎片 ×1 | 强化槽 +1 | 2 次 |
-| 龙息 ×1 | 能力槽 +1 | 1 次 |
-| 海洋之心 ×1 | 主手持有工具或穿戴盔甲时在水下呼吸，占一个能力槽 | 1 次 |
+| 模具台 | 空白模板，依次选中三种图样 | 镐头模板、手柄模板、绑定结模板 |
+| 零件制作台 | 用石料做镐头和绑定结，用木材做手柄 | 石镐头、木工具手柄、石绑定结。模板可以重复使用 |
+| 工具装配台 | 在左侧选中镐，按槽位提示放入三个部件 | 一把可以修理和更换部件的镐 |
 
-## 装备图标与材料配色
+**为什么给石镐配木柄？** 石头做镐头有 120 点基础耐久，做手柄却只有 ×0.5 的耐久倍率，还要扣掉 50 点耐久。木柄的倍率是 ×1，另加 25 点耐久。打开指南的材料目录，按部件对照数值，就能看出一块材料最适合用在哪里。
+
+## 冶炼与浇铸
+
+<p align="center">
+  <img src="src/main/resources/assets/masterforge/textures/item/seared_brick.png" width="36" alt="焦黑砖">　　
+  <img src="src/main/resources/assets/masterforge/textures/item/blank_gold_cast.png" width="36" alt="金铸模">　　
+  <img src="src/main/resources/assets/masterforge/textures/item/workshop_molds/head_cast.png" width="36" alt="镐头金铸模">　　
+  <img src="src/main/resources/assets/masterforge/textures/item/cobalt_ingot.png" width="36" alt="钴锭">　
+  <img src="src/main/resources/assets/masterforge/textures/item/manyullyn_ingot.png" width="36" alt="玛玉灵锭">
+</p>
+
+1. **搭炉。** 用焦黑砖块铺满底板，围好炉墙，内部留空。把控制器、焦黑储罐和排液口装在墙上，给储罐加入岩浆。在排液口外侧装上浇铸口，正下方放浇铸台。
+2. **翻模。** 另做一个石镐头放在台上，选中熔融金，打开浇铸口。冷却后石镐头会被消耗，留下可重复使用的镐头金铸模。
+3. **浇铸。** 把铸模留在台上，切换到要用的熔融金属，再浇一次。等金属冷却，取走新镐头，回到装配台给旧镐换上。
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 一次装满大炉子 | 按住 Shift 左击背包里的原料，当前看不到的空槽也会填入 |
+| 排查槽边的感叹号 | 检查燃料余量和熔点。钢需要 1450 K，锇需要 1500 K |
+| 从混合熔液中选一种 | 左击选中要排出的金属。悬停时按住 Shift，查看能浇出多少块、锭和粒 |
+| 用大容量容器取液 | 手持空容器右击排液口。容器已装了一部分时，按住 Shift 右击继续取液 |
+| 提高浇铸速度 | 在浇铸口同一高度紧邻放置铜块或金块，流速从 12 mB/t 提至 24 或 48 mB/t |
+| 连续生产 | 在浇铸台或浇铸盆侧面放浮冰或蓝冰加快冷却，下方用漏斗收走成品 |
+
+## 强化与扩槽
+
+打开工具锻造台，选中左上角的**修理与强化**，把工具或盔甲放进中央金框，材料放在周围。右侧信息栏会提示缺少哪种槽位。即使所有槽都已占用，仍然可以扩槽。
+
+| 每次消耗 | 效果 | 每件装备上限 |
+| --- | --- | --- |
+| 回响碎片 ×1 | 增加 1 个强化槽 | 2 次 |
+| 龙息 ×1 | 增加 1 个能力槽 | 1 次 |
+| 海洋之心 ×1 | 占用 1 个能力槽，赋予深海呼吸 | 1 次 |
+
+准备下海时，可以把海洋之心装在盔甲上，腾出主手自由切换工具。装在工具上时，需要主手持有这件工具才能在水下呼吸。
+
+## 开发与配置
+
+用 JDK 25 在仓库根目录执行 `./gradlew build`，Windows 可用 `.\gradlew.bat build`。构建产物位于 `build/libs/`。开发环境从 `libs/` 加载 DiversityCore，发布的模组 JAR 需要单独配齐该依赖。
+
+修改[手册章节](src/main/resources/assets/masterforge/books/workshop/)或合成配方后，执行 `node development/guide.cjs` 重新生成书页。自定义工具材料放在 `data/<pack>/masterforge/tool_material/`，注册命名空间为 `masterforge`。
+
+<details>
+<summary>冶炼炉参数、跨模组金属与回归测试</summary>
+
+冶炼炉通过 `c:dusts/<金属>`、`c:ores/<金属>` 和 `c:raw_materials/<金属>` 等标签识别兼容原料。Jade 可在排液口显示炉内流体和容量。
+
+- 烈焰血的冶炼速度为岩浆的 1.5 倍。右击流体显示区可切换排液顺序、数量、名称和液面视图，双击返回液面。
+- 可复用铸模每组 64 个，黏土铸模每组 16 个。每块相邻的浮冰或蓝冰每刻分别额外推进 2 或 4 个冷却刻。
+- 自动化进料每格放入一件。旧世界中已排队的物品会保留，首次加载旧格式时自动扫描已占用的格子。
+
+点击控制器燃料条可在跟随配置、高速、经济和指定燃料之间切换。每座炉子单独保存选择。
+
+| 配置项 | 作用 |
+| --- | --- |
+| `fuelMode` | `FAST` 优先最高温度，`ECONOMY` 优先满足当前批次的最低温度，`FIXED` 限制新消耗的燃料 |
+| `fixedFuel` | 指定流体注册名，默认 `minecraft:lava` |
+| `extraFuels` | 逗号分隔的 `modid:fluid=2000` 条目，支持 1301 至 10000 K，速度随温度升高逐渐接近 3 倍 |
+| `preferredMetalNamespaces` | 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物 |
+
+### 配方与回归测试
+
+编辑 [金属及形态定义](gradle/foundry.json) 后运行 `./gradlew generateFoundryRecipes`。每种金属依次指定温度和形态列表，每种形态依次指定标签模板和毫桶数。删除定义时同步移除对应的旧配方文件。`./gradlew build` 会检查文件是否一致。新增熔液仍需在 Java 中注册。
+
+- `./gradlew -I tests/foundry/smoke.gradle runFoundrySmoke` 运行隔离的服务端测试，加 `-PwithoutJei` 可测试无 JEI 环境。
+- `./gradlew -I tests/foundry/smoke.gradle -PtestJade runClient` 启动测试客户端，检查铸模贴图和流体译名后自动退出。
+- 测试脚本会加入模拟物品和标签，仅用于测试。正式构建时省略 `-I`。
+
+</details>
+
+<details>
+<summary>切换资源包、制作部件贴图与校验模型</summary>
 
 编辑 `art/parts.aseprite`，用 `art/parts_mapping.csv` 指定每个 16×16 格的输出路径。左上角对应 CSV 的第一行第一列，空单元格保留原位置。路径相对于 `src/main/resources/assets/masterforge/textures/item/`，例如 `sword/blade` 或 `parts/small_blade`。在项目根目录运行以下命令。
 
@@ -45,64 +135,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 在准备好 Armory-Lab 测试世界后，将两份 ZIP 复制到 `build/foundry-smoke/client/resourcepacks/`，执行 `./gradlew -I tests/foundry/smoke.gradle -ParmoryGallery -PpackGallery -PtestJade runClient`。测试依次加载经典版、明亮版并恢复原选择，核对着色、缓存重载与远距离模型。最后运行 `node development/armory/check-gallery.cjs` 检查默认明亮版实机截图色数。
 
-## 运行与开发环境
-
-| 项目 | 版本 |
-| --- | --- |
-| MasterForge | 0.53.0 |
-| Minecraft | 26.3 |
-| NeoForge | 26.3.0.103 或更高的兼容版本 |
-| Java | 25 |
-| 模组 ID | `masterforge` |
-
-## 构建
-
-在仓库根目录运行以下命令。Windows 上可用 `gradlew.bat`。
-
-```sh
-./gradlew build
-```
-
-构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.2.jar，发布包不内嵌依赖。
-
-- `src/main/java/` 包含模组逻辑。
-- `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
-- `development/` 包含部件和盔甲的贴图生成脚本。
-
-## 冶炼与浇铸自动化
-
-- 浇铸口基础流速为 12 mB/t。相邻水平面放铜块可升至 24 mB/t，放金块可升至 48 mB/t。
-- 浇铸台或浇铸盆的相邻水平面放浮冰或蓝冰，每块分别额外推进 2 或 4 个冷却刻。冷却完成后，下方漏斗可取走成品，留在台上的可复用铸模可继续浇铸。
-- Shift 左键点击背包物品可填充整座冶炼炉的空槽，包括当前界面未显示的格子。槽边的感叹号提示缺少可用燃料或温度不足。烈焰血的冶炼速度为岩浆的 1.5 倍，默认优先使用更高温的燃料。
-- 冶炼配方通过 `c:dusts/<金属>`、`c:ores/<金属>`、`c:raw_materials/<金属>` 等通用标签兼容其他模组。新增锇、铅、银、镍、锌和钢的熔液，可用锭铸模浇铸。锇与钢分别需要至少 1500 K 和 1450 K。
-- 手持流体容器右击排液口或焦黑储罐可存取流体。带液容器优先注入，空容器取液，单次转移量取决于实际容量。Jade 可在排液口显示所连冶炼炉的流体和容量。
-- 可重复使用的铸模可堆叠 64 个，黏土铸模可堆叠 16 个。浇铸台一次使用一个铸模，熔液只在型腔里上升。
-- 自动化每格放入一件。旧世界中已排队的物品会保留。存档按已占用格子写入索引，首次加载旧格式时自动扫描。
-- 左键选中排液金属，右键在排液顺序、数量、名称和液面视图间循环。滚轮浏览列表，双击返回液面。悬停时按 Shift 查看金属块、锭、粒和剩余毫桶数。手持未满容器时，按住 Shift 右击排液口可继续取液。
-
-### 燃料与跨模组配置
-
-点击控制器燃料条可在跟随配置、高速、经济和指定燃料之间切换。每座炉子单独保存选择。
-
-| 配置项 | 作用 |
-| --- | --- |
-| `fuelMode` | `FAST` 优先最高温度，`ECONOMY` 优先满足当前批次的最低温度，`FIXED` 限制新消耗的燃料 |
-| `fixedFuel` | 指定流体注册名，默认 `minecraft:lava` |
-| `extraFuels` | 逗号分隔的 `modid:fluid=2000` 条目，支持 1301 至 10000 K，速度随温度升高逐渐接近 3 倍 |
-| `preferredMetalNamespaces` | 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物 |
-
-### 配方与回归测试
-
-编辑 [金属及形态定义](gradle/foundry.json) 后运行 `./gradlew generateFoundryRecipes`。每种金属依次指定温度和形态列表，每种形态依次指定标签模板和毫桶数。删除定义时同步移除对应的旧配方文件。`./gradlew build` 会检查文件是否一致。新增熔液仍需在 Java 中注册。
-
-- `./gradlew -I tests/foundry/smoke.gradle runFoundrySmoke` 运行隔离的服务端测试，加 `-PwithoutJei` 可测试无 JEI 环境。
-- `./gradlew -I tests/foundry/smoke.gradle -PtestJade runClient` 启动测试客户端，检查铸模贴图和流体译名后自动退出。
-- 测试脚本会加入模拟物品和标签，仅用于测试。正式构建时省略 `-I`。
-
-
-## 命名空间
-
-模组注册项统一使用 `masterforge` 命名空间。自定义工具材料放在 `data/<pack>/masterforge/tool_material/` 目录下。旧命名空间不再受支持。
+</details>
 
 ## 许可
 
