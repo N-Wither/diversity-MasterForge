@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": "masterforge:ender_slime_island",
+  "step": "top_layer_modification"
+}

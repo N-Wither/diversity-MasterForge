@@ -6,6 +6,7 @@ import community.masterforge.gadget.Glowball;
 import community.masterforge.gadget.PiggybackCarrier;
 import community.masterforge.tool.ModularProjectile;
 import community.masterforge.world.SlimeIslandSpawns;
+import community.masterforge.world.IslandSlime;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -39,13 +40,18 @@ public final class ModEntities {
         ENTITIES.register("glowball", id -> EntityType.Builder
             .<Glowball>of(Glowball::new, MobCategory.MISC).sized(.25F, .25F)
             .clientTrackingRange(4).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
-    // TEXTURE_REWORK[masterforge:blue_slime]: refine the procedural surface and face.
-    public static final Supplier<EntityType<Slime>> BLUE_SLIME =
-        ENTITIES.register("blue_slime", id -> EntityType.Builder
-            .<Slime>of(Slime::new,
-                MobCategory.MONSTER)
+    // Retain the original registry key so existing sky slimes still load.
+    public static final Supplier<EntityType<Slime>> BLUE_SLIME = slime("blue_slime");
+    public static final Supplier<EntityType<Slime>> ENDER_SLIME = slime("ender_slime");
+    public static final Supplier<EntityType<Slime>> TERRACUBE = slime("terracube");
+
+    private static Supplier<EntityType<Slime>> slime(String name) {
+        return ENTITIES.register(name, id -> EntityType.Builder
+            .<Slime>of(IslandSlime::new, MobCategory.MONSTER)
             .sized(.52F, .52F).eyeHeight(.325F).spawnDimensionsScale(4F).clientTrackingRange(10).notInPeaceful()
             .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    }
+
     public static final Supplier<EntityType<ModularProjectile>> MODULAR_PROJECTILE =
         ENTITIES.register("modular_projectile", id -> EntityType.Builder
             .<ModularProjectile>of(ModularProjectile::new, MobCategory.MISC)
@@ -53,12 +59,17 @@ public final class ModEntities {
             .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     static void registerAttributesAndSpawns(IEventBus bus) {
-        bus.addListener((RegisterSpawnPlacementsEvent event) ->
-            event.register(BLUE_SLIME.get(), SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                SlimeIslandSpawns::canSpawnBlue,
-                RegisterSpawnPlacementsEvent.Operation.REPLACE));
-        bus.addListener((EntityAttributeCreationEvent event) ->
-            event.put(BLUE_SLIME.get(), Monster.createMonsterAttributes().build()));
+        bus.addListener((RegisterSpawnPlacementsEvent event) -> {
+            for (var type : java.util.List.of(BLUE_SLIME, ENDER_SLIME, TERRACUBE)) {
+                event.register(type.get(), type == TERRACUBE ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND,
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SlimeIslandSpawns::canSpawn,
+                    RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            }
+        });
+        bus.addListener((EntityAttributeCreationEvent event) -> {
+            for (var type : java.util.List.of(BLUE_SLIME, ENDER_SLIME, TERRACUBE)) {
+                event.put(type.get(), Monster.createMonsterAttributes().build());
+            }
+        });
     }
 }
