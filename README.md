@@ -1,138 +1,29 @@
-# ![MasterForge · 雪山下的夜间工坊](docs/images/masterforge.webp)
+# MasterForge
 
-<div align="center">
+MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/TinkersConstruct) 启发的 Minecraft 模组。工具、武器和盔甲都由部件组装而成，每个部件可以选用不同的材料。你可以在零件制作台上做出木柄、石镐头和绑定结，拿到装配台上拼成一把镐。等有了冶炼炉，再给它换个金属镐头。工具用坏了可以修，想要精准采集也可以直接在锻造台上强化。
 
-**Minecraft 26.3**　·　**NeoForge 26.3.0.103+**　·　**Java 25**　·　[**DiversityCore 0.3.2+**](https://github.com/N-Wither/diversitycore)
+## 文档
 
-</div>
+初次进入世界时会收到一本《工坊指南》。点书里的物品就能查配方。仓库里的[图文指南](docs/workshop.md)介绍了工具装配、浇铸和强化。
 
-MasterForge 是个匠魂风格的模组。做镐的时候，你得自己挑镐头、手柄和绑定结的材料。以后挖到了钴，铸个新镐头换上就行。原来那根用顺手的木柄，可以一直留着。
+有关自定义材料、冶炼配方和资源包的说明，见[开发与配置](docs/workshop.md#开发与配置)。
 
-想挖隧道可以做把大锤，出门打怪还有劈刀、弓弩和一整套盔甲可选。装配台上换个部件，预览里就能看出是哪块材料变了。
+## 从源码构建
 
-**安装**　把 MasterForge 和 [DiversityCore](https://github.com/N-Wither/diversitycore) 一起放进 `mods/`，联机时服务端也要装。第一次进世界会收到《工坊指南》，点书里的物品查配方，按 Esc 回到刚才那页。书丢了，拿一本书和一份水泥随手一合就能补一本。
+当前分支适用于 Minecraft 26.3，使用 Java 25 和 NeoForge 26.3.0.103。客户端和服务端都需要安装 [DiversityCore](https://github.com/N-Wither/diversitycore) 0.3.2 或更高的兼容版本。
 
-## 第一把镐，手柄用木头
+- 使用 JDK 25 将仓库根目录作为 Gradle 项目导入 IDE。
+- 运行 `./gradlew runClient` 启动开发客户端。
+- 运行 `./gradlew build` 构建模组。生成的 JAR 位于 `build/libs/`。
 
-石镐头、石绑定结，配根石柄，整把镐只有 **16 点耐久**。把手柄换成木头，耐久就到了 **132**。石头做手柄会把基础耐久减半，再扣掉 50 点。下次翻材料目录时，记得看看手柄那一栏。
+Windows 下可用 `.\gradlew.bat` 代替 `./gradlew`。
 
-把下面三张台子摆成一排，点界面上方的标签就能来回切换。
+## 报告问题
 
-1. 在**模具台**放入空白模板，分别刻出镐头模板、手柄模板和绑定结模板。
-2. 到**零件制作台**，用圆石做镐头和绑定结，用木板做手柄。镐头多做一个，等会儿开炉要用。
-3. 在**工具装配台**左侧选镐，照着格子里的轮廓放好三个部件，取走成品。模板收好，以后还能用。
+请在 [Issues](https://github.com/WEI-zetao/diversity-MasterForge/issues) 中说明如何复现问题，并附上 Minecraft、NeoForge、MasterForge、DiversityCore 和其他相关模组的版本。
 
-## 多做的那个镐头，用来翻模
-
-![浇铸示意图，熔融金沿着石镐头四周铺开](docs/images/casting.webp)
-
-用焦黑砖块铺满炉底，四周砌墙，中间留空。把控制器、焦黑储罐和排液口装进炉墙，给储罐加岩浆。站到炉子外面，在排液口上装个浇铸口，正下方摆浇铸台。
-
-把备用的石镐头放到台上，熔几块金锭，在控制器里选中熔融金，再右击浇铸口。金水会沿着镐头四周铺开。等它冷却，石镐头就消耗掉了，台上留下一副**镐头金铸模**。
-
-这回把铁熔了，往同一副铸模里再浇一次。冷却后取出铁镐头，拿到装配台给旧镐换上。铸模留在台上，下次还能接着浇。
-
-<details>
-<summary>冶炼炉操作速查 · 批量进料、选液、加速和自动收取</summary>
-
-- **翻页前先试试 Shift + 左击。** 背包里的原料会填进整座炉子的空槽，屏幕外的格子也算。
-- **槽边冒出感叹号**，先看燃料还有多少，再查温度。熔钢至少要 1450 K，熔锇要 1500 K。
-- **炉里混了几种金属**，左击选出要浇的那种。按住 Shift 悬停，可以看这点余料还能凑出多少块、锭和粒。
-- **想把余料装走**，拿空容器右击排液口。容器里已有同种流体时，按住 Shift 右击继续装。
-- **浇得慢**，在浇铸口旁边同一高度放铜块或金块，流速会从 12 mB/t 提到 24 或 48 mB/t。**冷得慢**，在浇铸台或浇铸盆旁放浮冰或蓝冰，底下接个漏斗收成品。
-
-</details>
-
-## 史莱姆岛
-
-![史莱姆岛概念图，天空史莱姆跳过蓝绿色的草地，远处的瀑布落入云层](docs/images/island.webp)
-
-上岛碰见天空史莱姆，攒够 **10 个天空史莱姆球**就能做双靴子。先拿 8 个合出两块凝固天空史莱姆，摆在工作台底行的左右两角，再在上面各放一个球，中间一列留空。
-
-末地的史莱姆也值得跑一趟。把 **125 mB 末影史莱姆液、72 mB 熔融铁和 144 mB 熔融焦黑石**倒进同一座炉子，能合出 72 mB 熔融骑士史莱姆。想浇一整锭，备两份料。
-
-## 强化与扩槽
-
-下海挖矿，海洋之心装在哪件装备上更合适？装在镐上，主手拿着它就能在水下呼吸。要是经常切到火把、方块或武器，装在盔甲上更省心，穿着就有效。
-
-在工具锻造台左上角选「修理与强化」，装备放中央金框，材料放周围。缺哪种槽看右边的提示，槽用完了也能扩。
-
-| 材料 | 用途 | 每件装备 |
-| --- | --- | --- |
-| 回响碎片 | 加 1 个强化槽 | 最多 2 次 |
-| 龙息 | 加 1 个能力槽 | 最多 1 次 |
-| 海洋之心 | 获得深海呼吸，占 1 个能力槽 | 最多 1 次 |
-
----
-
-## 开发与配置
-
-用 JDK 25 在仓库根目录执行 `./gradlew build`，Windows 可用 `.\gradlew.bat build`。构建产物位于 `build/libs/`。开发环境从 `libs/` 加载 DiversityCore，发布的模组 JAR 需要单独配齐该依赖。
-
-修改[手册章节](src/main/resources/assets/masterforge/books/workshop/)或合成配方后，执行 `node development/guide.cjs` 重新生成书页。自定义工具材料放在 `data/<pack>/masterforge/tool_material/`，注册命名空间为 `masterforge`。
-
-<details>
-<summary>冶炼炉参数、跨模组金属与回归测试</summary>
-
-冶炼炉通过 `c:dusts/<金属>`、`c:ores/<金属>` 和 `c:raw_materials/<金属>` 等标签识别兼容原料。Jade 可在排液口显示炉内流体和容量。
-
-- 烈焰血的冶炼速度为岩浆的 1.5 倍。右击流体显示区可切换排液顺序、数量、名称和液面视图，双击返回液面。
-- 可复用铸模每组 64 个，黏土铸模每组 16 个。每块相邻的浮冰或蓝冰每刻分别额外推进 2 或 4 个冷却刻。
-- 自动化进料每格放入一件。旧世界中已排队的物品会保留，首次加载旧格式时自动扫描已占用的格子。
-
-点击控制器燃料条可在跟随配置、高速、经济和指定燃料之间切换。每座炉子单独保存选择。
-
-| 配置项 | 作用 |
-| --- | --- |
-| `fuelMode` | `FAST` 优先最高温度，`ECONOMY` 优先满足当前批次的最低温度，`FIXED` 限制新消耗的燃料 |
-| `fixedFuel` | 指定流体注册名，默认 `minecraft:lava` |
-| `extraFuels` | 逗号分隔的 `modid:fluid=2000` 条目，支持 1301 至 10000 K，速度随温度升高逐渐接近 3 倍 |
-| `preferredMetalNamespaces` | 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物 |
-
-### 配方与回归测试
-
-编辑 [金属及形态定义](gradle/foundry.json) 后运行 `./gradlew generateFoundryRecipes`。每种金属依次指定温度和形态列表，每种形态依次指定标签模板和毫桶数。删除定义时同步移除对应的旧配方文件。`./gradlew build` 会检查文件是否一致。新增熔液仍需在 Java 中注册。
-
-- `./gradlew -I tests/foundry/smoke.gradle runFoundrySmoke` 运行隔离的服务端测试，加 `-PwithoutJei` 可测试无 JEI 环境。
-- `./gradlew -I tests/foundry/smoke.gradle -PtestJade runClient` 启动测试客户端，检查铸模贴图和流体译名后自动退出。
-- 测试脚本会加入模拟物品和标签，仅用于测试。正式构建时省略 `-I`。
-
-</details>
-
-<details>
-<summary>切换资源包、制作部件贴图与校验模型</summary>
-
-编辑 `art/parts.aseprite`，用 `art/parts_mapping.csv` 指定每个 16×16 格的输出路径。左上角对应 CSV 的第一行第一列，空单元格保留原位置。路径相对于 `src/main/resources/assets/masterforge/textures/item/`，例如 `sword/blade` 或 `parts/small_blade`。在项目根目录运行以下命令。
-
-```powershell
-./generate-textures.ps1
-```
-
-脚本自动查找 Aseprite，按 CSV 导出图集，跳过空单元格和全透明图块。若已安装 Node.js，还会校验物品模型。默认执行 Gradle 的 `processResources`，已启动的客户端按 F3+T 重载即可。仅导出和校验时传入 `-SkipRefresh`。若未找到 Aseprite，可传入 `-AsepritePath "D:\Apps\Aseprite.exe"` 或设置环境变量 `ASEPRITE_PATH`。
-
-直接运行 `aseprite -b art/parts.aseprite --script art/export.lua` 时，可在 `--script` 前加 `--script-param output=build/preview` 试导出，或加 `--script-param empty=write` 用透明图块清空已有 PNG。
-
-工具和部件以灰度选择五档颜色。依次用 `#000000`、`#404040`、`#808080`、`#BFBFBF`、`#FFFFFF` 表示深阴影、浅阴影、本色、高光和亮边，透明处不绘制。资源包可以覆盖 `assets/masterforge/armory/materials/*.json`。设置 `"hue_shift": true` 后，暖色阴影向红偏移，冷色阴影向蓝偏移，高光略偏暖。
-
-工具的背包和手持视图共用同一套图层，保留原版物品厚度。内置材料和数据包材料共用 `textures/item/parts/` 的灰度部件。只有新增图层或改变部件对应关系才需要编辑 `art/models.cjs` 并执行 `node art/models.cjs`。用 `node art/models.cjs --check` 和 `node development/armory/check.cjs` 校验模型与贴图。
-
-穿戴模型使用独立的 64×32 UV 展开图。盔甲和旧外观包的生成素材仍保留在源码中。旧的固定材质部件、手持几何模型和 `item/overlays` 不随新版 JAR 分发。
-
-### 切换外观
-
-把 `MasterForge-Classic-32x.zip` 和 `MasterForge-Bright-16x.zip` 放入客户端的 `resourcepacks` 目录，保留 ZIP 格式。在「选项 → 资源包」中启用其中一份并点击「完成」。若同时启用，两包中位置较高的生效。关闭两份后使用内置明亮版。需要配套支持切换的 MasterForge 客户端。两套外观共用装备、配方与存档数据。
-
-| 资源包 | 特点 |
-| --- | --- |
-| Classic 32x | 保留返工前的灰度细纹、深色材质、立体背包视角和穿戴展开图 |
-| Bright 16x | 物品图标正面显示，采用高亮材料色和最多 16 色的调色板 |
-
-使用 JDK 25 和 Node.js 24，在项目根目录运行 `node development/armory/packs.cjs`，生成两份 `build/distributions/MasterForge-*.zip`。经典版在临时目录生成，使用 `development/armory/classic/` 保存的原始单品及共用图集，不覆盖主资源目录。
-
-在准备好 Armory-Lab 测试世界后，将两份 ZIP 复制到 `build/foundry-smoke/client/resourcepacks/`，执行 `./gradlew -I tests/foundry/smoke.gradle -ParmoryGallery -PpackGallery -PtestJade runClient`。测试依次加载经典版、明亮版并恢复原选择，核对着色、缓存重载与远距离模型。最后运行 `node development/armory/check-gallery.cjs` 检查默认明亮版实机截图色数。
-
-</details>
+遇到崩溃时，请附上 `logs/latest.log` 和对应的崩溃报告。如果是贴图或界面问题，请附一张截图。
 
 ## 许可
 
-项目采用 [MIT 许可证](LICENSE)。第三方素材的许可声明随对应资源保留。
+MasterForge 采用 [MIT 许可证](LICENSE)。第三方资源的许可见随附声明。
