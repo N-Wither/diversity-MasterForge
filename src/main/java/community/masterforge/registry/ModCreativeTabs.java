@@ -84,7 +84,17 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.KNIGHTSLIME_INGOT.get());
                 output.accept(ModItems.KNIGHTSLIME_BLOCK_ITEM.get());
                 output.accept(ModItems.PURPLE_SLIMEBALL.get());
-                output.accept(ModItems.BLOOD_SLIMEBALL.get());
+                output.accept(ModItems.STEEL_SHARD.get());
+                output.accept(ModItems.STEEL_NUGGET.get());
+                output.accept(ModItems.KNIGHTMETAL_NUGGET.get());
+                output.accept(ModItems.KNIGHTMETAL_INGOT.get());
+                output.accept(ModItems.KNIGHTMETAL_SHARD.get());
+                output.accept(ModItems.SEARED_LAMP.get());
+                output.accept(ModItems.ENDER_SLIMY_MUD.get());
+                output.accept(ModItems.ENDER_SLIME_CRYSTAL.get());
+                output.accept(ModItems.SKY_EGG.get());
+                output.accept(ModItems.ENDER_EGG.get());
+                output.accept(ModItems.TERRA_EGG.get());
                 output.accept(ModItems.BACON.get());
                 output.accept(ModItems.SMELTERY_DRAIN_ITEM.get());
                 output.accept(ModItems.SEARED_TANK_ITEM.get());
@@ -144,7 +154,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONGEALED_PURPLE_SLIME.get());
                 output.accept(ModItems.CONGEALED_MAGMA_SLIME.get());
                 output.accept(ModItems.CONGEALED_GREEN_SLIME.get());
-                output.accept(ModItems.CONGEALED_BLOOD_SLIME.get());
                 ModBlocks.FULL_SLIME_BLOCKS.forEach(item -> output.accept(item.get()));
                 ModItems.SLIME_GADGETS.forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.PIGGYBACK_PACK.get());

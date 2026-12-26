@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_end",
+  "spawners": {
+    "type": "masterforge:ender_slime",
+    "weight": 10,
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 4
+    }
+  }
+}

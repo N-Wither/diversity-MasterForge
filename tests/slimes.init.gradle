@@ -1,0 +1,15 @@
+// Run with gradlew -I tests/slimes.init.gradle runServer. Expect SLIME_ECOLOGY_PASS.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir(project.file('tests/slimes'))
+        project.afterEvaluate {
+            project.neoForge.runs.named('server').configure {
+                def output = project.layout.buildDirectory.get().asFile
+                output.mkdirs()
+                def lab = java.nio.file.Files.createTempDirectory(output.toPath(), 'slime-test-').toFile()
+                new File(lab, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nlevel-seed=107418\nonline-mode=false\n'
+                gameDirectory.set(lab)
+            }
+        }
+    }
+}

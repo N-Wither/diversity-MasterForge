@@ -12,7 +12,7 @@ public final class SlimyPlantBlock extends VegetationBlock {
     }
 
     @Override protected boolean mayPlaceOn(BlockState soil, BlockGetter level, BlockPos pos) {
-        return soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get())
+        return soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get()) || soil.is(ModBlocks.ENDER_SLIMY_MUD.get())
             || soil.is(ModBlocks.MAGMA_SLIMY_SOIL.get()) || soil.is(ModBlocks.MAGMA_SLIMY_DIRT.get())
             || soil.getBlock() instanceof SlimyMudBlock;
     }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "masterforge:knightmetal_ingot",
+    "masterforge:ender_slime_crystal"
+  ],
+  "result": {
+    "id": "masterforge:knightslime_ingot"
+  }
+}

@@ -40,14 +40,15 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
             }
         }
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
-        int variation = random.nextInt(10);
+        boolean end = level.getLevel().dimension() == net.minecraft.world.level.Level.END;
+        int variation = end ? 0 : random.nextInt(10);
         var gel = magma ? ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get().defaultBlockState()
             : (variation < 2 ? ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get()
                 : variation < 6 ? ModBlocks.CONGEALED_GREEN_SLIME_BLOCK.get()
                 : ModBlocks.CONGEALED_BLUE_SLIME_BLOCK.get()).defaultBlockState();
-        var crust = magma ? ModBlocks.MAGMA_SLIMY_SOIL.get().defaultBlockState()
+        var crust = end ? ModBlocks.ENDER_SLIMY_MUD.get().defaultBlockState() : magma ? ModBlocks.MAGMA_SLIMY_SOIL.get().defaultBlockState()
             : ModBlocks.SLIMY_SOIL.get().defaultBlockState();
-        var dirt = (magma ? ModBlocks.MAGMA_SLIMY_DIRT.get() : ModBlocks.SLIMY_DIRT.get()).defaultBlockState();
+        var dirt = (end ? ModBlocks.ENDER_SLIMY_MUD.get() : magma ? ModBlocks.MAGMA_SLIMY_DIRT.get() : ModBlocks.SLIMY_DIRT.get()).defaultBlockState();
         int radiusX = 10 + random.nextInt(6);
         int radiusZ = 10 + random.nextInt(6);
         int depth = 8 + random.nextInt(4);
@@ -66,21 +67,20 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
             for(int z = -5; z <= -1; z++) {
                 if(Math.abs(x) + Math.abs(z + 3) > 4) continue;
                 blocks.put(center.offset(x, 0, z), pool);
-                var rim = magma && random.nextInt(7) == 0 ? ModBlocks.CONGEALED_BLOOD_SLIME_BLOCK.get().defaultBlockState() : gel;
-                blocks.put(center.offset(x, -1, z), rim);
+                blocks.put(center.offset(x, -1, z), gel);
             }
         }
         SlimeTreeFeature.plan(blocks, center.offset(-2, 1, 0), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.PURPLE, -2);
-        SlimeTreeFeature.plan(blocks, center.offset(3, 1, 2), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.BLUE, 2);
+        SlimeTreeFeature.plan(blocks, center.offset(3, 1, 2), magma ? SlimeTreeFeature.Kind.MAGMA : end ? SlimeTreeFeature.Kind.PURPLE : SlimeTreeFeature.Kind.BLUE, 2);
         if(!placeBlocks(level, blocks, natural && magma ? center.getY() : Integer.MIN_VALUE)) return false;
-        Block grass = magma ? ModBlocks.ORANGE_SLIME_GRASS.get() : ModBlocks.BLUE_SLIME_GRASS.get();
+        Block grass = end ? ModBlocks.PURPLE_SLIME_GRASS.get() : magma ? ModBlocks.ORANGE_SLIME_GRASS.get() : ModBlocks.BLUE_SLIME_GRASS.get();
         Block fern = magma ? ModBlocks.ORANGE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_FERN.get();
         for(var entry : blocks.entrySet()) {
             if(entry.getValue() != crust || random.nextInt(4) != 0) continue;
             BlockPos above = entry.getKey().above();
             if(!level.isInsideBuildHeight(above) || !level.ensureCanWrite(above) || !level.getBlockState(above).isAir()) continue;
             Block plant = random.nextInt(4) == 0 ? fern : grass;
-            if(!magma && random.nextBoolean()) {
+            if(!magma && !end && random.nextBoolean()) {
                 plant = plant == fern ? ModBlocks.BLUE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_GRASS.get();
             }
             level.setBlock(above, plant.defaultBlockState(), Block.UPDATE_CLIENTS);

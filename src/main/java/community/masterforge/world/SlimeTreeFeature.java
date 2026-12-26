@@ -42,7 +42,7 @@ public record SlimeTreeFeature(Kind kind) implements Feature {
         boolean supports(BlockState soil) {
             return this == MAGMA
                 ? soil.is(ModBlocks.MAGMA_SLIMY_SOIL.get()) || soil.is(ModBlocks.MAGMA_SLIMY_DIRT.get())
-                : soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get())
+                : soil.is(ModBlocks.SLIMY_SOIL.get()) || soil.is(ModBlocks.SLIMY_DIRT.get()) || soil.is(ModBlocks.ENDER_SLIMY_MUD.get())
                     || soil.getBlock() instanceof SlimyMudBlock;
         }
     }

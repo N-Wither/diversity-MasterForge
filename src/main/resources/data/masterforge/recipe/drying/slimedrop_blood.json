@@ -1,8 +1,0 @@
-{
-  "type": "masterforge:drying",
-  "ingredient": "masterforge:blood_slimeball",
-  "result": {
-    "id": "masterforge:slimedrop_blood"
-  },
-  "time": 6000
-}
