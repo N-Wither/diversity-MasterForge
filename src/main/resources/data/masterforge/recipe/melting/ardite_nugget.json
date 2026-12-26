@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:ardite_nugget",
-  "result": {
-    "id": "masterforge:molten_ardite",
-    "amount": 16
-  },
-  "temperature": 440
-}

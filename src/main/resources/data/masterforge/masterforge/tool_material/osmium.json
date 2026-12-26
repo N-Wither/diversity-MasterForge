@@ -1,0 +1,37 @@
+{
+  "ingredient": "#c:ingots/osmium",
+  "base": "iron",
+  "color": 7706297,
+  "head_durability": 560,
+  "speed": 6.4,
+  "attack": 4.5,
+  "handle_multiplier": 1.08,
+  "handle_durability": 74,
+  "extra_durability": 37,
+  "traits": [
+    {
+      "id": "masterforge:guard_always",
+      "parts": [
+        "all"
+      ],
+      "level": 8
+    },
+    {
+      "id": "masterforge:launch",
+      "parts": [
+        "all"
+      ],
+      "level": 5
+    }
+  ],
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/osmium"
+      }
+    }
+  ]
+}

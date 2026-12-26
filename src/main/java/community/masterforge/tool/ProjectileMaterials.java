@@ -13,11 +13,17 @@ public final class ProjectileMaterials {
         if(parts == null || !(ammo.getItem() instanceof ModularAmmo tool) || tool.type == ToolType.SHURIKEN) return false;
         if(parts.handle() == material) return true;
         var embossment = ammo.get(ModDataComponents.EMBOSSMENT.get());
-        return embossment != null && (embossment.part() == ToolPartItem.Kind.ARROW_SHAFT && embossment.material() == material
-            || embossment.shaft().orElse(null) == material);
+        return embossment != null && embossment.part() == ToolPartItem.Kind.ARROW_SHAFT && embossment.material() == material;
     }
 
     public static Limb limb(Material material) {
+        var stats = material.stats();
+        var base = defaultLimb(material);
+        return new Limb(stats.drawSpeed().map(v -> 1 + v).orElse(base.drawSpeed()),
+            stats.velocity().map(v -> 1 + v).orElse(base.range()), stats.limbDamage().orElse(base.damage()));
+    }
+
+    private static Limb defaultLimb(Material material) {
         return switch(material.builtin()) {
             case WOOD, FIREWOOD -> new Limb(1F, 1F, 0F);
             case CACTUS -> new Limb(1.05F, .9F, 0F);
@@ -29,11 +35,10 @@ public final class ProjectileMaterials {
             case KNIGHTSLIME -> new Limb(.4F, 2F, 2F);
             case PAPER -> new Limb(1.5F, .4F, -2F);
             case SPONGE -> new Limb(1.15F, .75F, 0F);
-            case IRON -> new Limb(.5F, 1.5F, 7F);
+            case IRON -> new Limb(.8F, 1.1F, 0F);
             case COPPER -> new Limb(.6F, 1.45F, 5F);
             case BRONZE -> new Limb(.55F, 1.5F, 6F);
             case COBALT -> new Limb(.75F, 1.3F, 3F);
-            case ARDITE -> new Limb(.45F, .8F, 1F);
             case MANYULLYN -> new Limb(.65F, 1.2F, 4F);
             default -> new Limb(.2F, .4F, -1F);
         };
@@ -57,10 +62,13 @@ public final class ProjectileMaterials {
 
     public static net.minecraft.network.chat.Component stats(ToolPartItem.Kind part, Material material) {
         return switch(part) {
+            case BOW_GRIP -> net.minecraft.network.chat.Component.translatable("tooltip.masterforge.grip_stats",
+                percent(material.stats().gripDurability()), material.stats().gripAccuracy(),
+                material.stats().gripDamage().orElse(material.attack));
             case BOW_LIMB -> {
                 var stats = limb(material);
                 yield net.minecraft.network.chat.Component.translatable("tooltip.masterforge.limb_stats",
-                    percent(stats.drawSpeed()), percent(stats.range()), String.format(java.util.Locale.ROOT, "%+.1f", stats.damage()));
+                    material.limbDurability(), percent(stats.drawSpeed()), percent(stats.range()), material.stats().limbAccuracy(), String.format(java.util.Locale.ROOT, "%+.1f", stats.damage()));
             }
             case ARROW_SHAFT -> {
                 var stats = shaft(material);

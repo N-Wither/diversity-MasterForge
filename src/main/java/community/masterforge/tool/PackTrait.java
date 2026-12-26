@@ -3,6 +3,8 @@ package community.masterforge.tool;
 import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,53 +12,141 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
-public record PackTrait(String name, String description, String trigger, String condition, String effect, int strength,
-                        int color, int level) {
-    private static final int DEFAULT_COLOR = -1;
+public record PackTrait(Identifier id, List<String> parts, int level) {
+    private static final Identifier XP_MEND = Identifier.parse("masterforge:xp_mend");
 
-    public PackTrait(String name, String description, String trigger, String condition, String effect, int strength) {
-        this(name, description, trigger, condition, effect, strength, DEFAULT_COLOR, 0);
+    public PackTrait {
+        level = TraitLevels.limit(id.getPath(), level);
     }
 
-    public PackTrait(String name, String description, String trigger, String condition, String effect, int strength, int color) {
-        this(name, description, trigger, condition, effect, strength, color, 0);
-    }
+    private record Behavior(String trigger, String condition, String effect) {}
+
+    private static final Map<Identifier, Behavior> BEHAVIORS = Map.ofEntries(
+        Map.entry(XP_MEND, new Behavior("passive", "always", "xp_mend")),
+        Map.entry(Identifier.parse("masterforge:collect"), new Behavior("mine", "always", "collect")),
+        Map.entry(Identifier.parse("masterforge:speedup"), new Behavior("speed", "always", "speedup")),
+        Map.entry(Identifier.parse("masterforge:vein"), new Behavior("mine", "always", "vein")),
+        Map.entry(Identifier.parse("masterforge:guard_projectile"), new Behavior("guard", "#minecraft:is_projectile", "guard")),
+        Map.entry(Identifier.parse("masterforge:heal"), new Behavior("kill", "always", "heal")),
+        Map.entry(Identifier.parse("masterforge:repair"), new Behavior("mine", "always", "repair")),
+        Map.entry(Identifier.parse("masterforge:guard_always"), new Behavior("guard", "always", "guard")),
+        Map.entry(Identifier.parse("masterforge:shockwave"), new Behavior("hit", "always", "shockwave")),
+        Map.entry(Identifier.parse("masterforge:siphon"), new Behavior("hit", "always", "siphon")),
+        Map.entry(Identifier.parse("masterforge:guard_magic"), new Behavior("guard", "magic", "guard")),
+        Map.entry(Identifier.parse("masterforge:launch"), new Behavior("hit", "always", "launch")),
+        Map.entry(Identifier.parse("masterforge:guard_fall"), new Behavior("guard", "#minecraft:is_fall", "guard")),
+        Map.entry(Identifier.parse("masterforge:guard_explosion"), new Behavior("guard", "#minecraft:is_explosion", "guard")),
+        Map.entry(Identifier.parse("masterforge:guard_melee"), new Behavior("guard", "melee", "guard")),
+        Map.entry(Identifier.parse("masterforge:xp"), new Behavior("mine", "always", "xp")),
+        Map.entry(Identifier.parse("masterforge:guard_fire"), new Behavior("guard", "#minecraft:is_fire", "guard")),
+        Map.entry(Identifier.parse("masterforge:energy_capacity"), new Behavior("passive", "always", "energy_capacity"))
+    );
+
+    private static final Codec<String> PART = Codec.STRING.validate(part ->
+        java.util.Set.of("all", "head", "handle", "binding", "fourth", "bow_limb", "bowstring", "bow_grip",
+            "armor_core", "armor_plate", "armor_lining", "extra").contains(part)
+            ? com.mojang.serialization.DataResult.success(part)
+            : com.mojang.serialization.DataResult.error(() -> "Unknown trait part " + part));
 
     public static final Codec<PackTrait> CODEC = RecordCodecBuilder.create(fields -> fields.group(
-        Codec.STRING.fieldOf("name").forGetter(PackTrait::name),
-        Codec.STRING.fieldOf("description").forGetter(PackTrait::description),
-        Codec.STRING.fieldOf("trigger").forGetter(PackTrait::trigger),
-        Codec.STRING.fieldOf("condition").forGetter(PackTrait::condition),
-        Codec.STRING.fieldOf("effect").forGetter(PackTrait::effect),
-        Codec.intRange(1, 600).fieldOf("strength").forGetter(PackTrait::strength),
-        Codec.intRange(0, 0xFFFFFF).optionalFieldOf("color", DEFAULT_COLOR).forGetter(PackTrait::color),
-        Codec.intRange(1, 10).optionalFieldOf("level", 0).forGetter(PackTrait::level)
+        Identifier.CODEC.validate(id -> BEHAVIORS.containsKey(id)
+            ? com.mojang.serialization.DataResult.success(id)
+            : com.mojang.serialization.DataResult.error(() -> "Unknown trait " + id)).fieldOf("id").forGetter(PackTrait::id),
+        PART.listOf(1, 12).fieldOf("parts").forGetter(PackTrait::parts),
+        Codec.intRange(1, 100).optionalFieldOf("level", 1).forGetter(PackTrait::level)
     ).apply(fields, PackTrait::new));
 
-    public net.minecraft.network.chat.MutableComponent tooltip() {
-        return guideTrait().tooltip();
+    private Behavior behavior() { return BEHAVIORS.get(id); }
+    static String slot(int index) {
+        return switch (index) {
+            case 0 -> "handle";
+            case 1 -> "head";
+            case 2 -> "binding";
+            case 3 -> "fourth";
+            default -> throw new IllegalArgumentException("Invalid tool slot " + index);
+        };
     }
+
+    boolean applies(String part) { return parts.contains("all") || parts.contains(part); }
+
+    public net.minecraft.network.chat.MutableComponent tooltip() { return guideTrait().tooltip(); }
 
     GuideTrait guideTrait() {
-        return new GuideTrait(GuideTrait.leveledName(Component.literal(name), level), descriptionText(),
-            color == DEFAULT_COLOR ? GuideTrait.defaultColor(name) : color);
+        String key = id.toLanguageKey("trait");
+        var name = Component.translatable(key + ".name");
+        return new GuideTrait(GuideTrait.leveledName(name, level),
+            Component.translatable(key + ".description", level, VEIN_LIMIT), GuideTrait.defaultColor(key));
     }
 
-    private Component descriptionText() {
-        return effect.equals("vein")
-            ? Component.translatable("tooltip.masterforge.vein_limit", VEIN_LIMIT) : Component.literal(description);
+    private static final Identifier CAPACITOR = Identifier.parse("masterforge:energy_capacity");
+
+    boolean matches(String slot, ToolPartItem.Kind kind) {
+        return applies(slot) || parts.contains(kind.id()) || slot.equals("binding")
+            && kind != ToolPartItem.Kind.BOWSTRING && kind != ToolPartItem.Kind.ARMOR_PLATE && parts.contains("extra");
+    }
+
+    static Stream<PackTrait> on(Material material, String slot, ToolPartItem.Kind kind) {
+        if (!material.fromPack()) return Stream.empty();
+        // A part may match both an exact kind and a general role. Count it only once per id.
+        return strongestPerPart(material.packTraits().filter(trait -> trait.matches(slot, kind)));
+    }
+
+    private static Stream<PackTrait> strongestPerPart(Stream<PackTrait> traits) {
+        return traits.collect(java.util.stream.Collectors.toMap(PackTrait::id, t -> t,
+                (a, b) -> a.level >= b.level ? a : b, java.util.LinkedHashMap::new)).values().stream();
     }
 
     static Stream<PackTrait> of(ToolComposition parts) {
-        return Stream.concat(Stream.of(parts.head(), parts.handle(), parts.binding()), parts.fourth().stream())
-            .distinct().flatMap(Material::packTraits);
+        return combined(Stream.of(on(parts.head(), "head", ToolPartItem.Kind.ARMOR_CORE),
+            on(parts.handle(), "handle", ToolPartItem.Kind.ARMOR_LINING),
+            on(parts.binding(), "binding", ToolPartItem.Kind.ARMOR_PLATE)).flatMap(stream -> stream));
+    }
+
+    private static Stream<PackTrait> at(ToolComposition parts, ToolType type, int index) {
+        Material material = switch(index) {
+            case 0 -> parts.handle();
+            case 1 -> parts.head();
+            case 2 -> parts.binding();
+            default -> parts.fourth().orElse(null);
+        };
+        return material == null ? Stream.empty() : on(material, slot(index), type.parts.get(index));
+    }
+
+    public static int energyLevel(ToolComposition parts, ToolType type) {
+        return energyLevel(ItemStack.EMPTY, parts, type);
+    }
+
+    public static int energyLevel(ItemStack stack, ToolComposition parts, ToolType type) {
+        if (parts == null) return 0;
+        return contributions(stack, parts, type).filter(t -> t.id.equals(CAPACITOR)).mapToInt(PackTrait::level).sum();
+    }
+
+    private static Stream<PackTrait> held(ToolComposition parts, LivingEntity owner) {
+        var stack = owner.getMainHandItem();
+        return stack.getItem() instanceof ModularTool tool ? forTool(stack, parts, tool.type) : Stream.empty();
+    }
+
+    private static Stream<PackTrait> contributions(ItemStack stack, ToolComposition parts, ToolType type) {
+        var installed = java.util.stream.IntStream.range(0, type.parts.size()).boxed().flatMap(i -> at(parts, type, i));
+        var donor = stack.get(ModDataComponents.EMBOSSMENT.get());
+        if (donor == null || !donor.material().fromPack()) return installed;
+        // Repeated kinds (handles, limbs) still contribute just one embossed part.
+        var extra = java.util.stream.IntStream.range(0, type.parts.size())
+            .filter(i -> type.parts.get(i) == donor.part()).boxed()
+            .flatMap(i -> on(donor.material(), slot(i), donor.part()));
+        return Stream.concat(installed, strongestPerPart(extra));
+    }
+
+    static Stream<PackTrait> forTool(ItemStack stack, ToolComposition parts, ToolType type) {
+        return combined(contributions(stack, parts, type));
     }
 
     private static Stream<PackTrait> worn(LivingEntity owner) {
@@ -67,10 +157,9 @@ public record PackTrait(String name, String description, String trigger, String 
             .flatMap(PackTrait::of);
     }
 
-    private static Stream<PackTrait> distinctEffects(Stream<PackTrait> traits) {
-        return traits.map(trait -> trait.color == DEFAULT_COLOR && trait.level == 0 ? trait
-            : new PackTrait(trait.name, trait.description, trait.trigger, trait.condition, trait.effect, trait.strength))
-            .distinct();
+    private static Stream<PackTrait> combined(Stream<PackTrait> traits) {
+        return traits.collect(java.util.stream.Collectors.toMap(PackTrait::id, t -> t,
+            (a, b) -> new PackTrait(a.id, a.parts, a.level + b.level), java.util.LinkedHashMap::new)).values().stream();
     }
 
     static void guard(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
@@ -79,18 +168,17 @@ public record PackTrait(String name, String description, String trigger, String 
         var held = wearer.getMainHandItem();
         var parts = held.get(ModDataComponents.COMPOSITION.get());
         var equipped = parts == null || !(held.getItem() instanceof ModularTool) || held.getOrDefault(ModDataComponents.BROKEN.get(), false)
-            ? worn(wearer) : Stream.concat(worn(wearer), of(parts));
-        var applicable = distinctEffects(equipped).filter(trait -> trait.trigger.equals("guard"))
+            ? worn(wearer) : Stream.concat(worn(wearer), held(parts, wearer));
+        var applicable = combined(equipped).filter(trait -> trait.behavior().trigger.equals("guard"))
             .filter(trait -> trait.matchesDamage(event)).toList();
-        int protection = applicable.stream().filter(trait -> trait.effect.equals("guard"))
-            .mapToInt(PackTrait::strength).max().orElse(0);
+        int protection = applicable.stream().filter(trait -> trait.behavior().effect.equals("guard"))
+            .mapToInt(PackTrait::level).sum();
         int boundedProtection = Math.clamp(protection, 0, 80);
         if (boundedProtection > 0) event.setAmount(event.getAmount() * (1F - boundedProtection / 100F));
-        var attacker = event.getSource().getEntity() instanceof LivingEntity entity ? entity : null;
-        applicable.forEach(trait -> trait.apply(wearer, attacker));
     }
 
     private boolean matchesDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        String condition = behavior().condition;
         var damage = event.getSource();
         if (condition.startsWith("#")) {
             return damage.is(TagKey.create(Registries.DAMAGE_TYPE, Identifier.parse(condition.substring(1))));
@@ -102,37 +190,32 @@ public record PackTrait(String name, String description, String trigger, String 
             return damage.is(net.minecraft.world.damagesource.DamageTypes.MAGIC)
                 || damage.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC);
         }
-        return matches(event.getEntity(), null, damage.getEntity() instanceof LivingEntity attacker ? attacker : null);
+        return condition.equals("always");
     }
 
-    private boolean matches(LivingEntity owner, BlockState state, LivingEntity target) {
-        return switch (condition) {
-            case "always" -> true;
-            case "water" -> owner.isInWater();
-            case "airborne" -> !owner.onGround() && !owner.isInWater();
-            case "dark" -> owner.level().getMaxLocalRawBrightness(owner.blockPosition()) <= 7;
-            case "deep" -> owner.getY() < 0;
-            case "nether" -> owner.level().dimension() == net.minecraft.world.level.Level.NETHER;
-            case "end" -> owner.level().dimension() == net.minecraft.world.level.Level.END;
-            case "hurt" -> owner.getHealth() <= owner.getMaxHealth() / 2;
-            case "burning" -> owner.isOnFire();
-            case "crouching" -> owner.isShiftKeyDown();
-            case "sprinting" -> owner.isSprinting();
-            case "undead" -> target != null && target.typeHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD);
-            case "arthropod" -> target != null && target.typeHolder().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD);
-            case "wet_target" -> target != null && target.isInWaterOrRain();
-            case "wounded_target" -> target != null && target.getHealth() <= target.getMaxHealth() / 2;
-            default -> state != null && Stream.of(condition.split(",")).anyMatch(key ->
-                key.startsWith("#")
-                    ? state.is(TagKey.create(Registries.BLOCK, Identifier.parse(key.substring(1))))
-                    : state.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.parse(key))));
-        };
+    static float efficiencyBonus(ToolComposition parts, Player owner) {
+        int rank = Stream.concat(held(parts, owner), worn(owner))
+            .filter(trait -> trait.behavior().trigger.equals("speed"))
+            .mapToInt(PackTrait::level).sum();
+        return rank == 0 ? 0 : .8F * (rank * rank + 1);
     }
 
-    static float speed(ToolComposition parts, Player owner, BlockState state) {
-        return (float)distinctEffects(Stream.concat(of(parts), worn(owner)))
-            .filter(trait -> trait.trigger.equals("speed") && trait.matches(owner, state, null))
-            .mapToDouble(PackTrait::strength).max().orElse(0) / 100;
+    static boolean repairsWithXp(ItemStack stack) {
+        if (!stack.isDamaged() || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
+        var parts = stack.get(ModDataComponents.COMPOSITION.get());
+        if (parts == null) return false;
+        return (stack.getItem() instanceof ModularTool tool ? forTool(stack, parts, tool.type) : of(parts))
+            .anyMatch(t -> t.id.equals(XP_MEND));
+    }
+
+    // Only pre-migration items with our marker received a free enchantment.
+    static void removeLegacyMending(ItemStack stack, ServerLevel level) {
+        var marker = ModDataComponents.TRAIT_MENDING.get();
+        if (!stack.getOrDefault(marker, false)) return;
+        stack.remove(marker);
+        var mending = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
+        if (stack.getTagEnchantments().getLevel(mending) == 1)
+            EnchantmentHelper.updateEnchantments(stack, enchants -> enchants.removeIf(mending::equals));
     }
 
     private static final int VEIN_LIMIT = 320;
@@ -174,44 +257,15 @@ public record PackTrait(String name, String description, String trigger, String 
 
     static void mined(ToolComposition parts, LivingEntity owner, BlockDropsEvent event) {
         if (event.getState().requiresCorrectToolForDrops() && !event.getTool().isCorrectToolForDrops(event.getState())) return;
-        var applicable = distinctEffects(Stream.concat(of(parts), worn(owner)))
-            .filter(trait -> trait.trigger.equals("mine") && trait.matches(owner, event.getState(), null)).toList();
+        var applicable = combined(Stream.concat(held(parts, owner), worn(owner)))
+            .filter(trait -> trait.behavior().trigger.equals("mine")).toList();
         applicable.forEach(trait -> {
-            switch (trait.effect) {
+            switch (trait.behavior().effect) {
                 case "vein" -> { }
-                case "menril" -> {
-                    var held = owner.getMainHandItem();
-                    if (held.getItem() instanceof ModularTool && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
-                        && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
-                        held.setDamageValue(Math.max(0, held.getDamageValue() - trait.strength));
-                    }
-                }
-                case "xp_mend" -> {
-                    int xp = event.getDroppedExperience();
-                    var held = owner.getMainHandItem();
-                    if (xp > 0 && held.isDamaged() && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
-                        && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
-                        int spent = Math.min(xp, Math.ceilDiv(held.getDamageValue(), trait.strength));
-                        held.setDamageValue(Math.max(0, held.getDamageValue() - spent * trait.strength));
-                        event.setDroppedExperience(xp - spent);
-                    }
-                }
                 case "collect" -> {
                     if (owner instanceof Player player) {
                         for (var drop : event.getDrops()) player.getInventory().add(drop.getItem());
                         event.getDrops().removeIf(drop -> drop.getItem().isEmpty());
-                    }
-                }
-                case "probe" -> {
-                    if (!(owner instanceof net.minecraft.server.level.ServerPlayer player)) return;
-                    for (var direction : Direction.values()) {
-                        var next = event.getPos().relative(direction);
-                        if (event.getLevel().isLoaded(next) && event.getLevel().getBlockState(next).is(event.getState().getBlock())) {
-                            var marker = net.minecraft.world.phys.Vec3.atCenterOf(next).subtract(direction.getStepX() * .51,
-                                direction.getStepY() * .51, direction.getStepZ() * .51);
-                            event.getLevel().sendParticles(player, ParticleTypes.END_ROD, false, false,
-                                marker.x, marker.y, marker.z, 5, .08, .08, .08, 0);
-                        }
                     }
                 }
                 case "repair" -> {
@@ -219,62 +273,44 @@ public record PackTrait(String name, String description, String trigger, String 
                     if (held.is(event.getTool().getItem()) && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
                         && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)
                         && owner.getRandom().nextInt(5) == 0) {
-                        held.setDamageValue(Math.max(0, held.getDamageValue() - trait.strength));
+                        held.setDamageValue(Math.max(0, held.getDamageValue() - trait.level));
                     }
                 }
                 case "xp" -> {
                     if (event.getDroppedExperience() > 0 && owner.getRandom().nextInt(4) == 0)
-                        event.setDroppedExperience(event.getDroppedExperience() + trait.strength);
+                        event.setDroppedExperience(event.getDroppedExperience() + trait.level);
                 }
-                default -> trait.apply(owner, null);
             }
         });
-        if (applicable.stream().anyMatch(trait -> trait.effect.equals("vein"))) vein(owner, event);
+        if (applicable.stream().anyMatch(trait -> trait.behavior().effect.equals("vein"))) vein(owner, event);
     }
 
     static void hit(ToolComposition parts, LivingEntity attacker, LivingEntity target) {
-        distinctEffects(Stream.concat(of(parts), worn(attacker))).filter(trait -> trait.trigger.equals(target.isAlive() ? "hit" : "kill")
-            && trait.matches(attacker, null, target))
+        hit(held(parts, attacker), attacker, target);
+    }
+
+    static void hit(Stream<PackTrait> attacks, LivingEntity attacker, LivingEntity target) {
+        combined(Stream.concat(attacks, worn(attacker))).filter(trait -> trait.behavior().trigger.equals(target.isAlive() ? "hit" : "kill"))
             .forEach(trait -> trait.apply(attacker, target));
     }
 
     private void apply(LivingEntity owner, LivingEntity target) {
-        var recipient = owner;
-        var status = switch (effect) {
-            case "haste" -> MobEffects.HASTE;
-            case "speed" -> MobEffects.SPEED;
-            case "breath" -> MobEffects.WATER_BREATHING;
-            case "vision" -> MobEffects.NIGHT_VISION;
-            case "fireproof" -> MobEffects.FIRE_RESISTANCE;
-            case "slowfall" -> MobEffects.SLOW_FALLING;
-            case "resist" -> MobEffects.RESISTANCE;
-            case "dolphin" -> MobEffects.DOLPHINS_GRACE;
-            case "jump" -> MobEffects.JUMP_BOOST;
-            case "slow" -> MobEffects.SLOWNESS;
-            case "weak" -> MobEffects.WEAKNESS;
-            case "glow" -> MobEffects.GLOWING;
-            default -> null;
-        };
-        if (effect.equals("slow") || effect.equals("weak") || effect.equals("glow")) recipient = target;
-        if (status != null && recipient != null) {
-            recipient.addEffect(new MobEffectInstance(status, strength, 0, false, false, true), owner);
-        }
-        if (target != null && target.isAlive() && effect.equals("launch")) {
-            target.knockback(strength / 10D, owner.getX() - target.getX(), owner.getZ() - target.getZ(),
+        String effect = behavior().effect;
+        if (target.isAlive() && effect.equals("launch")) {
+            target.knockback(level / 10D, owner.getX() - target.getX(), owner.getZ() - target.getZ(),
                 owner.damageSources().mobAttack(owner), 0F);
         }
-        if (target != null && target.isAlive() && effect.equals("siphon") && owner.getHealth() < owner.getMaxHealth()) {
-            owner.heal(strength / 2F);
+        if (target.isAlive() && effect.equals("siphon") && owner.getHealth() < owner.getMaxHealth()) {
+            owner.heal(level / 2F);
         }
-        if (target != null && effect.equals("shockwave") && target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+        if (effect.equals("shockwave") && target.level() instanceof net.minecraft.server.level.ServerLevel level) {
             var center = net.minecraft.world.phys.Vec3.atCenterOf(target.blockPosition());
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 30, .8, .45, .8, .1);
             level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
                 other -> other != owner && other != target && other.isAlive()
                     && other instanceof net.minecraft.world.entity.monster.Enemy && !owner.isAlliedTo(other))
-                .forEach(other -> MaterialTraits.traitDamage(owner, other, strength));
+                .forEach(other -> MaterialTraits.traitDamage(owner, other, this.level));
         }
-        if (effect.equals("heal")) owner.heal(strength);
-        if (effect.equals("food") && owner instanceof Player player) player.getFoodData().eat(strength, .2F);
+        if (effect.equals("heal")) owner.heal(level);
     }
 }

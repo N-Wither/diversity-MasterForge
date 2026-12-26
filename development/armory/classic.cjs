@@ -38,7 +38,7 @@ function png(path,w,h,fn){
  fs.writeFileSync(path+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([int(w),int(h),Buffer.from([8,6,0,0,0])])),chunk('IDAT',z.deflateSync(d)),chunk('IEND',Buffer.alloc(0))]))
 }
 
-const more='shortbow longbow crossbow arrow bolt katana lumberaxe excavator mattock shovel'.split(' ')
+const more='shortbow crossbow arrow katana lumberaxe excavator mattock shovel'.split(' ')
 names.push(...more)
 let out=root+'models/item/',arms=root+'textures/item/armory/'
 for(const dir of [arms,out+'armory/',root+'armory/materials/'])fs.mkdirSync(dir,{recursive:true})
@@ -263,7 +263,6 @@ let partArt={}
 isolated.forEach((s,i)=>{if(s!=='-')partArt[s]=cut(raw3,i)})
 partArt.fletching=cut(raw2,15)
 partArt.arrow_head=cut(raw2,14)
-partArt.bolt_core=partArt.arrow_head
 for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,scythe_head:4,knife_blade:3,sign_head:8,pan_head:7,bow_limb:17,arrow_shaft:19})){
  partArt[key]=full[i].map((p,k)=>{
  let x=k%32,y=k>>5
@@ -293,7 +292,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  let shape=fit(pixels,28),hole=fit(pixels,22)
  silhouettes[name]=shape
  let gray=(x,y)=>{let p=shape(x,y);return p?[p.l,p.l,p.l]:null}
- if(name!=='bolt_core')png(partDir+'fallback/'+name,32,32,gray)
+ png(partDir+'fallback/'+name,32,32,gray)
  let gui=root+'textures/gui/parts/'+name
  if(fs.existsSync(gui+'.png'))png(gui,16,16,(x,y)=>shape(2*x,2*y)||shape(2*x+1,2*y+1)?[76,65,57]:null)
  for(let suffix of ['pattern','cast','clay_cast']){
@@ -314,7 +313,7 @@ let count=0
 for(let file of builtins){
  let key=file.slice(0,-4)
  let kind=Object.keys(partArt).sort((a,b)=>b.length-a.length).find(k=>key.endsWith('_'+k))
- if(!kind||kind==='bolt_core')continue
+ if(!kind)continue
  let mat=key.slice(0,-kind.length-1)
  let profile=root+'armory/materials/'+mat+'.json'
  let palette=fs.existsSync(profile)?JSON.parse(fs.readFileSync(profile)):null
@@ -338,7 +337,6 @@ png(tmp+'parts',512,256,(x,y)=>{
 
 // Material data packs use the same silhouette with per-pixel tint indices. No Cartesian product.
 for(let [name,shape] of Object.entries(silhouettes)){
- if(name==='bolt_core')continue
  const elements=[],tints=Array.from({length:16},(_,mask)=>({type:'masterforge:tool_material',layer:2,mask}))
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
    let p=shape(x,y)

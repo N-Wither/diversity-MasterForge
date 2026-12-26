@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_emerald",
-    "amount": 666
+    "amount": 100
   },
   "result": {
     "id": "minecraft:emerald"

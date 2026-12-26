@@ -1,16 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "masterforge:item/molten_bucket",
-    "tints": [
-      {
-        "type": "minecraft:constant",
-        "value": 16777215
-      },
-      {
-        "type": "minecraft:constant",
-        "value": 10008995
-      }
-    ]
+    "type": "neoforge:fluid_container",
+    "fluid": "masterforge:molten_zinc",
+    "textures": {
+      "particle": "minecraft:item/bucket",
+      "base": "minecraft:item/bucket",
+      "fluid": "neoforge:item/mask/bucket_fluid"
+    }
   }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 500
+  },
+  "result": {
+    "id": "masterforge:obsidian_bow_grip"
+  },
+  "time": 87,
+  "mold": "masterforge:bow_grip_cast",
+  "consume_mold": false
+}

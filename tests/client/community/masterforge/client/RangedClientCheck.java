@@ -141,12 +141,12 @@ public final class RangedClientCheck {
                     var host = server.getPlayerList().getPlayer(id);
                     target.discard();
                     target = null;
-                    equip(host, ToolType.CROSSBOW, ToolType.BOLT);
+                    equip(host, ToolType.CROSSBOW, ToolType.ARROW);
                 });
                 stage++;
             }
             case 4 -> {
-                if(!player.getMainHandItem().is(ModItems.CROSSBOW.get()) || !player.getOffhandItem().is(ModItems.BOLT.get())) return;
+                if(!player.getMainHandItem().is(ModItems.CROSSBOW.get()) || !player.getOffhandItem().is(ModItems.MODULAR_ARROW.get())) return;
                 if(ticks % 10 != 0) return;
                 ammunitionBefore = ModularAmmo.remaining(player.getOffhandItem());
                 beginUse(client);
@@ -222,7 +222,7 @@ public final class RangedClientCheck {
     }
 
     private static void prepareShowcase(ServerPlayer player) {
-        var types = java.util.List.of(ToolType.SHORTBOW, ToolType.LONGBOW, ToolType.CROSSBOW, ToolType.BOLT,
+        var types = java.util.List.of(ToolType.SHORTBOW, ToolType.CROSSBOW,
             ToolType.ARROW, ToolType.SHURIKEN);
         for(int slot = 0; slot < types.size(); slot++) {
             var type = types.get(slot);
@@ -235,7 +235,7 @@ public final class RangedClientCheck {
         player.getInventory().setSelectedSlot(0);
 
         var displays = java.util.List.of("seared_stone", "seared_glass", "cracked_seared_bricks", "chiseled_seared_bricks", "seared_tiles",
-            "seared_tile_slab", "seared_tile_stairs", "cobalt_ore", "ardite_ore", "manyullyn_block");
+            "seared_tile_slab", "seared_tile_stairs", "cobalt_ore", "manyullyn_block");
         for(int index = 0; index < displays.size(); index++) {
             var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, displays.get(index)));
@@ -247,7 +247,7 @@ public final class RangedClientCheck {
         player.setItemSlot(EquipmentSlot.MAINHAND,
             ToolStacks.createTool(launcher.composition(Material.IRON, Material.WOOD, Material.WOOD), launcher));
         player.setItemSlot(EquipmentSlot.OFFHAND, ammo == null ? ItemStack.EMPTY
-            : ToolStacks.createTool(ammo.composition(ammo == ToolType.BOLT ? Material.IRON : Material.STONE, Material.ICE, Material.FEATHER), ammo));
+            : ToolStacks.createTool(ammo.composition(Material.STONE, Material.ICE, Material.FEATHER), ammo));
     }
 
     private static void beginUse(Minecraft client) {

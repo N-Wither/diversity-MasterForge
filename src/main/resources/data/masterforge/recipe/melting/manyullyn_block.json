@@ -3,7 +3,6 @@
   "ingredient": "masterforge:manyullyn_block",
   "result": {
     "id": "masterforge:molten_manyullyn",
-    "amount": 1296
-  },
-  "temperature": 1000
+    "amount": 810
+  }
 }

@@ -10,20 +10,18 @@
   "extra_durability": 26,
   "traits": [
     {
-      "name": "击退",
-      "description": "攻击将敌人推得更远。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "launch",
-      "strength": 9
+      "id": "masterforge:launch",
+      "parts": [
+        "all"
+      ],
+      "level": 9
     },
     {
-      "name": "横扫",
-      "description": "命中时对目标周围的其他敌人造成 3 点伤害。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "shockwave",
-      "strength": 3
+      "id": "masterforge:shockwave",
+      "parts": [
+        "all"
+      ],
+      "level": 3
     }
   ]
 }

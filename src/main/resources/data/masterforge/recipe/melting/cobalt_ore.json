@@ -3,7 +3,6 @@
   "ingredient": "#c:ores/cobalt",
   "result": {
     "id": "masterforge:molten_cobalt",
-    "amount": 288
-  },
-  "temperature": 1500
+    "amount": 180
+  }
 }

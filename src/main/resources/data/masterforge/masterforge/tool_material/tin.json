@@ -1,0 +1,38 @@
+{
+  "ingredient": "#c:ingots/tin",
+  "bow_limb": false,
+  "base": "copper",
+  "color": 12306637,
+  "head_durability": 155,
+  "speed": 4.2,
+  "attack": 2.7,
+  "handle_multiplier": 0.98,
+  "handle_durability": 24,
+  "extra_durability": 12,
+  "traits": [
+    {
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 1
+    },
+    {
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 2
+    }
+  ],
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/tin"
+      }
+    }
+  ]
+}

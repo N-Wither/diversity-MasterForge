@@ -1,5 +1,6 @@
 {
   "ingredient": "mekanism:ingot_tin",
+  "bow_limb": false,
   "base": "copper",
   "color": 12306637,
   "head_durability": 155,
@@ -10,20 +11,18 @@
   "extra_durability": 12,
   "traits": [
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 20%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 20
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "耐磨",
-      "description": "采掘时有 20% 的概率恢复 2 点工具耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "repair",
-      "strength": 2
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     }
   ]
 }

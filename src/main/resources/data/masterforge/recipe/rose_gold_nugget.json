@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "masterforge:rose_gold_ingot"
+  ],
+  "result": {
+    "id": "masterforge:rose_gold_nugget",
+    "count": 9
+  }
+}

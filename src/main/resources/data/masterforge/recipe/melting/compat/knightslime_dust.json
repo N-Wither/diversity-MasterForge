@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/knightslime",
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 520,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

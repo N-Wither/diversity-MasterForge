@@ -10,20 +10,18 @@
   "extra_durability": 24,
   "traits": [
     {
-      "name": "汲取",
-      "description": "命中仍存活的目标时恢复 1 点生命。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "siphon",
-      "strength": 2
+      "id": "masterforge:siphon",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     },
     {
-      "name": "破魔",
-      "description": "受到的魔法伤害减少 30%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "magic",
-      "effect": "guard",
-      "strength": 30
+      "id": "masterforge:guard_magic",
+      "parts": [
+        "all"
+      ],
+      "level": 30
     }
   ]
 }

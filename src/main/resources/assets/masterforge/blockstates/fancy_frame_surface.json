@@ -12,12 +12,6 @@
     "map=true,style=cobalt": {
       "model": "masterforge:block/fancy_frame_cobalt_map"
     },
-    "map=false,style=ardite": {
-      "model": "masterforge:block/fancy_frame_ardite"
-    },
-    "map=true,style=ardite": {
-      "model": "masterforge:block/fancy_frame_ardite_map"
-    },
     "map=false,style=manyullyn": {
       "model": "masterforge:block/fancy_frame_manyullyn"
     },

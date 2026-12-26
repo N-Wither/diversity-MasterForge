@@ -10,20 +10,18 @@
   "extra_durability": 43,
   "traits": [
     {
-      "name": "连锁采掘",
-      "description": "潜行时连锁采掘相连的同类方块。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "vein",
-      "strength": 1
+      "id": "masterforge:vein",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "破魔",
-      "description": "受到的魔法伤害减少 40%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "magic",
-      "effect": "guard",
-      "strength": 40
+      "id": "masterforge:guard_magic",
+      "parts": [
+        "all"
+      ],
+      "level": 40
     }
   ]
 }

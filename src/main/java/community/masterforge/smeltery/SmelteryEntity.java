@@ -2,7 +2,7 @@ package community.masterforge.smeltery;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import community.masterforge.CommunityConfig;
+import community.masterforge.power.PowerCell;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModDataComponents;
@@ -45,7 +45,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class SmelteryEntity extends BlockEntity {
     static final int CAPACITY = 16;
-    private static final int MAX_FLUID = 4 * ((CAPACITY * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_HEIGHT + 8) / 9) * ModFluids.INGOT;
+    private static final int TANK_UNIT_MB = 144;
+    private static final int MAX_FLUID = 4 * ((CAPACITY * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_HEIGHT + 8) / 9) * TANK_UNIT_MB;
     static final int TICKS_PER_INGOT = Melting.STANDARD_TICKS;
     static final int LAVA_PER_BURN = 50;
     static final int TICKS_PER_BURN = 400;
@@ -172,21 +173,32 @@ public final class SmelteryEntity extends BlockEntity {
         }
     }
     private int legacyLava;
-    private int burnTicks;
-    // Each purchased temperature retains its own credit when a hotter batch interrupts it.
-    private final java.util.NavigableMap<Integer, Integer> hotCredits = new java.util.TreeMap<>();
     private int heatRemainder;
-    private int fuelOverride;
+    private static final String LAVA = "minecraft:lava";
+    static final String POWER = "power";
+    private String selectedFuel = "";
 
-    int fuelOverride() { return fuelOverride; }
-    void cycleFuel() {
-        fuelOverride = (fuelOverride + 1) % 4;
+    // A tank can be emptied or refilled while its last purchase is still burning.
+    record Fuel(String id, int temperature) {
+        static final Fuel NONE = new Fuel("", 0);
+    }
+    private record Credit(String id, int temperature, int ticks) {
+        static final Codec<List<Credit>> CODEC = RecordCodecBuilder.<Credit>create(instance -> instance.group(
+            Codec.STRING.fieldOf("id").forGetter(Credit::id),
+            Codec.intRange(1, 10000).fieldOf("temperature").forGetter(Credit::temperature),
+            Codec.intRange(1, SmelteryFuel.MAX_DURATION).fieldOf("ticks").forGetter(Credit::ticks)
+        ).apply(instance, Credit::new)).listOf();
+    }
+    private final java.util.Map<Fuel, Integer> credits = new java.util.HashMap<>();
+    private boolean alloyEnabled = true;
+
+    boolean alloyEnabled() { return alloyEnabled; }
+
+    void toggleAlloy() {
+        alloyEnabled = !alloyEnabled;
         setChanged();
     }
 
-    private CommunityConfig.FuelMode fuelMode() {
-        return fuelOverride == 0 ? CommunityConfig.FUEL_MODE.get() : CommunityConfig.FuelMode.values()[fuelOverride - 1];
-    }
     private int height = 1, width = 3, depth = 3;
     private final TreeMap<Integer, Charge> heating = new TreeMap<>();
     private long reservedVolume;
@@ -196,7 +208,7 @@ public final class SmelteryEntity extends BlockEntity {
         private static final Codec<Charge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(-1, SmelteryMenu.MAX_INPUT - 1).fieldOf("slot").forGetter(charge -> charge.slot),
             METAL.fieldOf("metal").forGetter(charge -> charge.metal),
-            Codec.intRange(1, CAPACITY * SmelteryMenu.MAX_INPUT * ModFluids.INGOT)
+            Codec.intRange(1, CAPACITY * SmelteryMenu.MAX_INPUT * TANK_UNIT_MB)
                 .fieldOf("volume").forGetter(charge -> charge.volume),
             ItemStack.OPTIONAL_CODEC.fieldOf("input").forGetter(charge -> charge.input),
             Melting.TICKS.fieldOf("remaining").forGetter(charge -> charge.remaining),
@@ -214,6 +226,7 @@ public final class SmelteryEntity extends BlockEntity {
         private final boolean prepaid;
         private final int temperature;
         private int remaining;
+        private boolean spaceBlocked;
 
         Charge(int slot, Metal metal, int volume, ItemStack input, int remaining, int ticks, boolean prepaid, int temperature) {
             this.temperature = temperature;
@@ -288,7 +301,8 @@ public final class SmelteryEntity extends BlockEntity {
             var result = recipe.result();
             var metal = ModFluids.metal(result.fluid().value());
             int volume = result.amount();
-            if(metal != null && availableHeat >= recipe.temperature() && start(slot, metal, volume, stack, recipe.heatingTicks(), recipe.temperature())) {
+            int required = recipe.requiredTemperature(level.registryAccess());
+            if(metal != null && availableHeat >= required && start(slot, metal, volume, stack, recipe.heatingTicks(required), required)) {
                 input.removeItem(slot, 1);
                 if(transferSpace() == 0) break;
             }
@@ -364,11 +378,22 @@ public final class SmelteryEntity extends BlockEntity {
         }
     }
 
-    int requiredTemperature(int slot) {
+    // Positive values carry the missing temperature requirement for the tooltip.
+    int meltingIssue(int slot, int availableHeat) {
         Charge charge = heating.get(slot);
-        if(charge != null) return charge.prepaid ? 0 : Math.max(1, charge.temperature);
-        var recipe = meltingRecipe(input.getItem(slot));
-        return recipe == null ? 0 : Math.max(1, recipe.temperature());
+        int required;
+        if(charge != null) {
+            if(charge.spaceBlocked) return SmelteryMenu.NO_SPACE;
+            required = charge.prepaid ? 0 : Math.max(1, charge.temperature);
+        } else {
+            var stack = input.getItem(slot);
+            if(stack.isEmpty()) return 0;
+            var recipe = meltingRecipe(stack);
+            if(recipe == null || ModFluids.metal(recipe.result().fluid().value()) == null) return SmelteryMenu.UNMELTABLE;
+            if(recipe.result().amount() > transferSpace()) return SmelteryMenu.NO_SPACE;
+            required = Math.max(1, recipe.requiredTemperature(level.registryAccess()));
+        }
+        return required > availableHeat ? required : 0;
     }
 
     int progress(int slot) {
@@ -399,12 +424,14 @@ public final class SmelteryEntity extends BlockEntity {
     private Melting meltingRecipe(ItemStack stack) {
         if(stack.isEmpty() || !(level instanceof ServerLevel server)) return null;
         var packedMaterial = stack.get(ModDataComponents.PACK_PART_MATERIAL.get());
-        if (packedMaterial != null && packedMaterial.id.equals(MasterForge.MOD_ID + ":rose_gold")
-                && stack.getItem() instanceof community.masterforge.tool.ToolPartItem part && part.kind.castable()) {
-            int amount = community.masterforge.parts.PartProduction.castingVolume(part.kind);
-            return new Melting(net.minecraft.world.item.crafting.Ingredient.of(stack.getItem()),
-                new net.neoforged.neoforge.fluids.FluidStackTemplate(ModFluids.source(Metal.ROSE_GOLD), amount),
-                Melting.STANDARD_TICKS, Metal.ROSE_GOLD.temperature());
+        if (packedMaterial != null && stack.getItem() instanceof community.masterforge.tool.ToolPartItem part) {
+            for (var metal : Metal.values()) {
+                if (!packedMaterial.id.equals(MasterForge.MOD_ID + ":" + metal.id()) || !metal.hasIngotCast()) continue;
+                return new Melting(net.minecraft.world.item.crafting.Ingredient.of(stack.getItem()),
+                    new net.neoforged.neoforge.fluids.FluidStackTemplate(ModFluids.source(metal), metal.partVolume(part.kind)),
+                    Melting.STANDARD_TICKS, Melting.INHERIT_TEMPERATURE);
+            }
+            return null;
         }
         return meltingRecipes.getRecipeFor(new SingleRecipeInput(stack), server).map(holder -> holder.value()).orElse(null);
     }
@@ -470,10 +497,27 @@ public final class SmelteryEntity extends BlockEntity {
         for(int slot = 0; slot < liquidTransfer.size(); slot++) amount += liquidTransfer.getAmountAsInt(slot);
         return amount;
     }
-    public int capacityMb() { return capacity() * ModFluids.INGOT * 4; }
+    public int capacityMb() { return capacity() * TANK_UNIT_MB * 4; }
     private int freeVolume() { return Math.max(0, capacityMb() - totalMb()); }
     private int transferSpace() {
         return (int)Math.max(0, freeVolume() - reservedVolume);
+    }
+
+    // Accept only a complete permutation of the fluids still present in this controller.
+    boolean reorder(List<Integer> order) {
+        if(order.size() != liquidOrder.size()) return false;
+        var next = new ArrayList<Metal>(order.size());
+        for(int id : order) {
+            if(id < 0 || id >= MATERIALS.length) return false;
+            Metal metal = MATERIALS[id];
+            if(!liquidOrder.contains(metal) || next.contains(metal)) return false;
+            next.add(metal);
+        }
+        if(next.equals(liquidOrder)) return false;
+        liquidOrder.clear();
+        liquidOrder.addAll(next);
+        synchronize();
+        return true;
     }
 
     void select(Metal metal) {
@@ -544,21 +588,21 @@ public final class SmelteryEntity extends BlockEntity {
         int available = freeVolume();
         boolean advanced = false;
         boolean completed = false;
-        int required = 0;
         int minimum = Integer.MAX_VALUE;
         for(var charge : heating.values()) {
             if(!charge.prepaid && charge.volume <= available) {
-                required = Math.max(required, Math.max(1, charge.temperature));
                 minimum = Math.min(minimum, Math.max(1, charge.temperature));
             }
         }
-        int heat = required == 0 ? 0 : acquireHeat(required, minimum);
+        Fuel fuel = minimum == Integer.MAX_VALUE ? Fuel.NONE : currentFuel();
+        int heat = fuel.temperature() >= minimum && acquireHeat(fuel) ? fuel.temperature() : 0;
         int workUnits = heat == 0 ? 0 : heatRemainder + Melting.workPerThousand(heat);
         boolean consumed = false;
         var iterator = heating.values().iterator();
         while(iterator.hasNext()) {
             Charge charge = iterator.next();
-            if(charge.volume > available) continue;
+            charge.spaceBlocked = charge.volume > available;
+            if(charge.spaceBlocked) continue;
             if(!charge.prepaid && (heat == 0 || heat < charge.temperature)) continue;
             int work = charge.prepaid ? 1 : workUnits / 1000;
             consumed |= !charge.prepaid;
@@ -574,8 +618,7 @@ public final class SmelteryEntity extends BlockEntity {
         }
         if(consumed) {
             heatRemainder = workUnits % 1000;
-            if(heat > Melting.LAVA_TEMPERATURE) hotCredits.computeIfPresent(heat, (key, ticks) -> ticks == 1 ? null : ticks - 1);
-            else burnTicks--;
+            credits.computeIfPresent(fuel, (key, ticks) -> ticks == 1 ? null : ticks - 1);
         }
         if(completed) {
             inputsDirty = true;
@@ -591,64 +634,90 @@ public final class SmelteryEntity extends BlockEntity {
         return level.getBlockEntity(pos) instanceof SearedTankEntity storage ? storage : null;
     }
 
-    private boolean acceptsFuel(String id) {
-        return fuelMode() != CommunityConfig.FuelMode.FIXED || CommunityConfig.FIXED_FUEL.get().equals(id);
-    }
-
-    private int chooseHeat(int required) {
-        boolean economic = fuelMode() == CommunityConfig.FuelMode.ECONOMY;
-        int best = burnTicks > 0 || (legacyLava > 0 && acceptsFuel("minecraft:lava")) ? Melting.LAVA_TEMPERATURE : 0;
-        if(!hotCredits.isEmpty() && !(economic && best >= required)) {
-            var sufficient = hotCredits.ceilingKey(required);
-            best = economic && sufficient != null ? sufficient : hotCredits.lastKey();
-        }
-        for(var pos : tanks) {
-            var tank = fuelTank(pos);
-            if(tank == null || tank.amount() < LAVA_PER_BURN || !acceptsFuel(tank.fuelId())) continue;
-            int candidate = tank.fuelTemperature();
-            if(economic && best >= required) {
-                if(candidate >= required) best = Math.min(best, candidate);
-            } else best = Math.max(best, candidate);
-        }
-        if((best == 0 || economic && required <= Melting.LAVA_TEMPERATURE)
-                && fuelMode() != CommunityConfig.FuelMode.FIXED
-                && community.masterforge.power.PowerCell.power(level, worldPosition, 2400, true)) {
-            return Melting.LAVA_TEMPERATURE;
-        }
-        return best;
-    }
-
-    int availableFuelTemperature() { return chooseHeat(10000); }
-
-    private int acquireHeat(int required, int minimum) {
-        int heat = chooseHeat(required);
-        if(heat < minimum) return 0;
-        if(hotCredits.containsKey(heat)) return heat;
-        if(heat == Melting.LAVA_TEMPERATURE) {
-            if(burnTicks > 0) return heat;
-            if(fuelMode() != CommunityConfig.FuelMode.FIXED &&
-                    community.masterforge.power.PowerCell.power(level, worldPosition, 2400, false)) {
-                burnTicks = TICKS_PER_BURN;
-                return heat;
-            }
-            if(legacyLava > 0) {
-                int usable = Math.min(legacyLava, LAVA_PER_BURN);
-                legacyLava -= usable;
-                burnTicks = usable * TICKS_PER_BURN / LAVA_PER_BURN;
-                return heat;
-            }
+    private java.util.NavigableMap<String, Fuel> fuels(boolean cycling) {
+        var fuels = new TreeMap<String, Fuel>();
+        if(legacyLava > 0 && level != null) {
+            var lava = SmelteryFuel.find(level.registryAccess(), net.minecraft.world.level.material.Fluids.LAVA);
+            if(lava != null) fuels.put(LAVA, new Fuel(LAVA, lava.temperature()));
         }
         for(var pos : tanks) {
             var storage = fuelTank(pos);
-            if(storage == null || storage.fuelTemperature() != heat || !acceptsFuel(storage.fuelId())) continue;
-            if(!storage.burn(LAVA_PER_BURN)) continue;
-            if(heat == Melting.LAVA_TEMPERATURE) burnTicks = TICKS_PER_BURN;
-            else {
-                hotCredits.put(heat, TICKS_PER_BURN);
-            }
-            return heat;
+            if(storage == null || storage.amount() == 0) continue;
+            var definition = storage.fuel();
+            if(definition == null || storage.amount() < definition.amount()) continue;
+            String id = storage.fuelId();
+            fuels.putIfAbsent(id, new Fuel(id, definition.temperature()));
         }
-        return 0;
+        for(var fuel : credits.keySet()) fuels.put(fuel.id(), fuel);
+        if((cycling || fuels.isEmpty() || POWER.equals(selectedFuel)) && !fuels.containsKey(POWER)
+                && PowerCell.power(level, worldPosition, 2400, true)) {
+            fuels.put(POWER, new Fuel(POWER, Melting.LAVA_TEMPERATURE));
+        }
+        return fuels;
+    }
+
+    private Fuel chooseFuel(java.util.Map<String, Fuel> fuels) {
+        Fuel selected = fuels.get(selectedFuel);
+        if(selected != null) return selected;
+        Fuel best = Fuel.NONE;
+        for(var fuel : fuels.values()) if(fuel.temperature() > best.temperature()) best = fuel;
+        return best;
+    }
+
+    record FuelChoices(Fuel current, Fuel next) {}
+
+    FuelChoices fuelChoices() {
+        var options = fuels(true);
+        Fuel current = chooseFuel(options);
+        if(options.size() < 2) return new FuelChoices(current, Fuel.NONE);
+        var next = options.higherEntry(current.id());
+        return new FuelChoices(current, (next == null ? options.firstEntry() : next).getValue());
+    }
+
+    void cycleFuel() {
+        Fuel next = fuelChoices().next();
+        if(next == Fuel.NONE) return;
+        selectedFuel = next.id();
+        setChanged();
+    }
+
+    Fuel currentFuel() { return chooseFuel(fuels(false)); }
+    int availableFuelTemperature() { return currentFuel().temperature(); }
+
+    private boolean acquireHeat(Fuel fuel) {
+        if(credits.containsKey(fuel)) return true;
+        if(POWER.equals(fuel.id())) {
+            if(!PowerCell.power(level, worldPosition, 2400, false)) return false;
+        } else if(LAVA.equals(fuel.id()) && legacyLava > 0) {
+            var lava = SmelteryFuel.find(level.registryAccess(), net.minecraft.world.level.material.Fluids.LAVA);
+            if(lava == null) return false;
+            int usable = Math.min(legacyLava, lava.amount());
+            legacyLava -= usable;
+            credits.put(fuel, Math.max(1, (int)((long)usable * lava.duration() / lava.amount())));
+            return true;
+        } else {
+            for(var pos : tanks) {
+                var storage = fuelTank(pos);
+                if(storage == null || storage.amount() == 0 || !fuel.id().equals(storage.fuelId())) continue;
+                var definition = storage.fuel();
+                if(definition != null && storage.burn(definition.amount())) {
+                    credits.put(fuel, definition.duration());
+                    return true;
+                }
+            }
+            return false;
+        }
+        credits.put(fuel, TICKS_PER_BURN);
+        return true;
+    }
+
+    int storedFuel(String id) {
+        int amount = LAVA.equals(id) ? legacyLava : 0;
+        for(var pos : tanks) {
+            var storage = fuelTank(pos);
+            if(storage != null && storage.amount() > 0 && storage.fuelId().equals(id)) amount += storage.amount();
+        }
+        return amount;
     }
 
     public int lavaAmount() {
@@ -665,10 +734,17 @@ public final class SmelteryEntity extends BlockEntity {
     }
 
     public int legacyLava() { return legacyLava; }
-    int burnTicks() { return hotCredits.isEmpty() ? burnTicks : Math.max(burnTicks, hotCredits.lastEntry().getValue()); }
+    int burnTicks(Fuel fuel) { return credits.getOrDefault(fuel, 0); }
+    int burnTicks() { return burnTicks(currentFuel()); }
+
+    private void restoreOldHeat(int heat, int ticks) {
+        if(ticks <= 0 || heat < 1300 || heat > 10000) return;
+        String id = heat == 1300 ? LAVA : heat == 1800 ? "masterforge:molten_blazing_blood" : "legacy_" + heat;
+        credits.put(new Fuel(id, heat), Math.min(TICKS_PER_BURN, ticks));
+    }
 
     boolean alloy() {
-        if(!(level instanceof ServerLevel server) || totalMb() == 0) return false;
+        if(!alloyEnabled || !(level instanceof ServerLevel server) || totalMb() == 0) return false;
         var recipes = server.getServer().getRecipeManager().recipeMap();
         if(recipes != lastAlloys) {
             var ordered = new java.util.ArrayList<>(recipes.byType(ModRecipes.ALLOY.type().get()));
@@ -725,11 +801,11 @@ public final class SmelteryEntity extends BlockEntity {
         out.putInt("depth", depth);
         out.store("liquids", FluidStack.CODEC.listOf(), visibleFluids());
         out.putInt("legacy_lava", legacyLava);
-        out.putInt("burn_ticks", burnTicks);
-        out.putIntArray("hot_credits", hotCredits.entrySet().stream()
-            .flatMapToInt(entry -> java.util.stream.IntStream.of(entry.getKey(), entry.getValue())).toArray());
+        out.store("fuel_credits", Credit.CODEC, credits.entrySet().stream()
+            .map(entry -> new Credit(entry.getKey().id(), entry.getKey().temperature(), entry.getValue())).toList());
         out.putInt("heat_remainder", heatRemainder);
-        out.putInt("fuel_override", fuelOverride);
+        out.putString("selected_fuel", selectedFuel);
+        out.putBoolean("alloy_enabled", alloyEnabled);
         out.putString("selected", selected().name());
         if(center != null) out.putLong("center", center.asLong());
         if(tank != null) out.putLong("tank", tank.asLong());
@@ -770,23 +846,24 @@ public final class SmelteryEntity extends BlockEntity {
         });
         int previousFuel = Math.clamp(in.getIntOr("fuel", 0), 0, 16);
         legacyLava = Math.clamp(in.getIntOr("legacy_lava", previousFuel * LEGACY_MELT_COST), 0, 16 * LEGACY_MELT_COST);
-        burnTicks = Math.clamp(in.getIntOr("burn_ticks", 0), 0, TICKS_PER_BURN);
-        int hotBurnTicks = Math.clamp(in.getIntOr("hot_burn_ticks", 0), 0, TICKS_PER_BURN);
         Metal preferred = Metal.read(in.getStringOr("selected", ""));
         if(preferred != null && liquidOrder.remove(preferred)) liquidOrder.addFirst(preferred);
         center = in.getLong("center").map(BlockPos::of).orElse(null);
         tank = in.getLong("tank").map(BlockPos::of).orElse(null);
         if(visualOnly) return;
         heatRemainder = Math.clamp(in.getIntOr("heat_remainder", 0), 0, 999);
-        hotCredits.clear();
-        if(hotBurnTicks > 0) hotCredits.put(Math.clamp(in.getIntOr("hot_temperature", 1800), 1301, 10000), hotBurnTicks);
-        in.getIntArray("hot_credits").ifPresent(values -> {
-            for(int i = 0; i + 1 < values.length; i += 2) {
-                if(values[i] > 1300 && values[i] <= 10000 && values[i+1] > 0)
-                    hotCredits.put(values[i], Math.min(TICKS_PER_BURN, values[i+1]));
-            }
+        selectedFuel = in.getStringOr("selected_fuel", "");
+        credits.clear();
+        in.read("fuel_credits", Credit.CODEC).ifPresentOrElse(saved -> {
+            for(var credit : saved) credits.put(new Fuel(credit.id(), credit.temperature()), credit.ticks());
+        }, () -> {
+            restoreOldHeat(1300, in.getIntOr("burn_ticks", 0));
+            restoreOldHeat(in.getIntOr("hot_temperature", 1800), in.getIntOr("hot_burn_ticks", 0));
+            in.getIntArray("hot_credits").ifPresent(values -> {
+                for(int i = 0; i + 1 < values.length; i += 2) restoreOldHeat(values[i], values[i+1]);
+            });
         });
-        fuelOverride = Math.clamp(in.getIntOr("fuel_override", 0), 0, 3);
+        alloyEnabled = in.getBooleanOr("alloy_enabled", true);
         heating.clear();
         reservedVolume = 0;
         var savedHeating = in.read("heating", Charge.LIST_CODEC);
@@ -800,7 +877,7 @@ public final class SmelteryEntity extends BlockEntity {
         int slot = Math.clamp(in.getIntOr("heating_slot", -1), -1, SmelteryMenu.MAX_INPUT - 1);
         int units = Math.clamp(in.getIntOr("pending_amount", 1), 1, 9);
         int volume = Math.clamp(in.getIntOr("pending_volume", units * ModFluids.INGOT), 0,
-            CAPACITY * SmelteryMenu.MAX_INPUT * ModFluids.INGOT);
+            CAPACITY * SmelteryMenu.MAX_INPUT * TANK_UNIT_MB);
         if(metal == null || remaining == 0 || volume == 0) return;
         ItemStack stack = in.read("pending_input", ItemStack.OPTIONAL_CODEC)
             .orElseGet(() -> new ItemStack(metal.ingot(), units));

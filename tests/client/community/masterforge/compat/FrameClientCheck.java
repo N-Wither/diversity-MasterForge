@@ -37,7 +37,7 @@ final class FrameClientCheck {
             var host = server.getPlayerList().getPlayer(playerId);
             var level = host.level();
             for(var pos : BlockPos.betweenClosed(SUPPORT.offset(-4, -2, -4), SUPPORT.offset(3, -2, 2))) {
-                String pattern = pos.getX() % 2 == 0 ? "brownstone_road" : "brownstone_paver";
+                String pattern = pos.getX() % 2 == 0 ? "seared_bricks" : "seared_stone";
                 level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, pattern)).defaultBlockState());
             }
             for(var pos : BlockPos.betweenClosed(SUPPORT.offset(-2, -1, 0), SUPPORT.offset(2, 1, 0))) {

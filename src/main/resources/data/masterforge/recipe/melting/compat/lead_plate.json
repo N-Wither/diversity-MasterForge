@@ -3,9 +3,8 @@
   "ingredient": "#c:plates/lead",
   "result": {
     "id": "masterforge:molten_lead",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 500,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

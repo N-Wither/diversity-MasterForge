@@ -1,11 +1,8 @@
 package community.masterforge.gadget;
 
 import community.masterforge.registry.ModBlocks;
-import community.masterforge.MasterForge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -25,14 +22,14 @@ public final class RackCheck {
         level.setBlockAndUpdate(pos, state);
         var rack = (RackEntity)level.getBlockEntity(pos);
         var automation = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
-        var clay = ItemResource.of(Items.CLAY_BALL);
+        var wetSponge = ItemResource.of(Items.WET_SPONGE);
         try(var tx = Transaction.openRoot()) {
-            check(automation.insert(0, clay, 4, tx) == 1, "rack input accepted more than one item");
+            check(automation.insert(0, wetSponge, 4, tx) == 1, "rack input accepted more than one item");
         }
         check(rack.isEmpty(), "aborted rack transfer left a duplicate item");
         try(var tx = Transaction.openRoot()) {
-            check(automation.insert(0, clay, 1, tx) == 1, "rack refused clay");
-            check(automation.extract(0, clay, 1, tx) == 0, "hopper extracted unfinished input");
+            check(automation.insert(0, wetSponge, 1, tx) == 1, "rack refused wet sponge");
+            check(automation.extract(0, wetSponge, 1, tx) == 0, "hopper extracted unfinished input");
             tx.commit();
         }
         check(state.getAnalogOutputSignal(level, pos, Direction.NORTH) == 0, "comparator triggered on input");
@@ -43,18 +40,18 @@ public final class RackCheck {
         rack.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         level.setBlockEntity(rack);
         for(int i = 0; i < 1199; i++) RackEntity.tick(level, pos, state, rack);
-        check(rack.displayedItem().is(Items.CLAY_BALL) && !rack.outputReady(), "reloaded rack completed before the configured time");
+        check(rack.displayedItem().is(Items.WET_SPONGE) && !rack.outputReady(), "reloaded rack completed before the configured time");
         RackEntity.tick(level, pos, state, rack);
-        var brick = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "dried_brick"));
-        check(rack.displayedItem().is(brick) && state.getAnalogOutputSignal(level, pos, Direction.NORTH) == 15, "reloaded rack lost progress or did not signal output");
+        var sponge = Items.SPONGE;
+        check(rack.displayedItem().is(sponge) && state.getAnalogOutputSignal(level, pos, Direction.NORTH) == 15, "reloaded rack lost progress or did not signal output");
         automation = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.DOWN);
         try(var tx = Transaction.openRoot()) {
-            check(automation.insert(0, clay, 1, tx) == 0, "occupied rack accepted a second item");
-            check(automation.extract(1, ItemResource.of(brick), 1, tx) == 1, "hopper could not extract dry brick");
+            check(automation.insert(0, wetSponge, 1, tx) == 0, "occupied rack accepted a second item");
+            check(automation.extract(1, ItemResource.of(sponge), 1, tx) == 1, "hopper could not extract dry sponge");
         }
-        check(rack.displayedItem().is(brick), "aborted hopper extraction lost output");
+        check(rack.displayedItem().is(sponge), "aborted hopper extraction lost output");
         try(var tx = Transaction.openRoot()) {
-            check(automation.extract(1, ItemResource.of(brick), 1, tx) == 1, "second extraction failed after abort");
+            check(automation.extract(1, ItemResource.of(sponge), 1, tx) == 1, "second extraction failed after abort");
             tx.commit();
         }
         check(rack.isEmpty() && state.getAnalogOutputSignal(level, pos, Direction.NORTH) == 0, "completed extraction left output");

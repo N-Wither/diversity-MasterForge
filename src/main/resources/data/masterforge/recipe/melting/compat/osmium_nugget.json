@@ -3,9 +3,8 @@
   "ingredient": "#c:nuggets/osmium",
   "result": {
     "id": "masterforge:molten_osmium",
-    "amount": 16
+    "amount": 10
   },
-  "temperature": 1500,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

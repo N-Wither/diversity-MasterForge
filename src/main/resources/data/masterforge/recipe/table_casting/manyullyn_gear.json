@@ -3,7 +3,7 @@
   "mold": "masterforge:gear_cast",
   "fluid": {
     "ingredient": "masterforge:molten_manyullyn",
-    "amount": 576
+    "amount": 360
   },
   "result": {
     "id": "masterforge:manyullyn_gear"

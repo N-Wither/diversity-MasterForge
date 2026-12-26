@@ -7,17 +7,14 @@ def folder = file('src/main/resources/data/masterforge/recipe/melting/compat')
 def recipes = {
     def data = new JsonSlurper().parse(definitions)
     def result = [:]
-    data.metals.each { metal, spec ->
-        def (temperature, forms) = spec
+    data.metals.each { metal, forms ->
         forms.each { form ->
             def (pattern, amount) = data.forms[form]
             def tag = pattern.replace('{metal}', metal)
             def recipe = [type: 'masterforge:melting', ingredient: tag,
-                result: [id: "masterforge:molten_${metal}".toString(), amount: amount], temperature: temperature]
-            if (form != 'ingot') {
-                recipe['neoforge:conditions'] = [[type: 'neoforge:not',
-                    value: [type: 'neoforge:tag_empty', tag: tag.substring(1)]]]
-            }
+                result: [id: "masterforge:molten_${metal}".toString(), amount: amount]]
+            recipe['neoforge:conditions'] = [[type: 'neoforge:not',
+                value: [type: 'neoforge:tag_empty', tag: tag.substring(1)]]]
             result["${metal}_${form}.json".toString()] = recipe
         }
     }

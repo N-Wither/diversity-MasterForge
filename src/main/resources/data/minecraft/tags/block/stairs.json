@@ -11,20 +11,6 @@
     "masterforge:creeper_seared_brick_stairs",
     "masterforge:triangular_seared_brick_stairs",
     "masterforge:small_seared_brick_stairs",
-    "masterforge:seared_tile_stairs",
-    "masterforge:rough_brownstone_stairs",
-    "masterforge:brownstone_stairs",
-    "masterforge:brownstone_paver_stairs",
-    "masterforge:brownstone_bricks_stairs",
-    "masterforge:cracked_brownstone_bricks_stairs",
-    "masterforge:fancy_brownstone_bricks_stairs",
-    "masterforge:square_brownstone_bricks_stairs",
-    "masterforge:brownstone_road_stairs",
-    "masterforge:creeper_brownstone_bricks_stairs",
-    "masterforge:triangular_brownstone_bricks_stairs",
-    "masterforge:small_brownstone_bricks_stairs",
-    "masterforge:brownstone_tiles_stairs",
-    "masterforge:dried_clay_stairs",
-    "masterforge:dried_clay_brick_stairs"
+    "masterforge:seared_tile_stairs"
   ]
 }

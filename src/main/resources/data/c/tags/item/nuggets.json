@@ -1,13 +1,11 @@
 {
   "values": [
-    "#c:nuggets/tin",
-    "#c:nuggets/bronze",
     "#c:nuggets/cobalt",
-    "#c:nuggets/ardite",
     "#c:nuggets/manyullyn",
+    "#c:nuggets/energized_electrum",
     "#c:nuggets/pigiron",
     "#c:nuggets/knightslime",
-    "#c:nuggets/aluminum",
-    "#c:nuggets/alubrass"
+    "#c:nuggets/alubrass",
+    "#c:nuggets/rose_gold"
   ]
 }

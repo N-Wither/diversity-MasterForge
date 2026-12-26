@@ -3,7 +3,7 @@
   "ingredient": "minecraft:emerald",
   "result": {
     "id": "masterforge:molten_emerald",
-    "amount": 666
+    "amount": 100
   },
   "temperature": 866
 }

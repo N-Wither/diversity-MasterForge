@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:ores/aluminum",
+  "result": {
+    "id": "masterforge:molten_aluminum",
+    "amount": 180
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/aluminum"
+      }
+    }
+  ]
+}

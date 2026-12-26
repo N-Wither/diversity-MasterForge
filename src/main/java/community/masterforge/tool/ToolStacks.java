@@ -32,11 +32,9 @@ public final class ToolStacks {
             case BATTLE_SIGN -> ModItems.BATTLE_SIGN.get();
             case FRY_PAN -> ModItems.FRY_PAN.get();
             case SHORTBOW -> ModItems.SHORTBOW.get();
-            case LONGBOW -> ModItems.LONGBOW.get();
             case CROSSBOW -> ModItems.CROSSBOW.get();
             case ARROW -> ModItems.MODULAR_ARROW.get();
             case SHURIKEN -> ModItems.SHURIKEN.get();
-            case BOLT -> ModItems.BOLT.get();
         };
     }
 
@@ -52,6 +50,10 @@ public final class ToolStacks {
     public static void applyComposition(ItemStack stack, ToolComposition composition) {
         ModularTool tool = (ModularTool) stack.getItem();
         stack.set(ModDataComponents.COMPOSITION.get(), composition);
+        var energy = ModDataComponents.CAPACITOR_ENERGY.get();
+        int capacity = community.masterforge.power.PowerCell.capacitorCapacity(stack);
+        if (capacity == 0) stack.remove(energy);
+        else stack.set(energy, Math.min(capacity, stack.getOrDefault(energy, 0)));
         int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
         if (shield > composition.overslimeCapacity()) stack.set(ModDataComponents.OVERSLIME.get(), composition.overslimeCapacity());
         stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, tool.type.id));

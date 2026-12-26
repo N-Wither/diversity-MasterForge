@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:ardite_gear",
-  "result": {
-    "id": "masterforge:molten_ardite",
-    "amount": 576
-  },
-  "temperature": 733
-}

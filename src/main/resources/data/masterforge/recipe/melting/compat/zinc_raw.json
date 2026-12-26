@@ -3,9 +3,8 @@
   "ingredient": "#c:raw_materials/zinc",
   "result": {
     "id": "masterforge:molten_zinc",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 550,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

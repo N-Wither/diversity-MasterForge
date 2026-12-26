@@ -3,7 +3,6 @@
   "ingredient": "masterforge:pigiron_plate",
   "result": {
     "id": "masterforge:molten_pigiron",
-    "amount": 144
-  },
-  "temperature": 450
+    "amount": 90
+  }
 }

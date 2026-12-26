@@ -273,7 +273,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         return result;
     }
 
-    static int harvestRank(ToolMaterial material) {
+    public static int harvestRank(ToolMaterial material) {
         if(material == ToolMaterial.NETHERITE) return 4;
         if(material == ToolMaterial.DIAMOND) return 3;
         if(material == ToolMaterial.IRON) return 2;
@@ -426,7 +426,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     private static int writableSlots(MaterialTraits.Sources traits) {
-        return 3 + (traits.head(Material.PAPER) ? 2 : 0) + (traits.has(Material.PAPER) ? 1 : 0);
+        return 3 + traits.weighted(Material.PAPER);
     }
 
     private int usedAbilities() {

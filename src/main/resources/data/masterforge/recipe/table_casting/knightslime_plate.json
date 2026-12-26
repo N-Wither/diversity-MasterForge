@@ -3,7 +3,7 @@
   "mold": "masterforge:plate_cast",
   "fluid": {
     "ingredient": "masterforge:molten_knightslime",
-    "amount": 144
+    "amount": 90
   },
   "result": {
     "id": "masterforge:knightslime_plate"

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "masterforge:rose_gold_ingot"
+  },
+  "result": {
+    "id": "masterforge:rose_gold_block"
+  }
+}

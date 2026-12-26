@@ -77,26 +77,21 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
         }
     }
 
-    private final boolean stencil;
     private final IRecipeType<Entry> type;
     private final String title;
-    private final String note;
     private final IDrawable icon;
     private final IDrawable arrow;
 
     ProductionCategory(IGuiHelper gui, boolean stencil) {
         this(gui, stencil ? STENCIL : BUILDER,
             stencil ? ModItems.STENCIL_TABLE_ITEM.get() : ModItems.PART_BUILDER_ITEM.get(),
-            stencil ? "block.masterforge.stencil_table" : "block.masterforge.part_builder",
-            stencil ? null : "jei.masterforge.builder.reusable");
+            stencil ? "block.masterforge.stencil_table" : "block.masterforge.part_builder");
     }
 
     ProductionCategory(IGuiHelper gui, IRecipeType<Entry> type, net.minecraft.world.level.ItemLike block,
-            String title, String note) {
+            String title) {
         this.type = type;
-        this.stencil = type == STENCIL;
         this.title = title;
-        this.note = note;
         this.icon = gui.createDrawableItemLike(block);
         this.arrow = gui.getRecipeArrow();
     }
@@ -104,7 +99,11 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     @Override public IRecipeType<Entry> getRecipeType() { return type; }
     @Override public Component getTitle() { return Component.translatable(title); }
     @Override public int getWidth() { return 146; }
-    @Override public int getHeight() { return stencil ? 28 : type == ALLOY ? ALLOY_HEIGHT + 8 : 51; }
+    @Override public int getHeight() {
+        if (type == ALLOY) return ALLOY_HEIGHT + 8;
+        if (type == ARMOR || type == UPGRADE) return 48;
+        return type == MELTING ? 42 : 28;
+    }
     @Override public IDrawable getIcon() { return icon; }
     @Override public Identifier getIdentifier(Entry entry) { return entry.id(); }
 
@@ -173,10 +172,6 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
         if(entry.heatingTicks() > 0) {
             var duration = Component.translatable("jei.masterforge.melting_time", (entry.heatingTicks() + 19) / 20);
             graphics.text(Minecraft.getInstance().font, duration, 5, 29, 0xFF404040, false);
-        } else if(entry.template().getItem() instanceof community.masterforge.smeltery.CastItem cast && cast.disposable) {
-            graphics.textWithWordWrap(Minecraft.getInstance().font, Component.translatable("jei.masterforge.clay_cast_consumed"),
-                5, 29, 136, 0xFF404040, false);
-        } else if(note != null) graphics.textWithWordWrap(Minecraft.getInstance().font, Component.translatable(note),
-            5, 29, 136, 0xFF404040, false);
+        }
     }
 }

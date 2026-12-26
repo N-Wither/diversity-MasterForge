@@ -18,14 +18,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class SearedFurnaceEntity extends BlockEntity {
     static final int BURN_PULSES = 100;
-    static final int LAVA_COST = FluidType.BUCKET_VOLUME / 20;
     private static final int HEAT_PER_PULSE = 10;
     private static final int HEAT_SCALE = 8;
     private static final int MAX_SAVED_HEAT = 50 * 99 * HEAT_SCALE;
@@ -40,6 +38,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
     private ClosedFoundryStructure.Check check;
     private long nextInspection;
     private int burn;
+    private int burnLength = BURN_PULSES;
 
     public SearedFurnaceEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SEARED_FURNACE_ENTITY.get(), pos, state);
@@ -115,6 +114,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
     ClosedFoundryStructure.Check structureCheck() { return check; }
     int extent() { return Math.max(capacity(), occupied.length()); }
     int capacity() { return check == null || check.structure() == null ? 0 : check.structure().slots(); }
+    int burnLength() { return burnLength; }
     int burnRemaining() { return burn; }
     boolean ready(int slot) { return cooked.get(slot); }
     boolean mayPlace(int slot, ItemStack stack) { return inventory.canPlaceItem(slot, stack); }
@@ -196,12 +196,14 @@ public final class SearedFurnaceEntity extends BlockEntity {
 
     private boolean startBurn(ServerLevel world) {
         if (community.masterforge.power.PowerCell.power(world, worldPosition, 2400, false)) {
-            burn = BURN_PULSES;
+            burn = burnLength = BURN_PULSES;
             return true;
         }
         for(BlockPos pos : check.structure().tanks()) {
-            if(world.getBlockEntity(pos) instanceof SearedTankEntity tank && tank.burn(LAVA_COST)) {
-                burn = BURN_PULSES;
+            if(!(world.getBlockEntity(pos) instanceof SearedTankEntity tank)) continue;
+            var fuel = tank.fuel();
+            if(fuel != null && tank.burn(fuel.amount())) {
+                burn = burnLength = Math.ceilDiv(fuel.duration(), 4);
                 return true;
             }
         }
@@ -228,6 +230,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putInt("burn", burn);
+        out.putInt("burn_length", burnLength);
         out.putInt("heat_scale", HEAT_SCALE);
         var entries = out.childrenList("items");
         for(int slot = occupied.nextSetBit(0); slot >= 0; slot = occupied.nextSetBit(slot + 1)) {
@@ -246,7 +249,8 @@ public final class SearedFurnaceEntity extends BlockEntity {
         for(int slot = occupied.nextSetBit(0); slot >= 0; slot = occupied.nextSetBit(slot + 1)) {
             inventory.removeItemNoUpdate(slot);
         }
-        burn = Math.clamp(in.getIntOr("burn", 0), 0, BURN_PULSES);
+        burnLength = Math.clamp(in.getIntOr("burn_length", BURN_PULSES), 1, SmelteryFuel.MAX_DURATION / 4);
+        burn = Math.clamp(in.getIntOr("burn", 0), 0, burnLength);
         int savedHeatScale = in.getIntOr("heat_scale", 1) == HEAT_SCALE ? HEAT_SCALE : 1;
         for(var entry : in.childrenListOrEmpty("items")) {
             int slot = entry.getIntOr("slot", -1);

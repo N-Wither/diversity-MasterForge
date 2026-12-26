@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/pigiron",
   "result": {
     "id": "masterforge:molten_pigiron",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 600,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

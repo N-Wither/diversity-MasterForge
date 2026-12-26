@@ -51,13 +51,12 @@ public final class Ae2CompatibilityCheck {
         var bow = ToolStacks.createTool(ToolType.CROSSBOW.composition(Material.COBALT, Material.WOOD, Material.STRING),
             ToolType.CROSSBOW);
         var loaded = bow.copy();
-        var bolt = ToolStacks.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.ICE, Material.FEATHER),
-            ToolType.BOLT);
-        bolt.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(Material.IRON, ToolPartItem.Kind.BOLT_CORE,
-            java.util.Optional.of(Material.BONE)));
-        bolt.setDamageValue(10);
-        bolt.set(ModDataComponents.SHOT_WEAR.get(), 64);
-        loaded.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(java.util.List.of(bolt)));
+        var arrow = ToolStacks.createTool(ToolType.ARROW.composition(Material.MANYULLYN, Material.ICE, Material.FEATHER),
+            ToolType.ARROW);
+        arrow.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(Material.IRON, ToolPartItem.Kind.ARROW_HEAD));
+        arrow.setDamageValue(10);
+        arrow.set(ModDataComponents.SHOT_WEAR.get(), 64);
+        loaded.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(java.util.List.of(arrow)));
         for(var weapon : java.util.List.of(bow, loaded)) {
             if(cell.insert(AEItemKey.of(weapon), 1, Actionable.MODULATE, source) != 1) {
                 throw new AssertionError("AE2 rejected crossbow");
@@ -88,7 +87,7 @@ public final class Ae2CompatibilityCheck {
                 throw new AssertionError("AE2 did not return the crossbow with its original ammunition data");
             }
         }
-        System.out.println("AE2_COMPAT_PASSED: fourth parts, modifiers, wear and embossed bolts inside crossbows retained in a 1k cell");
+        System.out.println("AE2_COMPAT_PASSED: fourth parts, modifiers, wear and embossed arrows inside crossbows retained in a 1k cell");
         var fluidCell = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ae2", "fluid_storage_cell_1k")).getDefaultInstance();
         var fluids = StorageCells.getCellInventory(fluidCell, null);
         var amounts = java.util.Map.of(

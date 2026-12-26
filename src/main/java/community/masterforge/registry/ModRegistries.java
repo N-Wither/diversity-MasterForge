@@ -26,6 +26,7 @@ public final class ModRegistries {
         ModBlocks.init();
         ModItems.init();
         ModParts.init();
+        ModRecipes.init();
         registerListeners(bus);
 
         ModCreativeTabs.register();
@@ -51,9 +52,12 @@ public final class ModRegistries {
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
             () -> DispenserBlock.registerProjectileBehavior(ModItems.GLOWBALL.get())));
         bus.addListener(PackMaterial::register);
+        bus.addListener(community.masterforge.smeltery.SmelteryFuel::register);
+        bus.addListener(community.masterforge.smeltery.MeltingPoint::register);
         if (ModList.get().isLoaded("ae2")) AeRouting.register();
         bus.addListener(StationNamePayload::register);
         bus.addListener(ArmorVisionPayload::register);
+        bus.addListener(community.masterforge.smeltery.FluidOrderPayload::register);
         NeoForge.EVENT_BUS.addListener(
             (BlockEvent.FarmlandTrampleEvent event) -> {
                 if (event.getEntity() instanceof Player) event.setCanceled(true);

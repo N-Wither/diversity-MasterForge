@@ -10,20 +10,18 @@
   "extra_durability": 50,
   "traits": [
     {
-      "name": "连锁采掘",
-      "description": "潜行时连锁采掘相连的同类方块。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "vein",
-      "strength": 1
+      "id": "masterforge:vein",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "横扫",
-      "description": "命中时对目标周围的其他敌人造成 5 点伤害。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "shockwave",
-      "strength": 5
+      "id": "masterforge:shockwave",
+      "parts": [
+        "all"
+      ],
+      "level": 5
     }
   ]
 }

@@ -13,10 +13,13 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     IRON(0xFFA81212, () -> Items.IRON_INGOT, () -> Items.IRON_BLOCK, () -> Items.RAW_IRON),
     GOLD(0xFFF6D609, () -> Items.GOLD_INGOT, () -> Items.GOLD_BLOCK, () -> Items.RAW_GOLD),
     COPPER(0xFFD97939, () -> Items.COPPER_INGOT, () -> Items.COPPER_BLOCK.weathering().unaffected(), () -> Items.RAW_COPPER),
-    TIN(0xFFC8D4DE, () -> ModItems.TIN_INGOT.get(), () -> ModItems.TIN_BLOCK_ITEM.get(), () -> ModItems.RAW_TIN.get()),
-    BRONZE(0xFFCB903D, () -> ModItems.BRONZE_INGOT.get(), () -> ModItems.BRONZE_BLOCK_ITEM.get(), () -> ModItems.BRONZE_INGOT.get()),
-    COBALT(0xFF2376DD, () -> ModItems.COBALT_INGOT.get(), () -> ModItems.COBALT_BLOCK_ITEM.get(), () -> ModItems.COBALT_ORE_ITEM.get()),
-    ARDITE(0xFFDC7025, () -> ModItems.ARDITE_INGOT.get(), () -> ModItems.ARDITE_BLOCK_ITEM.get(), () -> ModItems.ARDITE_ORE_ITEM.get()),
+    TIN(0xFFC8D4DE),
+    BRONZE(0xFFCB903D),
+    COBALT(0xFF2376DD, () -> ModItems.COBALT_INGOT.get(), () -> ModItems.COBALT_BLOCK_ITEM.get(), () -> ModItems.RAW_COBALT.get()),
+    DEBRIS(0xFF73514B, () -> Items.NETHERITE_SCRAP, () -> Items.AIR, () -> Items.ANCIENT_DEBRIS),
+    REDSTONE(0xFFEC1010, () -> Items.REDSTONE, () -> Items.AIR, () -> Items.REDSTONE),
+    ELECTRUM(0xFFFFE67A),
+    ENERGIZED_ELECTRUM(0xFFFFB828, () -> ModItems.ENERGIZED_ELECTRUM_INGOT.get(), () -> ModItems.ENERGIZED_ELECTRUM_BLOCK_ITEM.get(), () -> Items.AIR),
     MANYULLYN(0xFFA76CD7, () -> ModItems.MANYULLYN_INGOT.get(), () -> ModItems.MANYULLYN_BLOCK_ITEM.get(), () -> ModItems.MANYULLYN_INGOT.get()),
     PIGIRON(0xFFEF9E9B, () -> ModItems.PIGIRON_INGOT.get(), () -> ModItems.PIGIRON_BLOCK_ITEM.get(), () -> ModItems.PIGIRON_INGOT.get()),
     KNIGHTSLIME(0xFFF18FF0, () -> ModItems.KNIGHTSLIME_INGOT.get(), () -> ModItems.KNIGHTSLIME_BLOCK_ITEM.get(), () -> ModItems.KNIGHTSLIME_INGOT.get()),
@@ -25,26 +28,50 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     PURPLE_SLIME(0xFF992FBD, () -> ModItems.PURPLE_SLIMEBALL.get(), () -> Items.AIR, () -> ModItems.PURPLE_SLIMEBALL.get()),
     SEARED_STONE(0xFF52555C, () -> ModItems.SEARED_BRICK.get(), () -> ModItems.SEARED_BRICKS_ITEM.get(), () -> Items.COBBLESTONE),
     BLUE_SLIME(0xFF58CACC, () -> ModItems.BLUE_SLIMEBALL.get(), () -> Items.AIR, () -> ModItems.BLUE_SLIMEBALL.get()),
-    ALUMINUM(0xFFCCD9DD, () -> ModItems.ALUMINUM_INGOT.get(), () -> ModItems.ALUMINUM_BLOCK_ITEM.get(), () -> ModItems.RAW_ALUMINUM.get()),
+    ALUMINUM(0xFFCCD9DD),
     ALUBRASS(0xFFE4BB66, () -> ModItems.ALUBRASS_INGOT.get(), () -> ModItems.ALUBRASS_BLOCK_ITEM.get(), () -> ModItems.ALUBRASS_INGOT.get()),
     OBSIDIAN(0xFF3F2C57, () -> Items.OBSIDIAN, () -> Items.OBSIDIAN, () -> Items.OBSIDIAN),
     EMERALD(0xFF48E478, () -> Items.EMERALD, () -> Items.EMERALD_BLOCK, () -> Items.EMERALD_ORE),
     GLASS(0xFFABD4D8, () -> Items.GLASS_PANE, () -> ModItems.CLEAR_GLASS_ITEM.get(), () -> Items.SAND),
-    MUD(0xFF836247, () -> ModItems.MUD_BRICK.get(), () -> ModItems.MUD_BRICKS_ITEM.get(), () -> Items.DIRT),
     WATER(0xFF456FC7, () -> Items.WATER_BUCKET, () -> Items.AIR, () -> Items.ICE),
     LAVA(0xFFFFFFFF, () -> Items.LAVA_BUCKET, () -> Items.AIR, () -> Items.LAVA_BUCKET),
     MILK(0xFFF6EFE0, () -> Items.MILK_BUCKET, () -> Items.AIR, () -> Items.MILK_BUCKET),
-    BLAZING_BLOOD(0xFFFF851B, () -> Items.AIR, () -> Items.AIR, () -> Items.BLAZE_ROD),
-    ROSE_GOLD(0xFFF3A384, () -> ModItems.ROSE_GOLD_INGOT.get(), () -> Items.AIR, () -> ModItems.ROSE_GOLD_INGOT.get()),
-    OSMIUM(0xFF8BB4DD, () -> ModItems.OSMIUM_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    LEAD(0xFF827598, () -> ModItems.LEAD_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    SILVER(0xFFD6E2F0, () -> ModItems.SILVER_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    NICKEL(0xFFCEC392, () -> ModItems.NICKEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    ZINC(0xFF98B9A3, () -> ModItems.ZINC_INGOT.get(), () -> Items.AIR, () -> Items.AIR),
-    STEEL(0xFF727F91, () -> ModItems.STEEL_INGOT.get(), () -> Items.AIR, () -> Items.AIR);
+    BLAZING_BLOOD(0xffffbd01, () -> Items.AIR, () -> Items.AIR, () -> Items.BLAZE_ROD),
+    ROSE_GOLD(0xFFF3A384, () -> ModItems.ROSE_GOLD_INGOT.get(), () -> ModItems.ROSE_GOLD_BLOCK_ITEM.get(), () -> ModItems.ROSE_GOLD_INGOT.get()),
+    OSMIUM(0xFF8BB4DD),
+    LEAD(0xFF827598),
+    SILVER(0xFFD6E2F0),
+    NICKEL(0xFFCEC392),
+    ZINC(0xFF98B9A3),
+    STEEL(0xFF727F91);
 
     public final int color;
     private final Supplier<Item> ingot, block, raw;
+
+    Metal(int color) {
+        this(color, () -> Items.AIR, () -> Items.AIR, () -> Items.AIR);
+    }
+
+    public boolean external() {
+        return switch (this) {
+            case TIN, BRONZE, ALUMINUM, OSMIUM, LEAD, SILVER, NICKEL, ZINC, STEEL, ELECTRUM -> true;
+            default -> false;
+        };
+    }
+
+    public net.minecraft.tags.TagKey<Item> ingotTag() {
+        return tag("ingots");
+    }
+
+    private net.minecraft.tags.TagKey<Item> tag(String path) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("c", path + "/" + id()));
+    }
+
+    private Item tagged(String path) {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag(path)).iterator();
+        return items.hasNext() ? items.next().value() : Items.AIR;
+    }
 
     Metal(int color, Supplier<Item> ingot, Supplier<Item> block, Supplier<Item> raw) {
         this.color = color;
@@ -60,9 +87,8 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
         return switch(this) {
             case IRON -> community.masterforge.tool.Material.IRON;
             case COPPER -> community.masterforge.tool.Material.COPPER;
-            case BRONZE -> community.masterforge.tool.Material.BRONZE;
+            case BRONZE -> hasIngotCast() ? community.masterforge.tool.Material.BRONZE : null;
             case COBALT -> community.masterforge.tool.Material.COBALT;
-            case ARDITE -> community.masterforge.tool.Material.ARDITE;
             case MANYULLYN -> community.masterforge.tool.Material.MANYULLYN;
             case PIGIRON -> community.masterforge.tool.Material.PIGIRON;
             case KNIGHTSLIME -> community.masterforge.tool.Material.KNIGHTSLIME;
@@ -71,25 +97,26 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     }
 
     public community.masterforge.tool.Material toolMaterial(net.minecraft.core.RegistryAccess registries) {
-        if (this != ROSE_GOLD || registries == null) return toolMaterial();
-        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "rose_gold");
+        if (registries == null) return toolMaterial();
+        if (external() && !hasIngotCast()) return null;
+        if (!external() && this != ROSE_GOLD && this != ENERGIZED_ELECTRUM) return toolMaterial();
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, id());
         return registries.lookupOrThrow(community.masterforge.tool.PackMaterial.KEY)
             .get(net.minecraft.resources.ResourceKey.create(community.masterforge.tool.PackMaterial.KEY, id))
-            .map(entry -> community.masterforge.tool.Material.fromPack(id, entry.value())).orElse(null);
+            .map(entry -> community.masterforge.tool.Material.fromPack(id, entry.value())).orElseGet(this::toolMaterial);
     }
 
     public static boolean isIngot(ItemStack stack) {
-        for(Metal metal : values()) if(metal.hasIngotCast() && stack.is(metal.ingot())) return true;
+        for(Metal metal : values()) if(metal.hasIngotCast() && (stack.is(metal.ingot()) || stack.is(metal.ingotTag()))) return true;
         return false;
     }
 
-    public Item ingot() { return ingot.get(); }
+    public Item ingot() { return external() ? tagged("ingots") : ingot.get(); }
     public Item castingIngot() {
         String priority = community.masterforge.CommunityConfig.INGOT_PRIORITY.get();
         if(priority.isBlank() || this == CLAY || this == SEARED_STONE) return ingot();
         var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
-        var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-            net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "ingots/" + id()));
+        var tag = ingotTag();
         for(String namespace : priority.split(",")) {
             var match = java.util.stream.StreamSupport.stream(registry.getTagOrEmpty(tag).spliterator(), false)
                 .filter(holder -> registry.getKey(holder.value()).getNamespace().equals(namespace.strip()))
@@ -99,8 +126,8 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
         return ingot();
     }
 
-    public Item block() { return block.get(); }
-    public Item raw() { return raw.get(); }
+    public Item block() { return external() ? tagged("storage_blocks") : block.get(); }
+    public Item raw() { return external() ? tagged("raw_materials") : raw.get(); }
 
     public static Metal read(String name) {
         for(Metal metal : values()) if(metal.name().equals(name)) return metal;
@@ -109,59 +136,44 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
 
     public boolean canForge() {
         return switch(this) {
-            case BLOOD, CLAY, BLUE_SLIME, PURPLE_SLIME, SEARED_STONE,
-                OBSIDIAN, EMERALD, GLASS, MUD, WATER, LAVA, MILK, BLAZING_BLOOD, ROSE_GOLD,
+            case TIN, BRONZE, ALUMINUM, ENERGIZED_ELECTRUM, REDSTONE, DEBRIS, ELECTRUM, BLOOD, CLAY, BLUE_SLIME, PURPLE_SLIME, SEARED_STONE,
+                OBSIDIAN, EMERALD, GLASS, WATER, LAVA, MILK, BLAZING_BLOOD, ROSE_GOLD,
                 OSMIUM, LEAD, SILVER, NICKEL, ZINC, STEEL -> false;
             default -> true;
         };
     }
 
     public boolean hasIngotCast() {
-        return canForge() || switch(this) {
-            case CLAY, SEARED_STONE, ROSE_GOLD, OSMIUM, LEAD, SILVER, NICKEL, ZINC, STEEL -> true;
+        if (external()) return ingot() != Items.AIR;
+        return this == ENERGIZED_ELECTRUM || canForge() || switch(this) {
+            case CLAY, SEARED_STONE, ROSE_GOLD -> true;
             default -> false;
         };
     }
-    public int ingotCastVolume() { return this == SEARED_STONE ? 72 : ModFluids.INGOT; }
-    public int temperature() {
-        return switch(this) {
-            case IRON -> 769;
-            case GOLD -> 532;
-            case COPPER -> 542;
-            case TIN -> 350;
-            case BRONZE -> 475;
-            case COBALT -> 950;
-            case ARDITE -> 860;
-            case MANYULLYN -> 1000;
-            case PIGIRON -> 600;
-            case KNIGHTSLIME -> 520;
-            case BLOOD -> 336;
-            case CLAY -> 700;
-            case PURPLE_SLIME -> 370;
-            case SEARED_STONE -> 800;
-            case BLUE_SLIME -> 310;
-            case ALUMINUM -> 330;
-            case ALUBRASS -> 500;
+
+    public int unitVolume() {
+        return switch (this) {
+            case REDSTONE, EMERALD -> 100;
+            case CLAY, SEARED_STONE -> 250;
             case OBSIDIAN -> 1000;
-            case EMERALD -> 999;
-            case GLASS -> 625;
-            case MUD -> 500;
-            case WATER -> 300;
-            case LAVA -> 1300;
-            case MILK -> 320;
-            case BLAZING_BLOOD -> Melting.BLAZING_BLOOD_TEMPERATURE;
-            case ROSE_GOLD -> 550;
-            case OSMIUM -> 1500;
-            case LEAD -> 500;
-            case SILVER -> 700;
-            case NICKEL -> 1000;
-            case ZINC -> 550;
-            case STEEL -> 1450;
+            case PURPLE_SLIME, BLUE_SLIME -> 125;
+            case BLOOD -> 40;
+            default -> ModFluids.INGOT;
         };
     }
 
-    public int coolingTicks(int millibuckets) {
-        return 24 + (int)((temperature() - 300) * (long)millibuckets / 1600);
+    public int ingotCastVolume() { return unitVolume(); }
+
+    public int partVolume(community.masterforge.tool.ToolPartItem.Kind kind) {
+        // One obsidian block supplies two casting units, as in the part recipes.
+        int unit = this == OBSIDIAN ? unitVolume() / 2 : unitVolume();
+        return community.masterforge.parts.PartProduction.costUnits(kind) * unit
+            / community.masterforge.parts.PartProduction.UNITS_PER_MATERIAL;
+    }
+
+    public int coolingTicks(net.minecraft.core.HolderLookup.Provider registries, int millibuckets) {
+        int temperature = MeltingPoint.resolve(registries, ModFluids.source(this));
+        return 24 + (int)((temperature - 300) * (long)millibuckets / 1600);
     }
 
     public int castMetalVolume() {
@@ -172,9 +184,8 @@ public enum Metal implements net.minecraft.util.StringRepresentable {
     }
     public int basinVolume() {
         return switch(this) {
-            case SEARED_STONE -> 288;
-            case CLAY -> 576;
-            default -> canForge() ? ModFluids.INGOT * 9 : 0;
+            case CLAY, SEARED_STONE -> 4 * unitVolume();
+            default -> hasIngotCast() && block() != Items.AIR ? ModFluids.INGOT * 9 : 0;
         };
     }
 

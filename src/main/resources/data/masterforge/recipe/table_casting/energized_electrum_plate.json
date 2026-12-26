@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "mold": "masterforge:plate_cast",
+  "fluid": {
+    "ingredient": "masterforge:molten_energized_electrum",
+    "amount": 90
+  },
+  "result": {
+    "id": "masterforge:energized_electrum_plate"
+  },
+  "time": 87,
+  "consume_mold": false
+}

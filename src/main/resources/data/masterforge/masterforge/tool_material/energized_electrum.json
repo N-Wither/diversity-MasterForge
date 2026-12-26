@@ -1,0 +1,21 @@
+{
+  "ingredient": "#c:ingots/energized_electrum",
+  "base": "iron",
+  "color": 16758824,
+  "head_durability": 480,
+  "speed": 8,
+  "attack": 4,
+  "handle_multiplier": 1.1,
+  "handle_durability": 50,
+  "extra_durability": 75,
+  "cast_only": true,
+  "traits": [
+    {
+      "id": "masterforge:energy_capacity",
+      "parts": [
+        "all"
+      ],
+      "level": 1
+    }
+  ]
+}

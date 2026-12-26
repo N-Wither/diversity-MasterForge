@@ -10,20 +10,18 @@
   "extra_durability": 35,
   "traits": [
     {
-      "name": "耐磨",
-      "description": "采掘时有 20% 的概率恢复 4 点工具耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "repair",
-      "strength": 4
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 4
     },
     {
-      "name": "坚韧",
-      "description": "受到的伤害减少 8%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "always",
-      "effect": "guard",
-      "strength": 8
+      "id": "masterforge:guard_always",
+      "parts": [
+        "all"
+      ],
+      "level": 8
     }
   ]
 }

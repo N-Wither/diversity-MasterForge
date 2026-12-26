@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "masterforge:block/cracked_brownstone_bricks"
-  }
-}

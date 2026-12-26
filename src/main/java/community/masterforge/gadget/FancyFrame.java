@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public final class FancyFrame extends ItemFrame {
     public enum Style implements StringRepresentable {
-        JEWEL, COBALT, ARDITE, MANYULLYN, GOLD, CLEAR, ALUBRASS;
+        JEWEL, COBALT, MANYULLYN, GOLD, CLEAR, ALUBRASS;
 
         public static final StringRepresentable.EnumCodec<Style> CODEC = StringRepresentable.fromEnum(Style::values);
         @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }

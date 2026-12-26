@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_seared_stone",
-    "amount": 216
+    "amount": 750
   },
   "result": {
     "id": "masterforge:seared_cobblestone"

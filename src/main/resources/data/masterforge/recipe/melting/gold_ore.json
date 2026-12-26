@@ -3,7 +3,6 @@
   "ingredient": "#c:ores/gold",
   "result": {
     "id": "masterforge:molten_gold",
-    "amount": 288
-  },
-  "temperature": 444
+    "amount": 180
+  }
 }

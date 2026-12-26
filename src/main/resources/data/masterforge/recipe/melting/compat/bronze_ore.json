@@ -3,9 +3,8 @@
   "ingredient": "#c:ores/bronze",
   "result": {
     "id": "masterforge:molten_bronze",
-    "amount": 288
+    "amount": 180
   },
-  "temperature": 387,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

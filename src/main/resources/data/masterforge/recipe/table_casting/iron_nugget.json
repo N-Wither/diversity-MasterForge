@@ -3,7 +3,7 @@
   "mold": "masterforge:nugget_cast",
   "fluid": {
     "ingredient": "masterforge:molten_iron",
-    "amount": 16
+    "amount": 10
   },
   "result": {
     "id": "minecraft:iron_nugget"

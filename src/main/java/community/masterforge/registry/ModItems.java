@@ -82,10 +82,6 @@ public final class ModItems {
     // TEXTURE_REWORK[masterforge:clear_glass]: review the clear glass border in connected walls.
     public static final DeferredItem<BlockItem> CLEAR_GLASS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.CLEAR_GLASS);
 
-    // TEXTURE_REWORK[masterforge:mud_brick]: review the mud brick sprite with the block surface.
-    public static final DeferredItem<Item> MUD_BRICK = ITEMS.registerSimpleItem("mud_brick");
-    // TEXTURE_REWORK[masterforge:mud_bricks]: review the fired mud block surface.
-    public static final DeferredItem<BlockItem> MUD_BRICKS_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MUD_BRICKS);
     // TEXTURE_REWORK[masterforge:smeltery_controller]: replace provisional controller panel.
     public static final DeferredItem<BlockItem> SMELTERY_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SMELTERY_CONTROLLER);
     // TEXTURE_REWORK[masterforge:casting_table]: replace provisional casting surface.
@@ -120,48 +116,28 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TINKER_TANK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TINKER_TANK);
     // TEXTURE_REWORK[masterforge:seared_furnace_controller]: revise heated and cold control panels.
     public static final DeferredItem<BlockItem> SEARED_FURNACE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.SEARED_FURNACE);
-    // TEXTURE_REWORK[masterforge:tin_ore]: replace temporary iron ore sprite with tin ore artwork.
-    public static final DeferredItem<BlockItem> TIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_ORE);
-    // TEXTURE_REWORK[masterforge:raw_tin]: replace temporary raw metal sprite.
-    public static final DeferredItem<Item> RAW_TIN = ITEMS.registerSimpleItem("raw_tin");
-    // TEXTURE_REWORK[masterforge:tin_ingot]: replace tinted ingot artwork.
-    public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
-    // TEXTURE_REWORK[masterforge:tin_block]: replace provisional metal block artwork.
-    public static final DeferredItem<BlockItem> TIN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.TIN_BLOCK);
-    // TEXTURE_REWORK[masterforge:aluminum_ore]: refine the pale ore flecks.
-    public static final DeferredItem<BlockItem> ALUMINUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ALUMINUM_ORE);
-    // TEXTURE_REWORK[masterforge:raw_aluminum]: refine the raw aluminum profile.
-    public static final DeferredItem<Item> RAW_ALUMINUM = ITEMS.registerSimpleItem("raw_aluminum");
-    // TEXTURE_REWORK[masterforge:aluminum_ingot]: refine the aluminum finish.
-    public static final DeferredItem<Item> ALUMINUM_INGOT = ITEMS.registerSimpleItem("aluminum_ingot");
     // TEXTURE_REWORK[masterforge:alubrass_ingot]: refine the aluminum brass finish.
     public static final DeferredItem<Item> ROSE_GOLD_INGOT = ITEMS.registerSimpleItem("rose_gold_ingot");
+    public static final DeferredItem<Item> ROSE_GOLD_NUGGET = ITEMS.registerSimpleItem("rose_gold_nugget");
+    public static final DeferredItem<BlockItem> ROSE_GOLD_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ROSE_GOLD_BLOCK);
+    public static final DeferredItem<Item> RAW_COBALT = ITEMS.registerSimpleItem("raw_cobalt");
+    public static final DeferredItem<BlockItem> RAW_COBALT_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_COBALT_BLOCK);
     public static final DeferredItem<Item> ALUBRASS_INGOT = ITEMS.registerSimpleItem("alubrass_ingot");
-    // TEXTURE_REWORK[masterforge:aluminum_block]: refine the fore-edge and metal surface.
-    public static final DeferredItem<BlockItem> ALUMINUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ALUMINUM_BLOCK);
     // TEXTURE_REWORK[masterforge:alubrass_block]: refine the fore-edge and alloy surface.
     public static final DeferredItem<BlockItem> ALUBRASS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ALUBRASS_BLOCK);
 
-    // TEXTURE_REWORK[masterforge:bronze_ingot]: replace tinted ingot artwork.
-    public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
-    // TEXTURE_REWORK[masterforge:bronze_block]: replace provisional metal block artwork.
-    public static final DeferredItem<BlockItem> BRONZE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.BRONZE_BLOCK);
     // TEXTURE_REWORK[masterforge:cobalt_ore]: revise the Nether ore sprite.
     public static final DeferredItem<BlockItem> COBALT_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBALT_ORE);
-    // TEXTURE_REWORK[masterforge:ardite_ore]: revise the Nether ore sprite.
-    public static final DeferredItem<BlockItem> ARDITE_ORE_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARDITE_ORE);
     // TEXTURE_REWORK[masterforge:cobalt_ingot]: revise the ingot sprite.
     public static final DeferredItem<Item> COBALT_INGOT = ITEMS.registerSimpleItem("cobalt_ingot");
-    // TEXTURE_REWORK[masterforge:ardite_ingot]: revise the ingot sprite.
-    public static final DeferredItem<Item> ARDITE_INGOT = ITEMS.registerSimpleItem("ardite_ingot");
     // TEXTURE_REWORK[masterforge:manyullyn_ingot]: revise the ingot sprite.
     public static final DeferredItem<Item> MANYULLYN_INGOT = ITEMS.registerSimpleItem("manyullyn_ingot");
+    public static final DeferredItem<Item> ENERGIZED_ELECTRUM_INGOT = ITEMS.registerSimpleItem("energized_electrum_ingot");
     // TEXTURE_REWORK[masterforge:cobalt_block]: revise the block sprite.
     public static final DeferredItem<BlockItem> COBALT_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.COBALT_BLOCK);
-    // TEXTURE_REWORK[masterforge:ardite_block]: revise the block sprite.
-    public static final DeferredItem<BlockItem> ARDITE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ARDITE_BLOCK);
     // TEXTURE_REWORK[masterforge:manyullyn_block]: revise the block sprite.
     public static final DeferredItem<BlockItem> MANYULLYN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.MANYULLYN_BLOCK);
+    public static final DeferredItem<BlockItem> ENERGIZED_ELECTRUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.ENERGIZED_ELECTRUM_BLOCK);
 
     // TEXTURE_REWORK[masterforge:pigiron_ingot]: replace provisional ingot tint.
     public static final DeferredItem<Item> PIGIRON_INGOT = ITEMS.registerSimpleItem("pigiron_ingot");
@@ -225,8 +201,6 @@ public final class ModItems {
         registerFrame(FancyFrame.Style.JEWEL);
         // TEXTURE_REWORK[masterforge:fancy_frame_cobalt]: refine the blue metal border.
         registerFrame(FancyFrame.Style.COBALT);
-        // TEXTURE_REWORK[masterforge:fancy_frame_ardite]: refine the orange metal border.
-        registerFrame(FancyFrame.Style.ARDITE);
         // TEXTURE_REWORK[masterforge:fancy_frame_manyullyn]: refine the violet metal border.
         registerFrame(FancyFrame.Style.MANYULLYN);
         // TEXTURE_REWORK[masterforge:fancy_frame_gold]: refine the gilt edges.
@@ -238,22 +212,15 @@ public final class ModItems {
     }
     // TEXTURE_REWORK[masterforge:cobalt_nugget]: distinguish the cobalt granule from other nuggets.
     public static final DeferredItem<Item> COBALT_NUGGET = ITEMS.registerSimpleItem("cobalt_nugget");
-    // TEXTURE_REWORK[masterforge:ardite_nugget]: distinguish the ardite granule from other nuggets.
-    public static final DeferredItem<Item> ARDITE_NUGGET = ITEMS.registerSimpleItem("ardite_nugget");
     // TEXTURE_REWORK[masterforge:manyullyn_nugget]: distinguish the manyullyn granule from other nuggets.
     public static final DeferredItem<Item> MANYULLYN_NUGGET = ITEMS.registerSimpleItem("manyullyn_nugget");
+    public static final DeferredItem<Item> ENERGIZED_ELECTRUM_NUGGET = ITEMS.registerSimpleItem("energized_electrum_nugget");
     // TEXTURE_REWORK[masterforge:nugget_cast]: revise the narrow cast depression.
     public static final DeferredItem<Item> NUGGET_CAST = ITEMS.registerSimpleItem("nugget_cast");
     // TEXTURE_REWORK[masterforge:plate_cast]: revise the wide cast depression.
     public static final DeferredItem<Item> PLATE_CAST = ITEMS.registerSimpleItem("plate_cast");
     // TEXTURE_REWORK[masterforge:gear_cast]: revise the ring-shaped cast depression.
     public static final DeferredItem<Item> GEAR_CAST = ITEMS.registerSimpleItem("gear_cast");
-    public static final DeferredItem<Item> OSMIUM_INGOT = ITEMS.registerSimpleItem("osmium_ingot");
-    public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
-    public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");
-    public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.registerSimpleItem("nickel_ingot");
-    public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
-    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     static final List<DeferredItem<Item>> METAL_FORMS = ModMetalForms.register(ITEMS);
 
     private static void registerFrame(FancyFrame.Style style) {
@@ -263,32 +230,8 @@ public final class ModItems {
     public static FancyFrame.FrameItem frameItem(FancyFrame.Style style) {
         return FRAME_ITEMS.get(style).get();
     }
-    // TEXTURE_REWORK[masterforge:dried_clay]: refine the provisional clay surface.
-    static final DeferredItem<BlockItem> DRIED_CLAY_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.DRIED_CLAY);
-    // TEXTURE_REWORK[masterforge:dried_brick]: replace the provisional dried-clay brick.
-    static final DeferredItem<Item> DRIED_BRICK = ITEMS.registerSimpleItem("dried_brick");
 
     static final List<DeferredItem<Item>> DRIED_FOODS = List.of(
-        // TEXTURE_REWORK[masterforge:jerky_monster]: revise the irregular strip.
-        driedFood("jerky_monster", 4, .4F),
-        // TEXTURE_REWORK[masterforge:jerky_beef]: revise the cured beef strip.
-        driedFood("jerky_beef", 8, 1F),
-        // TEXTURE_REWORK[masterforge:jerky_chicken]: revise the pale cured strip.
-        driedFood("jerky_chicken", 6, .8F),
-        // TEXTURE_REWORK[masterforge:jerky_pork]: revise the cured pork strip.
-        driedFood("jerky_pork", 8, 1F),
-        // TEXTURE_REWORK[masterforge:jerky_mutton]: revise the cured mutton strip.
-        driedFood("jerky_mutton", 6, 1F),
-        // TEXTURE_REWORK[masterforge:jerky_rabbit]: revise the cured rabbit strip.
-        driedFood("jerky_rabbit", 5, .8F),
-        // TEXTURE_REWORK[masterforge:jerky_fish]: revise the dried cod silhouette.
-        driedFood("jerky_fish", 5, .8F),
-        // TEXTURE_REWORK[masterforge:jerky_salmon]: revise the dried salmon silhouette.
-        driedFood("jerky_salmon", 6, 1F),
-        // TEXTURE_REWORK[masterforge:jerky_clownfish]: revise the dried tropical fish silhouette.
-        driedFood("jerky_clownfish", 3, .8F),
-        // TEXTURE_REWORK[masterforge:jerky_pufferfish]: revise the dried pufferfish silhouette.
-        driedFood("jerky_pufferfish", 3, .8F),
         // TEXTURE_REWORK[masterforge:slimedrop_green]: refine the solid green candy.
         slimeDrop("green", 1, 1F, MobEffects.SPEED, 2),
         // TEXTURE_REWORK[masterforge:slimedrop_blue]: refine the solid blue candy.
@@ -299,10 +242,6 @@ public final class ModItems {
         slimeDrop("blood", 3, 1.5F, MobEffects.HEALTH_BOOST, 0),
         // TEXTURE_REWORK[masterforge:slimedrop_magma]: refine the solid orange candy.
         slimeDrop("magma", 6, 1F, MobEffects.FIRE_RESISTANCE, 0));
-
-    private static DeferredItem<Item> driedFood(String name, int nutrition, float saturation) {
-        return ITEMS.registerSimpleItem(name, properties -> properties.food(driedNutrition(nutrition, saturation)));
-    }
 
     private static DeferredItem<Item> slimeDrop(String color, int nutrition, float saturation,
             Holder<MobEffect> effect, int amplifier) {
@@ -520,9 +459,6 @@ public final class ModItems {
         properties -> new ModularBow(properties.durability(60)
             .component(DataComponents.USE_EFFECTS, new UseEffects(false, true, .5F)), ToolType.SHORTBOW));
 
-    // TEXTURE_REWORK[masterforge:longbow]: revise limbs, plate and all draw stages together.
-    public static final DeferredItem<ModularTool> LONGBOW = ITEMS.registerItem("longbow",
-        properties -> new ModularBow(properties.durability(80), ToolType.LONGBOW));
 
     // TEXTURE_REWORK[masterforge:crossbow]: revise stock, limb and loaded sprites together.
     public static final DeferredItem<ModularTool> CROSSBOW = ITEMS.registerItem("crossbow",
@@ -537,9 +473,6 @@ public final class ModItems {
     public static final DeferredItem<ModularTool> SHURIKEN = ITEMS.registerItem("shuriken",
         properties -> new ModularAmmo(properties.durability(80), ToolType.SHURIKEN));
 
-    // TEXTURE_REWORK[masterforge:bolt]: revise shaft, cast tip and fletching layers.
-    public static final DeferredItem<ModularTool> BOLT = ITEMS.registerItem("bolt",
-        properties -> new ModularAmmo(properties.durability(80), ToolType.BOLT));
 
     static void init() {}
 }

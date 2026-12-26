@@ -1,0 +1,45 @@
+package community.masterforge.client.render;
+
+import community.masterforge.registry.ModBlockEntities;
+import community.masterforge.registry.ModEntities;
+import community.masterforge.registry.ModFluids;
+import net.neoforged.bus.api.IEventBus;
+
+public final class ClientRenderers {
+    private ClientRenderers() {}
+
+    public static void register(IEventBus bus) {
+        bus.addListener(ClientRenderers::renderers);
+        bus.addListener(MoltenSprites::register);
+        bus.addListener(ClientRenderers::fluidModels);
+    }
+
+    private static void fluidModels(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) {
+        for(var metal : community.masterforge.smeltery.Metal.values()) {
+            if(metal == community.masterforge.smeltery.Metal.WATER || metal == community.masterforge.smeltery.Metal.LAVA
+                || metal == community.masterforge.smeltery.Metal.MILK) continue;
+            var tint = net.neoforged.neoforge.client.fluid.FluidTintSources.constant(MoltenGeometry.tint(metal));
+            var model = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+                new net.minecraft.client.resources.model.sprite.Material(MoltenGeometry.still(metal).texture()),
+                new net.minecraft.client.resources.model.sprite.Material(MoltenGeometry.flowing(metal).texture()), null, tint);
+            event.register(model, ModFluids.source(metal),
+                ModFluids.flowing(metal));
+        }
+    }
+
+    private static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.PIGGYBACK_CARRIER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.FANCY_FRAME_ENTITY.get(), FancyFrameRenderer::new);
+        event.registerEntityRenderer(ModEntities.MODULAR_PROJECTILE.get(), ModularProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.GLOWBALL_PROJECTILE.get(),
+            context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, .8F, true));
+        event.registerEntityRenderer(ModEntities.BLUE_SLIME.get(), BlueSlimeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CASTING_ENTITY.get(), CastingRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FAUCET_ENTITY.get(), FaucetRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RACK_ENTITY.get(), RackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SMELTERY_ENTITY.get(), SmelteryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SEARED_TANK_ENTITY.get(), SearedTankRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TINKER_TANK_ENTITY.get(), TinkerTankRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_CHANNEL_ENTITY.get(), FluidChannelRenderer::new);
+    }
+}

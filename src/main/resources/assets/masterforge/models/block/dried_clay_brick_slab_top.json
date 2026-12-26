@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": {
-    "bottom": "masterforge:block/dried_clay_bricks",
-    "top": "masterforge:block/dried_clay_bricks",
-    "side": "masterforge:block/dried_clay_bricks"
-  }
-}

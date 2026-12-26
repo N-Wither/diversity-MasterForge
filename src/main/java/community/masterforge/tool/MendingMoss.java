@@ -2,7 +2,6 @@ package community.masterforge.tool;
 
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModItems;
-import community.masterforge.MasterForge;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -13,11 +12,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
+import java.util.ArrayList;
 
-@EventBusSubscriber(modid = MasterForge.MOD_ID)
 public final class MendingMoss extends Item {
     private static final int LEVEL_COST = 10;
     private static final int REPAIR_INTERVAL = 150;
@@ -52,13 +48,27 @@ public final class MendingMoss extends Item {
         return switch(level) { case 1 -> 100; case 2 -> 300; case 3 -> 900; default -> 0; };
     }
 
-    @SubscribeEvent public static void pickup(PlayerXpEvent.PickupXp event) {
-        Player player = event.getEntity();
-        if(!(player.level() instanceof ServerLevel)) return;
-        var orb = event.getOrb();
-        int remaining = store(player.getMainHandItem(), orb.getValue());
+    /** Spend only this pickup's XP. A merged orb keeps its value for subsequent pickups. */
+    public static int consumeEquipmentXp(Player player, int amount) {
+        int remaining = store(player.getMainHandItem(), amount);
         remaining = store(player.getOffhandItem(), remaining);
-        if(remaining != orb.getValue()) orb.setValue(remaining);
+        if (remaining <= 0) return 0;
+
+        var targets = new ArrayList<ItemStack>(6);
+        for (var hand : java.util.List.of(player.getMainHandItem(), player.getOffhandItem())) {
+            if (hand.getItem() instanceof ModularTool && PackTrait.repairsWithXp(hand)) targets.add(hand);
+        }
+        for (var slot : ModularArmor.SLOTS) {
+            var armor = player.getItemBySlot(slot);
+            if (armor.getItem() instanceof ModularArmor && PackTrait.repairsWithXp(armor)) targets.add(armor);
+        }
+        while (remaining > 0 && !targets.isEmpty()) {
+            var stack = targets.remove(player.getRandom().nextInt(targets.size()));
+            int repaired = (int) Math.min(stack.getDamageValue(), 2L * remaining);
+            stack.setDamageValue(stack.getDamageValue() - repaired);
+            remaining -= Math.ceilDiv(repaired, 2);
+        }
+        return remaining;
     }
 
     private static int store(ItemStack tool, int incoming) {

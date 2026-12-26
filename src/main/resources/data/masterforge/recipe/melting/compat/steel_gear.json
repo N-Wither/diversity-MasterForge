@@ -3,9 +3,8 @@
   "ingredient": "#c:gears/steel",
   "result": {
     "id": "masterforge:molten_steel",
-    "amount": 576
+    "amount": 360
   },
-  "temperature": 1450,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

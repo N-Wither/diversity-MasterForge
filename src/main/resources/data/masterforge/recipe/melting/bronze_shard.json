@@ -3,7 +3,15 @@
   "ingredient": "masterforge:bronze_shard",
   "result": {
     "id": "masterforge:molten_bronze",
-    "amount": 72
+    "amount": 45
   },
-  "temperature": 370
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/bronze"
+      }
+    }
+  ]
 }

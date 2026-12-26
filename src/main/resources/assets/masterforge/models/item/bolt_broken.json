@@ -1,1 +1,0 @@
-{"parent":"minecraft:item/handheld","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/bolt/broken_shaft","layer1":"masterforge:item/bolt/head","layer2":"masterforge:item/bolt/fletching"}}

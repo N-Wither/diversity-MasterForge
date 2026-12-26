@@ -1,6 +1,5 @@
 package community.masterforge.smeltery;
 
-import community.masterforge.parts.PartProduction;
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModFluids;
@@ -212,12 +211,12 @@ public final class CastingEntity extends BlockEntity {
         if(selected == null || !resource.isComponentsPatchEmpty()) return null;
         if(isBasin()) {
             return !mold.isEmpty() || selected.basinVolume() == 0 ? null
-                : new PourPlan(selected.basinVolume(), selected.coolingTicks(selected.basinVolume()), new ItemStack(selected.block()), false, selected);
+                : new PourPlan(selected.basinVolume(), selected.coolingTicks(level == null ? null : level.registryAccess(), selected.basinVolume()), new ItemStack(selected.block()), false, selected);
         }
         Material material = selected.toolMaterial(level == null ? null : level.registryAccess());
         if(mold.getItem() instanceof CastItem cast) {
             var castMaterial = selected == Metal.OBSIDIAN ? Material.OBSIDIAN : material;
-            return castMaterial == null ? null : standardPlan(selected, PartProduction.castingVolume(cast.kind),
+            return castMaterial == null || !cast.kind.supports(castMaterial) ? null : standardPlan(selected, selected.partVolume(cast.kind),
                 ModParts.part(castMaterial, cast.kind), cast.disposable);
         }
         if(mold.is(ModItems.INGOT_CAST.get())) {
@@ -230,10 +229,6 @@ public final class CastingEntity extends BlockEntity {
             return standardPlan(selected, selected.castMetalVolume(), new ItemStack(ModItems.INGOT_CAST.get()), true);
         }
         if(mold.getItem() instanceof ToolPartItem part) {
-            if(part.kind == ToolPartItem.Kind.ARROW_SHAFT && material != null) {
-                return standardPlan(selected, PartProduction.castingVolume(ToolPartItem.Kind.BOLT_CORE),
-                    ModParts.boltCore(material, part.material), true);
-            }
             if(part.kind.castable()) {
                 if(selected == Metal.CLAY && community.masterforge.CommunityConfig.CLAY_CASTS.get()) {
                     return standardPlan(selected, CastItem.CLAY_VOLUME, ModParts.clayCast(part.kind), true);
@@ -246,8 +241,8 @@ public final class CastingEntity extends BlockEntity {
         return null;
     }
 
-    private static PourPlan standardPlan(Metal metal, int volume, ItemStack result, boolean consume) {
-        return new PourPlan(volume, metal.coolingTicks(volume), result, consume, metal);
+    private PourPlan standardPlan(Metal metal, int volume, ItemStack result, boolean consume) {
+        return new PourPlan(volume, metal.coolingTicks(level == null ? null : level.registryAccess(), volume), result, consume, metal);
     }
 
     boolean pour(SmelteryEntity source) {
@@ -284,6 +279,7 @@ public final class CastingEntity extends BlockEntity {
 
     public int cooling() { return cooling; }
 
+    public int targetVolume() { return targetVolume; }
     public int visibleCastingAmount() { return cooling > 0 ? targetVolume : 0; }
 
     void tick() {

@@ -55,8 +55,8 @@ public final class PublicBetaCheck {
 
         check(table.place(ModParts.cast(Kind.HEAD)), "reusable cast placement");
         furnace.input().setItem(0, Items.IRON_INGOT.getDefaultInstance().copyWithCount(2));
-        for(int i = 0; i < 2000 && furnace.amountMb(Metal.IRON) < 288; i++) furnace.tickStructure(level, controller);
-        check(furnace.amountMb(Metal.IRON) == 288 && furnace.input().getItem(0).isEmpty(), "two iron ingots did not produce exactly 288 mB");
+        for(int i = 0; i < 2000 && furnace.amountMb(Metal.IRON) < 180; i++) furnace.tickStructure(level, controller);
+        check(furnace.amountMb(Metal.IRON) == 180 && furnace.input().getItem(0).isEmpty(), "two iron ingots did not produce exactly 180 mB");
         check(faucet.toggle(level), "formed drain did not start the faucet");
         for(int i = 0; i < 80 && !faucet.visibleFluid().isEmpty(); i++) {
             faucet.tick(level);

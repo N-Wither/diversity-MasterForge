@@ -33,9 +33,7 @@ const tools = {
   lumberaxe: '0handle 2head 1shield 3binding',
   shuriken: '0shuriken 2shuriken2 1shuriken3 3shuriken4',
   arrow: '0shaft 2head 1fletching',
-  bolt: '0shaft 2head 1fletching',
-  shortbow: '0limb_bottom 2limb_top 1bowstring',
-  longbow: '0limb_bottom 2limb_top 1grip 3bowstring',
+  shortbow: '0limb_bottom 2limb_top 3grip 1bowstring',
   crossbow: '0body 2limb 1binding 3bowstring'
 }
 
@@ -67,7 +65,7 @@ for (const [name, spec] of Object.entries(tools)) {
   const broken = layers.map(piece => {
     const key = piece.slice(1)
     if (key === 'bowstring') return piece+'_broken'
-    const target = name === 'hammer' ? 'handle' : ['arrow','bolt'].includes(name) ? 'shaft'
+    const target = name === 'hammer' ? 'handle' : name === 'arrow' ? 'shaft'
       : layers.includes('2blade') ? 'blade' : 'head'
     return key === target ? piece[0]+'broken_'+key : piece
   })
@@ -100,7 +98,7 @@ for (const [name, spec] of Object.entries(tools)) {
 const parts = new Map()
 for (const file of fs.readdirSync(root+'items/pack_part')) {
   const kind = path.basename(file,'.json')
-  const layers = kind === 'bolt_core' ? ['0bolt_shaft','2bolt_core'] : ['2'+kind]
+  const layers = ['2'+kind]
   const ref = model('parts/'+kind,'parts',layers)
   parts.set(kind,ref)
   write('items/pack_part/'+kind,{model:ref})

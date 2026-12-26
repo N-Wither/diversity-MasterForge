@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/steel",
   "result": {
     "id": "masterforge:molten_steel",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 1450,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

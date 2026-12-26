@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:ardite_shard",
-  "result": {
-    "id": "masterforge:molten_ardite",
-    "amount": 72
-  },
-  "temperature": 525
-}

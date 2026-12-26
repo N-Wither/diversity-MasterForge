@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_obsidian",
-    "amount": 144
+    "amount": 500
   },
   "result": {
     "id": "masterforge:obsidian_handle"

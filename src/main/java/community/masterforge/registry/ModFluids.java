@@ -31,7 +31,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public final class ModFluids {
-    public static final int INGOT = 144;
+    public static final int INGOT = 90;
+    public static final int GEM = 100;
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, MasterForge.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, MasterForge.MOD_ID);
     private static final Map<Metal, Supplier<Fluid>> SOURCES = new EnumMap<>(Metal.class);
@@ -44,8 +45,7 @@ public final class ModFluids {
         for(var metal : Metal.values()) {
             if(metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK) continue;
             String id = "molten_" + metal.id();
-            var type = TYPES.register(id, () -> isIslandSlime(metal)
-                ? new IslandSlimeFluidType(fluidType(metal)) : new FluidType(fluidType(metal)));
+            var type = TYPES.register(id, () -> isIslandSlime(metal) ? new IslandSlimeFluidType(fluidType(metal)) : new FluidType(fluidType(metal)));
             SOURCES.put(metal, FLUIDS.register(id, () -> new BaseFlowingFluid.Source(properties(metal, type))));
             FLOWS.put(metal, FLUIDS.register("flowing_" + id, () -> new BaseFlowingFluid.Flowing(properties(metal, type))));
         }
@@ -86,12 +86,12 @@ public final class ModFluids {
         var properties = FluidType.Properties.create().canConvertToSource(false);
         if(isIslandSlime(material)) {
             int viscosity = material == Metal.BLUE_SLIME ? 1500 : 1600;
-            return properties.temperature(material.temperature()).viscosity(viscosity).density(viscosity)
+            return properties.temperature(community.masterforge.smeltery.MeltingPoint.bundledTemperature(material)).viscosity(viscosity).density(viscosity)
                 .motionScale(.01D).canSwim(true).canDrown(true)
                 .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                 .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
         }
-        return properties.temperature(material.temperature()).viscosity(6000).density(3000).lightLevel(material == Metal.BLOOD ? 0 : 8)
+        return properties.temperature(community.masterforge.smeltery.MeltingPoint.bundledTemperature(material)).viscosity(6000).density(3000).lightLevel(material == Metal.BLOOD ? 0 : 8)
             .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA);
     }
@@ -105,25 +105,6 @@ public final class ModFluids {
         };
     }
 
-    // TEXTURE_REWORK[masterforge:molten_iron_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_gold_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_copper_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_tin_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_bronze_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_cobalt_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_ardite_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_manyullyn_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_pigiron_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_knightslime_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_blood_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_clay_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_seared_stone_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_aluminum_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_alubrass_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_obsidian_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_emerald_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_glass_bucket]: refine the fill and metal rim.
-    // TEXTURE_REWORK[masterforge:molten_mud_bucket]: refine the fill and metal rim.
     static void registerContainers(DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
         for(Metal metal : SOURCES.keySet()) {
             if(isIslandSlime(metal)) continue;
@@ -139,7 +120,9 @@ public final class ModFluids {
     }
 
     public static Stream<BucketItem> buckets() {
-        return BUCKETS.values().stream().map(Supplier::get);
+        return BUCKETS.entrySet().stream()
+            .filter(entry -> !entry.getKey().external() || entry.getKey().hasIngotCast())
+            .map(entry -> entry.getValue().get());
     }
 
     static void register(IEventBus bus) {

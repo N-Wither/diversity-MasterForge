@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "masterforge:item/blue_slime_bucket"
+    "type": "neoforge:fluid_container",
+    "fluid": "masterforge:molten_blue_slime",
+    "textures": {
+      "particle": "minecraft:item/bucket",
+      "base": "minecraft:item/bucket",
+      "fluid": "neoforge:item/mask/bucket_fluid"
+    }
   }
 }

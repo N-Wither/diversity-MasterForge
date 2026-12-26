@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "masterforge:block/triangular_brownstone_bricks",
-    "top": "masterforge:block/triangular_brownstone_bricks",
-    "side": "masterforge:block/triangular_brownstone_bricks"
-  }
-}

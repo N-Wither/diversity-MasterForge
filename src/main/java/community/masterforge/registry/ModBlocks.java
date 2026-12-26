@@ -3,7 +3,6 @@ package community.masterforge.registry;
 import static community.masterforge.registry.ModRegistries.BLOCKS;
 import static community.masterforge.registry.ModRegistries.ITEMS;
 
-import community.masterforge.building.BrownstoneMasonry;
 import community.masterforge.building.MasonryShapes;
 import community.masterforge.gadget.FancyFrameSurface;
 import community.masterforge.gadget.PunjiBlock;
@@ -134,8 +133,6 @@ public final class ModBlocks {
         }
         return List.copyOf(items);
     }
-    public static final DeferredBlock<Block> MUD_BRICKS = BLOCKS.registerSimpleBlock("mud_bricks",
-        properties -> properties.mapColor(MapColor.COLOR_BROWN).strength(1.5F).requiresCorrectToolForDrops());
 
     public static final DeferredBlock<FoundryBlock> SMELTERY_CONTROLLER = BLOCKS.registerBlock("smeltery_controller",
         properties -> new FoundryBlock(properties, false), properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(3F));
@@ -185,22 +182,15 @@ public final class ModBlocks {
             properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(3F, 20F).requiresCorrectToolForDrops()
                 .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0));
 
-    public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerSimpleBlock("tin_ore",
-        properties -> properties.mapColor(MapColor.STONE).strength(3F).requiresCorrectToolForDrops());
-    public static final DeferredBlock<Block> TIN_BLOCK = BLOCKS.registerSimpleBlock("tin_block",
-        properties -> properties.mapColor(MapColor.METAL).strength(4F).requiresCorrectToolForDrops());
-    public static final DeferredBlock<Block> ALUMINUM_ORE = BLOCKS.registerSimpleBlock("aluminum_ore",
-        properties -> properties.mapColor(MapColor.STONE).strength(3F).requiresCorrectToolForDrops());
-    public static final DeferredBlock<Block> ALUMINUM_BLOCK = metalBlock("aluminum_block");
     public static final DeferredBlock<Block> ALUBRASS_BLOCK = metalBlock("alubrass_block");
-    public static final DeferredBlock<Block> BRONZE_BLOCK = BLOCKS.registerSimpleBlock("bronze_block",
-        properties -> properties.mapColor(MapColor.METAL).strength(4F).requiresCorrectToolForDrops());
 
     public static final DeferredBlock<Block> COBALT_ORE = netherOre("cobalt_ore");
-    public static final DeferredBlock<Block> ARDITE_ORE = netherOre("ardite_ore");
     public static final DeferredBlock<Block> COBALT_BLOCK = metalBlock("cobalt_block");
-    public static final DeferredBlock<Block> ARDITE_BLOCK = metalBlock("ardite_block");
+    public static final DeferredBlock<Block> ROSE_GOLD_BLOCK = metalBlock("rose_gold_block");
+    public static final DeferredBlock<Block> RAW_COBALT_BLOCK = BLOCKS.registerSimpleBlock("raw_cobalt_block",
+        properties -> properties.mapColor(MapColor.COLOR_BLUE).requiresCorrectToolForDrops().strength(5F, 6F));
     public static final DeferredBlock<Block> MANYULLYN_BLOCK = metalBlock("manyullyn_block");
+    public static final DeferredBlock<Block> ENERGIZED_ELECTRUM_BLOCK = metalBlock("energized_electrum_block");
     public static final DeferredBlock<Block> PIGIRON_BLOCK = metalBlock("pigiron_block");
     public static final DeferredBlock<Block> KNIGHTSLIME_BLOCK = metalBlock("knightslime_block");
 
@@ -219,10 +209,6 @@ public final class ModBlocks {
         properties -> properties.strength(2F).sound(SoundType.WOOD));
     public static final DeferredBlock<Block> LAVAWOOD = BLOCKS.registerSimpleBlock("lavawood",
         properties -> properties.strength(2F).sound(SoundType.WOOD));
-    // TEXTURE_REWORK[masterforge:mud_brick_slab], TEXTURE_REWORK[masterforge:mud_brick_stairs]: review alongside the full brick.
-    static final List<DeferredItem<BlockItem>> MUD_BRICK_SHAPES = MasonryShapes.register(
-        BLOCKS, ITEMS, "mud_brick", MUD_BRICKS, props -> props.mapColor(MapColor.COLOR_BROWN).strength(1.5F)
-            .requiresCorrectToolForDrops());
     // TEXTURE_REWORK[masterforge:firewood_slab], TEXTURE_REWORK[masterforge:firewood_stairs]: review the animated surface.
     static final List<DeferredItem<BlockItem>> FIREWOOD_SHAPES = MasonryShapes.register(
         BLOCKS, ITEMS, "firewood", FIREWOOD, props -> props.strength(2F).sound(SoundType.WOOD));
@@ -265,9 +251,6 @@ public final class ModBlocks {
         return BLOCKS.registerBlock(name, RailBlock::new,
             props -> props.noCollision().strength(.2F).sound(SoundType.WOOD));
     }
-    static final DeferredBlock<Block> DRIED_CLAY =
-        BLOCKS.registerSimpleBlock("dried_clay", properties -> properties.mapColor(MapColor.CLAY).strength(.6F));
-    static final BrownstoneMasonry BROWNSTONE_MASONRY = new BrownstoneMasonry(BLOCKS, ITEMS, DRIED_CLAY);
 
     private static DeferredBlock<RackBlock> rack(String name) {
         return BLOCKS.registerBlock(name, RackBlock::new,

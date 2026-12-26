@@ -3,9 +3,8 @@
   "ingredient": "#c:storage_blocks/raw_tin",
   "result": {
     "id": "masterforge:molten_tin",
-    "amount": 1296
+    "amount": 810
   },
-  "temperature": 325,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

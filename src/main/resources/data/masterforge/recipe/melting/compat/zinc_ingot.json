@@ -3,7 +3,15 @@
   "ingredient": "#c:ingots/zinc",
   "result": {
     "id": "masterforge:molten_zinc",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 550
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
+    }
+  ]
 }

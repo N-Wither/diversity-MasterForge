@@ -3,7 +3,6 @@
   "ingredient": "minecraft:activator_rail",
   "result": {
     "id": "masterforge:molten_iron",
-    "amount": 144
-  },
-  "temperature": 534
+    "amount": 90
+  }
 }

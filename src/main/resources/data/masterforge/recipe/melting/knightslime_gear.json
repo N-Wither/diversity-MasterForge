@@ -3,7 +3,6 @@
   "ingredient": "masterforge:knightslime_gear",
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 576
-  },
-  "temperature": 470
+    "amount": 360
+  }
 }

@@ -3,7 +3,6 @@
   "ingredient": "masterforge:cobalt_nugget",
   "result": {
     "id": "masterforge:molten_cobalt",
-    "amount": 16
-  },
-  "temperature": 462
+    "amount": 10
+  }
 }

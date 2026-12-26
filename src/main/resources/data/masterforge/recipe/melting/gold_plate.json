@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:gold_plate",
-  "result": {
-    "id": "masterforge:molten_gold",
-    "amount": 144
-  },
-  "temperature": 416
-}

@@ -50,12 +50,10 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             case SCYTHE -> new int[][] {{17,54},{36,19},{56,29},{37,47}};
             case BATTLE_SIGN -> new int[][] {{27,60},{27,34}};
             case FRY_PAN -> new int[][] {{12,62},{34,36}};
-            case SHORTBOW -> new int[][] {{34,22},{34,62},{54,42}};
-            case LONGBOW -> new int[][] {{34,19},{34,65},{15,42},{54,42}};
+            case SHORTBOW -> new int[][] {{30,21},{30,63},{54,42},{30,42}};
             case CROSSBOW -> new int[][] {{33,62},{33,22},{16,42},{52,42}};
             case ARROW -> new int[][] {{33,42},{53,22},{13,62}};
             case SHURIKEN -> new int[][] {{28,24},{48,24},{28,44},{48,44}};
-            case BOLT -> new int[][] {{16,57},{48,26}};
         };
     }
 

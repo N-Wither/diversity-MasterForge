@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/aluminum",
   "result": {
     "id": "masterforge:molten_aluminum",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 330,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

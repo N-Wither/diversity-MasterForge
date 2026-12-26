@@ -3,7 +3,6 @@
   "ingredient": "#masterforge:recycling/manyullyn_1",
   "result": {
     "id": "masterforge:molten_manyullyn",
-    "amount": 144
-  },
-  "temperature": 650
+    "amount": 90
+  }
 }

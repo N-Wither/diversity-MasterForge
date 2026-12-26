@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "masterforge:cobalt_ore",
-    "masterforge:ardite_ore"
+    "masterforge:cobalt_ore"
   ]
 }

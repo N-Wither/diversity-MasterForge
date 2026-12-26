@@ -3,9 +3,8 @@
   "ingredient": "#c:storage_blocks/steel",
   "result": {
     "id": "masterforge:molten_steel",
-    "amount": 1296
+    "amount": 810
   },
-  "temperature": 1450,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

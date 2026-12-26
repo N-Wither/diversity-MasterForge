@@ -3,7 +3,6 @@
   "ingredient": "masterforge:rose_gold_ingot",
   "result": {
     "id": "masterforge:molten_rose_gold",
-    "amount": 144
-  },
-  "temperature": 550
+    "amount": 90
+  }
 }

@@ -3,7 +3,6 @@
   "ingredient": "minecraft:copper_block",
   "result": {
     "id": "masterforge:molten_copper",
-    "amount": 1296
-  },
-  "temperature": 542
+    "amount": 810
+  }
 }

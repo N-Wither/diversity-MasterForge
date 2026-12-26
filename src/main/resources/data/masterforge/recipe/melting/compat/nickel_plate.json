@@ -3,9 +3,8 @@
   "ingredient": "#c:plates/nickel",
   "result": {
     "id": "masterforge:molten_nickel",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 1000,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

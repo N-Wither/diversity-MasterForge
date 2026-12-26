@@ -1,6 +1,5 @@
 package community.masterforge.tool;
 
-import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModRecipes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -36,7 +35,6 @@ public final class AssemblyRecipe extends CustomRecipe {
     private static ToolComposition composition(CraftingInput input, ToolType type) {
         if(input.ingredientCount() != type.parts.size()) return null;
         var materials = new Material[type.parts.size()];
-        Material boltShaft = Material.WOOD;
         for(int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
             if(stack.isEmpty()) continue;
@@ -45,12 +43,9 @@ public final class AssemblyRecipe extends CustomRecipe {
             while(index < materials.length && (materials[index] != null || type.parts.get(index) != part.kind)) index++;
             if(index == materials.length) return null;
             materials[index] = ToolPartItem.materialOf(stack, part.material);
-            if(part.kind == ToolPartItem.Kind.BOLT_CORE) {
-                boltShaft = ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD));
-            }
+            if(!part.kind.supports(materials[index])) return null;
         }
-        var composition = type == ToolType.BOLT ? type.composition(materials[1], boltShaft, materials[0])
-            : new ToolComposition(materials[1], materials[0], materials.length > 2 ? materials[2] : materials[0],
+        var composition = new ToolComposition(materials[1], materials[0], materials.length > 2 ? materials[2] : materials[0],
                 materials.length > 3 ? java.util.Optional.of(materials[3]) : java.util.Optional.empty());
         return ToolModifiers.EMPTY.fits(composition) ? composition : null;
     }

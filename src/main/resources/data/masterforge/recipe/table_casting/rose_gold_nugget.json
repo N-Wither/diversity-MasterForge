@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "mold": "masterforge:nugget_cast",
+  "fluid": {
+    "ingredient": "masterforge:molten_rose_gold",
+    "amount": 10
+  },
+  "result": {
+    "id": "masterforge:rose_gold_nugget"
+  },
+  "time": 30,
+  "consume_mold": false
+}

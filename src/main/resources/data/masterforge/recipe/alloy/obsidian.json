@@ -3,15 +3,15 @@
   "ingredients": [
     {
       "ingredient": "minecraft:water",
-      "amount": 125
+      "amount": 1000
     },
     {
       "ingredient": "minecraft:lava",
-      "amount": 125
+      "amount": 1000
     }
   ],
   "result": {
     "id": "masterforge:molten_obsidian",
-    "amount": 36
+    "amount": 1000
   }
 }

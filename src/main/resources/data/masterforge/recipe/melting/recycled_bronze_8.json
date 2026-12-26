@@ -3,7 +3,15 @@
   "ingredient": "#masterforge:recycling/bronze_8",
   "result": {
     "id": "masterforge:molten_bronze",
-    "amount": 1152
+    "amount": 720
   },
-  "temperature": 468
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/bronze"
+      }
+    }
+  ]
 }

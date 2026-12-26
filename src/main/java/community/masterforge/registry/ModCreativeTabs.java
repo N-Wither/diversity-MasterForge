@@ -5,6 +5,7 @@ import community.masterforge.smeltery.Metal;
 import community.masterforge.station.ToolStationForgeBlock;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolStacks;
+import community.masterforge.tool.ToolPartItem;
 import community.masterforge.tool.ToolType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -43,9 +44,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SEARED_GLASS_ITEM.get());
                 output.accept(ModItems.CLEAR_GLASS_ITEM.get());
                 ModBlocks.CLEAR_GLASS_COLORS.forEach(item -> output.accept(item.get()));
-                output.accept(ModItems.MUD_BRICK.get());
-                output.accept(ModItems.MUD_BRICKS_ITEM.get());
-                ModBlocks.MUD_BRICK_SHAPES.forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.SMELTERY_CONTROLLER_ITEM.get());
                 output.accept(ModItems.SEARED_FURNACE_ITEM.get());
                 output.accept(ModItems.TINKER_TANK_ITEM.get());
@@ -53,32 +51,20 @@ public final class ModCreativeTabs {
                 ModBlocks.SLIME_CHANNELS.forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.CASTING_TABLE_ITEM.get());
                 output.accept(ModItems.CASTING_BASIN_ITEM.get());
-                output.accept(ModItems.TIN_ORE_ITEM.get());
-                output.accept(ModItems.RAW_TIN.get());
-                output.accept(ModItems.TIN_INGOT.get());
-                output.accept(ModItems.TIN_BLOCK_ITEM.get());
-                output.accept(ModItems.ALUMINUM_ORE_ITEM.get());
-                output.accept(ModItems.RAW_ALUMINUM.get());
-                output.accept(ModItems.ALUMINUM_INGOT.get());
-                output.accept(ModItems.OSMIUM_INGOT.get());
-                output.accept(ModItems.LEAD_INGOT.get());
-                output.accept(ModItems.SILVER_INGOT.get());
-                output.accept(ModItems.NICKEL_INGOT.get());
-                output.accept(ModItems.ZINC_INGOT.get());
-                output.accept(ModItems.STEEL_INGOT.get());
-                output.accept(ModItems.ALUMINUM_BLOCK_ITEM.get());
                 output.accept(ModItems.ALUBRASS_INGOT.get());
                 output.accept(ModItems.ALUBRASS_BLOCK_ITEM.get());
-                output.accept(ModItems.BRONZE_INGOT.get());
-                output.accept(ModItems.BRONZE_BLOCK_ITEM.get());
+                output.accept(ModItems.ROSE_GOLD_INGOT.get());
+                output.accept(ModItems.ROSE_GOLD_NUGGET.get());
+                output.accept(ModItems.ROSE_GOLD_BLOCK_ITEM.get());
                 output.accept(ModItems.COBALT_ORE_ITEM.get());
-                output.accept(ModItems.ARDITE_ORE_ITEM.get());
+                output.accept(ModItems.RAW_COBALT.get());
+                output.accept(ModItems.RAW_COBALT_BLOCK_ITEM.get());
                 output.accept(ModItems.COBALT_INGOT.get());
-                output.accept(ModItems.ARDITE_INGOT.get());
                 output.accept(ModItems.MANYULLYN_INGOT.get());
+                output.accept(ModItems.ENERGIZED_ELECTRUM_INGOT.get());
                 output.accept(ModItems.COBALT_BLOCK_ITEM.get());
-                output.accept(ModItems.ARDITE_BLOCK_ITEM.get());
                 output.accept(ModItems.MANYULLYN_BLOCK_ITEM.get());
+                output.accept(ModItems.ENERGIZED_ELECTRUM_BLOCK_ITEM.get());
                 output.accept(ModItems.PIGIRON_INGOT.get());
                 output.accept(ModItems.PIGIRON_BLOCK_ITEM.get());
                 output.accept(ModItems.KNIGHTSLIME_INGOT.get());
@@ -114,15 +100,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WOOD_RAIL_TRAPDOOR_ITEM.get());
                 ModItems.FRAME_ITEMS.values().forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.COBALT_NUGGET.get());
-                output.accept(ModItems.ARDITE_NUGGET.get());
                 output.accept(ModItems.MANYULLYN_NUGGET.get());
+                output.accept(ModItems.ENERGIZED_ELECTRUM_NUGGET.get());
                 output.accept(ModItems.NUGGET_CAST.get());
                 output.accept(ModItems.PLATE_CAST.get());
                 output.accept(ModItems.GEAR_CAST.get());
                 ModItems.METAL_FORMS.forEach(item -> output.accept(item.get()));
-                output.accept(ModItems.DRIED_CLAY_ITEM.get());
-                ModBlocks.BROWNSTONE_MASONRY.addCreativeItems(output);
-                output.accept(ModItems.DRIED_BRICK.get());
                 ModItems.DRIED_FOODS.forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.BLASTING_CHARGE.get());
                 output.accept(ModItems.CREATIVE_MODIFIER.get());
@@ -173,11 +156,20 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONSECRATED_SOIL_ITEM.get());
                 ModParts.CASTS.values().forEach(cast -> output.accept(cast.get()));
                 ModParts.CLAY_CASTS.values().forEach(cast -> output.accept(cast.get()));
-                ModParts.PARTS.forEach(part -> output.accept(part.get()));
-                for(Material material : Material.values()) {
+                boolean bronze = Metal.BRONZE.hasIngotCast();
+                ModParts.PARTS.stream()
+                    .filter(entry -> entry.get().kind.supports(entry.get().material))
+                    .filter(part -> bronze || !part.getId().getPath().startsWith("bronze_"))
+                    .forEach(part -> output.accept(part.get()));
+                for (Material material : Material.available(parameters.holders())) {
+                    if (material.fromPack()) {
+                        for (var kind : ToolPartItem.Kind.values()) {
+                            if (kind.supports(material)) output.accept(ModParts.part(material, kind));
+                        }
+                    }
                     for(ToolType type : ToolType.values()) {
                         if(!type.head.supports(material)) continue;
-                        var handle = type == ToolType.BOLT ? Material.WOOD : type.handle.defaultMaterial(material);
+                        var handle = type.handle.defaultMaterial(material);
                         output.accept(ToolStacks.createTool(type.composition(material, handle, material), type));
                     }
                 }

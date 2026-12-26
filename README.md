@@ -2,9 +2,36 @@
 
 MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部件，在工具装配台组合工具、武器和盔甲，并通过冶炼、浇铸和更换部件扩展装备的能力。游戏内手册提供材料属性和词条说明。
 
+## 部件与材料
+
+材料图鉴中，材料名右侧的箭头可循环切换近战、远程和盔甲，切换材料时保留当前分类。
+
+弓和弩的弓臂要求材料能弯曲并回弹。石头、燧石、黑曜石、海晶石、下界岩、末地石、生铁、纸和海绵不能制作弓臂，仍可用于弓把。数据包材料默认继承 `base` 的弓臂资格，可在材料 JSON 顶层设置 `"bow_limb": true` 或 `false` 单独指定。旧弓仍可使用，旧版不合适的散件不能再装配或替换。
+
+普通弓在工具装配台用两个弓臂、一根弓弦和一个弓把（`bow_grip`）组装。两个弓臂可以用不同材料，耐久度、拉弓速度、初速度和精确度取平均，再应用弓把的耐久和精确度加成。弓把决定基础近战伤害。旧弓的第三槽仍是弓弦，缺少第四槽时没有弓把加成。弩的装配方式保持不变。
+
+数据包的 `tool_material` 可添加以下 `part_stats` 对象。示例采用铁的数值，比例字段用小数表示，盔甲数组依次对应头盔、胸甲、护腿和靴子。
+
+```json
+{
+  "part_stats": {
+    "handle_damage": 0, "handle_attack_speed": 0, "handle_mining_speed": 0,
+    "limb_durability": 250, "draw_speed": -0.2, "velocity": 0.1,
+    "limb_accuracy": 0, "limb_damage": 0,
+    "grip_durability": 0.1, "grip_accuracy": 0, "grip_damage": 2,
+    "core_durability": [165, 240, 225, 195], "core_armor": [2, 5, 4, 2],
+    "core_toughness": 0, "core_resistance": 0, "lining_durability": 0.05
+  }
+}
+```
+
+顶端沿用材料根字段，手柄耐久倍率 `handle_multiplier` 填 1.1 表示增加 10%。护板的耐久、护甲和韧性加值沿用 `armor` 下的 `plates_durability`、`plates_armor`、`plates_toughness`，衬层击退抗性使用 `trim_knockback_resistance`。缺少芯材数组时沿用旧版对应计算。
+
+材料特性的 `parts` 支持 `bow_limb`、`bowstring`、`bow_grip`、`armor_core`、`armor_plate`、`armor_lining` 和 `extra`。旧的 `head`、`handle`、`binding`、`fourth` 仍按存储槽匹配。
+
 ## 工坊指南和强化
 
-客户端和服务端都需要安装 DiversityCore 0.3.2 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+客户端和服务端都需要安装 DiversityCore 0.3.3 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
 
 选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
 
@@ -49,7 +76,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.53.0 |
+| MasterForge | 0.54.0 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |
@@ -63,7 +90,7 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 ./gradlew build
 ```
 
-构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.2.jar，发布包不内嵌依赖。
+构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.3.jar，发布包不内嵌依赖。
 
 - `src/main/java/` 包含模组逻辑。
 - `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
@@ -73,23 +100,45 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 
 - 浇铸口基础流速为 12 mB/t。相邻水平面放铜块可升至 24 mB/t，放金块可升至 48 mB/t。
 - 浇铸台或浇铸盆的相邻水平面放浮冰或蓝冰，每块分别额外推进 2 或 4 个冷却刻。冷却完成后，下方漏斗可取走成品，留在台上的可复用铸模可继续浇铸。
-- Shift 左键点击背包物品可填充整座冶炼炉的空槽，包括当前界面未显示的格子。槽边的感叹号提示缺少可用燃料或温度不足。烈焰血的冶炼速度为岩浆的 1.5 倍，默认优先使用更高温的燃料。
+- Shift 左键点击背包物品可填充整座冶炼炉的空槽，包括当前界面未显示的格子。槽边的红色进度条提示缺少可用燃料或温度不足。烈焰血的冶炼速度为岩浆的 1.5 倍，默认优先使用更高温的燃料。
 - 冶炼配方通过 `c:dusts/<金属>`、`c:ores/<金属>`、`c:raw_materials/<金属>` 等通用标签兼容其他模组。新增锇、铅、银、镍、锌和钢的熔液，可用锭铸模浇铸。锇与钢分别需要至少 1500 K 和 1450 K。
 - 手持流体容器右击排液口或焦黑储罐可存取流体。带液容器优先注入，空容器取液，单次转移量取决于实际容量。Jade 可在排液口显示所连冶炼炉的流体和容量。
 - 可重复使用的铸模可堆叠 64 个，黏土铸模可堆叠 16 个。浇铸台一次使用一个铸模，熔液只在型腔里上升。
 - 自动化每格放入一件。旧世界中已排队的物品会保留。存档按已占用格子写入索引，首次加载旧格式时自动扫描。
 - 左键选中排液金属，右键在排液顺序、数量、名称和液面视图间循环。滚轮浏览列表，双击返回液面。悬停时按 Shift 查看金属块、锭、粒和剩余毫桶数。手持未满容器时，按住 Shift 右击排液口可继续取液。
 
+### 熔点数据包
+
+每条定义放在 `data/<namespace>/masterforge/melting_point/<name>.json`，温度范围为 1–10000 K。修改后重新打开世界或重启服务器。要替换内置铁的熔点，请在数据包中覆盖 `data/masterforge/masterforge/melting_point/iron.json`。
+
+```json
+{ "fluid": "masterforge:molten_iron", "temperature": 769 }
+```
+
+流体标签可写为 `{"tag":"c:molten_iron","temperature":769}`，也支持燃料定义使用的 `"fluid": "#c:molten_iron"` 写法。标签必须存在。
+
+熔化配方显式指定的 `temperature` 优先，其次依次使用具体流体、流体标签、流体注册温度。同级按定义 ID 字典序取第一条。显式设为 0 时沿用固定 `time`，省略温度则按熔点和产量计算时间。默认浇铸冷却也使用材料熔点。燃料供热温度由燃料定义独立控制。
+
 ### 燃料与跨模组配置
 
-点击控制器燃料条可在跟随配置、高速、经济和指定燃料之间切换。每座炉子单独保存选择。
+点击控制器的循环按钮可切换当前可用的燃料或电力。相同流体的储罐合并显示。每座炉子单独保存选择和各燃料的剩余加热时间。所选燃料温度不足时，高温配方暂停；所选燃料耗尽后自动使用其他可用热源。
 
-| 配置项 | 作用 |
-| --- | --- |
-| `fuelMode` | `FAST` 优先最高温度，`ECONOMY` 优先满足当前批次的最低温度，`FIXED` 限制新消耗的燃料 |
-| `fixedFuel` | 指定流体注册名，默认 `minecraft:lava` |
-| `extraFuels` | 逗号分隔的 `modid:fluid=2000` 条目，支持 1301 至 10000 K，速度随温度升高逐渐接近 3 倍 |
-| `preferredMetalNamespaces` | 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物 |
+流体燃料由数据包定义，每个文件放在 `data/<namespace>/masterforge/fuel/<name>.json`。旧配置 `extraFuels` 已移除，请将自定义燃料逐条迁移。修改燃料定义后重新打开世界或重启服务器。
+
+```json
+{
+  "fluid": "#c:blazing_blood",
+  "temperature": 1800,
+  "amount": 50,
+  "duration": 400
+}
+```
+
+- `fluid` 可写具体流体 ID（如 `minecraft:lava`）或带 `#` 的流体标签。具体流体优先于标签，同类匹配按定义 ID 的字典序取第一项。覆盖内置燃料可使用相同路径的 `masterforge/fuel/lava.json` 或 `masterforge/fuel/blazing_blood.json`。
+- `temperature` 为温度（1–10000 K），决定可熔炼材料和速度。`amount` 为单罐每次消耗量（1–4000 mB，默认 50）。`duration` 为每次供热的有效游戏刻数（1–1000000，默认 400）。焦黑熔炉每 4 刻加热一次，按周期向上取整。
+- 在 JEI 中查看流体或桶的用途，或查看冶炼炉控制器的“冶炼炉燃料”分类。相同定义的源流体和流动形态合并显示。
+
+浇铸配置 `preferredMetalNamespaces` 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物。
 
 ### 配方与回归测试
 
@@ -107,3 +156,19 @@ MasterForge 是一个匠魂风格模组。玩家可以用不同材料制作部�
 ## 许可
 
 项目采用 [MIT 许可证](LICENSE)。第三方素材的许可声明随对应资源保留。
+
+## 金属与数据包材料
+
+每锭金属为 90 mB，每粒 10 mB，每块 810 mB。红石粉单独按 100 mB 计。三锭熔融钴与一锭熔融残骸合成四锭玛玉灵。远古残骸和下界合金碎片各熔出 90 mB 残骸。
+
+充能琥珀金可用一锭金、一锭银与一份红石粉合成，也可用两锭琥珀金与一份红石粉合成。两条配方均产出两锭，分别依赖公共物品标签 `c:ingots/silver` 和 `c:ingots/electrum`。
+
+工具材料的 `traits` 列表使用以下格式。旧版内嵌效果和文本不再支持。
+
+```json
+"traits": [
+  { "id": "masterforge:energy_capacity", "parts": ["head", "handle"], "level": 1 }
+]
+```
+
+`parts` 可选 `head`、`handle`、`binding`、`fourth` 或 `all`，按工具组合槽位匹配。等级默认为 1，电容按实际部件累加等级，其他同名属性取最高等级。属性行为在 PackTrait 中定义，语言键为 `trait.<namespace>.<path>.name` 和 `trait.<namespace>.<path>.description`。每级电容储存 10,000 FE，每点耐久优先扣除 50 FE。可通过 NeoForge 能量接口或潜行使用工具点击供能方块充电。

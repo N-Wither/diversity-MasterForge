@@ -1,0 +1,38 @@
+{
+  "ingredient": "#c:ingots/lead",
+  "bow_limb": false,
+  "base": "iron",
+  "color": 6712202,
+  "head_durability": 265,
+  "speed": 4.1,
+  "attack": 4.1,
+  "handle_multiplier": 0.9,
+  "handle_durability": 42,
+  "extra_durability": 21,
+  "traits": [
+    {
+      "id": "masterforge:guard_projectile",
+      "parts": [
+        "all"
+      ],
+      "level": 40
+    },
+    {
+      "id": "masterforge:guard_explosion",
+      "parts": [
+        "all"
+      ],
+      "level": 38
+    }
+  ],
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/lead"
+      }
+    }
+  ]
+}

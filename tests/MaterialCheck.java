@@ -40,10 +40,27 @@ public class MaterialCheck {
         }
         if(new ToolComposition(Material.WOOD, Material.WOOD, Material.WOOD).durability() != 75) throw new AssertionError("wood durability");
         if(new ToolComposition(Material.STONE, Material.STONE, Material.STONE).durability() != 20) throw new AssertionError("stone durability");
-        if(new ToolComposition(Material.IRON, Material.IRON, Material.IRON).durability() != 276) throw new AssertionError("iron durability");
+        if(new ToolComposition(Material.IRON, Material.IRON, Material.IRON).durability() != 275) throw new AssertionError("iron durability");
         if(new ToolComposition(Material.WOOD, Material.STONE, Material.WOOD).durability() != 1) throw new AssertionError("durability minimum");
         if(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT).durability() != 54) throw new AssertionError("flint durability");
         if(new ToolComposition(Material.BONE, Material.BONE, Material.BONE).durability() != 342) throw new AssertionError("bone durability");
+        for (var rigid : java.util.List.of(Material.STONE, Material.FLINT, Material.OBSIDIAN, Material.PRISMARINE,
+                Material.ENDSTONE, Material.NETHERRACK, Material.PIGIRON, Material.PAPER, Material.SPONGE)) {
+            if (Kind.BOW_LIMB.supports(rigid) || !Kind.BOW_GRIP.supports(rigid))
+                throw new AssertionError("incorrect limb restriction for " + rigid.id);
+        }
+        if (!Kind.BOW_LIMB.supports(Material.BONE) || !Kind.BOW_LIMB.supports(Material.IRON)
+                || Kind.BOW_LIMB.defaultMaterial(Material.STONE) != Material.WOOD)
+            throw new AssertionError("missing valid bow limb");
+        var bow = ToolType.SHORTBOW.composition(Material.IRON, Material.IRON, Material.STRING);
+        if (ToolType.SHORTBOW.durability(bow) != 275 || ToolType.SHORTBOW.attack(bow) != 2F
+                || bow.fourth().orElseThrow() != Material.IRON || bow.binding() != Material.STRING)
+            throw new AssertionError("iron bow stats");
+        var savedBow = ToolComposition.CODEC.encodeStart(JsonOps.INSTANCE, bow).getOrThrow();
+        if (!bow.equals(ToolComposition.CODEC.parse(JsonOps.INSTANCE, savedBow).getOrThrow()))
+            throw new AssertionError("bow grip persistence");
+        var oldBow = new ToolComposition(Material.IRON, Material.IRON, Material.STRING);
+        if (ToolType.SHORTBOW.durability(oldBow) != 250) throw new AssertionError("legacy bow");
         var invalid = JsonParser.parseString("{\"head\":\"unknown\",\"handle\":\"wood\",\"binding\":\"wood\"}");
         if(ToolComposition.CODEC.parse(JsonOps.INSTANCE, invalid).error().isEmpty()) throw new AssertionError("unknown material accepted");
         var oldModifiers = JsonParser.parseString("{\"diamond\":1,\"haste\":49,\"emerald\":0}");

@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:dusts/energized_electrum",
+  "result": {
+    "id": "masterforge:molten_energized_electrum",
+    "amount": 90
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/energized_electrum"
+      }
+    }
+  ]
+}

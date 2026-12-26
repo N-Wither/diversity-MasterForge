@@ -1,0 +1,6 @@
+{
+  "fluid": "#foundry_test:test_heat",
+  "temperature": 1050,
+  "amount": 75,
+  "duration": 640
+}

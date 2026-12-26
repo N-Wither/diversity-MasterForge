@@ -3,9 +3,8 @@
   "ingredient": "#c:gears/zinc",
   "result": {
     "id": "masterforge:molten_zinc",
-    "amount": 576
+    "amount": 360
   },
-  "temperature": 550,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

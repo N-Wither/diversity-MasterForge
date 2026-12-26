@@ -42,15 +42,16 @@ public final class ModularBow extends ModularTool {
             (head.damage() + other.damage()) / 2);
     }
 
-    public int drawTime(ItemStack weapon) {
+    public int drawTime(ItemStack weapon) { return drawTime(weapon, null); }
+
+    public int drawTime(ItemStack weapon, @org.jspecify.annotations.Nullable LivingEntity owner) {
         int base = switch(type) {
             case SHORTBOW -> 12;
-            case LONGBOW -> 30;
             default -> 45;
         };
         float boost = 1F + .004F * ToolModifiers.of(weapon).points(ToolModifiers.Upgrade.HASTE);
         ToolComposition parts = weapon.get(ModDataComponents.COMPOSITION.get());
-        if(parts != null && parts.contains(Material.COBALT)) boost *= 1.1F;
+        if(parts != null) boost *= 1F + .1F * MaterialTraits.lightweight(weapon, parts, owner);
         return Math.max(4, Math.round(base / (limbs(weapon).drawSpeed() * boost)));
     }
 
@@ -69,8 +70,8 @@ public final class ModularBow extends ModularTool {
     }
 
     private boolean acceptsAmmo(ItemStack stack) {
-        return type != ToolType.CROSSBOW && stack.is(ItemTags.ARROWS) && stack.getItem() instanceof ArrowItem
-            || stack.getItem() instanceof ModularAmmo ammo && ammo.type == (type == ToolType.CROSSBOW ? ToolType.BOLT : ToolType.ARROW)
+        return stack.is(ItemTags.ARROWS) && stack.getItem() instanceof ArrowItem
+            || stack.getItem() instanceof ModularAmmo ammo && ammo.type == ToolType.ARROW
                 && ModularAmmo.remaining(stack) > 0;
     }
 
@@ -78,13 +79,7 @@ public final class ModularBow extends ModularTool {
         var offhand = player.getOffhandItem();
         if(acceptsAmmo(offhand)) return offhand;
         return player.getInventory().getNonEquipmentItems().stream().filter(this::acceptsAmmo).findFirst()
-            .orElseGet(() -> player.hasInfiniteMaterials() ? creativeAmmo() : ItemStack.EMPTY);
-    }
-
-    private ItemStack creativeAmmo() {
-        return type == ToolType.CROSSBOW
-            ? ToolStacks.createTool(ToolType.BOLT.composition(Material.IRON, Material.WOOD, Material.FEATHER), ToolType.BOLT)
-            : new ItemStack(Items.ARROW);
+            .orElseGet(() -> player.hasInfiniteMaterials() ? new ItemStack(Items.ARROW) : ItemStack.EMPTY);
     }
 
     @Override
@@ -113,7 +108,7 @@ public final class ModularBow extends ModularTool {
         if(source.isEmpty()) return false;
         int held = EventHooks.onArrowLoose(weapon, level, player, getUseDuration(weapon, user) - remaining);
         if(held < 0) return false;
-        float draw = Math.min(1F, held / (float)drawTime(weapon));
+        float draw = Math.min(1F, held / (float)drawTime(weapon, player));
         boolean crossbow = type == ToolType.CROSSBOW;
         if(draw < (crossbow ? 1F : .2F)) return false;
         if(!(level instanceof ServerLevel server)) return true;
@@ -146,21 +141,25 @@ public final class ModularBow extends ModularTool {
         var limb = limbs(weapon);
         float speed = switch(type) {
             case SHORTBOW -> 1.5F;
-            case LONGBOW -> 5.5F;
             default -> 7F;
         };
         float bonus = switch(type) {
             case SHORTBOW -> 0F;
-            case LONGBOW -> 2.5F;
             default -> 3F;
         };
         var parts = ammo.get(ModDataComponents.COMPOSITION.get());
         float velocity = speed * limb.range() * (draw * draw * (draw + 2F) / 3F);
         float uncertainty = switch(type) {
             case SHORTBOW -> 1F;
-            case LONGBOW -> 1.2F;
             default -> 0F;
         };
+        var bowParts = weapon.get(ModDataComponents.COMPOSITION.get());
+        if(bowParts != null) {
+            float accuracy = bowParts.head().stats().limbAccuracy();
+            if(type == ToolType.SHORTBOW) accuracy = (accuracy + bowParts.handle().stats().limbAccuracy()) / 2
+                + bowParts.fourth().map(m -> m.stats().gripAccuracy()).orElse(0F);
+            uncertainty = Math.max(0, uncertainty - accuracy);
+        }
         boolean split = ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BONE) && player.getRandom().nextBoolean();
         double baseDamage = 0D;
         if(parts != null) {
@@ -169,7 +168,6 @@ public final class ModularBow extends ModularTool {
             if(ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BLAZE)) velocity *= .5F;
             float launchDamageMultiplier = switch(type) {
                 case SHORTBOW -> .8F;
-                case LONGBOW -> 1.25F;
                 default -> 1.3F;
             };
             float power = draw * draw;

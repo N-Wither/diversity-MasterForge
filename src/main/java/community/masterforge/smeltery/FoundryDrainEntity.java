@@ -42,6 +42,10 @@ public final class FoundryDrainEntity extends BlockEntity {
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        var previous = controller;
         controller = input.getLong("controller").map(BlockPos::of).orElse(null);
+        if(level != null && level.isClientSide() && !java.util.Objects.equals(previous, controller)) {
+            level.invalidateCapabilities(worldPosition);
+        }
     }
 }

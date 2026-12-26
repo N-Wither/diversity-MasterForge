@@ -10,20 +10,18 @@
   "extra_durability": 24,
   "traits": [
     {
-      "name": "连锁采掘",
-      "description": "潜行时连锁采掘相连的同类方块。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "vein",
-      "strength": 1
+      "id": "masterforge:vein",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "经验修补",
-      "description": "优先用采掘所得经验修补工具，每点经验恢复 6 点耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp_mend",
-      "strength": 6
+      "id": "masterforge:xp_mend",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

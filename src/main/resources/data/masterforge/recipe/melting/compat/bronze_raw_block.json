@@ -3,9 +3,8 @@
   "ingredient": "#c:storage_blocks/raw_bronze",
   "result": {
     "id": "masterforge:molten_bronze",
-    "amount": 1296
+    "amount": 810
   },
-  "temperature": 387,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

@@ -11,20 +11,6 @@
     "masterforge:creeper_seared_brick_slab",
     "masterforge:triangular_seared_brick_slab",
     "masterforge:small_seared_brick_slab",
-    "masterforge:seared_tile_slab",
-    "masterforge:rough_brownstone_slab",
-    "masterforge:brownstone_slab",
-    "masterforge:brownstone_paver_slab",
-    "masterforge:brownstone_bricks_slab",
-    "masterforge:cracked_brownstone_bricks_slab",
-    "masterforge:fancy_brownstone_bricks_slab",
-    "masterforge:square_brownstone_bricks_slab",
-    "masterforge:brownstone_road_slab",
-    "masterforge:creeper_brownstone_bricks_slab",
-    "masterforge:triangular_brownstone_bricks_slab",
-    "masterforge:small_brownstone_bricks_slab",
-    "masterforge:brownstone_tiles_slab",
-    "masterforge:dried_clay_slab",
-    "masterforge:dried_clay_brick_slab"
+    "masterforge:seared_tile_slab"
   ]
 }

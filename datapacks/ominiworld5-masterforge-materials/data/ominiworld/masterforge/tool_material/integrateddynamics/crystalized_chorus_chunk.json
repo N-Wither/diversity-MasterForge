@@ -10,20 +10,18 @@
   "extra_durability": 38,
   "traits": [
     {
-      "name": "收纳",
-      "description": "采掘所得直接放入背包，放不下的留在原地。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "collect",
-      "strength": 1
+      "id": "masterforge:collect",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "缓冲",
-      "description": "受到的摔落伤害减少 60%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_fall",
-      "effect": "guard",
-      "strength": 60
+      "id": "masterforge:guard_fall",
+      "parts": [
+        "all"
+      ],
+      "level": 60
     }
   ]
 }

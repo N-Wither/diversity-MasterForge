@@ -23,7 +23,6 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -35,15 +34,15 @@ public final class CommunityJeiPlugin implements IModPlugin {
     @Override public Identifier getPluginUid() { return Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "recipes"); }
 
     @Override public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
-        registration.addGuiContainerHandler(community.masterforge.client.PartTableScreen.class,
-            new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.PartTableScreen>() {
+        registration.addGuiContainerHandler(community.masterforge.client.screen.PartTableScreen.class,
+            new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.screen.PartTableScreen>() {
                 @Override public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
-                        community.masterforge.client.PartTableScreen screen) { return screen.jeiExtraAreas(); }
+                        community.masterforge.client.screen.PartTableScreen screen) { return screen.jeiExtraAreas(); }
             });
-        registration.addGuiContainerHandler(community.masterforge.client.ToolStationScreen.class,
-            new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.ToolStationScreen>() {
+        registration.addGuiContainerHandler(community.masterforge.client.screen.ToolStationScreen.class,
+            new mezz.jei.api.gui.handlers.IGuiContainerHandler<community.masterforge.client.screen.ToolStationScreen>() {
                 @Override public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
-                        community.masterforge.client.ToolStationScreen screen) {
+                        community.masterforge.client.screen.ToolStationScreen screen) {
                     return screen.jeiExtraAreas();
                 }
             });
@@ -51,9 +50,10 @@ public final class CommunityJeiPlugin implements IModPlugin {
 
     @Override public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerFromDataComponentTypes(ModItems.TOOL_FORGE_ITEM.get(), net.minecraft.core.component.DataComponents.BLOCK_STATE);
-        for(Material tip : Kind.BOLT_CORE.materials()) {
-            registration.registerSubtypeInterpreter(ModParts.part(tip, Kind.BOLT_CORE).getItem(),
-                (stack, context) -> stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD));
+        // Pack materials share a carrier item. Include their component in JEI's subtype key.
+        for (var kind : Kind.values()) {
+            var carrier = ModParts.part(kind.defaultMaterial(Material.STONE), kind);
+            registration.registerFromDataComponentTypes(carrier.getItem(), ModDataComponents.PACK_PART_MATERIAL.get());
         }
         for(ToolType type : ToolType.values()) {
             registration.registerSubtypeInterpreter(ToolStacks.toolItem(type), (stack, context) -> {
@@ -67,20 +67,21 @@ public final class CommunityJeiPlugin implements IModPlugin {
         var gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new ProductionCategory(gui, true), new ProductionCategory(gui, false),
             new ProductionCategory(gui, ProductionCategory.CAST_MAKE, ModItems.CASTING_TABLE_ITEM.get(),
-                "jei.masterforge.cast_make_title", "jei.masterforge.cast_make"),
+                "jei.masterforge.cast_make_title"),
             new ProductionCategory(gui, ProductionCategory.CAST_USE, ModItems.CASTING_TABLE_ITEM.get(),
-                "jei.masterforge.cast_use_title", "jei.masterforge.cast_use"),
+                "jei.masterforge.cast_use_title"),
             new ProductionCategory(gui, ProductionCategory.BASIN, ModItems.CASTING_BASIN_ITEM.get(),
-                "jei.masterforge.basin_title", "jei.masterforge.basin_note"),
+                "jei.masterforge.basin_title"),
             new ProductionCategory(gui, ProductionCategory.UPGRADE, ModItems.TOOL_STATION_ITEM.get(),
-                "jei.masterforge.upgrades", "jei.masterforge.upgrades_note"),
+                "jei.masterforge.upgrades"),
             new ProductionCategory(gui, ProductionCategory.ARMOR, ModItems.ARMOR_FORGE_ITEM.get(),
-                "block.masterforge.armor_forge", null),
+                "block.masterforge.armor_forge"),
             new ToolAssemblyCategory(gui, false), new ToolAssemblyCategory(gui, true), new DryingCategory(gui), new TableCastingCategory(gui, false), new TableCastingCategory(gui, true),
+            new SmelteryFuelCategory(gui),
             new ProductionCategory(gui, ProductionCategory.MELTING, ModItems.SMELTERY_CONTROLLER_ITEM.get(),
-                "jei.masterforge.melting_title", "jei.masterforge.melting_note"),
+                "jei.masterforge.melting_title"),
             new ProductionCategory(gui, ProductionCategory.ALLOY, ModItems.SMELTERY_CONTROLLER_ITEM.get(),
-                "jei.masterforge.alloy_title", null));
+                "jei.masterforge.alloy_title"));
     }
 
     @Override public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
@@ -101,6 +102,8 @@ public final class CommunityJeiPlugin implements IModPlugin {
         registration.addCraftingStation(ToolAssemblyCategory.STATION, ModItems.TOOL_STATION_ITEM.get());
         registration.addCraftingStation(ToolAssemblyCategory.FORGE, forges);
         registration.addCraftingStation(ProductionCategory.MELTING, ModItems.SMELTERY_CONTROLLER_ITEM.get());
+        registration.addCraftingStation(SmelteryFuelCategory.TYPE, ModItems.SMELTERY_CONTROLLER_ITEM.get(),
+            ModItems.SEARED_TANK_ITEM.get(), ModItems.SEARED_FURNACE_ITEM.get());
         registration.addCraftingStation(ProductionCategory.ALLOY, ModItems.SMELTERY_CONTROLLER_ITEM.get());
         registration.addCraftingStation(ProductionCategory.BASIN, ModItems.CASTING_BASIN_ITEM.get(), ModItems.FAUCET_ITEM.get());
         registration.addCraftingStation(ProductionCategory.CAST_MAKE, ModItems.CASTING_TABLE_ITEM.get(), ModItems.SMELTERY_CONTROLLER_ITEM.get());
@@ -114,14 +117,15 @@ public final class CommunityJeiPlugin implements IModPlugin {
     private void registerCasting(IRecipeRegistration registration) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         var registries = level == null ? null : level.registryAccess();
+        var materials = Material.available(registries);
         List<ProductionCategory.Entry> casts = new ArrayList<>();
         List<ProductionCategory.Entry> products = new ArrayList<>();
         for(Kind kind : Kind.values()) {
             if(!kind.castable()) continue;
-            for(Material material : Material.values()) {
+            for(Material material : materials) {
                 if(!kind.supports(material)) continue;
                 var sample = ModParts.part(material, kind);
-                String path = "cast/" + material.id + "_" + kind.id();
+                String path = "cast/" + material.id.replace(':', '/') + "_" + kind.id();
                 addCastRecipes(casts, path, sample, ModParts.cast(kind));
                 if(community.masterforge.CommunityConfig.CLAY_CASTS.get()) {
                     casts.add(new ProductionCategory.Entry(id(path + "/clay"), sample, metalInputs(Metal.CLAY, 2),
@@ -133,23 +137,14 @@ public final class CommunityJeiPlugin implements IModPlugin {
             int cost = Math.ceilDiv(volume, ModFluids.INGOT);
             for(Metal metal : Metal.values()) {
                 var material = metal == Metal.OBSIDIAN ? Material.OBSIDIAN : metal.toolMaterial(registries);
-                if(material == null) continue;
+                if(material == null || !kind.supports(material)) continue;
                 var result = ModParts.part(material, kind);
                 if(metal != Metal.OBSIDIAN || kind == Kind.SHARD) {
                     products.add(new ProductionCategory.Entry(id(metal.id() + "_cast/" + kind.id()), ModParts.cast(kind),
-                        metalInputs(metal, cost), result, ItemStack.EMPTY).pouring(metal, volume));
+                        metalInputs(metal, cost), result, ItemStack.EMPTY).pouring(metal, metal.partVolume(kind)));
                 }
                 products.add(new ProductionCategory.Entry(id(metal.id() + "_clay_cast/" + kind.id()), ModParts.clayCast(kind),
-                    metalInputs(metal, cost), result, ItemStack.EMPTY).pouring(metal, volume));
-            }
-        }
-        int boltVolume = PartProduction.castingVolume(Kind.BOLT_CORE);
-        for(Metal metal : Metal.values()) {
-            if(metal.toolMaterial() == null) continue;
-            for(Material shaft : Kind.ARROW_SHAFT.materials()) {
-                products.add(new ProductionCategory.Entry(id("bolt_core/" + metal.id() + "_" + shaft.id),
-                    ModParts.part(shaft, Kind.ARROW_SHAFT), metalInputs(metal, Math.ceilDiv(boltVolume, ModFluids.INGOT)),
-                    ModParts.boltCore(metal.toolMaterial(), shaft), ItemStack.EMPTY).pouring(metal, boltVolume));
+                    metalInputs(metal, cost), result, ItemStack.EMPTY).pouring(metal, metal.partVolume(kind)));
             }
         }
         var basins = new ArrayList<ProductionCategory.Entry>();
@@ -163,36 +158,26 @@ public final class CommunityJeiPlugin implements IModPlugin {
             }
             if(metal.basinVolume() > 0) {
                 basins.add(new ProductionCategory.Entry(id("basin/" + metal.id()), ItemStack.EMPTY,
-                    metalInputs(metal, 9), new ItemStack(metal.block()), ItemStack.EMPTY).pouring(metal, metal.basinVolume()));
+                    metalInputs(metal, metal.basinVolume() / metal.unitVolume()), new ItemStack(metal.block()), ItemStack.EMPTY).pouring(metal, metal.basinVolume()));
             }
         }
         products.add(new ProductionCategory.Entry(id("blood_slimeball"), ItemStack.EMPTY,
             List.of(new ItemStack(Items.ROTTEN_FLESH, 4)), ModItems.BLOOD_SLIMEBALL.get().getDefaultInstance(), ItemStack.EMPTY)
             .pouring(Metal.BLOOD, 160));
-        for(var holder : community.masterforge.client.FoundryRecipeView.melting()) {
+        for(var holder : community.masterforge.client.recipe.FoundryRecipeView.melting()) {
             var recipe = holder.value();
             var output = recipe.result();
             var metal = ModFluids.metal(output.fluid().value());
             if(metal == null) continue;
             var inputs = IngredientItems.stream(recipe.ingredient()).map(ItemStack::new).toList();
             melting.add(new ProductionCategory.Entry(holder.id().identifier(), ItemStack.EMPTY,
-                inputs, ItemStack.EMPTY, ItemStack.EMPTY).melting(metal, output.amount(), holder.value().heatingTicks()));
+                inputs, ItemStack.EMPTY, ItemStack.EMPTY).melting(metal, output.amount(), recipe.heatingTicks(recipe.requiredTemperature(registries))));
         }
         registration.addRecipes(ProductionCategory.MELTING, melting);
         registration.addRecipes(ProductionCategory.BASIN, basins);
         registerAlloys(registration);
         registration.addRecipes(ProductionCategory.CAST_MAKE, casts);
         registration.addRecipes(ProductionCategory.CAST_USE, products);
-        registration.addItemStackInfo(ModItems.SMELTERY_CONTROLLER_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.foundry"));
-        registration.addItemStackInfo(ModItems.CASTING_TABLE_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.foundry"));
-        registration.addItemStackInfo(ModItems.CASTING_BASIN_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.foundry"));
-        registration.addItemStackInfo(ModItems.FAUCET_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.foundry"));
-        for(var tank : List.of(ModItems.SEARED_TANK_ITEM, ModItems.SEARED_GAUGE_ITEM, ModItems.SEARED_WINDOW_ITEM)) {
-            registration.addItemStackInfo(tank.get().getDefaultInstance(), Component.translatable("jei.masterforge.tank"));
-        }
-        for(var block : List.of(ModItems.FAUCET_ITEM, ModItems.CASTING_TABLE_ITEM, ModItems.CASTING_BASIN_ITEM)) {
-            registration.addItemStackInfo(block.get().getDefaultInstance(), Component.translatable("jei.masterforge.automation"));
-        }
     }
 
     private static void addCastRecipes(List<ProductionCategory.Entry> casts, String path, ItemStack sample, ItemStack cast) {
@@ -204,7 +189,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
     }
 
     private static void registerAlloys(IRecipeRegistration registration) {
-        var recipes = community.masterforge.client.FoundryRecipeView.alloys();
+        var recipes = community.masterforge.client.recipe.FoundryRecipeView.alloys();
         var examples = new ArrayList<ProductionCategory.Entry>();
         for(var holder : recipes) {
             var recipe = holder.value();
@@ -220,24 +205,24 @@ public final class CommunityJeiPlugin implements IModPlugin {
             if(inputs.size() != recipe.ingredients().size()) continue;
             var first = inputs.getFirst();
             var alternatives = inputs.stream().skip(1).map(liquid -> new ItemStack(
-                liquid.metal().canForge() ? liquid.metal().ingot() : liquid.metal().raw(),
-                Math.ceilDiv(liquid.amount(), ModFluids.INGOT))).toList();
+                liquid.metal().hasIngotCast() ? liquid.metal().ingot() : liquid.metal().raw(),
+                Math.ceilDiv(liquid.amount(), liquid.metal().unitVolume()))).toList();
             examples.add(new ProductionCategory.Entry(holder.id().identifier(),
-                new ItemStack(first.metal().ingot(), Math.ceilDiv(first.amount(), ModFluids.INGOT)), alternatives,
-                new ItemStack(result.ingot(), Math.ceilDiv(output.amount(), ModFluids.INGOT)), ItemStack.EMPTY)
+                new ItemStack(first.metal().ingot(), Math.ceilDiv(first.amount(), first.metal().unitVolume())), alternatives,
+                new ItemStack(result.ingot(), Math.ceilDiv(output.amount(), result.unitVolume())), ItemStack.EMPTY)
                 .alloy(inputs, new ProductionCategory.Liquid(result, output.amount())));
         }
         registration.addRecipes(ProductionCategory.ALLOY, examples);
     }
 
     private static List<ItemStack> metalInputs(Metal metal, int cost) {
-        if(!metal.canForge()) return List.of();
+        if(!metal.hasIngotCast()) return List.of();
         var alternatives = new ArrayList<ItemStack>();
         alternatives.add(new ItemStack(metal.ingot(), cost));
-        for(var holder : community.masterforge.client.FoundryRecipeView.melting()) {
+        for(var holder : community.masterforge.client.recipe.FoundryRecipeView.melting()) {
             var recipe = holder.value();
             if(recipe.result().fluid().value() != ModFluids.source(metal)) continue;
-            int count = Math.ceilDiv(cost * ModFluids.INGOT, recipe.result().amount());
+            int count = Math.ceilDiv(cost * metal.unitVolume(), recipe.result().amount());
             IngredientItems.stream(recipe.ingredient()).filter(item -> item.value() != metal.ingot())
                 .map(item -> new ItemStack(item, count)).forEach(alternatives::add);
         }
@@ -248,7 +233,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
         var stencils = new ArrayList<ProductionCategory.Entry>();
         var parts = new ArrayList<ProductionCategory.Entry>();
         var candidates = new ArrayList<ItemStack>();
-        for(var material : Material.values()) {
+        for(var material : Material.available()) {
             if(PartProduction.availableForBuilder(material)) {
                 material.ingredients().forEach(candidates::add);
                 if(material.structural()) candidates.add(ModParts.part(material, Kind.SHARD));
@@ -268,7 +253,6 @@ public final class CommunityJeiPlugin implements IModPlugin {
             });
         }
         for(Kind kind : Kind.values()) {
-            if(!kind.patternable()) continue;
             var pattern = ModParts.pattern(kind);
             var blank = ModItems.BLANK_PATTERN.get().getDefaultInstance();
             stencils.add(new ProductionCategory.Entry(id("stencil/" + kind.id()), ItemStack.EMPTY, List.of(blank), pattern, ItemStack.EMPTY));
@@ -334,7 +318,7 @@ public final class CommunityJeiPlugin implements IModPlugin {
             }
             if(type.mineable != null) {
                 var stoneTool = ToolStacks.createTool(type.composition(Material.STONE, Material.WOOD, Material.WOOD), type);
-                for(var material : List.of(Material.IRON, Material.COPPER, Material.BRONZE, Material.OBSIDIAN)) {
+                for(var material : List.of(Material.IRON, Material.COPPER, Material.OBSIDIAN)) {
                     addUpgradeExample(examples, type, "fortify_" + material.id, stoneTool,
                         ModParts.part(material, Kind.REPAIR_KIT), new ItemStack(Items.FLINT));
                 }
@@ -377,8 +361,6 @@ public final class CommunityJeiPlugin implements IModPlugin {
         }
         registration.addRecipes(ProductionCategory.ARMOR, armorRecipes);
         registration.addRecipes(ProductionCategory.UPGRADE, examples);
-        registration.addItemStackInfo(ModItems.MENDING_MOSS.get().getDefaultInstance(),
-            Component.translatable("jei.masterforge.mending_moss"));
     }
 
     private static void addRawUpgradeExample(List<ProductionCategory.Entry> examples, ToolType type,
@@ -397,22 +379,20 @@ public final class CommunityJeiPlugin implements IModPlugin {
     }
 
     @Override public void registerRecipes(IRecipeRegistration registration) {
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        if(connection != null) registration.addRecipes(SmelteryFuelCategory.TYPE,
+            SmelteryFuelCategory.entries(connection.registryAccess()));
         registerPartProduction(registration);
         registerCasting(registration);
         registerUpgrades(registration);
         registration.addRecipes(ToolAssemblyCategory.STATION, ToolAssemblyCategory.builds(false));
         registration.addRecipes(ToolAssemblyCategory.FORGE, ToolAssemblyCategory.builds(true));
-        var castingRecipes = community.masterforge.client.FoundryRecipeView.tableCasting().stream()
+        var castingRecipes = community.masterforge.client.recipe.FoundryRecipeView.tableCasting().stream()
             .map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         registration.addRecipes(TableCastingCategory.TYPE, castingRecipes.stream().filter(recipe -> !recipe.basin()).toList());
         registration.addRecipes(TableCastingCategory.BASIN_TYPE, castingRecipes.stream().filter(recipe -> recipe.basin()).toList());
-        registration.addRecipes(DryingCategory.TYPE, community.masterforge.client.FoundryRecipeView.drying().stream()
+        registration.addRecipes(DryingCategory.TYPE, community.masterforge.client.recipe.FoundryRecipeView.drying().stream()
             .map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
-        registration.addItemStackInfo(ModItems.TOOL_STATION_ITEM.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
-        registration.addItemStackInfo(ModItems.AXE.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
-        registration.addItemStackInfo(ModItems.SHOVEL.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
-        registration.addItemStackInfo(ModItems.SWORD.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
-        registration.addItemStackInfo(ModItems.PICKAXE.get().getDefaultInstance(), Component.translatable("jei.masterforge.station"));
     }
 
 }

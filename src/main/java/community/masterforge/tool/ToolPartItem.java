@@ -9,13 +9,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 public class ToolPartItem extends Item {
-    public enum Kind implements net.minecraft.util.StringRepresentable { HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, HAMMER_HEAD, TOUGH_HANDLE, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_BLADE, KAMA_HEAD, SCYTHE_HEAD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD, FLETCHING, KNIFE_BLADE, BOLT_CORE, SHARD, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING;
+    public enum Kind implements net.minecraft.util.StringRepresentable { HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, HAMMER_HEAD, TOUGH_HANDLE, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_BLADE, KAMA_HEAD, SCYTHE_HEAD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD, FLETCHING, KNIFE_BLADE, SHARD, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING, BOW_GRIP;
 
         public boolean supports(Material material) { return switch(this) {
+                case BOW_LIMB -> material.suitableForBowLimb();
                 case BOWSTRING -> material == Material.STRING || material == Material.VINE
                     || material == Material.SLIMEVINE_BLUE || material == Material.SLIMEVINE_PURPLE;
                 case FLETCHING -> material == Material.FEATHER || material == Material.LEAF || material.isSlimeLeaf();
-                case BOLT_CORE -> material.castOnly;
                 case ARROW_SHAFT -> switch(material.builtin()) {
                     case WOOD, BONE, BLAZE, REED, ICE, END_ROD -> true;
                     default -> false;
@@ -24,7 +24,7 @@ public class ToolPartItem extends Item {
             }; }
 
         public java.util.List<Material> materials() {
-            return java.util.Arrays.stream(Material.values()).filter(this::supports).toList();
+            return java.util.Arrays.stream(Material.available()).filter(this::supports).toList();
         }
 
         public Material defaultMaterial(Material preferred) {
@@ -32,14 +32,12 @@ public class ToolPartItem extends Item {
             return switch(this) {
                 case BOWSTRING -> Material.STRING;
                 case FLETCHING -> Material.FEATHER;
-                case BOLT_CORE -> Material.IRON;
                 default -> Material.WOOD;
             };
         }
 
-        public boolean patternable() { return this != BOLT_CORE; }
 
-        public boolean castable() { return this != BOWSTRING && this != FLETCHING && this != ARROW_SHAFT && this != BOLT_CORE; }
+        public boolean castable() { return this != BOWSTRING && this != FLETCHING && this != ARROW_SHAFT; }
 
         public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
         @Override public String getSerializedName() { return id(); }
@@ -71,22 +69,9 @@ public class ToolPartItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
             Consumer<Component> output, TooltipFlag flag) {
-        Material actual = materialOf(stack, material);
-        if (kind == Kind.BOW_LIMB || kind == Kind.BOWSTRING || kind == Kind.FLETCHING || kind == Kind.ARROW_SHAFT) {
-            output.accept(ProjectileMaterials.stats(kind, actual));
-        }
-        if (ModularTool.showsTooltipDetails(flag) && kind.patternable()) {
-            output.accept(Component.translatable("tooltip.masterforge.part_material", actual.displayName()));
-            if (kind.supports(actual) && kind.castable()) {
-                output.accept(Component.translatable("tooltip.masterforge.part_volume", community.masterforge.parts.PartProduction.castingVolume(kind)));
-            }
-            actual.packTraits().forEach(trait -> output.accept(trait.tooltip()));
-        }
-        if(kind == Kind.BOLT_CORE) {
-            var shaft = stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD);
-            output.accept(Component.translatable("tooltip.masterforge.bolt_shaft",
-                Component.translatable("item.masterforge." + shaft.id + "_arrow_shaft")));
-        }
-        if(kind == Kind.REPAIR_KIT) output.accept(Component.translatable("tooltip.masterforge.repair_kit"));
+        var actual = materialOf(stack, material);
+        var stats = ProjectileMaterials.stats(kind, actual);
+        if(!stats.getString().isEmpty()) output.accept(stats);
+        MaterialTraits.addPartNames(actual, kind, output);
     }
 }

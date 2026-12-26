@@ -55,10 +55,9 @@ shapes={
 'leggings_forge':[(5,4),(11,4),(11,12),(9,12),(8,8),(7,12),(5,12),(5,4)],
 'boots_forge':[(4,5),(7,5),(7,9),(8,9),(8,12),(4,12),(4,5),(10,5),(12,5),(12,12),(10,12),(10,5)],
 }
-shapes['bolt_core']=[(4,11),(11,4),(12,5),(10,7),(6,12),(4,11)]
 closed={'armor_core','armor_plate','armor_lining','hammer_head','large_plate','shovel_head','excavator_head','sign_head','pan_head','gear','gem','ingot','nugget','plate','head','axe_head','broad_axe_head','arrow_head','small_blade','large_blade','knife_blade','shard'}
 parts=set(shapes)-{'helmet_forge','chestplate_forge','leggings_forge','boots_forge','ingot','nugget','plate','gear','gem'}
-unsupported={'arrow_shaft','fletching','bowstring','bolt_core'}
+unsupported={'arrow_shaft','fletching','bowstring'}
 def mask(kind):
     points=shapes[kind]
     if kind in closed: points=points+[points[0]]
@@ -141,7 +140,7 @@ def paint(kind,color,style,signature,portion=None):
     return pixels(grid)
 
 def style_for(key):
-    if re.search('ingot|alloy|steel|neptunium|heavy_core|copper|iron|bronze|cobalt|ardite|manyullyn|knightslime',key):return 'metal'
+    if re.search('ingot|alloy|steel|neptunium|heavy_core|copper|iron|bronze|cobalt|energized_electrum|manyullyn|knightslime',key):return 'metal'
     if re.search('crystal|quartz|diamond|emerald|amethyst|gem|fluorite|lapis|shard|prismarine',key):return 'crystal'
     if re.search('bamboo|leather|wood|planks|kelp|hide|membrane|stick|cloth|rod|resin|vine|leaf|feather|string|paper|reed',key):return 'fiber'
     return 'stone'
@@ -162,7 +161,7 @@ def write_asset(folder,name,data):
 for kind in sorted(parts):
     target='pack_part/'+kind
     fallback={
-        'arrow_shaft':'wood', 'fletching':'feather','bowstring':'string','bolt_core':'iron','shard':'wood'
+        'arrow_shaft':'wood', 'fletching':'feather','bowstring':'string','shard':'wood'
     }.get(kind,'stone')
     fallback_model=f'{fallback}_{kind}'
     assert (root/'models/item'/f'{fallback_model}.json').exists(),kind
@@ -201,18 +200,9 @@ for name,color in builtin.items():
         dest=root/'textures/item'/(skin+'.png')
         dest.parent.mkdir(parents=True,exist_ok=True)
         signature=hashlib.sha256(name.encode()).digest()[0]
-        if kind == 'bolt_core':
-            shaft='material_parts/fallback/bolt_shaft'
-            (root/'textures/item'/(shaft+'.png')).write_bytes(paint(kind,0xc0c0c0,'fiber',0,'shaft'))
-            dest.write_bytes(paint(kind,int(color,16),style_for(name),signature,'tip'))
-            write_asset('models/item',filename,{'parent':'minecraft:item/generated','textures':{
-                'layer0':'masterforge:item/'+shaft,'layer1':'masterforge:item/'+skin}})
-            model=flat(filename)
-            model['tints']=[{'type':'masterforge:tool_material','layer':0},{'type':'minecraft:constant','value':0xffffff}]
-        else:
-            dest.write_bytes(paint(kind,int(color,16),style_for(name),signature))
-            write_asset('models/item',filename,generated(skin))
-            model=flat(filename)
+        dest.write_bytes(paint(kind,int(color,16),style_for(name),signature))
+        write_asset('models/item',filename,generated(skin))
+        model=flat(filename)
         write_asset('items',filename,{'model':model})
         builtin_sprites += 1
 print(f'{len(builtin)} built-ins, {builtin_sprites} registered component sprites')
