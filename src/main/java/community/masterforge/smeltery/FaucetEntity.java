@@ -76,7 +76,7 @@ public final class FaucetEntity extends BlockEntity {
         super.loadAdditional(input);
         fluid = input.read("flowing", FluidResource.CODEC).orElse(FluidResource.EMPTY);
         filter = input.read("filter", FluidResource.CODEC).orElse(FluidResource.EMPTY);
-        manual = input.getBooleanOr("manual", !fluid.isEmpty());
+        manual = input.getBooleanOr("manual", false);
     }
 
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {

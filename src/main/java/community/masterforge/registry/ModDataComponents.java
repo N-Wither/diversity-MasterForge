@@ -23,9 +23,6 @@ public final class ModDataComponents {
     private ModDataComponents() {}
 
     static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MasterForge.MOD_ID);
-    public static final Supplier<DataComponentType<Boolean>> ARMOR_DURABILITY_UPGRADED = COMPONENTS.registerComponentType("armor_durability_upgraded",
-        builder -> builder.persistent(Codec.BOOL)
-            .networkSynchronized(ByteBufCodecs.BOOL));
     public static final Supplier<DataComponentType<Integer>> CAPACITOR_ENERGY = COMPONENTS.registerComponentType("capacitor_energy",
         builder -> builder.persistent(Codec.intRange(0, 4_000_000)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Supplier<DataComponentType<Integer>> TOOL_ENERGY = COMPONENTS.registerComponentType("tool_energy",
@@ -82,9 +79,6 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Long>> MOSS_LAST_REPAIR = COMPONENTS.registerComponentType("moss_last_repair",
         builder -> builder.persistent(Codec.LONG)
             .networkSynchronized(ByteBufCodecs.VAR_LONG));
-    public static final Supplier<DataComponentType<Boolean>> TRAIT_MENDING = COMPONENTS.registerComponentType("trait_mending",
-        builder -> builder.persistent(Codec.BOOL)
-            .networkSynchronized(ByteBufCodecs.BOOL));
     public static final Supplier<DataComponentType<Boolean>> SPONGE_SILK_TOUCH = COMPONENTS.registerComponentType("sponge_silk_touch",
         builder -> builder.persistent(Codec.BOOL)
             .networkSynchronized(ByteBufCodecs.BOOL));

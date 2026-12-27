@@ -360,15 +360,10 @@ public final class FoundrySmoke {
         var slot = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
         var item = ToolStacks.toolItem(ToolType.PICKAXE);
         item.inventoryTick(pick, level, player, slot);
-        helper.assertTrue(pick.getTagEnchantments().isEmpty() && !pick.has(ModDataComponents.TRAIT_MENDING.get()),
+        helper.assertTrue(pick.getTagEnchantments().isEmpty(),
             "Material trait must not grant enchantments");
         var mending = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
             .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING);
-        pick.enchant(mending, 1);
-        pick.set(ModDataComponents.TRAIT_MENDING.get(), true);
-        item.inventoryTick(pick, level, player, slot);
-        helper.assertTrue(pick.getTagEnchantments().isEmpty() && !pick.has(ModDataComponents.TRAIT_MENDING.get()),
-            "Legacy trait enchantment was not removed");
         pick.setDamageValue(10);
         player.takeXpDelay = 0;
         new net.minecraft.world.entity.ExperienceOrb(level, 0, 0, 0, 3).playerTouch(player);
@@ -403,20 +398,16 @@ public final class FoundrySmoke {
         verifyCobaltReload(helper);
         verifyWorkshop(helper);
         verifySword(helper);
-        // Three-part sword with distinct handle materials and no fourth component.
-        var oldSword=com.google.gson.JsonParser.parseString("""
-            {"id":"masterforge:sword","count":1,"components":{"masterforge:composition":{
-              "head":"iron","handle":"wood","binding":"bronze"}}}
-            """);
-        var ops=helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
-        var decoded=ItemStack.CODEC.parse(ops,oldSword).getOrThrow();
-        var parts=decoded.get(ModDataComponents.COMPOSITION.get());
-        helper.assertTrue(parts!=null && parts.head()==Material.IRON && parts.handle()==Material.WOOD
-                && parts.binding()==Material.BRONZE && parts.fourth().isEmpty(),"Legacy sword composition");
-        var encodedSword=ItemStack.CODEC.encodeStart(ops,decoded).getOrThrow();
-        helper.assertTrue(ItemStack.isSameItemSameComponents(decoded,ItemStack.CODEC.parse(ops,encodedSword).getOrThrow()),
-                "Legacy equipment round trip");
-        System.out.println("ARMORY LEGACY STACK PASSED");
+        MaterialCheck.run();
+        RecipeCodecCheck.run();
+        var origin = helper.absolutePos(new BlockPos(1, 6, 1));
+        var interior = new FurnaceInterior(helper.getLevel(), origin, 8, 8);
+        helper.assertTrue(interior.knownEmpty(helper.getLevel(), origin.getY()), "Empty interior");
+        var blocker = origin.offset(7, 0, 7);
+        helper.getLevel().setBlock(blocker, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 2);
+        helper.assertTrue(!interior.knownEmpty(helper.getLevel(), origin.getY()), "Last interior cell skipped");
+        helper.getLevel().removeBlock(blocker, false);
+        helper.assertTrue(interior.knownEmpty(helper.getLevel(), origin.getY()), "Stale interior");
         verifyRanged(helper);
         community.masterforge.station.StationTabCheck.run(helper);
         var level = helper.getLevel();
@@ -578,13 +569,10 @@ public final class FoundrySmoke {
         copy.input().setItem(35, new ItemStack(Items.IRON_INGOT, 7));
         var saved = copy.saveWithoutMetadata(level.registryAccess());
         helper.assertValueEqual(saved.getIntArray("occupied_inputs").orElseThrow().length, 1, "Sparse index");
-        for (boolean legacy : new boolean[]{false, true}) {
-            if (legacy) saved.remove("occupied_inputs");
-            var restored = new SmelteryEntity(controller, furnace.getBlockState());
-            restored.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
-                net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), saved));
-            helper.assertValueEqual(restored.input().getItem(35).getCount(), 7, "Preserve queued stacks, legacy=" + legacy);
-        }
+        var restored = new SmelteryEntity(controller, furnace.getBlockState());
+        restored.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        helper.assertValueEqual(restored.input().getItem(35).getCount(), 7, "Preserve queued stacks");
         var menu = new SmelteryMenu(1, player.getInventory(), ContainerLevelAccess.create(level, controller), furnace);
         furnace.input().setItem(0, new ItemStack(Items.STICK));
         furnace.input().setItem(1, new ItemStack(Items.IRON_INGOT));

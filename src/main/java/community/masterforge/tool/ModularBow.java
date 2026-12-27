@@ -139,37 +139,19 @@ public final class ModularBow extends ModularTool {
 
     private void fire(ServerLevel level, Player player, InteractionHand hand, ItemStack weapon, ItemStack ammo, float draw) {
         var limb = limbs(weapon);
-        float speed = switch(type) {
-            case SHORTBOW -> 1.5F;
-            default -> 7F;
-        };
-        float bonus = switch(type) {
-            case SHORTBOW -> 0F;
-            default -> 3F;
-        };
+        boolean shortbow = type == ToolType.SHORTBOW;
+        float speed = shortbow ? 1.5F : 7F;
         var parts = ammo.get(ModDataComponents.COMPOSITION.get());
         float velocity = speed * limb.range() * (draw * draw * (draw + 2F) / 3F);
-        float uncertainty = switch(type) {
-            case SHORTBOW -> 1F;
-            default -> 0F;
-        };
-        var bowParts = weapon.get(ModDataComponents.COMPOSITION.get());
-        if(bowParts != null) {
-            float accuracy = bowParts.head().stats().limbAccuracy();
-            if(type == ToolType.SHORTBOW) accuracy = (accuracy + bowParts.handle().stats().limbAccuracy()) / 2
-                + bowParts.fourth().map(m -> m.stats().gripAccuracy()).orElse(0F);
-            uncertainty = Math.max(0, uncertainty - accuracy);
-        }
+        float uncertainty = uncertainty(weapon);
         boolean split = ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BONE) && player.getRandom().nextBoolean();
         double baseDamage = 0D;
         if(parts != null) {
             uncertainty += (1F - ProjectileMaterials.fletching(parts.binding()).accuracy()) * velocity;
             if(ProjectileMaterials.hasShaftTrait(ammo, parts, Material.END_ROD)) uncertainty *= 2F / 3F;
             if(ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BLAZE)) velocity *= .5F;
-            float launchDamageMultiplier = switch(type) {
-                case SHORTBOW -> .8F;
-                default -> 1.3F;
-            };
+            float bonus = shortbow ? 0F : 3F;
+            float launchDamageMultiplier = shortbow ? .8F : 1.3F;
             float power = draw * draw;
             float shotDamage = ToolModifiers.of(ammo).attack(parts.head().attack + 2F);
             float damage = (shotDamage + bonus * power + limb.damage()) * launchDamageMultiplier * power;
@@ -190,5 +172,16 @@ public final class ModularBow extends ModularTool {
         weapon.hurtAndBreak(1, player, hand.asEquipmentSlot());
         level.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1F, 1F);
         player.awardStat(Stats.ITEM_USED.get(this));
+    }
+
+    private float uncertainty(ItemStack weapon) {
+        var parts = weapon.get(ModDataComponents.COMPOSITION.get());
+        boolean shortbow = type == ToolType.SHORTBOW;
+        float base = shortbow ? 1F : 0F;
+        if(parts == null) return base;
+        float accuracy = parts.head().stats().limbAccuracy();
+        if(shortbow) accuracy = (accuracy + parts.handle().stats().limbAccuracy()) / 2
+            + parts.fourth().map(m -> m.stats().gripAccuracy()).orElse(0F);
+        return Math.max(0, base - accuracy);
     }
 }

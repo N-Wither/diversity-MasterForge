@@ -19,12 +19,17 @@ public final class MaximumSmelteryCheck {
     private MaximumSmelteryCheck() {}
 
     public static void run(ServerLevel level, Player viewer) {
-        var origin = new BlockPos(83, -35, 41);
-        int side = 16;
+        var origin = new BlockPos(403, -32, 409);
+        int side = FurnaceStructure.MAX_WIDTH;
         for (int x = (origin.getX() - 1) >> 4; x <= (origin.getX() + side) >> 4; x++) {
             for (int z = (origin.getZ() - 1) >> 4; z <= (origin.getZ() + side) >> 4; z++) {
                 level.getChunk(x, z);
             }
+        }
+        // The production GameTest dimension can contain terrain above its minimum Y.
+        var top = origin.offset(side - 1, FurnaceStructure.MAX_HEIGHT - 1, side - 1);
+        for(var cell : BlockPos.betweenClosed(origin, top)) {
+            if(!level.isEmptyBlock(cell)) level.setBlock(cell, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         var controller = origin.west();
         var tankPos = controller.south();
@@ -46,16 +51,32 @@ public final class MaximumSmelteryCheck {
         var device = (SmelteryEntity)level.getBlockEntity(controller);
         device.refreshStructure(level, controller);
         check(device.center() != null && device.width() == side && device.depth() == side
-            && device.height() == 256 && device.inputCount() == SmelteryMenu.MAX_INPUT, "maximum chamber did not form");
+            && device.height() == FurnaceStructure.MAX_HEIGHT && device.inputCount() == SmelteryMenu.MAX_INPUT,
+            "maximum chamber did not form: " + FurnaceStructure.inspect(level, controller));
+        long[] samples = new long[9];
+        for(int i = 0; i < samples.length; i++) {
+            long start = System.nanoTime();
+            var structure = FurnaceStructure.find(level, controller);
+            samples[i] = System.nanoTime() - start;
+            check(structure != null && structure.height() == FurnaceStructure.MAX_HEIGHT, "unstable chamber scan");
+        }
+        java.util.Arrays.sort(samples);
+        System.out.printf(java.util.Locale.ROOT, "60x60x256 inspection median %.2f ms, max %.2f ms%n",
+            samples[4] / 1e6, samples[8] / 1e6);
+        var obstacle = origin.offset(side / 2, 127, side / 2);
+        level.setBlock(obstacle, brick, Block.UPDATE_CLIENTS);
+        check(FurnaceStructure.find(level, controller).height() == 127, "missed interior obstruction");
+        level.setBlock(obstacle, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        check(FurnaceStructure.find(level, controller).height() == FurnaceStructure.MAX_HEIGHT, "stale interior state");
         var tank = (SearedTankEntity)level.getBlockEntity(tankPos);
         var rawGold = ItemResource.of(Items.RAW_GOLD);
         int last = SmelteryMenu.MAX_INPUT - 1;
         try(var tx = Transaction.openRoot()) {
-            check(device.items().insert(last, rawGold, 2, tx) == 2, "would not simulate insertion into final slot");
+            check(device.items().insert(last, rawGold, 2, tx) == 1, "would not simulate insertion into final slot");
         }
         check(device.occupiedInputExtent() == 0, "aborted insertion left the final slot occupied");
         try(var tx = Transaction.openRoot()) {
-            check(device.items().insert(last, rawGold, 2, tx) == 2, "would not insert into final slot");
+            check(device.items().insert(last, rawGold, 2, tx) == 1, "would not insert into final slot");
             check(tank.fluids().insert(0, FluidResource.of(Fluids.LAVA), 50, tx) == 50, "fuel setup failed");
             tx.commit();
         }
@@ -69,16 +90,16 @@ public final class MaximumSmelteryCheck {
         var restored = (SmelteryEntity)BlockEntity.loadStatic(controller, device.getBlockState(),
             device.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         restored.setLevel(level);
-        for(int i = 0; i < 371; i++) restored.tick();
-        check(restored.amount(Metal.GOLD) == 1 && restored.input().getItem(last).getCount() == 1
-            && restored.occupiedInputExtent() == SmelteryMenu.MAX_INPUT, "last slot progress or material lost on reload");
+        int remaining = device.progress(last);
+        check(remaining > 0 && restored.progress(last) == remaining, "last slot progress lost on reload");
+        for(int i = 0; i < remaining; i++) restored.tick();
+        check(restored.amount(Metal.GOLD) == 1 && restored.occupiedInputExtent() == 0, "last slot material lost on reload");
         var lastSlot = menu.getSlot(last - menu.firstVisibleSlot());
         check(lastSlot.getMaxStackSize() == 1 && device.progress(last) > 0, "slot limit or active charge is wrong");
         check(lastSlot.safeTake(1, 64, viewer).is(Items.RAW_GOLD) && device.progress(last) == 0
-            && device.input().getItem(last).getCount() == 1, "taking the charge lost or duplicated the queued item");
-        check(lastSlot.safeTake(1, 64, viewer).is(Items.RAW_GOLD) && lastSlot.getItem().isEmpty(),
-            "queued item could not be taken");
-        System.out.println("MAXIMUM_SMELTERY_CHECK_PASSED: 16x16x256, item rollback, last page and saved heating");
+            && lastSlot.getItem().isEmpty() && lastSlot.safeTake(1, 64, viewer).isEmpty(),
+            "taking the active charge lost or duplicated the item");
+        System.out.println("MAXIMUM_SMELTERY_CHECK_PASSED: 60x60x256, item rollback, last page and saved heating");
     }
 
     private static void check(boolean expected, String failure) {

@@ -1,6 +1,8 @@
 package community.masterforge.client.armory;
 
 import community.masterforge.MasterForge;
+import net.minecraft.world.entity.EquipmentSlot;
+import community.masterforge.tool.ToolModifiers;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.Metal;
 import community.masterforge.tool.ToolPartItem.Kind;
@@ -49,6 +51,7 @@ public final class FoundryClientSmoke {
         System.out.println("CHROMA FLUID ATLAS PASSED");
         if(game.options.languageCode.equals("en_us")) community.masterforge.client.screen.FluidAmountCheck.verify();
         verifyPaletteItems(game);
+        verifyArmorModels();
         var gui = net.minecraft.world.item.ItemDisplayContext.GUI;
         for (var id : java.util.List.of("rose_gold_ingot", "rose_gold_nugget", "raw_cobalt"))
             verifyPaletteModel(game, id, gui, "item/" + id);
@@ -74,6 +77,20 @@ public final class FoundryClientSmoke {
         }
         System.out.println("MASTERFORGE CLIENT ASSERTIONS PASSED: cast sprites, cavity transparency, translated fluid names");
         game.stop();
+    }
+
+    private static void verifyArmorModels() {
+        var upgrades = new java.util.EnumMap<ToolModifiers.Upgrade, Integer>(ToolModifiers.Upgrade.class);
+        for(var upgrade : ToolModifiers.Upgrade.values()) upgrades.put(upgrade, 1);
+        for(var slot : java.util.List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+            var mods = new ToolModifiers(upgrades);
+            var base = ForgedShells.model(ToolModifiers.EMPTY, slot);
+            var upgraded = ForgedShells.model(mods, slot);
+            if((ArmoryVisuals.ARMOR.get() && base == upgraded) || upgraded != ForgedShells.model(mods, slot))
+                throw new AssertionError("Wrong armor cache key for " + slot);
+        }
+        System.out.println("ARMOR MODELS PASSED");
     }
 
     private static void verifyBucket(Minecraft game, Identifier id, net.minecraft.world.level.material.Fluid fluid) {

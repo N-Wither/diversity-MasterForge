@@ -1,0 +1,38 @@
+import groovy.json.JsonSlurper
+
+// Run without a game JVM. GameTest checks the actual damage values and the fluid recipes.
+tasks.register('verifyWorkshop') {
+    def readme = file('README.md')
+    def docs = file('docs/workshop.md')
+    def alloy = file('src/main/resources/data/masterforge/recipe/alloy/knightslime.json')
+    def lang = file('src/main/resources/assets/masterforge/lang')
+    inputs.files(readme, docs, alloy, lang, file('gradle.properties'))
+    doLast {
+        def install = readme.getText('UTF-8')
+        def guide = docs.getText('UTF-8')
+        def json = new JsonSlurper()
+        def zh = json.parse(new File(lang, 'zh_cn.json'), 'UTF-8')
+        def en = json.parse(new File(lang, 'en_us.json'), 'UTF-8')
+        def mismatch = (zh.keySet() + en.keySet()).findAll { key ->
+            if(!zh.containsKey(key) || !en.containsKey(key)) return true
+            def format = { value -> (value =~ /%(?:[0-9]+[$])?[ds]/).findAll().collect { it[-1] }.sort() }
+            format(zh[key]) != format(en[key])
+        }
+        if(mismatch) throw new GradleException("Translation keys or placeholders differ: $mismatch")
+        if(!install.contains("DiversityCore ${diversitycore_version} ") ||
+           !install.contains("libs/diversitycore-${diversitycore_version}.jar") ||
+           !install.contains("| MasterForge | ${project.version} |")) {
+            throw new GradleException('Update README dependency and mod versions')
+        }
+        def recipe = json.parse(alloy)
+        def amounts = recipe.ingredients.collect { [it.ingredient, it.amount] }
+        amounts.add([recipe.result.id, recipe.result.amount])
+        for(def entry in amounts) {
+            def label = zh['fluid_type.' + entry[0].replace(':', '.')]
+            if(!label || !guide.contains("${entry[1]} mB $label"))
+                throw new GradleException("Update the workshop recipe for ${entry[0]}")
+        }
+        logger.lifecycle("Verified workshop recipe, versions and {} translation keys", zh.size())
+    }
+}
+tasks.named('check') { dependsOn 'verifyWorkshop' }

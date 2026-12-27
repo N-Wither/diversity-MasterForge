@@ -58,6 +58,8 @@ public final class StationTabCheck {
         }
         helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 3, "Return carried stack once");
         player.closeContainer();
+        WorkshopRegression.run(helper, player);
+        community.masterforge.tool.VeinCheck.run(helper, player);
         helper.assertValueEqual(listener.closes, 1, "Normal close still sends a close packet");
     }
 }

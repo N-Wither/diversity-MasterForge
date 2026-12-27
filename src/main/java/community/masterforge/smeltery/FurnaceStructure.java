@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockPos> tanks, List<BlockPos> drains, int height, int width, int depth) {
@@ -26,29 +27,39 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
         boolean isController = state.is(ModBlocks.SMELTERY_CONTROLLER.get());
         if(!isController && !SearedTankEntity.isTank(state) && !state.is(ModBlocks.SMELTERY_DRAIN.get())) return fallback;
         Direction inward = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
-        if (isController) {
-            var first = port.relative(inward);
-            int down = 0;
-            while (down < MAX_HEIGHT && level.isLoaded(first.below(down + 1))
-                && level.isEmptyBlock(first.below(down + 1))) down++;
-            var base = first.below(down);
-            var left = inward.getCounterClockWise();
-            var right = inward.getClockWise();
-            if (brick(level, base.below())) {
-                int sideBefore = airRun(level, base, left);
-                int sideAfter = airRun(level, base, right);
-                int forward = airRun(level, base, inward);
-                int span = 1 + sideBefore + sideAfter;
-                if (span <= MAX_WIDTH && forward < MAX_WIDTH) {
-                    var a = base.relative(left, sideBefore);
-                    var b = base.relative(right, sideAfter).relative(inward, forward);
-                    int minX = Math.min(a.getX(), b.getX()), minZ = Math.min(a.getZ(), b.getZ());
-                    var quick = validate(level, new BlockPos(minX, base.getY(), minZ),
-                        1 + Math.abs(a.getX() - b.getX()), 1 + Math.abs(a.getZ() - b.getZ()), down + 1);
-                    if (quick.structure() != null && quick.structure().controller().equals(port)) return quick;
-                }
+        if(isController) {
+            var quick = inspectFromController(level, port, inward);
+            if(quick != null && quick.structure() != null && quick.structure().controller().equals(port)) return quick;
+        }
+        return diagnose(level, port, isController, inward, fallback);
+    }
+
+    private static Check inspectFromController(Level level, BlockPos port, Direction inward) {
+        var first = port.relative(inward);
+        int down = 0;
+        while (down < MAX_HEIGHT && level.isLoaded(first.below(down + 1))
+            && level.isEmptyBlock(first.below(down + 1))) down++;
+        var base = first.below(down);
+        var left = inward.getCounterClockWise();
+        var right = inward.getClockWise();
+        if (brick(level, base.below())) {
+            int sideBefore = airRun(level, base, left);
+            int sideAfter = airRun(level, base, right);
+            int forward = airRun(level, base, inward);
+            int span = 1 + sideBefore + sideAfter;
+            if (span <= MAX_WIDTH && forward < MAX_WIDTH) {
+                var a = base.relative(left, sideBefore);
+                var b = base.relative(right, sideAfter).relative(inward, forward);
+                int minX = Math.min(a.getX(), b.getX()), minZ = Math.min(a.getZ(), b.getZ());
+                var quick = validate(level, new BlockPos(minX, base.getY(), minZ),
+                    1 + Math.abs(a.getX() - b.getX()), 1 + Math.abs(a.getZ() - b.getZ()), down + 1);
+                return quick;
             }
         }
+        return null;
+    }
+
+    private static Check diagnose(Level level, BlockPos port, boolean isController, Direction inward, Check fallback) {
         Check best = fallback;
         for(Direction facing : isController ? new Direction[]{inward, inward.getOpposite()} : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
             Direction side = facing.getClockWise();
@@ -97,65 +108,90 @@ public record FurnaceStructure(BlockPos center, BlockPos controller, List<BlockP
         if (!chunksLoaded(level, origin, width, depth)) {
             return new Check(null, Problem.WALL, origin, Integer.MAX_VALUE);
         }
-        BlockPos controller = null;
-        List<BlockPos> tanks = new ArrayList<>();
-        List<BlockPos> drains = new ArrayList<>();
-        Problem first = null;
-        BlockPos bad = origin;
-        int errors = 0, wallMatches = 0;
+        var interior = new FurnaceInterior(level, origin, width, depth);
+        var scan = new Inspection();
         int height = 0;
         for(int y = -1; y < MAX_HEIGHT; y++) {
-            int before = errors;
-            BlockPos previousController = controller;
-            int previousTankCount = tanks.size();
-            int previousDrainCount = drains.size();
-            for(int x = -1; x <= width; x++) {
-                for(int z = -1; z <= depth; z++) {
-                    boolean edgeX = x == -1 || x == width, edgeZ = z == -1 || z == depth;
-                    if(edgeX && edgeZ || y == -1 && (edgeX || edgeZ)) continue;
-                    BlockPos pos = origin.offset(x, y, z);
-                    Problem issue = null;
-                    var state = level.getBlockState(pos);
-                    if(y == -1) {
-                        if(!state.is(SearedMasonry.FULL_BLOCKS)) issue = Problem.FLOOR;
-                    } else if(!edgeX && !edgeZ) {
-                        if(!state.isAir()) issue = Problem.INTERIOR;
-                    } else if(!state.is(SearedMasonry.FULL_BLOCKS) && !state.is(ModBlocks.SEARED_GLASS.get())) {
-                        boolean control = state.is(ModBlocks.SMELTERY_CONTROLLER.get());
-                        boolean fuel = SearedTankEntity.isTank(state);
-                        boolean drain = state.is(ModBlocks.SMELTERY_DRAIN.get());
-                        if(control || fuel || drain) {
-                            Direction outward = edgeX ? (x == -1 ? Direction.WEST : Direction.EAST) : (z == -1 ? Direction.NORTH : Direction.SOUTH);
-                            if(control && state.getValue(BlockStateProperties.HORIZONTAL_FACING) != outward) issue = Problem.FACING;
-                            if(control) {
-                                if(controller != null) issue = Problem.DUPLICATE_CONTROLLER;
-                                controller = pos;
-                            }
-                            if(fuel && issue == null) tanks.add(pos);
-                            if(drain) drains.add(pos);
-                        } else issue = Problem.WALL;
-                    }
-                    if(y == 0 && (edgeX || edgeZ) && issue == null) wallMatches++;
-                    if(issue != null) {
-                        errors++;
-                        if(first == null) { first = issue; bad = pos; }
-                    }
-                }
-            }
-            if(y >= requiredHeight && errors > before) {
-                errors = before;
-                controller = previousController;
-                tanks.subList(previousTankCount, tanks.size()).clear();
-                drains.subList(previousDrainCount, drains.size()).clear();
+            int tankCount = scan.tanks.size(), drainCount = scan.drains.size();
+            var previousController = scan.controller;
+            boolean empty = y >= 0 && interior.knownEmpty(level, origin.getY() + y);
+            scan.layer(level, origin, width, depth, y, empty);
+            if(scan.errors > 0 && y >= requiredHeight) {
+                // The first incomplete upper ring is outside the furnace. Discard all ports on it.
+                scan.tanks.subList(tankCount, scan.tanks.size()).clear();
+                scan.drains.subList(drainCount, scan.drains.size()).clear();
+                scan.controller = previousController;
+                scan.errors = 0;
                 break;
             }
             if(y >= 0) height++;
-            if(y + 1 >= requiredHeight && errors > 0) break;
+            if(y + 1 >= requiredHeight && scan.errors > 0) return scan.failure();
         }
-        int score = errors * 4 - wallMatches;
-        if(first != null && bad.getY() < origin.getY() + height) return new Check(null, first, bad, score);
-        if(controller == null) return new Check(null, Problem.CONTROLLER, origin, score + 8);
-        if(tanks.isEmpty()) return new Check(null, Problem.TANK, origin, score + 4);
-        return new Check(new FurnaceStructure(origin, controller, List.copyOf(tanks), List.copyOf(drains), height, width, depth), null, origin, 0);
+        return scan.finish(origin, width, depth, height);
+    }
+
+    private static final class Inspection {
+        final List<BlockPos> tanks = new ArrayList<>();
+        final List<BlockPos> drains = new ArrayList<>();
+        BlockPos controller;
+        Problem first;
+        BlockPos bad;
+        int errors;
+        int wallMatches;
+
+        void layer(Level level, BlockPos origin, int width, int depth, int y, boolean empty) {
+            boolean floor = y == -1;
+            int border = floor ? 0 : 1;
+            for(int x = -border; x < width + border; x++) {
+                boolean edgeX = x == -1 || x == width;
+                for(int z = -border; z < depth + border; z++) {
+                    if(empty && !edgeX && z == 0) z = depth;
+                    boolean edgeZ = z == -1 || z == depth;
+                    if(edgeX && edgeZ) continue;
+                    var pos = origin.offset(x, y, z);
+                    var state = level.getBlockState(pos);
+                    if(floor) {
+                        if(!state.is(SearedMasonry.FULL_BLOCKS)) error(Problem.FLOOR, pos);
+                    } else if(edgeX || edgeZ) {
+                        var issue = wall(state, pos, outward(x, z, edgeX));
+                        if(issue != null) error(issue, pos);
+                        else if(y == 0) wallMatches++;
+                    } else if(!state.isAir()) error(Problem.INTERIOR, pos);
+                }
+            }
+        }
+
+        private static Direction outward(int x, int z, boolean edgeX) {
+            if(edgeX) return x == -1 ? Direction.WEST : Direction.EAST;
+            return z == -1 ? Direction.NORTH : Direction.SOUTH;
+        }
+
+        private Problem wall(BlockState state, BlockPos pos, Direction outward) {
+            if(state.is(SearedMasonry.FULL_BLOCKS) || state.is(ModBlocks.SEARED_GLASS.get())) return null;
+            if(state.is(ModBlocks.SMELTERY_CONTROLLER.get())) {
+                if(controller != null) return Problem.DUPLICATE_CONTROLLER;
+                controller = pos;
+                if(state.getValue(BlockStateProperties.HORIZONTAL_FACING) != outward) return Problem.FACING;
+            } else if(SearedTankEntity.isTank(state)) tanks.add(pos);
+            else if(state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
+            else return Problem.WALL;
+            return null;
+        }
+
+        private void error(Problem issue, BlockPos pos) {
+            if(errors++ == 0) {
+                first = issue;
+                bad = pos;
+            }
+        }
+
+        Check failure() { return new Check(null, first, bad, errors * 4 - wallMatches); }
+
+        Check finish(BlockPos origin, int width, int depth, int height) {
+            if(controller == null) return new Check(null, Problem.CONTROLLER, origin, 8 - wallMatches);
+            if(tanks.isEmpty()) return new Check(null, Problem.TANK, origin, 4 - wallMatches);
+            return new Check(new FurnaceStructure(origin, controller, List.copyOf(tanks),
+                List.copyOf(drains), height, width, depth), null, origin, 0);
+        }
     }
 }

@@ -25,20 +25,8 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        BlockPos center = origin.offset(8, 0, 8);
-        boolean natural = level instanceof WorldGenRegion;
-        if(natural) {
-            if(!CommunityConfig.SLIME_ISLANDS.get()
-                    || generator instanceof FlatLevelSource && !CommunityConfig.SLIME_ISLANDS_IN_FLAT_WORLDS.get()) return false;
-            if(magma) {
-                center = center.atY(generator.getSeaLevel());
-                if(!surroundedByLava(level, center.below())) return false;
-            } else {
-                int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, center.getX(), center.getZ());
-                center = center.atY(surface + 61 + random.nextInt(50));
-                if(!level.isInsideBuildHeight(center.above(6))) return false;
-            }
-        }
+        var center = islandCenter(level, generator, random, origin.offset(8, 0, 8));
+        if(center == null) return false;
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         boolean end = level.getLevel().dimension() == net.minecraft.world.level.Level.END;
         int variation = end ? 0 : random.nextInt(10);
@@ -49,6 +37,30 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
         var crust = end ? ModBlocks.ENDER_SLIMY_MUD.get().defaultBlockState() : magma ? ModBlocks.MAGMA_SLIMY_SOIL.get().defaultBlockState()
             : ModBlocks.SLIMY_SOIL.get().defaultBlockState();
         var dirt = (end ? ModBlocks.ENDER_SLIMY_MUD.get() : magma ? ModBlocks.MAGMA_SLIMY_DIRT.get() : ModBlocks.SLIMY_DIRT.get()).defaultBlockState();
+        planTerrain(blocks, center, random, gel, crust, dirt, variation);
+        SlimeTreeFeature.plan(blocks, center.offset(-2, 1, 0), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.PURPLE, -2);
+        SlimeTreeFeature.plan(blocks, center.offset(3, 1, 2), magma ? SlimeTreeFeature.Kind.MAGMA : end ? SlimeTreeFeature.Kind.PURPLE : SlimeTreeFeature.Kind.BLUE, 2);
+        int lavaLine = level instanceof WorldGenRegion && magma ? center.getY() : Integer.MIN_VALUE;
+        if(!placeBlocks(level, blocks, lavaLine)) return false;
+        plant(level, blocks, crust, random, end);
+        return true;
+    }
+
+    private BlockPos islandCenter(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos center) {
+        if(!(level instanceof WorldGenRegion)) return center;
+        if(!CommunityConfig.SLIME_ISLANDS.get()
+            || generator instanceof FlatLevelSource && !CommunityConfig.SLIME_ISLANDS_IN_FLAT_WORLDS.get()) return null;
+        if(magma) {
+            center = center.atY(generator.getSeaLevel());
+            return surroundedByLava(level, center.below()) ? center : null;
+        }
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, center.getX(), center.getZ());
+        center = center.atY(surface + 61 + random.nextInt(50));
+        return level.isInsideBuildHeight(center.above(6)) ? center : null;
+    }
+
+    private void planTerrain(Map<BlockPos, BlockState> blocks, BlockPos center, RandomSource random,
+                             BlockState gel, BlockState crust, BlockState dirt, int variation) {
         int radiusX = 10 + random.nextInt(6);
         int radiusZ = 10 + random.nextInt(6);
         int depth = 8 + random.nextInt(4);
@@ -70,9 +82,9 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
                 blocks.put(center.offset(x, -1, z), gel);
             }
         }
-        SlimeTreeFeature.plan(blocks, center.offset(-2, 1, 0), magma ? SlimeTreeFeature.Kind.MAGMA : SlimeTreeFeature.Kind.PURPLE, -2);
-        SlimeTreeFeature.plan(blocks, center.offset(3, 1, 2), magma ? SlimeTreeFeature.Kind.MAGMA : end ? SlimeTreeFeature.Kind.PURPLE : SlimeTreeFeature.Kind.BLUE, 2);
-        if(!placeBlocks(level, blocks, natural && magma ? center.getY() : Integer.MIN_VALUE)) return false;
+    }
+
+    private void plant(WorldGenLevel level, Map<BlockPos, BlockState> blocks, BlockState crust, RandomSource random, boolean end) {
         Block grass = end ? ModBlocks.PURPLE_SLIME_GRASS.get() : magma ? ModBlocks.ORANGE_SLIME_GRASS.get() : ModBlocks.BLUE_SLIME_GRASS.get();
         Block fern = magma ? ModBlocks.ORANGE_SLIME_FERN.get() : ModBlocks.PURPLE_SLIME_FERN.get();
         for(var entry : blocks.entrySet()) {
@@ -85,8 +97,8 @@ public record SlimeIslandFeature(boolean magma) implements Feature {
             }
             level.setBlock(above, plant.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        return true;
     }
+
     private static boolean surroundedByLava(WorldGenLevel level, BlockPos center) {
         if(!level.getFluidState(center).is(FluidTags.LAVA)) return false;
         for(var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {

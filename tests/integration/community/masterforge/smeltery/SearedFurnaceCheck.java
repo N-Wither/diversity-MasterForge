@@ -82,17 +82,6 @@ public final class SearedFurnaceCheck {
         check(device.progress(0) > 0 && device.progress(80) == 500, "parallel heat progress: iron=" + device.progress(0) + ", sand=" + device.progress(80)
             + ", iron stack=" + device.inventory().getItem(0) + ", sand stack=" + device.inventory().getItem(80));
         var saved = device.saveWithFullMetadata(level.registryAccess());
-        var oldSave = saved.copy();
-        oldSave.remove("heat_scale");
-        var oldSlots = oldSave.getListOrEmpty("items");
-        for(int i = 0; i < oldSlots.size(); i++) {
-            var oldSlot = oldSlots.getCompoundOrEmpty(i);
-            oldSlot.putInt("heat", oldSlot.getIntOr("heat", 0) / 8);
-        }
-        var oldRestored = (SearedFurnaceEntity)BlockEntity.loadStatic(panel, device.getBlockState(), oldSave, level.registryAccess());
-        oldRestored.setLevel(level);
-        check(oldRestored.progress(80) == 500, "old save did not retain the fraction of completed heating");
-
         var restored = (SearedFurnaceEntity)BlockEntity.loadStatic(panel, device.getBlockState(), saved, level.registryAccess());
         restored.setLevel(level);
         restored.refreshStructure(level);

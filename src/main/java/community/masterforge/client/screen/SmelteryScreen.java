@@ -267,25 +267,8 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         updateFluids();
         drawPanel(g, mouseX, mouseY);
-        if(!showList && menu.formed()) {
-            for(Segment segment : segments) {
-                drawFluid(g, MoltenGeometry.still(segment.metal()), LIQUID_X, segment.top(), WIDTH,
-                    segment.bottom() - segment.top(), MoltenGeometry.tint(segment.metal()));
-            }
-            for(int i = 1; i < 16; i++) {
-                int y = topPos + BOTTOM - HEIGHT * i / 16;
-                g.fill(leftPos + LIQUID_X, y, leftPos + LIQUID_X + (i % 4 == 0 ? 12 : 5), y + 1, 0x990F343A);
-            }
-        }
-        int fuelHeight = menu.fuel() <= 0 ? 0 : Math.clamp((int)(menu.fuel() * (long)GRID_HEIGHT / Math.max(1, menu.fuelCapacity())), 2, GRID_HEIGHT);
-        if(fuelHeight > 0) {
-            var fluid = menu.fuelFluid();
-            var model = minecraft.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
-            int tint = model.fluidTintSource() == null ? 0xFFFFFFFF : model.fluidTintSource().colorAsStack(
-                new net.neoforged.neoforge.fluids.FluidStack(fluid, menu.fuel()));
-            drawFluid(g, model.stillMaterial().sprite(), FUEL_X, SCROLL_Y + GRID_HEIGHT - fuelHeight,
-                FUEL_WIDTH, fuelHeight, tint);
-        }
+        if(!showList && menu.formed()) drawLayers(g);
+        drawFuel(g);
         if(menu.formed() && showList) drawList(g);
         else if(menu.formed() && menu.layer(0) != null) {
             g.fill(leftPos + LIQUID_X - 2, topPos + BOTTOM - 4, leftPos + LIQUID_X, topPos + BOTTOM, 0xFFFFCC44);
@@ -296,6 +279,33 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
                 g.setTooltipForNextFrame(menu.diagnostic(), mouseX, mouseY);
             }
         }
+        drawFluidFeedback(g, mouseX, mouseY);
+    }
+
+    private void drawLayers(GuiGraphicsExtractor g) {
+        for(Segment segment : segments) {
+            drawFluid(g, MoltenGeometry.still(segment.metal()), LIQUID_X, segment.top(), WIDTH,
+                segment.bottom() - segment.top(), MoltenGeometry.tint(segment.metal()));
+        }
+        for(int i = 1; i < 16; i++) {
+            int y = topPos + BOTTOM - HEIGHT * i / 16;
+            g.fill(leftPos + LIQUID_X, y, leftPos + LIQUID_X + (i % 4 == 0 ? 12 : 5), y + 1, 0x990F343A);
+        }
+    }
+
+    private void drawFuel(GuiGraphicsExtractor g) {
+        int fuelHeight = menu.fuel() <= 0 ? 0 : Math.clamp((int)(menu.fuel() * (long)GRID_HEIGHT / Math.max(1, menu.fuelCapacity())), 2, GRID_HEIGHT);
+        if(fuelHeight > 0) {
+            var fluid = menu.fuelFluid();
+            var model = minecraft.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+            int tint = model.fluidTintSource() == null ? 0xFFFFFFFF : model.fluidTintSource().colorAsStack(
+                new net.neoforged.neoforge.fluids.FluidStack(fluid, menu.fuel()));
+            drawFluid(g, model.stillMaterial().sprite(), FUEL_X, SCROLL_Y + GRID_HEIGHT - fuelHeight,
+                FUEL_WIDTH, fuelHeight, tint);
+        }
+    }
+
+    private void drawFluidFeedback(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         Metal hit = menu.formed() ? liquidAt(mouseX, mouseY) : null;
         if(draggingFluid) {
             if(hit != null) {

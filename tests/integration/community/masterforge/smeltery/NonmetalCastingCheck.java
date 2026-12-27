@@ -79,12 +79,11 @@ public final class NonmetalCastingCheck {
         for(int tick = 0; tick < 10; tick++) faucet.tick(level);
         check(basin.visibleRecipeFluid().getAmount() == partial && Math.abs(basin.fill(0) - partial / 250F) < .01F,
             "partial fill or visible height was incorrect");
-        var oldBasin = basin.saveWithoutMetadata(level.registryAccess());
-        oldBasin.remove("target_volume");
+        var savedBasin = basin.saveWithoutMetadata(level.registryAccess());
         basin.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
-            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), oldBasin));
+            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), savedBasin));
         basin.tick();
-        check(Math.abs(basin.fill(0) - partial / 250F) < .01F, "surviving old partial cast did not restore its fluid height");
+        check(Math.abs(basin.fill(0) - partial / 250F) < .01F, "partial cast did not restore its fluid height");
         var flowing = (FaucetEntity)net.minecraft.world.level.block.entity.BlockEntity.loadStatic(basinPos.above(), faucetState,
             faucet.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         flowing.setLevel(level);
@@ -112,24 +111,25 @@ public final class NonmetalCastingCheck {
         checkLayers(level, furnace, controller);
         furnace.input().setItem(1, Items.SNOWBALL.getDefaultInstance());
         furnace.tickStructure(level, controller);
-        check(furnace.progress(0) == 960 && furnace.progress(1) == 16, "different charges started with the same duration");
-        for(int i = 0; i < 16; i++) furnace.tick();
-        check(furnace.amountMb(Metal.WATER) == 125 && furnace.progress(0) == 944
-            && furnace.remainingPercent(0) == 99, "short charge could not finish before a slower one");
-        check(tank.amount() == 700 && furnace.burnTicks() == SmelteryEntity.TICKS_PER_BURN - 16,
-            "sixteen simultaneous heating ticks did not use one shared fuel charge");
+        int sandTicks = 560, snowTicks = 132;
+        check(furnace.progress(0) == sandTicks && furnace.progress(1) == snowTicks, "Sand and snow heating times");
+        for(int i = 0; i < snowTicks; i++) furnace.tick();
+        int remaining = sandTicks - snowTicks;
+        check(furnace.amountMb(Metal.WATER) == 125 && furnace.progress(0) == remaining
+            && furnace.remainingPercent(0) == Math.ceilDiv(100 * remaining, sandTicks), "Parallel snow melting");
+        check(tank.amount() == 700 && furnace.burnTicks() == SmelteryEntity.TICKS_PER_BURN - snowTicks,
+            "Parallel charges did not use one shared fuel purchase");
         var tag = furnace.saveWithFullMetadata(level.registryAccess());
-        tag.remove("fuel_credits");
-        tag.putInt("burn_ticks", 1);
+        tag.getListOrEmpty("fuel_credits").getCompoundOrEmpty(0).putInt("ticks", 1);
         var paused = (SmelteryEntity)net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
             controller, furnace.getBlockState(), tag, level.registryAccess());
         paused.setLevel(level);
         paused.tick();
         paused.tick();
-        check(paused.progress(0) == 943 && paused.burnTicks() == 0, "unfueled progress should stop after the last shared tick");
+        check(paused.progress(0) == remaining - 1 && paused.burnTicks() == 0, "unfueled progress should stop after the last shared tick");
         paused.refreshStructure(level, controller);
         paused.tick();
-        check(paused.progress(0) == 942 && tank.amount() == 650,
+        check(paused.progress(0) == remaining - 2 && tank.amount() == 650,
             "refueling after loading did not resume from the exact paused progress");
         System.out.println("NONMETAL_CASTING_CHECK_PASSED: obsidian from native fluids, item collection, melting damage and 250 mB basin recipes");
     }

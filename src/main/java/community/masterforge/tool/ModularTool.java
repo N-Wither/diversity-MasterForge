@@ -242,7 +242,6 @@ public class ModularTool extends Item {
         ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(composition != null) {
             boolean broken = stack.getOrDefault(ModDataComponents.BROKEN.get(), false);
-            // Apply updated material statistics to legacy stacks without discarding their components.
             if(!broken) AlienGrowth.tick(stack, composition, owner);
             int maxDamage = durability(stack, composition);
             if(stack.getMaxDamage() != maxDamage) {
@@ -253,7 +252,6 @@ public class ModularTool extends Item {
                     broken = true;
                 }
             }
-            PackTrait.removeLegacyMending(stack, level);
             updateAttack(stack, composition, broken);
             if(!broken && slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && owner instanceof LivingEntity living
                 && living.tickCount % 10 == 0) ModifierGlowBlock.illuminate(stack, level, living);

@@ -167,53 +167,14 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     public static ItemStack assemble(CraftingInput input, Consumer<Component> warning) {
         ItemStack fortified = fortify(input);
         if(!fortified.isEmpty()) return fortified;
-        ItemStack tool = ItemStack.EMPTY;
-        ItemStack catalyst = ItemStack.EMPTY;
-        int glowstone = 0, eyes = 0, tnt = 0;
-        var added = new EnumMap<Upgrade, Integer>(Upgrade.class);
-        for(ItemStack stack : input.items()) {
-            if(stack.isEmpty()) continue;
-            if(stack.getItem() instanceof ModularTool) {
-                if(!tool.isEmpty() || stack.getCount() != 1) return ItemStack.EMPTY;
-                tool = stack;
-                continue;
-            }
-            if(stack.is(Items.GLOWSTONE_DUST)) {
-                glowstone++;
-                continue;
-            }
-            if(stack.is(Items.ENDER_EYE)) {
-                eyes++;
-                continue;
-            }
-            if(stack.is(Items.TNT)) {
-                tnt++;
-                continue;
-            }
-            Upgrade matched = null;
-            for(Upgrade candidate : Upgrade.values()) {
-                if (candidate.armorOnly()) continue;
-                int value = candidate.value(stack);
-                if(value > 0) {
-                    matched = candidate;
-                    added.merge(candidate, value, Integer::sum);
-                    break;
-                }
-            }
-            if(matched == null) {
-                if(!catalyst.isEmpty()) return ItemStack.EMPTY;
-                catalyst = stack;
-            }
+        var recipe = new UpgradeIngredients();
+        for(var stack : input.items()) {
+            if(!stack.isEmpty() && !recipe.accept(stack)) return ItemStack.EMPTY;
         }
-        if(glowstone > 0 || eyes > 0) {
-            if(glowstone != 2 || eyes != 1) return ItemStack.EMPTY;
-            added.merge(Upgrade.GLOWING, 1, Integer::sum);
-        }
-        if(tnt > 0) {
-            if(tnt % 3 != 0) return ItemStack.EMPTY;
-            added.merge(Upgrade.BLASTING, tnt / 3, Integer::sum);
-        }
-        if(tool.isEmpty() || added.isEmpty()) return ItemStack.EMPTY;
+        if(!recipe.complete()) return ItemStack.EMPTY;
+        ItemStack tool = recipe.tool;
+        ItemStack catalyst = recipe.catalyst;
+        var added = recipe.added;
         var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return ItemStack.EMPTY;
         var old = of(tool);
@@ -224,11 +185,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         for(var entry : added.entrySet()) {
             Upgrade upgrade = entry.getKey();
             int points = entry.getValue();
-            if(upgrade == Upgrade.FINS && (!type.isAmmo() || points != 2)) return ItemStack.EMPTY;
-            if(upgrade == Upgrade.LUCK && type.isBow()) return ItemStack.EMPTY;
-            if(upgrade == Upgrade.HASTE && type.isAmmo()) return ItemStack.EMPTY;
-            if((upgrade == Upgrade.HARVEST_WIDTH || upgrade == Upgrade.HARVEST_HEIGHT || upgrade == Upgrade.BLASTING)
-                && type.mineable == null) return ItemStack.EMPTY;
+            if(!supports(upgrade, type, points)) return ItemStack.EMPTY;
             if(upgrade.catalyst != null) {
                 if(matchedCatalyst || points != 1 || !catalyst.is(upgrade.catalyst.get())) return ItemStack.EMPTY;
                 matchedCatalyst = true;
@@ -246,6 +203,54 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         result.set(ModDataComponents.MODIFIERS.get(), next);
         ToolStacks.applyComposition(result, composition);
         return result;
+    }
+
+    private static boolean supports(Upgrade upgrade, ToolType type, int points) {
+        return switch(upgrade) {
+            case FINS -> type.isAmmo() && points == 2;
+            case LUCK -> !type.isBow();
+            case HASTE -> !type.isAmmo();
+            case HARVEST_WIDTH, HARVEST_HEIGHT, BLASTING -> type.mineable != null;
+            default -> true;
+        };
+    }
+
+    private static final class UpgradeIngredients {
+        private static final Upgrade[] TOOL_UPGRADES = java.util.Arrays.stream(Upgrade.values())
+            .filter(upgrade -> !upgrade.armorOnly()).toArray(Upgrade[]::new);
+        private final EnumMap<Upgrade, Integer> added = new EnumMap<>(Upgrade.class);
+        private ItemStack tool = ItemStack.EMPTY, catalyst = ItemStack.EMPTY;
+        private int glowstone, eyes, tnt;
+
+        boolean accept(ItemStack stack) {
+            if(stack.getItem() instanceof ModularTool) {
+                if(!tool.isEmpty() || stack.getCount() != 1) return false;
+                tool = stack;
+            } else if(stack.is(Items.GLOWSTONE_DUST)) glowstone++;
+            else if(stack.is(Items.ENDER_EYE)) eyes++;
+            else if(stack.is(Items.TNT)) tnt++;
+            else {
+                for(var candidate : TOOL_UPGRADES) {
+                    int value = candidate.value(stack);
+                    if(value <= 0) continue;
+                    added.merge(candidate, value, Integer::sum);
+                    return true;
+                }
+                if(!catalyst.isEmpty()) return false;
+                catalyst = stack;
+            }
+            return true;
+        }
+
+        boolean complete() {
+            if(tool.isEmpty() || tnt % 3 != 0) return false;
+            if(glowstone > 0 || eyes > 0) {
+                if(glowstone != 2 || eyes != 1) return false;
+                added.merge(Upgrade.GLOWING, 1, Integer::sum);
+            }
+            if(tnt > 0) added.merge(Upgrade.BLASTING, tnt / 3, Integer::sum);
+            return !added.isEmpty();
+        }
     }
 
     private static ItemStack fortify(CraftingInput input) {

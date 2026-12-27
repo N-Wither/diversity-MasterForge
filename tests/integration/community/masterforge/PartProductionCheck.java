@@ -50,6 +50,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class PartProductionCheck {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        if(net.neoforged.neoforge.server.loading.ServerModLoader.isGameTestServer()) return;
         ServerLevel level = event.getServer().overworld();
         if(event.getServer().getTickCount() == 1) {
             for(int x = -1; x <= 1; x++) for(int z = -1; z <= 1; z++) level.setChunkForced(x, z, true);
@@ -61,6 +62,11 @@ public final class PartProductionCheck {
             event.getServer().halt(false);
             return;
         }
+        run(level);
+        if(!community.masterforge.smeltery.FoundrySoakCheck.enabled()) event.getServer().halt(false);
+    }
+
+    static void run(ServerLevel level) {
         Player player = FakePlayerFactory.getMinecraft(level);
         BlockPos builderPos = new BlockPos(0, 100, 0);
         BlockPos chestPos = builderPos.east();
@@ -86,7 +92,7 @@ public final class PartProductionCheck {
             }
         }
         check(PartProduction.cut(Kind.HEAD, new ItemStack(Items.IRON_INGOT, 2)) == null, "builder accepted iron");
-        var recipeManager = event.getServer().getRecipeManager();
+        var recipeManager = level.getServer().getRecipeManager();
         for(String name : List.of("green_slimy_mud", "blue_slimy_mud", "magma_slimy_mud", "expander_width", "expander_height")) {
             check(recipeManager.byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, name)))
                 .isPresent(), "missing material recipe " + name);
@@ -130,18 +136,11 @@ public final class PartProductionCheck {
 
         check(ToolStacks.createTool(new ToolComposition(Material.STONE, Material.STONE, Material.STONE), ToolType.PICKAXE)
             .getMaxDamage() == 80, "stone head durability penalty missing");
-        ToolComposition oldStoneParts = new ToolComposition(Material.STONE, Material.STONE, Material.STONE);
-        ItemStack legacyStone = ToolStacks.createTool(oldStoneParts, ToolType.PICKAXE);
-        legacyStone.set(DataComponents.MAX_DAMAGE, 100);
-        legacyStone.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old stone pick"));
-        legacyStone.setDamageValue(90);
-        ((ModularTool) legacyStone.getItem()).inventoryTick(legacyStone, level, player, EquipmentSlot.MAINHAND);
-        check(legacyStone.getMaxDamage() == 80 && legacyStone.getDamageValue() == 79
-            && legacyStone.getOrDefault(ModDataComponents.BROKEN.get(), false)
-            && legacyStone.getCustomName().getString().equals("Old stone pick"), "legacy stone tool migration lost data");
         ItemStack fractured = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
         double extraAttack = fractured.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
-        check(extraAttack == 7.0, "two bone parts should add 3 damage");
+        var plainIron = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        double ironAttack = plainIron.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
+        check(Math.abs(extraAttack - ironAttack - 3) < 0.0001, "Two bone parts should add 3 damage to " + ironAttack + ", got " + extraAttack);
         ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, flint);
         var naked = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
@@ -372,7 +371,6 @@ public final class PartProductionCheck {
         community.masterforge.smeltery.TinkerTankCheck.run(level);
         community.masterforge.smeltery.MaximumSmelteryCheck.run(level, player);
         System.out.println("PART_PRODUCTION_CHECK_PASSED: part outputs, costs, crafting clicks, save/load, invalidation");
-        if(!community.masterforge.smeltery.FoundrySoakCheck.enabled()) event.getServer().halt(false);
     }
 
     private static void checkForge(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
@@ -850,10 +848,14 @@ public final class PartProductionCheck {
         var extremeArmor = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, extremeParts), 1);
         check(extremeArmor.getMaxDamage() == Integer.MAX_VALUE, "valid datapack armor durability overflowed");
         extremeArmor.setDamageValue(Integer.MAX_VALUE / 2);
+        extremeArmor.set(DataComponents.REPAIR_COST, 7);
+        extremeArmor.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Reforge"));
         var reforged = community.masterforge.tool.ModularArmor.assemble(CraftingInput.of(4, 1,
             List.of(extremeArmor, extremeParts.get(0), extremeParts.get(1), extremeParts.get(2))));
         check(reforged.getMaxDamage() == Integer.MAX_VALUE && reforged.getDamageValue() == extremeArmor.getDamageValue(),
             "high-durability armor reforge lost wear");
+        check(reforged.getOrDefault(DataComponents.REPAIR_COST, 0) == 7
+            && reforged.getHoverName().getString().equals("Reforge"), "Reforging dropped non-material components");
         var armorParts = List.of(ModParts.part(Material.IRON, Kind.ARMOR_CORE),
             ModParts.part(Material.IRON, Kind.ARMOR_PLATE), ModParts.part(Material.WOOD, Kind.ARMOR_LINING));
         var helmet = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 0);

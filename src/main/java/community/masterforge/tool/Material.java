@@ -86,9 +86,8 @@ public final class Material implements StringRepresentable {
     private record Definition(net.minecraft.resources.Identifier id, PackMaterial material) {
         private static final Codec<Definition> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(fields -> fields.group(
             net.minecraft.resources.Identifier.CODEC.fieldOf("id").forGetter(Definition::id),
-            Codec.lazyInitialized(() -> PackMaterial.CODEC).fieldOf("definition").forGetter(Definition::material),
-            Codec.BOOL.optionalFieldOf("speed_is_level", false).forGetter(snapshot -> true)
-        ).apply(fields, (id, data, ranked) -> new Definition(id, ranked ? data : data.upgradeSpeedPercent())));
+            Codec.lazyInitialized(() -> PackMaterial.CODEC).fieldOf("definition").forGetter(Definition::material)
+        ).apply(fields, Definition::new));
     }
 
     static final Codec<Material> BUILTIN_CODEC = Codec.STRING.comapFlatMap(

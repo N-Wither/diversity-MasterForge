@@ -3,7 +3,13 @@ const fs=require('node:fs')
 const assets='src/main/resources/assets/masterforge/',book=assets+'books/workshop/'
 const data='src/main/resources/data/masterforge/'
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'))
-const write=(p,o)=>fs.writeFileSync(p,JSON.stringify(o,null,2)+'\n')
+function write(p, value) {
+  if (process.argv.includes('--check')) {
+    require('node:assert/strict').deepStrictEqual(read(p), value, 'Guide out of date. Run node development/guide.cjs')
+    return
+  }
+  fs.writeFileSync(p, JSON.stringify(value, null, 2) + '\n')
+}
 const ids={}
 for(const file of fs.readdirSync(data+'recipe',{recursive:true}).filter(p=>p.endsWith('.json')).sort()){
  const r=read(data+'recipe/'+file)

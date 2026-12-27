@@ -102,7 +102,7 @@ public final class FoundryBlock extends BaseEntityBlock {
                 }
                 if(!mold) return InteractionResult.PASS;
                 hint(player, "occupied");
-            } else if(!(!table.isBasin() && CastingEntity.acceptsLegacyMold(stack)) && !TableCastingRecipe.clientAccepts(stack, table.isBasin())
+            } else if(!(!table.isBasin() && CastingEntity.acceptsBuiltinMold(stack)) && !TableCastingRecipe.clientAccepts(stack, table.isBasin())
                 && !(fluidItem && table.canInteractWithFluidContainer())) {
                 return InteractionResult.PASS;
             }

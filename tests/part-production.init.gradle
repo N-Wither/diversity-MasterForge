@@ -1,11 +1,18 @@
 gradle.beforeProject { p ->
+    p.layout.buildDirectory.set(p.layout.projectDirectory.dir('build/production-tests'))
     p.afterEvaluate {
+        p.neoForge.runs.create('productionChecks') {
+            type.set('gameTestServer')
+            gameDirectory.set(p.file('build/production-checks/run'))
+            jvmArgument('-Xmx3G')
+        }
         p.neoForge.runs.named('server').configure {
             systemProperty('masterforge.soak.rounds', System.getProperty('masterforge.soak.rounds', '0'))
             systemProperty('masterforge.beta.check', System.getProperty('masterforge.beta.check', 'false'))
         }
-    }
-    p.pluginManager.withPlugin('net.neoforged.moddev') {
         p.sourceSets.main.java.srcDir(p.file('tests/integration'))
+        if (p.gradle.startParameter.taskNames.any { it.endsWith('runProductionChecks') }) {
+            p.sourceSets.main.resources.srcDir(p.file('tests/production-resources'))
+        }
     }
 }

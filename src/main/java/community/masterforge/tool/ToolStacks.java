@@ -47,6 +47,13 @@ public final class ToolStacks {
         return stack;
     }
 
+    /** Changing parts preserves fractional wear. Adding upgrades uses its own durability rules. */
+    static void preserveWear(ItemStack before, ItemStack after) {
+        double wear = (double) before.getDamageValue() / Math.max(1, before.getMaxDamage());
+        int maximum = after.getMaxDamage();
+        after.setDamageValue((int) Math.clamp(Math.round(wear * maximum), 0L, maximum - 1L));
+    }
+
     public static void applyComposition(ItemStack stack, ToolComposition composition) {
         ModularTool tool = (ModularTool) stack.getItem();
         stack.set(ModDataComponents.COMPOSITION.get(), composition);

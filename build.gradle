@@ -115,6 +115,12 @@ tasks.named('jar') {
             if (zip.entries().any { it.name.contains('/item/material_parts/') || it.name.contains('/item/armory/held_') }) {
                 throw new GradleException('Obsolete item assets in distribution. Run cleanProcessResources before build.')
             }
+            def fixtures = fileTree('tests').matching { include '**/*.java' }.files
+                .collect { it.name.replaceFirst(/\.java$/, '.class') }.toSet()
+            if (zip.entries().any { entry -> entry.name.startsWith('data/masterforge_test/') ||
+                    fixtures.contains(entry.name.substring(entry.name.lastIndexOf('/') + 1)) }) {
+                throw new GradleException('Test fixtures leaked into the distribution')
+            }
             def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.json') }
                 .collect { it.name }.toSet()
             if (actual != expected) throw new GradleException("Stale or missing tool materials in ${archiveFileName.get()}")
@@ -123,3 +129,4 @@ tasks.named('jar') {
 }
 
 apply from: 'gradle/foundry.gradle'
+apply from: 'gradle/workshop.gradle'

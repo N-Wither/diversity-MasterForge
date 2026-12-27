@@ -84,7 +84,6 @@ public final class ModBlocks {
     public static final DeferredBlock<PartStorageBlock> PART_CHEST = BLOCKS.registerBlock("part_chest",
         PartStorageBlock::new, properties -> properties.mapColor(MapColor.WOOD).strength(2.5F));
 
-    // TEXTURE_REWORK[masterforge:grout]: replace provisional artwork; preserve registry ID.
     public static final DeferredBlock<Block> GROUT_BLOCK = BLOCKS.registerSimpleBlock("grout",
         props -> props.mapColor(MapColor.TERRACOTTA_GRAY).strength(.6F).sound(SoundType.GRAVEL));
     public static final DeferredBlock<Block> SEARED_BRICKS = BLOCKS.registerSimpleBlock("seared_bricks",
@@ -104,22 +103,6 @@ public final class ModBlocks {
             properties -> properties.strength(.3F).sound(SoundType.GLASS)
                 .noOcclusion().isRedstoneConductor((state, level, pos) -> false));
 
-    // TEXTURE_REWORK[masterforge:white_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:orange_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:magenta_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:light_blue_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:yellow_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:lime_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:pink_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:gray_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:light_gray_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:cyan_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:purple_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:blue_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:brown_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:green_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:red_clear_stained_glass]: review the glass tint in builds.
-    // TEXTURE_REWORK[masterforge:black_clear_stained_glass]: review the glass tint in builds.
     static final List<DeferredItem<BlockItem>> CLEAR_GLASS_COLORS = registerClearGlassColors();
 
     private static List<DeferredItem<BlockItem>> registerClearGlassColors() {
@@ -160,13 +143,9 @@ public final class ModBlocks {
         props -> props.mapColor(MapColor.COLOR_BLACK).strength(1.5F).lightLevel(state -> 15));
 
     static final List<DeferredItem<BlockItem>> SLIME_CHANNELS = List.of(
-        // TEXTURE_REWORK[masterforge:slime_channel_green]: refine the green slime and flow arrows.
         slimeChannel("green", MapColor.COLOR_LIGHT_GREEN),
-        // TEXTURE_REWORK[masterforge:slime_channel_blue]: refine the blue slime and flow arrows.
         slimeChannel("blue", MapColor.COLOR_CYAN),
-        // TEXTURE_REWORK[masterforge:slime_channel_purple]: refine the purple slime and flow arrows.
         slimeChannel("purple", MapColor.COLOR_PURPLE),
-        // TEXTURE_REWORK[masterforge:slime_channel_magma]: refine the magma slime and flow arrows.
         slimeChannel("magma", MapColor.COLOR_ORANGE));
 
     private static DeferredItem<BlockItem> slimeChannel(String color, MapColor mapColor) {
@@ -212,13 +191,10 @@ public final class ModBlocks {
         properties -> properties.strength(2F).sound(SoundType.WOOD));
     public static final DeferredBlock<Block> LAVAWOOD = BLOCKS.registerSimpleBlock("lavawood",
         properties -> properties.strength(2F).sound(SoundType.WOOD));
-    // TEXTURE_REWORK[masterforge:firewood_slab], TEXTURE_REWORK[masterforge:firewood_stairs]: review the animated surface.
     static final List<DeferredItem<BlockItem>> FIREWOOD_SHAPES = MasonryShapes.register(
         BLOCKS, ITEMS, "firewood", FIREWOOD, props -> props.strength(2F).sound(SoundType.WOOD));
-    // TEXTURE_REWORK[masterforge:lavawood_slab], TEXTURE_REWORK[masterforge:lavawood_stairs]: review the lava-soaked surface.
     static final List<DeferredItem<BlockItem>> LAVAWOOD_SHAPES = MasonryShapes.register(
         BLOCKS, ITEMS, "lavawood", LAVAWOOD, props -> props.strength(2F).sound(SoundType.WOOD));
-    // TEXTURE_REWORK[masterforge:modifier_glow]: revise the light patch placed by the Glowing modifier.
     public static final DeferredBlock<ModifierGlowBlock> MODIFIER_GLOW = BLOCKS.registerBlock(
         "modifier_glow", ModifierGlowBlock::new,
         properties -> properties.noCollision().noOcclusion().instabreak().noLootTable().lightLevel(state -> 14));
@@ -264,45 +240,32 @@ public final class ModBlocks {
         properties -> new UndeadSoilBlock(properties, false), properties -> properties.strength(0.5F));
     public static final DeferredBlock<UndeadSoilBlock> CONSECRATED_SOIL = BLOCKS.registerBlock("consecrated_soil",
         properties -> new UndeadSoilBlock(properties, true), properties -> properties.strength(0.5F));
-    // TEXTURE_REWORK[masterforge:green_slimy_mud]: replace the temporary tinted item.
     public static final DeferredBlock<? extends Block> GREEN_SLIMY_MUD_BLOCK = BLOCKS.registerBlock("green_slimy_mud", SlimyMudBlock::new,
         props -> props.mapColor(MapColor.COLOR_LIGHT_GREEN).strength(.6F).sound(SoundType.MUD));
-    // TEXTURE_REWORK[masterforge:blue_slimy_mud]: replace the temporary tinted item.
     public static final DeferredBlock<? extends Block> BLUE_SLIMY_MUD_BLOCK = BLOCKS.registerBlock("blue_slimy_mud", SlimyMudBlock::new,
         props -> props.mapColor(MapColor.COLOR_BLUE).strength(.6F).sound(SoundType.MUD));
-    // TEXTURE_REWORK[masterforge:magma_slimy_mud]: replace the temporary tinted item.
     public static final DeferredBlock<? extends Block> MAGMA_SLIMY_MUD_BLOCK = BLOCKS.registerSimpleBlock("magma_slimy_mud",
         props -> props.mapColor(MapColor.COLOR_ORANGE).strength(.6F).sound(SoundType.MUD));
-    // TEXTURE_REWORK[masterforge:congealed_blue_slime]: replace the temporary tinted item.
     public static final DeferredBlock<SlimeBlock> CONGEALED_BLUE_SLIME_BLOCK =
         slimeGel("congealed_blue_slime", MapColor.COLOR_CYAN);
-    // TEXTURE_REWORK[masterforge:slimy_soil]: revise the provisional island surface.
     public static final DeferredBlock<SlimyTurfBlock> SLIMY_SOIL = slimyTurf("slimy_soil", false);
-    // TEXTURE_REWORK[masterforge:congealed_purple_slime]: refine gel texture.
     public static final DeferredBlock<SlimeBlock> CONGEALED_PURPLE_SLIME_BLOCK =
         slimeGel("congealed_purple_slime", MapColor.COLOR_PURPLE);
-    // TEXTURE_REWORK[masterforge:congealed_magma_slime]: refine warm gel texture.
     public static final DeferredBlock<SlimeBlock> CONGEALED_MAGMA_SLIME_BLOCK =
         slimeGel("congealed_magma_slime", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<SlimeBlock> CONGEALED_GREEN_SLIME_BLOCK =
         slimeGel("congealed_green_slime", MapColor.COLOR_LIGHT_GREEN);
     static final List<DeferredItem<BlockItem>> FULL_SLIME_BLOCKS = List.of(
-        // TEXTURE_REWORK[masterforge:blue_slime_block]: compare the smooth gel with congealed blue slime.
         fullSlimeBlock("blue_slime_block", MapColor.COLOR_CYAN),
-        // TEXTURE_REWORK[masterforge:purple_slime_block]: compare the smooth gel with congealed purple slime.
         fullSlimeBlock("purple_slime_block", MapColor.COLOR_PURPLE),
-        // TEXTURE_REWORK[masterforge:magma_slime_block]: compare the smooth gel with congealed magma slime.
         fullSlimeBlock("magma_slime_block", MapColor.COLOR_ORANGE));
 
     private static DeferredItem<BlockItem> fullSlimeBlock(String id, MapColor color) {
         return ITEMS.registerSimpleBlockItem(slimeGel(id, color));
     }
-    // TEXTURE_REWORK[masterforge:magma_slimy_soil]: replace the island surface.
     public static final DeferredBlock<SlimyTurfBlock> MAGMA_SLIMY_SOIL = slimyTurf("magma_slimy_soil", true);
-    // TEXTURE_REWORK[masterforge:slimy_dirt]: refine the bare blue soil.
     public static final DeferredBlock<Block> SLIMY_DIRT = BLOCKS.registerSimpleBlock("slimy_dirt",
         properties -> properties.mapColor(MapColor.COLOR_CYAN).strength(.5F).sound(SoundType.GRAVEL));
-    // TEXTURE_REWORK[masterforge:magma_slimy_dirt]: refine the bare magma soil.
     public static final DeferredBlock<Block> MAGMA_SLIMY_DIRT = BLOCKS.registerSimpleBlock("magma_slimy_dirt",
         properties -> properties.mapColor(MapColor.COLOR_ORANGE).strength(.5F).sound(SoundType.GRAVEL));
 
@@ -312,26 +275,18 @@ public final class ModBlocks {
                 .sound(SoundType.GRASS));
     }
 
-    // TEXTURE_REWORK[masterforge:purple_slime_foliage]: revise leaves and fruit sprites.
     public static final DeferredBlock<LeavesBlock> PURPLE_SLIME_FOLIAGE = slimeLeaves("purple_slime_foliage", MapColor.COLOR_PURPLE);
-    // TEXTURE_REWORK[masterforge:blue_slime_foliage]: revise the temporary foliage art.
     public static final DeferredBlock<LeavesBlock> BLUE_SLIME_FOLIAGE = slimeLeaves("blue_slime_foliage", MapColor.COLOR_CYAN);
-    // TEXTURE_REWORK[masterforge:orange_slime_foliage]: revise the temporary foliage art.
     public static final DeferredBlock<LeavesBlock> ORANGE_SLIME_FOLIAGE = slimeLeaves("orange_slime_foliage", MapColor.COLOR_ORANGE);
-    // TEXTURE_REWORK[masterforge:blue_slime_sapling]: replace the preliminary stem and tips.
     public static final DeferredBlock<SlimeSaplingBlock> BLUE_SLIME_SAPLING = slimeSapling(
         "blue_slime_sapling", SlimeTreeFeature.Kind.BLUE);
-    // TEXTURE_REWORK[masterforge:purple_slime_sapling]: replace the preliminary stem and tips.
     public static final DeferredBlock<SlimeSaplingBlock> PURPLE_SLIME_SAPLING = slimeSapling(
         "purple_slime_sapling", SlimeTreeFeature.Kind.PURPLE);
-    // TEXTURE_REWORK[masterforge:magma_slime_sapling]: replace the preliminary stem and tips.
     public static final DeferredBlock<SlimeSaplingBlock> MAGMA_SLIME_SAPLING = slimeSapling(
         "magma_slime_sapling", SlimeTreeFeature.Kind.MAGMA);
 
-    // TEXTURE_REWORK[masterforge:blue_slime_liquid]: revise pale-blue pool surface.
     public static final DeferredBlock<LiquidBlock> BLUE_SLIME_LIQUID = slimeLiquid(
         "blue_slime_liquid", Metal.BLUE_SLIME, MapColor.COLOR_CYAN);
-    // TEXTURE_REWORK[masterforge:purple_slime_liquid]: revise purple pool surface.
     public static final DeferredBlock<LiquidBlock> PURPLE_SLIME_LIQUID = slimeLiquid(
         "purple_slime_liquid", Metal.PURPLE_SLIME, MapColor.COLOR_PURPLE);
 
@@ -362,22 +317,16 @@ public final class ModBlocks {
             properties -> properties.noCollision().strength(0F).randomTicks().sound(SoundType.GRASS));
     }
 
-    // TEXTURE_REWORK[masterforge:blue_slime_grass]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> BLUE_SLIME_GRASS =
         slimyPlant("blue_slime_grass", MapColor.COLOR_CYAN);
-    // TEXTURE_REWORK[masterforge:blue_slime_fern]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> BLUE_SLIME_FERN =
         slimyPlant("blue_slime_fern", MapColor.COLOR_CYAN);
-    // TEXTURE_REWORK[masterforge:purple_slime_grass]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> PURPLE_SLIME_GRASS =
         slimyPlant("purple_slime_grass", MapColor.COLOR_PURPLE);
-    // TEXTURE_REWORK[masterforge:purple_slime_fern]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> PURPLE_SLIME_FERN =
         slimyPlant("purple_slime_fern", MapColor.COLOR_PURPLE);
-    // TEXTURE_REWORK[masterforge:orange_slime_grass]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> ORANGE_SLIME_GRASS =
         slimyPlant("orange_slime_grass", MapColor.COLOR_ORANGE);
-    // TEXTURE_REWORK[masterforge:orange_slime_fern]: review the foliage palette with the other island plants.
     public static final DeferredBlock<SlimyPlantBlock> ORANGE_SLIME_FERN =
         slimyPlant("orange_slime_fern", MapColor.COLOR_ORANGE);
 
@@ -388,12 +337,10 @@ public final class ModBlocks {
                 .pushReaction(PushReaction.POPPED));
     }
 
-    // TEXTURE_REWORK[masterforge:blue_slime_vine]: refine the hanging vine texture.
     public static final DeferredBlock<SlimeVineBlock> BLUE_SLIME_VINE =
         BLOCKS.registerBlock("blue_slime_vine", SlimeVineBlock::new,
             properties -> properties.mapColor(MapColor.COLOR_CYAN).strength(.2F).noCollision().replaceable()
                 .randomTicks().sound(SoundType.VINE));
-    // TEXTURE_REWORK[masterforge:purple_slime_vine]: refine the hanging vine texture.
     public static final DeferredBlock<SlimeVineBlock> PURPLE_SLIME_VINE =
         BLOCKS.registerBlock("purple_slime_vine", SlimeVineBlock::new,
             properties -> properties.mapColor(MapColor.COLOR_PURPLE).strength(.2F).noCollision().replaceable()

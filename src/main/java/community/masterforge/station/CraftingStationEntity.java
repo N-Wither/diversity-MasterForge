@@ -1,7 +1,6 @@
 package community.masterforge.station;
 
 import community.masterforge.registry.ModBlockEntities;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -47,13 +46,26 @@ public final class CraftingStationEntity extends BlockEntity {
 
     @Override protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        out.store("grid", ItemStack.OPTIONAL_CODEC.listOf(), grid.getItems());
+        var entries = out.childrenList("items");
+        for(int slot = 0; slot < grid.getContainerSize(); slot++) {
+            var stack = grid.getItem(slot);
+            if(stack.isEmpty()) continue;
+            var entry = entries.addChild();
+            entry.putInt("slot", slot);
+            entry.store("stack", ItemStack.CODEC, stack);
+        }
     }
 
     @Override protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        var items = in.read("grid", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
-        for(int index = 0; index < 9; index++) grid.setItem(index, index < items.size() ? items.get(index) : ItemStack.EMPTY);
+        var items = grid.getItems();
+        items.clear();
+        for(var entry : in.childrenListOrEmpty("items")) {
+            int slot = entry.getIntOr("slot", -1);
+            if(slot < 0 || slot >= items.size() || !items.get(slot).isEmpty()) continue;
+            entry.read("stack", ItemStack.CODEC).ifPresent(stack -> items.set(slot, stack));
+        }
+        grid.setChanged();
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {

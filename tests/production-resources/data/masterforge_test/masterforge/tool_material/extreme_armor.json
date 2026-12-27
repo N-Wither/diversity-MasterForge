@@ -1,0 +1,16 @@
+{
+  "ingredient": "minecraft:nether_star",
+  "base": "iron",
+  "color": 16777215,
+  "head_durability": 1000000,
+  "speed": 1,
+  "attack": 1,
+  "handle_multiplier": 100,
+  "extra_durability": 1000000,
+  "armor": {
+    "core_durability": 100000,
+    "core_multiplier": 10,
+    "plates_durability": 100000,
+    "trim_durability": 100000
+  }
+}

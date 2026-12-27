@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "minecraft:amethyst_shard",
+  "result": {
+    "id": "masterforge:molten_iron",
+    "amount": 90
+  },
+  "temperature": 1800
+}

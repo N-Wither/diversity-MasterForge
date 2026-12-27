@@ -61,16 +61,6 @@ public record PackMaterial(Ingredient ingredient, Material base, int color, int 
         Codec.BOOL.optionalFieldOf("bow_limb").forGetter(PackMaterial::bowLimb)
     ).apply(fields, PackMaterial::new));
 
-    // Only old item snapshots stored mining speed percentages in the level field.
-    PackMaterial upgradeSpeedPercent() {
-        var speedup = Identifier.parse("masterforge:speedup");
-        if (traits.stream().noneMatch(t -> t.id().equals(speedup))) return this;
-        var updated = traits.stream().map(t -> t.id().equals(speedup)
-            ? new PackTrait(speedup, t.parts(), t.level() <= 30 ? 1 : 2) : t).toList();
-        return new PackMaterial(ingredient, base, color, headDurability, speed, attack, handleMultiplier,
-            handleDurability, extraDurability, unitsPerItem, updated, armor, extraUpgradeSlots, castOnly, stats, bowLimb);
-    }
-
     public java.util.stream.Stream<PackTrait> allTraits() {
         return traits.stream();
     }

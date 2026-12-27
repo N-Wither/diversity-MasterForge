@@ -2,6 +2,8 @@
 
 MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/TinkersConstruct) 启发的 Minecraft 模组。工具、武器和盔甲都由部件组装而成，每个部件可以选用不同的材料。你可以在零件制作台上做出木柄、石镐头和绑定结，拿到装配台上拼成一把镐。等有了冶炼炉，再给它换个金属镐头。工具用坏了可以修，想要精准采集也可以直接在锻造台上强化。
 
+**0.55.0 请新建世界。** 本版不支持迁移旧版存档。请保留旧世界和原来的模组版本，避免用新版打开旧世界。
+
 ## 文档
 
 初次进入世界时会收到一本《工坊指南》。点书里的物品就能查配方。仓库里的[图文指南](docs/workshop.md)介绍了工具装配、浇铸和强化。
@@ -12,9 +14,9 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 材料图鉴中，材料名右侧的箭头可循环切换近战、远程和盔甲，切换材料时保留当前分类。
 
-弓和弩的弓臂要求材料能弯曲并回弹。石头、燧石、黑曜石、海晶石、下界岩、末地石、生铁、纸和海绵不能制作弓臂，仍可用于弓把。数据包材料默认继承 `base` 的弓臂资格，可在材料 JSON 顶层设置 `"bow_limb": true` 或 `false` 单独指定。旧弓仍可使用，旧版不合适的散件不能再装配或替换。
+弓和弩的弓臂要求材料能弯曲并回弹。石头、燧石、黑曜石、海晶石、下界岩、末地石、生铁、纸和海绵不能制作弓臂，仍可用于弓把。数据包材料默认继承 `base` 的弓臂资格，可在材料 JSON 顶层设置 `"bow_limb": true` 或 `false` 单独指定。
 
-普通弓在工具装配台用两个弓臂、一根弓弦和一个弓把（`bow_grip`）组装。两个弓臂可以用不同材料，耐久度、拉弓速度、初速度和精确度取平均，再应用弓把的耐久和精确度加成。弓把决定基础近战伤害。旧弓的第三槽仍是弓弦，缺少第四槽时没有弓把加成。弩的装配方式保持不变。
+普通弓在工具装配台用两个弓臂、一根弓弦和一个弓把（`bow_grip`）组装。两个弓臂可以用不同材料，耐久度、拉弓速度、初速度和精确度取平均，再应用弓把的耐久和精确度加成。弓把决定基础近战伤害。弩使用坚韧手柄、弓臂、坚韧绑定件和弓弦。
 
 数据包的 `tool_material` 可添加以下 `part_stats` 对象。示例采用铁的数值，比例字段用小数表示，盔甲数组依次对应头盔、胸甲、护腿和靴子。
 
@@ -31,13 +33,13 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 }
 ```
 
-顶端沿用材料根字段，手柄耐久倍率 `handle_multiplier` 填 1.1 表示增加 10%。护板的耐久、护甲和韧性加值沿用 `armor` 下的 `plates_durability`、`plates_armor`、`plates_toughness`，衬层击退抗性使用 `trim_knockback_resistance`。缺少芯材数组时沿用旧版对应计算。
+顶端沿用材料根字段，手柄耐久倍率 `handle_multiplier` 填 1.1 表示增加 10%。护板的耐久、护甲和韧性加值沿用 `armor` 下的 `plates_durability`、`plates_armor`、`plates_toughness`，衬层击退抗性使用 `trim_knockback_resistance`。未指定芯材数组时使用默认计算公式。
 
-材料特性的 `parts` 支持 `bow_limb`、`bowstring`、`bow_grip`、`armor_core`、`armor_plate`、`armor_lining` 和 `extra`。旧的 `head`、`handle`、`binding`、`fourth` 仍按存储槽匹配。
+材料特性的 `parts` 支持 `bow_limb`、`bowstring`、`bow_grip`、`armor_core`、`armor_plate`、`armor_lining` 和 `extra`。`head`、`handle`、`binding`、`fourth` 按存储槽匹配。
 
 ## 工坊指南和强化
 
-客户端和服务端都需要安装 DiversityCore 0.3.3 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+客户端和服务端都需要安装 DiversityCore 0.3.4 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
 
 选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
 
@@ -82,7 +84,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 | 项目 | 版本 |
 | --- | --- |
-| MasterForge | 0.54.0 |
+| MasterForge | 0.55.0 |
 | Minecraft | 26.3 |
 | NeoForge | 26.3.0.103 或更高的兼容版本 |
 | Java | 25 |
@@ -96,7 +98,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 ./gradlew build
 ```
 
-构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.3.jar，发布包不内嵌依赖。
+构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.4.jar，发布包不内嵌依赖。
 
 - `src/main/java/` 包含模组逻辑。
 - `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
@@ -110,7 +112,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 - 冶炼配方通过 `c:dusts/<金属>`、`c:ores/<金属>`、`c:raw_materials/<金属>` 等通用标签兼容其他模组。新增锇、铅、银、镍、锌和钢的熔液，可用锭铸模浇铸。锇与钢分别需要至少 1500 K 和 1450 K。
 - 手持流体容器右击排液口或焦黑储罐可存取流体。带液容器优先注入，空容器取液，单次转移量取决于实际容量。Jade 可在排液口显示所连冶炼炉的流体和容量。
 - 可重复使用的铸模可堆叠 64 个，黏土铸模可堆叠 16 个。浇铸台一次使用一个铸模，熔液只在型腔里上升。
-- 自动化每格放入一件。旧世界中已排队的物品会保留。存档按已占用格子写入索引，首次加载旧格式时自动扫描。
+- 自动化每格放入一件。控制器只保存已占用的槽位和未完成的熔炼任务。
 - 左键选中排液金属，右键在排液顺序、数量、名称和液面视图间循环。滚轮浏览列表，双击返回液面。悬停时按 Shift 查看金属块、锭、粒和剩余毫桶数。手持未满容器时，按住 Shift 右击排液口可继续取液。
 
 ### 熔点数据包
@@ -127,9 +129,9 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 ### 燃料与跨模组配置
 
-点击控制器的循环按钮可切换当前可用的燃料或电力。相同流体的储罐合并显示。每座炉子单独保存选择和各燃料的剩余加热时间。所选燃料温度不足时，高温配方暂停；所选燃料耗尽后自动使用其他可用热源。
+点击控制器的循环按钮可切换当前可用的燃料或电力。相同流体的储罐合并显示。每座炉子单独保存选择和各燃料的剩余加热时间。所选燃料温度不足时，高温配方暂停。所选燃料耗尽后自动使用其他可用热源。
 
-流体燃料由数据包定义，每个文件放在 `data/<namespace>/masterforge/fuel/<name>.json`。旧配置 `extraFuels` 已移除，请将自定义燃料逐条迁移。修改燃料定义后重新打开世界或重启服务器。
+流体燃料由数据包定义，每个文件放在 `data/<namespace>/masterforge/fuel/<name>.json`。修改燃料定义后重新打开世界或重启服务器。
 
 ```json
 {
@@ -150,6 +152,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 编辑 [金属及形态定义](gradle/foundry.json) 后运行 `./gradlew generateFoundryRecipes`。每种金属依次指定温度和形态列表，每种形态依次指定标签模板和毫桶数。删除定义时同步移除对应的旧配方文件。`./gradlew build` 会检查文件是否一致。新增熔液仍需在 Java 中注册。
 
+- `./gradlew -I tests/part-production.init.gradle runProductionChecks` 检查工具装配、强化、浇铸和大型冶炼炉。
 - `./gradlew -I tests/foundry/smoke.gradle runFoundrySmoke` 运行隔离的服务端测试，加 `-PwithoutJei` 可测试无 JEI 环境。
 - `./gradlew -I tests/foundry/smoke.gradle -PtestJade runClient` 启动测试客户端，检查铸模贴图和流体译名后自动退出。
 - 测试脚本会加入模拟物品和标签，仅用于测试。正式构建时省略 `-I`。

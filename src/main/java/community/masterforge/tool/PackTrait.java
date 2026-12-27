@@ -6,17 +6,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
@@ -83,7 +79,7 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
         String key = id.toLanguageKey("trait");
         var name = Component.translatable(key + ".name");
         return new GuideTrait(GuideTrait.leveledName(name, level),
-            Component.translatable(key + ".description", level, VEIN_LIMIT), GuideTrait.defaultColor(key));
+            Component.translatable(key + ".description", level, VeinMining.LIMIT), GuideTrait.defaultColor(key));
     }
 
     private static final Identifier CAPACITOR = Identifier.parse("masterforge:energy_capacity");
@@ -208,53 +204,6 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
             .anyMatch(t -> t.id.equals(XP_MEND));
     }
 
-    // Only pre-migration items with our marker received a free enchantment.
-    static void removeLegacyMending(ItemStack stack, ServerLevel level) {
-        var marker = ModDataComponents.TRAIT_MENDING.get();
-        if (!stack.getOrDefault(marker, false)) return;
-        stack.remove(marker);
-        var mending = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
-        if (stack.getTagEnchantments().getLevel(mending) == 1)
-            EnchantmentHelper.updateEnchantments(stack, enchants -> enchants.removeIf(mending::equals));
-    }
-
-    private static final int VEIN_LIMIT = 320;
-    private static final ThreadLocal<Boolean> BREAKING_VEIN = ThreadLocal.withInitial(() -> false);
-
-    private static void vein(LivingEntity owner, BlockDropsEvent event) {
-        int limit = VEIN_LIMIT;
-        if (!(owner instanceof net.minecraft.server.level.ServerPlayer player) || !player.isShiftKeyDown()
-            || BREAKING_VEIN.get() || player.isCreative()) return;
-        var level = event.getLevel();
-        var block = event.getState().getBlock();
-        var held = owner.getMainHandItem();
-        if (held != event.getTool() && !held.is(event.getTool().getItem())) return;
-        var frontier = new java.util.ArrayDeque<net.minecraft.core.BlockPos>();
-        var visited = new java.util.HashSet<net.minecraft.core.BlockPos>();
-        frontier.add(event.getPos());
-        visited.add(event.getPos());
-        BREAKING_VEIN.set(true);
-        try {
-            while (!frontier.isEmpty() && limit > 0) {
-                var pos = frontier.removeFirst();
-                for (var direction : Direction.values()) {
-                    if (limit == 0 || held != owner.getMainHandItem() || held.getOrDefault(ModDataComponents.BROKEN.get(), false)) return;
-                    var next = pos.relative(direction);
-                    if (!visited.add(next) || !level.isLoaded(next) || !level.mayInteract(player, next)) continue;
-                    var state = level.getBlockState(next);
-                    if (!state.is(block) || !state.canHarvestBlock(level, next, player)
-                        || state.getDestroySpeed(level, next) < 0) continue;
-                    if (player.gameMode.destroyBlock(next) && !level.getBlockState(next).is(block)) {
-                        limit--;
-                        frontier.addLast(next);
-                    }
-                }
-            }
-        } finally {
-            BREAKING_VEIN.remove();
-        }
-    }
-
     static void mined(ToolComposition parts, LivingEntity owner, BlockDropsEvent event) {
         if (event.getState().requiresCorrectToolForDrops() && !event.getTool().isCorrectToolForDrops(event.getState())) return;
         var applicable = combined(Stream.concat(held(parts, owner), worn(owner)))
@@ -282,7 +231,7 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
                 }
             }
         });
-        if (applicable.stream().anyMatch(trait -> trait.behavior().effect.equals("vein"))) vein(owner, event);
+        if (applicable.stream().anyMatch(trait -> trait.behavior().effect.equals("vein"))) VeinMining.start(owner, event);
     }
 
     static void hit(ToolComposition parts, LivingEntity attacker, LivingEntity target) {

@@ -54,37 +54,36 @@ final class CropTools {
             if(!server.isLoaded(pos) || !server.mayInteract(player, pos) || !player.isWithinBlockInteractionRange(pos, 1)) continue;
             var state = server.getBlockState(pos);
             if(!isRipe(server, pos, state)) continue;
-            if(state.is(Blocks.SUGAR_CANE)) {
-                boolean broke = player.gameMode.destroyBlock(pos) && !server.getBlockState(pos).is(Blocks.SUGAR_CANE);
-                harvested |= broke;
-                continue;
-            }
-            var seed = state.getCloneItemStack(server, pos, false);
-            var drops = new ArrayList<>(Block.getDrops(state, server, pos, null, player, tool));
-            var forPlanting = drops.stream().filter(drop -> drop.is(seed.getItem())).findFirst();
-            BlockState young = state.getBlock() instanceof CropBlock crop
-                ? crop.getStateForAge(0) : state.setValue(NetherWartBlock.AGE, 0);
-            if(forPlanting.isEmpty() || !young.canSurvive(server, pos)) {
-                harvested |= player.gameMode.destroyBlock(pos) && !server.getBlockState(pos).is(state.getBlock());
-                continue;
-            }
-            if(CommonHooks.fireBlockBreak(server, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled()
-                || player.blockActionRestricted(server, pos, player.gameMode.getGameModeForPlayer())) continue;
-            if(server.setBlockAndUpdate(pos, young)) {
-                forPlanting.get().shrink(1);
-                if(!player.hasInfiniteMaterials()) {
-                    drops.forEach(drop -> Block.popResource(server, pos, drop));
-                    tool.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
-                }
-                server.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, young));
-                harvested = true;
-            }
+            harvested |= harvestCrop(server, player, pos, state, context);
         }
         if(!harvested) return InteractionResult.PASS;
         level.playSound(null, origin, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1F);
         server.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
             origin.getX() + 0.5, origin.getY() + 0.5, origin.getZ() + 0.5, 1, 0, 0, 0, 0);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static boolean harvestCrop(ServerLevel server, ServerPlayer player, BlockPos pos, BlockState state, UseOnContext context) {
+        if(state.is(Blocks.SUGAR_CANE)) return player.gameMode.destroyBlock(pos) && !server.getBlockState(pos).is(Blocks.SUGAR_CANE);
+        var tool = context.getItemInHand();
+        var seed = state.getCloneItemStack(server, pos, false);
+        var drops = new ArrayList<>(Block.getDrops(state, server, pos, null, player, tool));
+        var forPlanting = drops.stream().filter(drop -> drop.is(seed.getItem())).findFirst();
+        BlockState young = state.getBlock() instanceof CropBlock crop
+            ? crop.getStateForAge(0) : state.setValue(NetherWartBlock.AGE, 0);
+        if(forPlanting.isEmpty() || !young.canSurvive(server, pos)) {
+            return player.gameMode.destroyBlock(pos) && !server.getBlockState(pos).is(state.getBlock());
+        }
+        if(CommonHooks.fireBlockBreak(server, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled()
+            || player.blockActionRestricted(server, pos, player.gameMode.getGameModeForPlayer())) return false;
+        if(!server.setBlockAndUpdate(pos, young)) return false;
+        forPlanting.get().shrink(1);
+        if(!player.hasInfiniteMaterials()) {
+            drops.forEach(drop -> Block.popResource(server, pos, drop));
+            tool.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
+        }
+        server.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, young));
+        return true;
     }
 
     private static int start(int size, UseOnContext context, net.minecraft.core.Direction.Axis axis) {

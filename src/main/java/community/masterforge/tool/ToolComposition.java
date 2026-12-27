@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-/** The original component keys stay stable; the fourth part is optional on existing tools. */
+/** Tools use three material slots with an optional fourth part. */
 public record ToolComposition(Material head, Material handle, Material binding, Optional<Material> fourth) {
     public static final Codec<ToolComposition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Material.CODEC.fieldOf("head").forGetter(ToolComposition::head),

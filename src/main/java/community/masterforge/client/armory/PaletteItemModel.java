@@ -43,23 +43,7 @@ final class PaletteItemModel extends DelegateUnbakedModel {
 
     private static QuadCollection bake(TextureSlots slots, ModelBaker baker, ModelState state,
             ModelDebugName name, ContextMap properties) {
-        int[] pixels = new int[SIZE * SIZE];
-        Arrays.fill(pixels, -1);
-        for (int layer = 0; layer < ItemModelGenerator.LAYERS.size(); layer++) {
-            var texture = slots.getMaterial(ItemModelGenerator.LAYERS.get(layer));
-            if (texture == null) break;
-            var sprite = baker.materials().get(texture, name).sprite().contents();
-            var image = sprite.getOriginalImage();
-            for (int y = 0; y < SIZE; y++) {
-                for (int x = 0; x < SIZE; x++) {
-                    int color = image.getPixel(x * sprite.width() / SIZE, y * sprite.height() / SIZE);
-                    if ((color >>> 24) < 128) continue;
-                    int gray = ((color >> 16 & 255) * 3 + (color >> 8 & 255) * 6 + (color & 255)) / 10;
-                    pixels[y * SIZE + x] = layer * SHADES + (gray + 32) / 64;
-                }
-            }
-        }
-
+        int[] pixels = composeLayers(slots, baker, name);
         // Merge adjacent pixels on the two flat faces. Only the silhouette needs a vanilla-width rim.
         var white = baker.materials().get(slots.getMaterial("white"), name);
         var faces = new QuadCollection.Builder();
@@ -93,6 +77,26 @@ final class PaletteItemModel extends DelegateUnbakedModel {
             }
         }
         return faces.build();
+    }
+
+    private static int[] composeLayers(TextureSlots slots, ModelBaker baker, ModelDebugName name) {
+        int[] pixels = new int[SIZE * SIZE];
+        Arrays.fill(pixels, -1);
+        for (int layer = 0; layer < ItemModelGenerator.LAYERS.size(); layer++) {
+            var texture = slots.getMaterial(ItemModelGenerator.LAYERS.get(layer));
+            if (texture == null) break;
+            var sprite = baker.materials().get(texture, name).sprite().contents();
+            var image = sprite.getOriginalImage();
+            for (int y = 0; y < SIZE; y++) {
+                for (int x = 0; x < SIZE; x++) {
+                    int color = image.getPixel(x * sprite.width() / SIZE, y * sprite.height() / SIZE);
+                    if ((color >>> 24) < 128) continue;
+                    int gray = ((color >> 16 & 255) * 3 + (color >> 8 & 255) * 6 + (color & 255)) / 10;
+                    pixels[y * SIZE + x] = layer * SHADES + (gray + 32) / 64;
+                }
+            }
+        }
+        return pixels;
     }
 
     private static void face(QuadCollection.Builder faces, ModelBaker baker, ModelState state,

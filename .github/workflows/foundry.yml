@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: node art/models.cjs --check
+      - run: node development/guide.cjs --check
       - run: node development/armory/check.cjs
       - run: node development/armory/packs.cjs
       - run: bash gradlew build
+      - run: bash gradlew -I tests/part-production.init.gradle runProductionChecks
       - run: bash gradlew -PwithoutJei -I tests/foundry/smoke.gradle runFoundrySmoke
       - run: bash gradlew -I tests/foundry/smoke.gradle runFoundrySmoke

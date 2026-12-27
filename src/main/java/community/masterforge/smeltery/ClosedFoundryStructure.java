@@ -63,21 +63,19 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
         if(width > MAX_WIDTH || depth > MAX_WIDTH || down == MAX_HEIGHT) return Check.failed(Problem.SIZE, bottom);
 
         BlockPos origin = bottom.relative(side, -left);
-        var tanks = new ArrayList<BlockPos>();
-        var drains = new ArrayList<BlockPos>();
+        return inspectShell(level, controller, layout, origin, side, inward, width, depth);
+    }
+
+    private static Check inspectShell(Level level, BlockPos controller, Layout layout, BlockPos origin,
+                                      Direction side, Direction inward, int width, int depth) {
+        var shell = new Shell(layout);
         for(int x = -1; x <= width; x++) {
             for(int z = -1; z <= depth; z++) {
-                BlockPos pos = at(origin, side, inward, x, -1, z);
+                var pos = at(origin, side, inward, x, -1, z);
                 if(!level.isLoaded(pos)) return Check.failed(Problem.UNLOADED, pos);
                 if(pos.equals(controller)) continue;
-                var state = level.getBlockState(pos);
-                boolean frame = edge(x, width) || edge(z, depth);
-                if(layout == Layout.TANK && state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
-                if(frame && layout == Layout.FURNACE) {
-                    if(SearedTankEntity.isTank(state)) tanks.add(pos);
-                } else if(frame ? !tankFrame(state) : !floorBlock(state, layout)) {
+                if(!shell.floor(pos, level.getBlockState(pos), edge(x, width) || edge(z, depth)))
                     return Check.failed(Problem.FLOOR, pos);
-                }
             }
         }
 
@@ -92,39 +90,51 @@ record ClosedFoundryStructure(BlockPos interior, int width, int height, int dept
             for(int x = -1; x <= width; x++) {
                 for(int z = -1; z <= depth; z++) {
                     var pos = at(origin, side, inward, x, y, z);
-                    var state = level.getBlockState(pos);
-                    boolean sideX = edge(x, width);
-                    boolean sideZ = edge(z, depth);
-                    if(sideX || sideZ) {
-                        if(pos.equals(controller)) continue;
-                        if(layout == Layout.TANK) {
-                            if(state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
-                            if(roof && !tankFrame(state) && !partialRoof(state)) return Check.failed(Problem.ROOF, pos);
-                            if(!roof && !tankWall(state)) return Check.failed(Problem.WALL, pos);
-                        } else if((roof || sideX && sideZ) && SearedTankEntity.isTank(state)) {
-                            tanks.add(pos);
-                        } else if(!roof && !state.is(SearedMasonry.FULL_BLOCKS)) {
-                            return Check.failed(Problem.WALL, pos);
-                        }
-                    } else if(roof) {
-                        if(layout == Layout.TANK && state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
-                        if(!(partialRoof(state) || (layout == Layout.TANK ? tankWall(state) : state.is(SearedMasonry.FULL_BLOCKS)))) {
-                            return Check.failed(Problem.ROOF, pos);
-                        }
-                    } else if(!state.isAir()) {
-                        return Check.failed(Problem.INTERIOR, pos);
-                    }
+                    if(pos.equals(controller)) continue;
+                    var problem = shell.layer(pos, level.getBlockState(pos), edge(x, width), edge(z, depth), roof);
+                    if(problem != null) return Check.failed(problem, pos);
                 }
             }
             if(roof) {
-                if(layout == Layout.FURNACE && tanks.isEmpty()) return Check.failed(Problem.TANK, controller);
+                if(layout == Layout.FURNACE && shell.tanks.isEmpty()) return Check.failed(Problem.TANK, controller);
                 BlockPos far = at(origin, side, inward, width - 1, 0, depth - 1);
                 BlockPos min = new BlockPos(Math.min(origin.getX(), far.getX()), origin.getY(), Math.min(origin.getZ(), far.getZ()));
                 return new Check(new ClosedFoundryStructure(min, Math.abs(far.getX() - origin.getX()) + 1,
-                    y, Math.abs(far.getZ() - origin.getZ()) + 1, List.copyOf(tanks), List.copyOf(drains)), null, controller);
+                    y, Math.abs(far.getZ() - origin.getZ()) + 1, List.copyOf(shell.tanks), List.copyOf(shell.drains)), null, controller);
             }
         }
         return Check.failed(Problem.ROOF, origin.above(MAX_HEIGHT));
+    }
+
+    /** Rules for one inspection. A furnace accepts fuel tanks on its frame, a storage tank accepts drains. */
+    private static final class Shell {
+        final Layout layout;
+        final List<BlockPos> tanks = new ArrayList<>();
+        final List<BlockPos> drains = new ArrayList<>();
+
+        Shell(Layout layout) { this.layout = layout; }
+
+        boolean floor(BlockPos pos, BlockState state, boolean frame) {
+            if(layout == Layout.TANK && state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
+            if(!frame) return floorBlock(state, layout);
+            if(layout == Layout.TANK) return tankFrame(state);
+            if(SearedTankEntity.isTank(state)) tanks.add(pos);
+            return true;
+        }
+
+        Problem layer(BlockPos pos, BlockState state, boolean sideX, boolean sideZ, boolean roof) {
+            boolean edge = sideX || sideZ;
+            if(!edge && !roof) return state.isAir() ? null : Problem.INTERIOR;
+            if(layout == Layout.TANK) {
+                if(state.is(ModBlocks.SMELTERY_DRAIN.get())) drains.add(pos);
+                if(!roof) return tankWall(state) ? null : Problem.WALL;
+                return partialRoof(state) || (edge ? tankFrame(state) : tankWall(state)) ? null : Problem.ROOF;
+            }
+            if(!edge) return partialRoof(state) || state.is(SearedMasonry.FULL_BLOCKS) ? null : Problem.ROOF;
+            if((roof || sideX && sideZ) && SearedTankEntity.isTank(state)) tanks.add(pos);
+            else if(!roof && !state.is(SearedMasonry.FULL_BLOCKS)) return Problem.WALL;
+            return null;
+        }
     }
 
     private static boolean emptyRing(Level level, BlockPos origin, Direction side, Direction inward,

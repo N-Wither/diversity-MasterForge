@@ -40,37 +40,30 @@ public final class TinkerTankScreen extends AbstractContainerScreen<TinkerTankMe
         graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFFF1F1F1);
         graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + imageHeight - 3, 0xFFC7C7C7);
         graphics.fill(leftPos + 8, topPos + 16, leftPos + 114, topPos + 122, 0xFF898989);
+        java.util.Arrays.fill(layerBottom, 0);
         if(menu.capacity() == 0) {
             graphics.textWithWordWrap(font, menu.diagnostic(), leftPos + 14, topPos + 26, 94, 0xFF642923, false);
             return;
         }
-        java.util.Arrays.fill(layerBottom, 0);
-        int total = 0;
-        for(int slot = 0; slot < TinkerTankMenu.FLUID_SLOTS; slot++) total += menu.amount(slot);
+        int total = 0, remaining = 0;
+        for(int slot = 0; slot < TinkerTankMenu.FLUID_SLOTS; slot++) {
+            total += menu.amount(slot);
+            if(menu.amount(slot) > 0) remaining++;
+        }
         int bottom = 122;
         int used = 0;
         for(int slot = 0; slot < TinkerTankMenu.FLUID_SLOTS; slot++) {
             int amount = menu.amount(slot);
             if(amount == 0) continue;
             used += amount;
-            int top = Math.max(16, Math.min(bottom - 1, 122 - (int)(106L * used / Math.max(menu.capacity(), total))));
-            if(top >= bottom) break;
+            // Reserve two selectable pixels for each layer still to be drawn, even above a nearly full tank.
+            int ideal = 122 - (int)(106L * used / Math.max(menu.capacity(), total));
+            remaining--;
+            int top = layerTop(ideal, bottom, remaining);
             layerTop[slot] = top;
             layerBottom[slot] = bottom;
             var fluid = menu.fluid(slot);
-            var key = BuiltInRegistries.FLUID.getKey(fluid);
-            var metal = ModFluids.metal(fluid);
-            int color = metal != null ? metal.color : fluid == Fluids.WATER ? 0xFF417BCC : fluid == Fluids.LAVA ? 0xFFFF7734
-                : 0xFF000000 | ((key.hashCode() & 0x007F7F7F) + 0x00404040);
-            graphics.fill(leftPos + 8, topPos + top, leftPos + 114, topPos + bottom, color);
-            if(fluid == Fluids.LAVA || metal != null) {
-                graphics.enableScissor(leftPos + 8, topPos + top, leftPos + 114, topPos + bottom);
-                var sprite = minecraft.getAtlasManager().get(metal == null ? MoltenGeometry.LAVA : MoltenGeometry.still(metal));
-                for(int x = 8; x < 114; x += 16) for(int y = bottom - 16; y > top - 16; y -= 16) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, leftPos + x, topPos + y, 16, 16, metal == null ? 0xFFFFFFFF : MoltenGeometry.tint(metal));
-                }
-                graphics.disableScissor();
-            }
+            drawLayer(graphics, fluid, top, bottom);
             if(isHovering(8, top, 106, bottom - top, mouseX, mouseY)) {
                 graphics.setComponentTooltipForNextFrame(font, java.util.List.of(
                     fluid.getFluidType().getDescription().copy().append(" · " + amount + " mB"),
@@ -84,6 +77,26 @@ public final class TinkerTankScreen extends AbstractContainerScreen<TinkerTankMe
         }
         if(isHovering(8, 16, 106, 106, mouseX, mouseY) && mouseY < topPos + bottom) {
             graphics.setTooltipForNextFrame(Component.literal(total + " / " + menu.capacity() + " mB"), mouseX, mouseY);
+        }
+    }
+
+    static int layerTop(int ideal, int bottom, int remaining) {
+        return Math.clamp(ideal, 16 + 2 * remaining, bottom - 2);
+    }
+
+    private void drawLayer(GuiGraphicsExtractor graphics, net.minecraft.world.level.material.Fluid fluid, int top, int bottom) {
+        var key = BuiltInRegistries.FLUID.getKey(fluid);
+        var metal = ModFluids.metal(fluid);
+        int color = metal != null ? metal.color : fluid == Fluids.WATER ? 0xFF417BCC : fluid == Fluids.LAVA ? 0xFFFF7734
+            : 0xFF000000 | ((key.hashCode() & 0x007F7F7F) + 0x00404040);
+        graphics.fill(leftPos + 8, topPos + top, leftPos + 114, topPos + bottom, color);
+        if(fluid == Fluids.LAVA || metal != null) {
+            graphics.enableScissor(leftPos + 8, topPos + top, leftPos + 114, topPos + bottom);
+            var sprite = minecraft.getAtlasManager().get(metal == null ? MoltenGeometry.LAVA : MoltenGeometry.still(metal));
+            for(int x = 8; x < 114; x += 16) for(int y = bottom - 16; y > top - 16; y -= 16) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, leftPos + x, topPos + y, 16, 16, metal == null ? 0xFFFFFFFF : MoltenGeometry.tint(metal));
+            }
+            graphics.disableScissor();
         }
     }
 

@@ -53,6 +53,11 @@ public final class CastingCheck {
         level.setBlockAndUpdate(controller, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.NORTH));
         level.setBlockAndUpdate(tank, facing(ModBlocks.SEARED_TANK.get(), Direction.NORTH));
         level.setBlockAndUpdate(drain, facing(ModBlocks.SMELTERY_DRAIN.get(), Direction.NORTH));
+        var duplicate = center.south(2);
+        level.setBlockAndUpdate(duplicate, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.SOUTH));
+        check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.DUPLICATE_CONTROLLER,
+            "second controller was not diagnosed");
+        level.setBlockAndUpdate(duplicate, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
         var floor = center.below();
         level.setBlockAndUpdate(floor, Blocks.AIR.defaultBlockState());
         var check = FurnaceStructure.inspect(level, controller);
@@ -119,7 +124,8 @@ public final class CastingCheck {
         check(!pour(level, outlet) && table.take().isEmpty(), "cooling did not lock");
         var restored = (CastingEntity) BlockEntity.loadStatic(vessel, table.getBlockState(),
             table.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
-        check(restored != null && restored.cooling() == 44 && restored.streaming(), "stream was not persisted");
+        check(restored != null && restored.cooling() == table.cooling() && restored.streaming()
+            && restored.cooling() == Metal.GOLD.coolingTicks(level.registryAccess(), Metal.GOLD.castMetalVolume()), "stream was not persisted");
         for(int i = 0; i < 20; i++) table.tick();
         check(!table.streaming() && table.liquid() == Metal.GOLD, "stream did not end before cooling");
         finish(table);
@@ -225,7 +231,6 @@ public final class CastingCheck {
         check(!repaired.isEmpty() && repaired.getDamageValue() < 50, "manyullyn tool repair");
         automation(level, furnace, controller, table, vessel, outlet, cast, storage);
         multipleTanks(level, furnace, controller, center, storage);
-        legacyFuel(level, controller, furnace);
         BlockPos big = center.offset(24, 6, 0);
         for(int x = -1; x <= 7; x++) {
             for(int z = -1; z <= 7; z++) {
@@ -280,30 +285,18 @@ public final class CastingCheck {
         MetalFormCheck.checkRoseGold(level, tallFurnace);
         checkNetherMetals(level, furnace, controller, table);
         checkFractionalAlloys(level, furnace, controller);
-        System.out.println("CASTING_CHECK_PASSED: casting and alloys, 256-layer furnace, hopper and redstone automation, multi-tank fuel and legacy reserve");
-    }
-
-    private static void legacyFuel(ServerLevel level, BlockPos controller, SmelteryEntity furnace) {
-        var oldTag = furnace.saveWithFullMetadata(level.registryAccess());
-        oldTag.remove("legacy_lava");
-        oldTag.remove("fuel_credits");
-        oldTag.remove("burn_ticks");
-        oldTag.putInt("fuel", 5);
-        var legacy = (SmelteryEntity) BlockEntity.loadStatic(controller, furnace.getBlockState(), oldTag, level.registryAccess());
-        check(legacy != null && legacy.legacyLava() == 5 * SmelteryEntity.LEGACY_MELT_COST, "legacy furnace fuel load");
-        legacy.setLevel(level);
-        legacy.refreshStructure(level, controller);
-        int lava = legacy.lavaAmount();
-        check(legacy.start(Metal.GOLD), "legacy reserve would not start heating");
-        legacy.tick();
-        check(legacy.legacyLava() == 5 * SmelteryEntity.LEGACY_MELT_COST - SmelteryEntity.LAVA_PER_BURN
-            && legacy.lavaAmount() == lava - SmelteryEntity.LAVA_PER_BURN, "legacy reserve was not used before storage");
+        System.out.println("CASTING_CHECK_PASSED: casting and alloys, 256-layer furnace, hopper and redstone automation, multi-tank fuel and storage reservations");
     }
 
     private static void checkMasonry(ServerLevel level, BlockPos center, BlockPos controller) {
         var tiles = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("masterforge", "seared_tiles"));
         var slab = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("masterforge", "seared_tile_slab"));
         var stairs = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("masterforge", "seared_tile_stairs"));
+        var duplicate = center.south(2);
+        level.setBlockAndUpdate(duplicate, facing(ModBlocks.SMELTERY_CONTROLLER.get(), Direction.SOUTH));
+        check(FurnaceStructure.inspect(level, controller).problem() == FurnaceStructure.Problem.DUPLICATE_CONTROLLER,
+            "second controller was not diagnosed");
+        level.setBlockAndUpdate(duplicate, ModBlocks.SEARED_BRICKS.get().defaultBlockState());
         var floor = center.below();
         var wall = center.south(2);
         level.setBlockAndUpdate(floor, tiles.defaultBlockState());
@@ -440,6 +433,29 @@ public final class CastingCheck {
                                          CastingEntity table) {
         var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         check(nether != null, "Nether did not load");
+        // GameTest uses flat terrain in all dimensions. Verify biome registration and
+        // place the real ore feature in a deterministic pocket of netherrack.
+        if(net.neoforged.neoforge.server.loading.ServerModLoader.isGameTestServer()) {
+            var access = nether.registryAccess();
+            var biome = access.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES).value();
+            for(String name : java.util.List.of("cobalt_ore", "cobalt_ore_middle")) {
+                var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("masterforge", name);
+                var placed = access.lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
+                    .getOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE, id));
+                check(biome.getGenerationSettings().hasFeature(placed.value()), "Missing biome modifier " + id);
+            }
+            var ore = access.lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE)
+                .getOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.FEATURE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("masterforge", "cobalt_ore"))).value();
+            var origin = new BlockPos(40, 64, 40);
+            for(var cell : BlockPos.betweenClosed(origin.offset(-5, -5, -5), origin.offset(5, 5, 5)))
+                nether.setBlock(cell, Blocks.NETHERRACK.defaultBlockState(), 2);
+            var random = net.minecraft.util.RandomSource.create(42);
+            net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(nether.getChunkAt(origin),
+                java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG));
+            for(int n = 0; n < 4; n++) ore.place(nether, nether.getChunkSource().getGenerator(), random, origin);
+        }
         boolean cobalt = false;
         for(int cx = 2; cx < 5 && !(cobalt); cx++) {
             for(int cz = 2; cz < 5 && !(cobalt); cz++) {
@@ -481,10 +497,11 @@ public final class CastingCheck {
         var cobaltBlock = ModItems.COBALT_BLOCK_ITEM.get().getDefaultInstance();
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(cobaltBlock)
             && recipe.value().result().amount() == 810), "storage block melt value");
-        furnace.input().setItem(0, cobaltOre);
+        furnace.input().setItem(0, new ItemStack(Items.AMETHYST_SHARD));
         furnace.tickStructure(level, controller);
-        check(furnace.input().getItem(0).is(ModItems.COBALT_ORE_ITEM.get())
-            && activeTank.amount() == FluidType.BUCKET_VOLUME, "cobalt ore accepted insufficient lava heat");
+        check(furnace.input().getItem(0).is(Items.AMETHYST_SHARD) && furnace.progress(0) == 0
+            && activeTank.amount() == FluidType.BUCKET_VOLUME, "1800 K fixture accepted insufficient lava heat");
+        furnace.input().setItem(0, cobaltOre);
         try (var tx = Transaction.openRoot()) {
             check(activeTank.fluids().extract(0, FluidResource.of(Fluids.LAVA), 1000, tx) == 1000, "could not remove lava");
             check(activeTank.fluids().insert(0, ModFluids.resource(Metal.BLAZING_BLOOD), 4000, tx) == 4000,
@@ -499,8 +516,8 @@ public final class CastingCheck {
         check(furnace.displayedInput(0).is(ModItems.COBALT_ORE_ITEM.get()),
             "a different queued item replaced the active melting preview");
         furnace.input().removeItemNoUpdate(0);
-        check(furnace.progress(0) == 3840 && furnace.progress(1) == 372
-            && furnace.displayedInput(1).is(Items.GOLD_INGOT), "original heating times for parallel cobalt and gold");
+        check(furnace.progress(0) == 312 && furnace.progress(1) == 156
+            && furnace.displayedInput(1).is(Items.GOLD_INGOT), "950 K and 532 K heating times for parallel cobalt and gold");
         furnace.tick();
         check(activeTank.amount() == 4000 - SmelteryEntity.LAVA_PER_BURN,
             "parallel charges did not share the available compatible fuel");
@@ -510,15 +527,15 @@ public final class CastingCheck {
         resumedOre.setLevel(level);
         resumedOre.refreshStructure(level, controller);
         var inlet = resumedOre.liquids();
-        check(resumedOre.progress(0) == 3839
-            && resumedOre.progress(1) == 371, "parallel progress lost on reload");
+        check(resumedOre.progress(0) == 311
+            && resumedOre.progress(1) == 155, "parallel progress lost on reload");
         int available = resumedOre.capacityMb() - 3 * ModFluids.INGOT;
         try(var tx = Transaction.openRoot()) {
             int accepted = inlet.insert(Metal.GOLD.ordinal(), ModFluids.resource(Metal.GOLD), resumedOre.capacityMb(), tx);
             check(accepted == available, "pipe insertion must reserve room for already heating ore");
         }
         check(resumedOre.totalMb() == 0, "aborted pipe insertion left a partial volume");
-        for(int tick = 0; tick < 3839; tick++) {
+        for(int tick = 0; tick < 207; tick++) {
             furnace.tick();
             resumedOre.tick();
         }
@@ -527,20 +544,19 @@ public final class CastingCheck {
             && resumedOre.amount(Metal.GOLD) == 1, "parallel charges changed after controller reload");
 
         var tightCapacity = savedOre.copy();
-        tightCapacity.remove("liquids");
-        tightCapacity.remove("heating");
-        tightCapacity.putString("pending", Metal.COBALT.name());
-        tightCapacity.putInt("heating_slot", 0);
-        tightCapacity.putInt("progress", SmelteryEntity.TICKS_PER_INGOT);
-        tightCapacity.putInt("pending_volume", 2 * ModFluids.INGOT);
-        tightCapacity.putInt(Metal.GOLD.id(), furnace.capacityMb() / ModFluids.INGOT - 1);
+        var charges = tightCapacity.getListOrEmpty("heating");
+        charges.remove(1);
+        var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        tightCapacity.store("liquids", net.neoforged.neoforge.fluids.FluidStack.CODEC.listOf(), ops,
+            java.util.List.of(ModFluids.resource(Metal.GOLD).toStack(furnace.capacityMb() - ModFluids.INGOT)));
         var constrained = (SmelteryEntity)BlockEntity.loadStatic(controller, furnace.getBlockState(),
             tightCapacity, level.registryAccess());
         constrained.setLevel(level);
-        for(int tick = 0; tick < SmelteryEntity.TICKS_PER_INGOT; tick++) constrained.tick();
+        constrained.refreshStructure(level, controller);
+        for(int tick = 0; tick < 208; tick++) constrained.tick();
         check(constrained.amount(Metal.COBALT) == 0, "pending ore exceeded the shared capacity");
         check(constrained.drain(Metal.GOLD, 1), "could not drain space for pending ore");
-        for(int tick = 0; tick < SmelteryEntity.TICKS_PER_INGOT; tick++) constrained.tick();
+        for(int tick = 0; tick < 208; tick++) constrained.tick();
         check(constrained.amount(Metal.COBALT) == 2
             && constrained.totalMb() == constrained.capacityMb(), "pending ore did not resume when space became available");
 
@@ -598,7 +614,6 @@ public final class CastingCheck {
     private static SmelteryEntity withoutBurn(ServerLevel level, SmelteryEntity furnace, BlockPos pos) {
         var tag = furnace.saveWithFullMetadata(level.registryAccess());
         tag.remove("fuel_credits");
-        tag.putInt("burn_ticks", 0);
         var probe = (SmelteryEntity)BlockEntity.loadStatic(pos, furnace.getBlockState(), tag, level.registryAccess());
         probe.setLevel(level);
         probe.refreshStructure(level, pos);
@@ -678,7 +693,7 @@ public final class CastingCheck {
         level.setBlockAndUpdate(power, Blocks.REDSTONE_BLOCK.defaultBlockState());
         check(level.getBlockState(outlet).getValue(BlockStateProperties.POWERED), "faucet did not detect redstone power");
         runFaucetTicks(level, outlet);
-        check(table.cooling() == 108 && furnace.amount(Metal.IRON) == 2, "redstone did not start exactly one pour");
+        check(table.cooling() == Metal.IRON.coolingTicks(level.registryAccess(), 2 * ModFluids.INGOT) && furnace.amount(Metal.IRON) == 2, "redstone did not start exactly one pour");
         tickHopper(level, funnel);
         check(funnel.isEmpty() && comparator(level, vessel) == 0, "hot result was exposed");
         finish(table);
@@ -696,7 +711,7 @@ public final class CastingCheck {
         level.setBlockAndUpdate(power, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(power, Blocks.REDSTONE_BLOCK.defaultBlockState());
         runFaucetTicks(level, outlet);
-        check(table.cooling() == 108 && furnace.amount(Metal.IRON) == 0, "second rising edge did not rearm");
+        check(table.cooling() == Metal.IRON.coolingTicks(level.registryAccess(), 2 * ModFluids.INGOT) && furnace.amount(Metal.IRON) == 0, "second rising edge did not rearm");
         finish(table);
         tickHopper(level, funnel);
         check(funnel.getItem(0).getCount() == 2, "second cooled product was not collected");

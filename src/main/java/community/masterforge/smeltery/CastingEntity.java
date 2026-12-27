@@ -104,7 +104,7 @@ public final class CastingEntity extends BlockEntity {
     public boolean hasPendingFluid() { return intake.getAmountAsInt(0) > 0; }
 
     public boolean canInteractWithFluidContainer() {
-        return hasPendingFluid() || !isBasin() && acceptsLegacyMold(mold)
+        return hasPendingFluid() || !isBasin() && acceptsBuiltinMold(mold)
             || (level != null && level.isClientSide()
                 ? TableCastingRecipe.clientAccepts(mold, isBasin()) : recipeFor(mold, FluidResource.EMPTY) != null);
     }
@@ -167,13 +167,13 @@ public final class CastingEntity extends BlockEntity {
         super(ModBlockEntities.CASTING_ENTITY.get(), pos, state);
     }
 
-    static boolean acceptsLegacyMold(ItemStack stack) {
+    static boolean acceptsBuiltinMold(ItemStack stack) {
         return stack.getItem() instanceof CastItem || stack.getItem() instanceof ToolPartItem
             || stack.is(ModItems.INGOT_CAST.get()) || Metal.isIngot(stack);
     }
 
     boolean accepts(ItemStack stack) {
-        return !stack.isEmpty() && (!isBasin() && acceptsLegacyMold(stack) || recipeFor(stack, FluidResource.EMPTY) != null);
+        return !stack.isEmpty() && (!isBasin() && acceptsBuiltinMold(stack) || recipeFor(stack, FluidResource.EMPTY) != null);
     }
 
     boolean place(ItemStack stack) {
@@ -198,7 +198,7 @@ public final class CastingEntity extends BlockEntity {
         return taken;
     }
 
-    private record PourPlan(int volume, int ticks, ItemStack result, boolean consume, Metal legacyMetal) {}
+    private record PourPlan(int volume, int ticks, ItemStack result, boolean consume, Metal builtinMetal) {}
 
     private PourPlan planFor(FluidResource resource) {
         if(resource.isEmpty()) return null;
@@ -253,7 +253,7 @@ public final class CastingEntity extends BlockEntity {
     }
 
     private void startCasting(PourPlan plan, FluidResource resource, boolean animatePour) {
-        liquid = plan.legacyMetal();
+        liquid = plan.builtinMetal();
         recipeFluid = liquid == null ? resource.toStack(plan.volume()) : FluidStack.EMPTY;
         result = plan.result();
         if(plan.consume()) {
@@ -356,12 +356,12 @@ public final class CastingEntity extends BlockEntity {
         mold = in.read("mold", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         consumedCast = in.read("consumed_cast", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         result = in.read("result", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        totalCooling = Math.clamp(in.getIntOr("total_cooling", isBasin() ? COOLING_TICKS * 2 : COOLING_TICKS), 1, TableCastingRecipe.MAX_TICKS);
+        totalCooling = Math.clamp(in.getIntOr("total_cooling", 1), 1, TableCastingRecipe.MAX_TICKS);
         cooling = result.isEmpty() ? 0 : Math.clamp(in.getIntOr("cooling", 0), 0, totalCooling);
         liquid = cooling == 0 ? null : Metal.read(in.getStringOr("liquid", ""));
         recipeFluid = cooling == 0 ? FluidStack.EMPTY : in.read("recipe_fluid", FluidStack.CODEC).orElse(FluidStack.EMPTY);
         intake.deserialize(in);
-        targetVolume = Math.max(0, in.getIntOr("target_volume", intake.getAmountAsInt(0)));
+        targetVolume = Math.max(0, in.getIntOr("target_volume", 0));
         stream = (liquid != null || !recipeFluid.isEmpty()) && in.getBooleanOr("stream", false);
         if(level != null) receivedAt = level.getGameTime() - (stream ? totalCooling - cooling : 0);
     }

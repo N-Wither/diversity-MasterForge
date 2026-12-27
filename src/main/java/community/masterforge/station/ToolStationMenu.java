@@ -265,7 +265,8 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         }
         if(stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         if(stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
-        slot.onTake(player, stack);
+        // The transfer can empty the live result before its crafting remainders are computed.
+        slot.onTake(player, index == inputCount() ? original : stack);
         return original;
     }
 

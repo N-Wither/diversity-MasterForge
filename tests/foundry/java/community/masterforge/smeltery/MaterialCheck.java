@@ -1,3 +1,5 @@
+package community.masterforge.smeltery;
+
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolPartItem.Kind;
 import community.masterforge.tool.ToolType;
@@ -6,13 +8,9 @@ import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolModifiers.Upgrade;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 
 public class MaterialCheck {
-    public static void main(String[] args) {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+    static void run() {
         if(ToolType.SWORD.accepts(Kind.BINDING) || ToolType.AXE.accepts(Kind.HEAD)
             || ToolType.SHOVEL.accepts(Kind.AXE_HEAD) || !ToolType.SWORD.parts.equals(java.util.List.of(Kind.HANDLE, Kind.SMALL_BLADE, Kind.HANDLE))) {
             throw new AssertionError("wrong tool part compatibility");
@@ -59,14 +57,12 @@ public class MaterialCheck {
         var savedBow = ToolComposition.CODEC.encodeStart(JsonOps.INSTANCE, bow).getOrThrow();
         if (!bow.equals(ToolComposition.CODEC.parse(JsonOps.INSTANCE, savedBow).getOrThrow()))
             throw new AssertionError("bow grip persistence");
-        var oldBow = new ToolComposition(Material.IRON, Material.IRON, Material.STRING);
-        if (ToolType.SHORTBOW.durability(oldBow) != 250) throw new AssertionError("legacy bow");
         var invalid = JsonParser.parseString("{\"head\":\"unknown\",\"handle\":\"wood\",\"binding\":\"wood\"}");
         if(ToolComposition.CODEC.parse(JsonOps.INSTANCE, invalid).error().isEmpty()) throw new AssertionError("unknown material accepted");
-        var oldModifiers = JsonParser.parseString("{\"diamond\":1,\"haste\":49,\"emerald\":0}");
-        var upgrades = ToolModifiers.CODEC.parse(JsonOps.INSTANCE, oldModifiers).getOrThrow();
+        var modifiersJson = JsonParser.parseString("{\"diamond\":1,\"haste\":49,\"emerald\":0}");
+        var upgrades = ToolModifiers.CODEC.parse(JsonOps.INSTANCE, modifiersJson).getOrThrow();
         if(upgrades.used() != 2 || upgrades.points(Upgrade.HASTE) != 49 || upgrades.progress().containsKey(Upgrade.EMERALD))
-            throw new AssertionError("legacy modifier data changed");
+            throw new AssertionError("modifier normalization changed");
         var invalidModifiers = JsonParser.parseString("{\"haste\":251}");
         if(ToolModifiers.CODEC.parse(JsonOps.INSTANCE, invalidModifiers).error().isEmpty())
             throw new AssertionError("out-of-range modifier progress accepted");

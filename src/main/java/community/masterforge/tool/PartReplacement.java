@@ -46,9 +46,7 @@ public final class PartReplacement {
 
         ItemStack result = tool.copy();
         ToolStacks.applyComposition(result, changed);
-        double damageFraction = (double) tool.getDamageValue() / Math.max(1, tool.getMaxDamage());
-        int maxDamage = result.getMaxDamage();
-        result.setDamageValue((int) Math.clamp(Math.round(damageFraction * maxDamage), 0, maxDamage - 1L));
+        ToolStacks.preserveWear(tool, result);
         return result;
     }
 }

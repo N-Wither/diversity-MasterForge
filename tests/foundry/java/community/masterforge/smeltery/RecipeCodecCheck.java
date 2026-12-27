@@ -1,3 +1,5 @@
+package community.masterforge.smeltery;
+
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.RepairRecipe;
 import com.mojang.serialization.MapCodec;
@@ -6,9 +8,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.codec.StreamCodec;
 
 public class RecipeCodecCheck {
-    public static void main(String[] args) {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
+    static void run() {
         // Prove that the previous codec rejects a separately loaded recipe.
         var old = StreamCodec.unit(new AssemblyRecipe());
         boolean rejected = false;

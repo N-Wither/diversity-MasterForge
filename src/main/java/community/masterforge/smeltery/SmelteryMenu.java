@@ -33,7 +33,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         if(SmelteryEntity.POWER.equals(fuel.id())) return -1;
         var id = Identifier.tryParse(fuel.id());
         int index = id == null ? 0 : BuiltInRegistries.FLUID.getId(BuiltInRegistries.FLUID.getValue(id));
-        return index > 0 ? index : -2; // residual heat from an older save
+        return index > 0 ? index : -2; // A paid burn can outlive its data pack.
     }
 
     public boolean hasNextFuel() { return nextFuelId.get() != 0; }

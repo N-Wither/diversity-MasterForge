@@ -80,60 +80,54 @@ public final class ModularArmor extends Item {
         boolean reforge = shell.getItem() instanceof ModularArmor;
         if (plate == null || lining == null || (shell.isDamaged() && !reforge)
             || ((pattern || reforge) != (core != null))) return ItemStack.EMPTY;
-        ModularArmor armor;
-        if (reforge) armor = (ModularArmor) shell.getItem();
-        else if (pattern) {
-            var type = ((Pattern) shell.getItem()).type;
-            armor = switch (type) {
+        var armor = armorFor(shell);
+        if(armor == null) return ItemStack.EMPTY;
+        if(core == null) core = plate;
+        return armor.finish(shell, new ToolComposition(core, lining, plate, java.util.Optional.empty()), reforge);
+    }
+
+    private static ModularArmor armorFor(ItemStack shell) {
+        if(shell.getItem() instanceof ModularArmor armor) return armor;
+        if(shell.getItem() instanceof Pattern pattern) {
+            return switch(pattern.type) {
                 case HELMET -> ModItems.FORGED_HELMET.get();
                 case CHESTPLATE -> ModItems.FORGED_CHESTPLATE.get();
                 case LEGGINGS -> ModItems.FORGED_LEGGINGS.get();
                 case BOOTS -> ModItems.FORGED_BOOTS.get();
                 default -> throw new IllegalStateException("Unsupported armor slot");
             };
-        } else {
-            core = plate;
-            if (shell.is(Items.LEATHER_HELMET)) armor = ModItems.FORGED_HELMET.get();
-            else if (shell.is(Items.LEATHER_CHESTPLATE)) armor = ModItems.FORGED_CHESTPLATE.get();
-            else if (shell.is(Items.LEATHER_LEGGINGS)) armor = ModItems.FORGED_LEGGINGS.get();
-            else if (shell.is(Items.LEATHER_BOOTS)) armor = ModItems.FORGED_BOOTS.get();
-            else return ItemStack.EMPTY;
         }
+        if(shell.is(Items.LEATHER_HELMET)) return ModItems.FORGED_HELMET.get();
+        if(shell.is(Items.LEATHER_CHESTPLATE)) return ModItems.FORGED_CHESTPLATE.get();
+        if(shell.is(Items.LEATHER_LEGGINGS)) return ModItems.FORGED_LEGGINGS.get();
+        if(shell.is(Items.LEATHER_BOOTS)) return ModItems.FORGED_BOOTS.get();
+        return null;
+    }
 
-        var result = armor.getDefaultInstance();
-        var composition = new ToolComposition(core, lining, plate, java.util.Optional.empty());
+    private ItemStack finish(ItemStack shell, ToolComposition composition, boolean reforge) {
+        var plate = composition.binding();
+        var lining = composition.handle();
+        var result = reforge ? shell.copyWithCount(1) : getDefaultInstance();
         result.set(ModDataComponents.COMPOSITION.get(), composition);
         result.set(DataComponents.DYED_COLOR, new DyedItemColor(plate.color));
         var modifiers = ToolModifiers.of(shell);
         if (reforge && !modifiers.fits(shell, composition)) return ItemStack.EMPTY;
-        result.set(DataComponents.MAX_DAMAGE, armor.durability(composition, modifiers));
-        result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
+        result.set(DataComponents.MAX_DAMAGE, durability(composition, modifiers));
         result.set(ModDataComponents.MODIFIERS.get(), modifiers);
         modifiers.applyNetheriteItemResistance(result);
-        if (reforge && shell.has(ModDataComponents.ARMOR_VISION.get())) {
-            result.set(ModDataComponents.ARMOR_VISION.get(), shell.get(ModDataComponents.ARMOR_VISION.get()));
-        }
         int shield = reforge ? Math.min(shell.getOrDefault(ModDataComponents.OVERSLIME.get(), 0), composition.overslimeCapacity())
             : composition.startingOverslime();
         if (shield > 0) result.set(ModDataComponents.OVERSLIME.get(), shield);
-        if (shell.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
-            result.set(ModDataComponents.BROKEN.get(), true);
-        }
-        armor.updateArmorAttributes(result, plate, lining);
-        result.set(DataComponents.ENCHANTMENTS, shell.getOrDefault(DataComponents.ENCHANTMENTS,
-            net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY));
-        if (shell.has(ModDataComponents.TRAIT_MENDING.get())) result.set(ModDataComponents.TRAIT_MENDING.get(), true);
-        var trim = shell.get(DataComponents.TRIM);
-        if (trim != null) result.set(DataComponents.TRIM, trim);
+        else result.remove(ModDataComponents.OVERSLIME.get());
+        updateArmorAttributes(result, plate, lining);
         if (reforge) {
-            long oldMax = (long) shell.getMaxDamage()
-                * (shell.has(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get()) ? 1 : 5);
-            double wear = (double) shell.getDamageValue() / Math.max(1L, oldMax);
-            result.setDamageValue((int) Math.clamp(Math.round(wear * result.getMaxDamage()),
-                0L, result.getMaxDamage() - 1L));
+            ToolStacks.preserveWear(shell, result);
+        } else {
+            result.set(DataComponents.ENCHANTMENTS, shell.getOrDefault(DataComponents.ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY));
+            if (shell.has(DataComponents.TRIM)) result.set(DataComponents.TRIM, shell.get(DataComponents.TRIM));
+            if (shell.has(DataComponents.CUSTOM_NAME)) result.set(DataComponents.CUSTOM_NAME, shell.get(DataComponents.CUSTOM_NAME));
         }
-        var name = shell.get(DataComponents.CUSTOM_NAME);
-        if (name != null) result.set(DataComponents.CUSTOM_NAME, name);
         return result;
     }
 
@@ -286,7 +280,6 @@ public final class ModularArmor extends Item {
                 || upgrade == ToolModifiers.Upgrade.EMERALD) {
             int max = armor.durability(parts, updated);
             result.set(DataComponents.MAX_DAMAGE, max);
-            result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
             if (upgrade == ToolModifiers.Upgrade.EMERALD) {
                 result.setDamageValue(Math.max(0, stack.getDamageValue() - max / 2));
             }
@@ -369,7 +362,6 @@ public final class ModularArmor extends Item {
     @Override
     public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level,
                               net.minecraft.world.entity.Entity owner, EquipmentSlot slot) {
-        PackTrait.removeLegacyMending(stack, level);
         var composition = stack.get(ModDataComponents.COMPOSITION.get());
         if (composition != null) MaterialTraits.ecological(stack, composition, level, owner);
         if (slot == EquipmentSlot.HEAD && owner instanceof net.minecraft.server.level.ServerPlayer player
@@ -377,10 +369,6 @@ public final class ModularArmor extends Item {
                 && hasNightVision(stack) && stack.getOrDefault(ModDataComponents.ARMOR_VISION.get(), false)) {
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.NIGHT_VISION, 240, 0, true, false, false));
-        }
-        if (stack.has(ModDataComponents.COMPOSITION.get()) && !stack.has(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get())) {
-            stack.set(DataComponents.MAX_DAMAGE, (int) Math.clamp(5L * stack.getMaxDamage(), 1L, Integer.MAX_VALUE));
-            stack.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
         }
     }
 

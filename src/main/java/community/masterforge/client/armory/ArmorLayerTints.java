@@ -1,5 +1,6 @@
 package community.masterforge.client.armory;
 
+import community.masterforge.tool.ToolModifiers;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModItems;
 import community.masterforge.MasterForge;
@@ -23,7 +24,7 @@ final class ArmorLayerTints implements IClientItemExtensions {
                 || type != EquipmentClientInfo.LayerType.HUMANOID && type != EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS)
             return original;
         return switch(equip.slot()) {
-            case HEAD, CHEST, LEGS, FEET -> ForgedShells.model(stack, equip.slot());
+            case HEAD, CHEST, LEGS, FEET -> ForgedShells.model(ToolModifiers.of(stack), equip.slot());
             default -> original;
         };
     }
