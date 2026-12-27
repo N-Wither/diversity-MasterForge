@@ -345,12 +345,10 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:bone_arrow_shaft]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:bone_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:bronze_arrow_head]: revise the projectile part silhouette.
-    // TEXTURE_REWORK[masterforge:bronze_bolt_core]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:bronze_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:cactus_arrow_head]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:cactus_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:copper_arrow_head]: revise the projectile part silhouette.
-    // TEXTURE_REWORK[masterforge:copper_bolt_core]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:copper_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:feather_fletching]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:firewood_arrow_head]: revise the projectile part silhouette.
@@ -359,7 +357,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:flint_arrow_head]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:flint_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:iron_arrow_head]: revise the projectile part silhouette.
-    // TEXTURE_REWORK[masterforge:iron_bolt_core]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:iron_knife_blade]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:knife_blade_cast]: revise the projectile part silhouette.
     // TEXTURE_REWORK[masterforge:knife_blade_pattern]: revise the projectile part silhouette.
@@ -384,33 +381,9 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:reed_arrow_shaft]: revise material-specific ranged part.
     // TEXTURE_REWORK[masterforge:ice_arrow_shaft]: revise material-specific ranged part.
     // TEXTURE_REWORK[masterforge:end_rod_arrow_shaft]: revise material-specific ranged part.
-    // TEXTURE_REWORK[masterforge:ardite_arrow_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_axe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_bolt_core]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_bow_limb]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_broad_axe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_cross_guard]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_excavator_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_hammer_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_handle]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_kama_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_knife_blade]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_large_plate]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_large_blade]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_pan_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_scythe_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_repair_kit]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_shovel_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_sign_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_small_blade]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_tough_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:ardite_tough_handle]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_arrow_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_bolt_core]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_bow_limb]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_broad_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_cross_guard]: revise Nether metal part sprite.
@@ -433,7 +406,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:manyullyn_arrow_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_binding]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_bolt_core]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_bow_limb]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_broad_axe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_cross_guard]: revise Nether metal part sprite.
@@ -500,7 +472,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:magmaslime_shard]: refine the magmaslime material shard.
     // TEXTURE_REWORK[masterforge:firewood_shard]: refine the firewood material shard.
     // TEXTURE_REWORK[masterforge:cobalt_shard]: refine the cobalt material shard.
-    // TEXTURE_REWORK[masterforge:ardite_shard]: refine the ardite material shard.
     // TEXTURE_REWORK[masterforge:manyullyn_shard]: refine the manyullyn material shard.
     // TEXTURE_REWORK[masterforge:pigiron_shard]: refine the pigiron material shard.
     // TEXTURE_REWORK[masterforge:knightslime_shard]: refine the knightslime material shard.
@@ -510,11 +481,12 @@ public final class ModParts {
                 CASTS.put(kind, ITEMS.registerItem(kind.id() + "_cast", properties -> new CastItem(properties, kind, false)));
                 CLAY_CASTS.put(kind, ITEMS.registerItem(kind.id() + "_clay_cast", properties -> new CastItem(properties, kind, true)));
             }
-            if(kind.patternable()) PATTERNS.put(kind, ITEMS.registerItem(kind.id() + "_pattern", properties -> new PatternItem(properties, kind)));
+            PATTERNS.put(kind, ITEMS.registerItem(kind.id() + "_pattern", properties -> new PatternItem(properties, kind)));
         }
         for(Material material : Material.values()) {
             for(ToolPartItem.Kind kind : ToolPartItem.Kind.values()) {
-                if(!kind.supports(material)) continue;
+                // Keep legacy limb IDs loadable for old inventories and recycling.
+                if(!kind.supports(material) && !(kind == ToolPartItem.Kind.BOW_LIMB && material.structural())) continue;
                 String id = material.id + "_" + kind.id();
                 // TEXTURE_REWORK[masterforge:endstone_*]: revise the tint and part surface.
                 // TEXTURE_REWORK[masterforge:slime_*]: replace green slime part surfaces.
@@ -534,12 +506,6 @@ public final class ModParts {
                 }
             }
         }
-    }
-
-    public static ItemStack boltCore(Material tip, Material shaft) {
-        var core = part(tip, ToolPartItem.Kind.BOLT_CORE);
-        core.set(ModDataComponents.BOLT_SHAFT.get(), ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(shaft));
-        return core;
     }
 
     public static ItemStack cast(ToolPartItem.Kind kind) {

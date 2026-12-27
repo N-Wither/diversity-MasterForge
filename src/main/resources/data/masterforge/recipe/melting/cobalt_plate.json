@@ -3,7 +3,6 @@
   "ingredient": "masterforge:cobalt_plate",
   "result": {
     "id": "masterforge:molten_cobalt",
-    "amount": 144
-  },
-  "temperature": 625
+    "amount": 90
+  }
 }

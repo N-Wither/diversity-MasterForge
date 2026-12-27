@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:nuggets/electrum",
+  "result": {
+    "id": "masterforge:molten_electrum",
+    "amount": 10
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/electrum"
+      }
+    }
+  ]
+}

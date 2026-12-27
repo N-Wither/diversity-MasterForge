@@ -10,20 +10,18 @@
   "extra_durability": 34,
   "traits": [
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 48%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 48
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     },
     {
-      "name": "学以致用",
-      "description": "采掘获得经验时，有 25% 的概率额外获得 6 点经验。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp",
-      "strength": 6
+      "id": "masterforge:xp",
+      "parts": [
+        "all"
+      ],
+      "level": 6
     }
   ]
 }

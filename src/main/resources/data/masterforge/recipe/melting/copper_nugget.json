@@ -3,7 +3,6 @@
   "ingredient": "minecraft:copper_nugget",
   "result": {
     "id": "masterforge:molten_copper",
-    "amount": 16
-  },
-  "temperature": 360
+    "amount": 10
+  }
 }

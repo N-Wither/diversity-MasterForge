@@ -5,7 +5,6 @@ import community.masterforge.registry.ModParts;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.Material;
-import community.masterforge.tool.ToolPartItem.Kind;
 import community.masterforge.tool.ToolType;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,25 +40,23 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
 
     static List<Build> builds(boolean forge) {
         var entries = new ArrayList<Build>();
+        var level = Minecraft.getInstance().level;
+        var materials = Material.available(level == null ? null : level.registryAccess());
         for(ToolType type : ToolType.values()) {
             if(type.requiresForge() != forge) continue;
-            for(Material head : Material.values()) {
+            for(Material head : materials) {
                 if(!type.head.supports(head)) continue;
                 var slots = new ArrayList<List<ItemStack>>();
                 for(int i = 0; i < type.parts.size(); i++) {
                     var kind = type.parts.get(i);
                     if(i == 1) {
-                        var tips = kind == Kind.BOLT_CORE
-                            ? Kind.ARROW_SHAFT.materials().stream()
-                                .map(shaft -> ModParts.boltCore(head, shaft)).toList()
-                            : List.of(ModParts.part(head, kind));
-                        slots.add(tips);
+                        slots.add(List.of(ModParts.part(head, kind)));
                         continue;
                     }
                     var choices = new ArrayList<ItemStack>();
                     Material example = kind.defaultMaterial(i == 0 ? Material.WOOD : Material.STONE);
                     choices.add(ModParts.part(example, kind));
-                    for(Material material : Material.values()) {
+                    for(Material material : materials) {
                         if(material != example && kind.supports(material) && (head != Material.SPONGE || material != Material.FIREWOOD)
                             && (head != Material.FIREWOOD || material != Material.SPONGE)) {
                             choices.add(ModParts.part(material, kind));
@@ -70,7 +67,7 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
                 var inputs = slots.stream().map(List::getFirst).toList();
                 var result = AssemblyRecipe.assembleAtStation(CraftingInput.of(inputs.size(), 1, inputs), type);
                 if(!result.isEmpty()) {
-                    var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, (forge ? "forge/" : "station/") + type.id + "/" + head.id);
+                    var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, (forge ? "forge/" : "station/") + type.id + "/" + head.id.replace(':', '/'));
                     entries.add(new Build(id, List.copyOf(slots), result));
                 }
             }
@@ -81,7 +78,7 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
     @Override public IRecipeType<Build> getRecipeType() { return forge ? FORGE : STATION; }
     @Override public Component getTitle() { return Component.translatable(forge ? "block.masterforge.tool_forge" : "block.masterforge.tool_station"); }
     @Override public int getWidth() { return 146; }
-    @Override public int getHeight() { return 51; }
+    @Override public int getHeight() { return 28; }
     @Override public IDrawable getIcon() { return icon; }
     @Override public Identifier getIdentifier(Build build) { return build.id(); }
 
@@ -114,7 +111,5 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
     @Override
     public void draw(Build build, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 79, 4);
-        graphics.textWithWordWrap(Minecraft.getInstance().font, Component.translatable("jei.masterforge.forge_note"),
-            5, 29, 136, 0xFF404040, false);
     }
 }

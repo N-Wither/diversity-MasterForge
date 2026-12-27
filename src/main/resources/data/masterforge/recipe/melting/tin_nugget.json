@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:tin_nugget",
-  "result": {
-    "id": "masterforge:molten_tin",
-    "amount": 16
-  },
-  "temperature": 312
-}

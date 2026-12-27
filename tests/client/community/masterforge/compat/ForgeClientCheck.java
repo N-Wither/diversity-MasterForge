@@ -1,7 +1,7 @@
 package community.masterforge.compat;
 
 import community.masterforge.MasterForge;
-import community.masterforge.client.ToolStationScreen;
+import community.masterforge.client.screen.ToolStationScreen;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
@@ -91,7 +91,7 @@ public final class ForgeClientCheck implements IModPlugin {
             var role = mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT;
             var item = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
             var bow = ToolStacks.createTool(ToolType.SHORTBOW.composition(Material.COBALT, Material.BONE, Material.VINE), ToolType.SHORTBOW);
-            var bolt = ToolStacks.createTool(ToolType.BOLT.composition(Material.MANYULLYN, Material.END_ROD, Material.LEAF), ToolType.BOLT);
+            var arrow = ToolStacks.createTool(ToolType.ARROW.composition(Material.MANYULLYN, Material.END_ROD, Material.LEAF), ToolType.ARROW);
             var manager = jei.getRecipeManager();
             var spaghetti = manager.createRecipeLookup(TableCastingCategory.TYPE).limitFocus(List.of(focusFactory.createFocus(
                 role, item, ModItems.WET_SPAGHETTI.get().getDefaultInstance()))).get().toList();
@@ -99,25 +99,20 @@ public final class ForgeClientCheck implements IModPlugin {
                 "JEI did not show the synced pasta casting recipe");
             var beefDrying = manager.createRecipeLookup(DryingCategory.TYPE).limitFocus(List.of(focusFactory.createFocus(
                 mezz.jei.api.recipe.RecipeIngredientRole.INPUT, item, net.minecraft.world.item.Items.BEEF.getDefaultInstance()))).get().toList();
-            check(beefDrying.size() == 1 && beefDrying.getFirst().ticks() == 6000, "JEI did not show the synchronized five-minute jerky recipe");
+            check(beefDrying.isEmpty(), "removed beef drying recipe still visible");
             check(manager.createRecipeLookup(ToolAssemblyCategory.STATION).limitFocus(List.of(focusFactory.createFocus(role, item, bow)))
                 .get().count() == 1, "mixed bow recipe not found at tool station");
-            check(manager.createRecipeLookup(ToolAssemblyCategory.FORGE).limitFocus(List.of(focusFactory.createFocus(role, item, bolt)))
-                .get().count() == 1, "mixed bolt recipe not found at tool forge");
-            var core = ModParts.boltCore(Material.MANYULLYN, Material.END_ROD);
-            var casts = manager.createRecipeLookup(ProductionCategory.CAST_USE).limitFocus(List.of(focusFactory.createFocus(role, item, core)))
-                .get().toList();
-            check(casts.size() == 1 && casts.getFirst().template().is(ModParts.part(Material.END_ROD, community.masterforge.tool.ToolPartItem.Kind.ARROW_SHAFT).getItem()),
-                "JEI bolt core must retain its shaft material");
+            check(manager.createRecipeLookup(ToolAssemblyCategory.STATION).limitFocus(List.of(focusFactory.createFocus(role, item, arrow)))
+                .get().count() == 1, "mixed arrow recipe not found at station");
             var alloy = manager.createRecipeLookup(ProductionCategory.ALLOY).limitFocus(List.of(focusFactory.createFocus(role, item,
                 ModItems.MANYULLYN_INGOT.get().getDefaultInstance()))).get().toList();
             check(alloy.size() == 1 && alloy.getFirst().template().is(ModItems.COBALT_INGOT.get())
-                && alloy.getFirst().materials().getFirst().is(ModItems.ARDITE_INGOT.get()), "JEI Manyullyn selected wrong recipe");
+                && alloy.getFirst().materials().getFirst().is(net.minecraft.world.item.Items.ANCIENT_DEBRIS), "JEI Manyullyn selected wrong recipe");
             var pigiron = manager.createRecipeLookup(ProductionCategory.ALLOY).limitFocus(List.of(focusFactory.createFocus(role, item,
                 ModItems.PIGIRON_INGOT.get().getDefaultInstance()))).get()
                 .filter(recipe -> recipe.id().getNamespace().equals(MasterForge.MOD_ID)).toList();
             check(pigiron.size() == 1 && pigiron.getFirst().liquids().stream().map(ProductionCategory.Liquid::amount).toList()
-                .equals(List.of(144, 40, 72)), "JEI did not receive pig iron's three exact liquid charges");
+                .equals(List.of(90, 40, 125)), "JEI did not receive pig iron's three exact liquid charges");
             check(manager.createRecipeLookup(ProductionCategory.BUILDER).limitFocus(List.of(focusFactory.createFocus(role, item,
                 ModParts.part(Material.ENDSTONE, community.masterforge.tool.ToolPartItem.Kind.HEAD)))).get().count() == 2,
                 "JEI did not derive endstone part recipes from the material definition");
@@ -128,14 +123,14 @@ public final class ForgeClientCheck implements IModPlugin {
                     mezz.jei.api.recipe.RecipeIngredientRole.INPUT, item, leather))).get().toList();
                 check(lookup.size() == 1 && lookup.getFirst().liquidResult().amount() == 73,
                     "JEI did not receive the external item's melting recipe and exact mB amount");
-                check(community.masterforge.client.FoundryRecipeView.canMelt(leather), "client input validation skipped external item tag");
+                check(community.masterforge.client.recipe.FoundryRecipeView.canMelt(leather), "client input validation skipped external item tag");
                 var tagged = manager.createRecipeLookup(ProductionCategory.ALLOY).get()
                     .filter(recipe -> recipe.id().getNamespace().equals("validation")).findFirst().orElseThrow();
                 check(tagged.liquids().getFirst().materials().size() == 2,
                     "JEI hid alternative fluids for the tagged charge");
                 System.out.println("DATAPACK_CLIENT_CHECK_PASSED: independent datapack recipes synchronized to JEI and intake");
             }
-            System.out.println("RANGED_JEI_CHECK_PASSED: station bows, forge bolts, shaft-specific bolt core casting and Manyullyn alloy");
+            System.out.println("RANGED_JEI_CHECK_PASSED: station bows, station arrows and Manyullyn alloy");
             var id = player.getUUID();
             server.execute(() -> {
                 var host = server.getPlayerList().getPlayer(id);
@@ -416,18 +411,27 @@ public final class ForgeClientCheck implements IModPlugin {
     }
 
     private static <T> void checkMelting(mezz.jei.api.helpers.IPlatformFluidHelper<T> fluids) {
+        for(var fuel : List.of(net.minecraft.world.level.material.Fluids.LAVA,
+                ModFluids.source(community.masterforge.smeltery.Metal.BLAZING_BLOOD))) {
+            var input = fluids.create(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(fuel), 50);
+            var use = jei.getJeiHelpers().getFocusFactory().createFocus(
+                mezz.jei.api.recipe.RecipeIngredientRole.INPUT, fluids.getFluidIngredientType(), input);
+            check(jei.getRecipeManager().createRecipeLookup(SmelteryFuelCategory.TYPE).limitFocus(List.of(use)).get()
+                .anyMatch(entry -> entry.fluid() == fuel && entry.fuel().amount() == 50 && entry.fuel().duration() == 400),
+                "Missing JEI fuel lookup for " + fuel);
+        }
         var cobalt = ModFluids.source(community.masterforge.smeltery.Metal.COBALT);
         var holder = net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(cobalt);
-        var result = fluids.create(holder, 288);
+        var result = fluids.create(holder, 180);
         var focus = jei.getJeiHelpers().getFocusFactory().createFocus(
             mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, fluids.getFluidIngredientType(), result);
         var outputs = jei.getRecipeManager().createRecipeLookup(ProductionCategory.MELTING).limitFocus(List.of(focus)).get().toList();
         check(outputs.size() == 6 && outputs.stream().anyMatch(recipe ->
-            recipe.materials().getFirst().is(ModItems.COBALT_ORE_ITEM.get()) && recipe.liquidResult().amount() == 288)
+            recipe.materials().getFirst().is(ModItems.COBALT_ORE_ITEM.get()) && recipe.liquidResult().amount() == 180)
             && outputs.stream().anyMatch(recipe ->
-                recipe.materials().getFirst().is(ModItems.COBALT_NUGGET.get()) && recipe.liquidResult().amount() == 16),
+                recipe.materials().getFirst().is(ModItems.COBALT_NUGGET.get()) && recipe.liquidResult().amount() == 10),
             "JEI cobalt fluid lookup should include the ore and nugget with their correct volumes");
-        System.out.println("MELTING_JEI_CHECK_PASSED: cobalt lookup includes 288 mB ore and 16 mB nugget recipes");
+        System.out.println("MELTING_JEI_CHECK_PASSED: cobalt lookup includes 180 mB ore and 10 mB nugget recipes");
     }
 
     private static void check(boolean ok, String message) {

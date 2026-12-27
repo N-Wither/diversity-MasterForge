@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/iron",
   "result": {
     "id": "masterforge:molten_iron",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 534,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

@@ -3,9 +3,8 @@
   "ingredient": "#c:nuggets/steel",
   "result": {
     "id": "masterforge:molten_steel",
-    "amount": 16
+    "amount": 10
   },
-  "temperature": 1450,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

@@ -3,7 +3,7 @@
   "ingredient": "masterforge:obsidian_shard",
   "result": {
     "id": "masterforge:molten_obsidian",
-    "amount": 72
+    "amount": 250
   },
   "temperature": 581
 }

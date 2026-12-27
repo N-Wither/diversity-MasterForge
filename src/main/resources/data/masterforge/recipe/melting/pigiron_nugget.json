@@ -3,7 +3,6 @@
   "ingredient": "masterforge:pigiron_nugget",
   "result": {
     "id": "masterforge:molten_pigiron",
-    "amount": 16
-  },
-  "temperature": 375
+    "amount": 10
+  }
 }

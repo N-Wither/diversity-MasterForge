@@ -1,0 +1,22 @@
+{
+  "bow_limb": false,
+  "base": "iron",
+  "color": 10008995,
+  "head_durability": 204,
+  "speed": 6,
+  "attack": 4,
+  "handle_multiplier": 0.85,
+  "handle_durability": 60,
+  "extra_durability": 50,
+  "ingredient": "#c:ingots/zinc",
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
+    }
+  ]
+}

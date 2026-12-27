@@ -25,8 +25,8 @@ public final class PartProduction {
 
     public static int costUnits(Kind kind) {
         return UNITS_PER_SHARD * switch(kind) {
-            case HANDLE, BINDING, CROSS_GUARD, BOWSTRING, KNIFE_BLADE, ARMOR_LINING -> 2;
-            case HEAD, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, KAMA_HEAD, ARROW_SHAFT, FLETCHING, BOLT_CORE, ARROW_HEAD, ARMOR_CORE -> 4;
+            case BOW_GRIP, HANDLE, BINDING, CROSS_GUARD, BOWSTRING, KNIFE_BLADE, ARMOR_LINING -> 2;
+            case HEAD, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, KAMA_HEAD, ARROW_SHAFT, FLETCHING, ARROW_HEAD, ARMOR_CORE -> 4;
             case TOUGH_HANDLE, TOUGH_BINDING, SIGN_HEAD, PAN_HEAD, BOW_LIMB -> 6;
             case HAMMER_HEAD, EXCAVATOR_HEAD, LARGE_PLATE, BROAD_AXE_HEAD, LARGE_BLADE, SCYTHE_HEAD, ARMOR_PLATE -> 16;
             case SHARD -> 1;
@@ -42,7 +42,7 @@ public final class PartProduction {
         if(stack.getItem() instanceof MaterialShardItem shard) return new Stock(ToolPartItem.materialOf(stack, shard.material), UNITS_PER_SHARD);
         if(stack.is(ItemTags.LOGS)) return new Stock(Material.WOOD, 4 * UNITS_PER_MATERIAL);
         if(stack.is(Items.STICK)) return new Stock(Material.WOOD, UNITS_PER_SHARD);
-        for(Material material : Material.values()) {
+        for(Material material : Material.available()) {
             if(availableForBuilder(material) && material.acceptsRepairMaterial(stack)) {
                 return new Stock(material, UNITS_PER_MATERIAL / material.piecesPerUnit(stack));
             }
@@ -72,7 +72,6 @@ public final class PartProduction {
     }
 
     private static Stock eligible(Kind kind, Stock stock) {
-        if(kind == Kind.BOLT_CORE) return null;
         return stock != null && availableForBuilder(stock.material()) && kind.supports(stock.material()) ? stock : null;
     }
 

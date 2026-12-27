@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids;
 import community.masterforge.registry.ModRecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -20,18 +21,18 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 public record Melting(Ingredient ingredient, FluidStackTemplate result, int ticks, int temperature) implements Recipe<SingleRecipeInput> {
+    static final int INHERIT_TEMPERATURE = -1;
     public static final int STANDARD_TICKS = 100;
     public static final int LAVA_TEMPERATURE = 1300;
     public static final int BLAZING_BLOOD_TEMPERATURE = 1800;
-    private static final int AMBIENT_TEMPERATURE = 300;
     private static final int HEATING_INTERVAL = 4;
-    private static final int HEAT_MULTIPLIER = 8;
-    static final Codec<Integer> TICKS = Codec.intRange(1, 12000);
+    private static final int MAX_TICKS = 12000;
+    static final Codec<Integer> TICKS = Codec.intRange(1, MAX_TICKS);
     public static final MapCodec<Melting> CODEC = RecordCodecBuilder.mapCodec(fields -> fields.group(
         Ingredient.CODEC.fieldOf("ingredient").forGetter(Melting::ingredient),
         FluidStackTemplate.CODEC.fieldOf("result").forGetter(Melting::result),
         TICKS.optionalFieldOf("time", STANDARD_TICKS).forGetter(Melting::ticks),
-        Codec.intRange(0, 10000).optionalFieldOf("temperature", 0).forGetter(Melting::temperature)
+        Codec.intRange(0, 10000).optionalFieldOf("temperature", INHERIT_TEMPERATURE).forGetter(Melting::temperature)
     ).apply(fields, Melting::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Melting> STREAM_CODEC = StreamCodec.composite(
@@ -44,11 +45,16 @@ public record Melting(Ingredient ingredient, FluidStackTemplate result, int tick
         return (int)Math.round(1000 + 2000 * (1 - Math.exp(-Math.max(0, temperature - LAVA_TEMPERATURE) * Math.log(4D / 3D) / (BLAZING_BLOOD_TEMPERATURE - LAVA_TEMPERATURE))));
     }
 
-    public int heatingTicks() {
+    public int requiredTemperature(net.minecraft.core.HolderLookup.Provider registries) {
+        return temperature >= 0 ? temperature : MeltingPoint.resolve(registries, result.fluid().value());
+    }
+
+    public int heatingTicks(int temperature) {
         if(temperature == 0) return ticks;
-        int requiredHeat = Math.max(5, temperature - AMBIENT_TEMPERATURE) * HEAT_MULTIPLIER;
-        int heatPerPulse = (LAVA_TEMPERATURE - AMBIENT_TEMPERATURE) / 100;
-        return Math.ceilDiv(requiredHeat, heatPerPulse) * HEATING_INTERVAL;
+        // MSF temperatures already include the 300 K offset. Each time unit is four ticks.
+        double factor = Math.sqrt(result.amount() / (double) ModFluids.INGOT);
+        long units = Math.round(Math.pow(temperature, 0.585) * factor);
+        return Math.clamp(units, 1, MAX_TICKS / HEATING_INTERVAL) * HEATING_INTERVAL;
     }
 
     public boolean accepts(ItemStack stack) { return ingredient.test(stack); }

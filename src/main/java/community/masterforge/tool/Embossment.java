@@ -5,7 +5,6 @@ import community.masterforge.registry.ModItems;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.world.item.Item;
 import com.mojang.serialization.DataResult;
 import net.minecraft.world.item.ItemStack;
@@ -13,15 +12,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 
 /** A permanent additional part's traits, independent of the installed parts. */
-public record Embossment(Material material, ToolPartItem.Kind part, Optional<Material> shaft) {
+public record Embossment(Material material, ToolPartItem.Kind part) {
     public static final Codec<Embossment> CODEC = RecordCodecBuilder.<Embossment>create(fields -> fields.group(
         Material.CODEC.fieldOf("material").forGetter(Embossment::material),
-        ToolPartItem.Kind.CODEC.fieldOf("part").forGetter(Embossment::part),
-        Material.CODEC.optionalFieldOf("shaft").forGetter(Embossment::shaft)
+        ToolPartItem.Kind.CODEC.fieldOf("part").forGetter(Embossment::part)
     ).apply(fields, Embossment::new)).validate(embossment ->
         eligible(embossment.part(), embossment.material())
-            && (embossment.shaft().isEmpty() || embossment.part() == ToolPartItem.Kind.BOLT_CORE
-                && ToolPartItem.Kind.ARROW_SHAFT.supports(embossment.shaft().orElseThrow()))
             ? DataResult.success(embossment) : DataResult.error(() -> "Invalid embossment material and part"));
 
     private static boolean eligible(ToolPartItem.Kind kind, Material material) {
@@ -36,7 +32,7 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
     public static ItemStack assemble(CraftingInput input) {
         ItemStack tool = ItemStack.EMPTY;
         ToolPartItem donor = null;
-        Optional<Material> shaft = Optional.empty();
+        Material material = null;
         var ingredients = ingredients();
         int reagents = 0;
         for(ItemStack stack : input.items()) {
@@ -47,8 +43,7 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
             } else if(stack.getItem() instanceof ToolPartItem part) {
                 if(donor != null) return ItemStack.EMPTY;
                 donor = part;
-                if(part.kind == ToolPartItem.Kind.BOLT_CORE) shaft = Optional.of(
-                    ToolPartItem.Kind.ARROW_SHAFT.defaultMaterial(stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD)));
+                material = ToolPartItem.materialOf(stack, part.material);
             } else {
                 int index = ingredients.indexOf(stack.getItem());
                 if(index < 0 || (reagents & (1 << index)) != 0) return ItemStack.EMPTY;
@@ -56,11 +51,11 @@ public record Embossment(Material material, ToolPartItem.Kind part, Optional<Mat
             }
         }
         if(reagents != (1 << ingredients.size()) - 1 || donor == null || !(tool.getItem() instanceof ModularTool modular)
-            || !modular.type.parts.contains(donor.kind) || !eligible(donor.kind, donor.material)) return ItemStack.EMPTY;
+            || !modular.type.parts.contains(donor.kind) || !eligible(donor.kind, material)) return ItemStack.EMPTY;
         var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return ItemStack.EMPTY;
         var result = tool.copy();
-        result.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(donor.material, donor.kind, shaft));
+        result.set(ModDataComponents.EMBOSSMENT.get(), new Embossment(material, donor.kind));
         if(!ToolModifiers.of(result).fits(result, composition)
             || MaterialTraits.has(result, composition, Material.FIREWOOD) && ToolModifiers.hasSilkTouch(tool)
             || result.getDamageValue() >= modular.durability(result, composition)) return ItemStack.EMPTY;

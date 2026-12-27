@@ -24,26 +24,17 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class SearedTankEntity extends BlockEntity {
     public static final int CAPACITY = 4 * FluidType.BUCKET_VOLUME;
 
-    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> BLAZING_BLOOD =
-        net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,
-            net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "blazing_blood"));
+    SmelteryFuel fuel() {
+        return fuel(lava.getResource(0));
+    }
 
-    int fuelTemperature() { return temperature(lava.getResource(0)); }
+    private SmelteryFuel fuel(FluidResource resource) {
+        if(level == null || resource.isEmpty()) return null;
+        return SmelteryFuel.find(level.registryAccess(), resource.getFluid());
+    }
 
     String fuelId() {
         return net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(lava.getResource(0).getFluid()).toString();
-    }
-
-    private static int temperature(FluidResource fuel) {
-        if (fuel.isEmpty()) return 0;
-        if (fuel.is(Fluids.LAVA)) return Melting.LAVA_TEMPERATURE;
-        if(fuel.typeHolder().is(BLAZING_BLOOD)) return Melting.BLAZING_BLOOD_TEMPERATURE;
-        String id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fuel.getFluid()).toString();
-        for(String entry : community.masterforge.CommunityConfig.EXTRA_FUELS.get().split(",")) {
-            String[] pair = entry.strip().split("=");
-            if(pair.length == 2 && pair[0].equals(id)) return Integer.parseInt(pair[1]);
-        }
-        return 0;
     }
 
     private final LavaStorage lava = new LavaStorage();
@@ -54,7 +45,7 @@ public final class SearedTankEntity extends BlockEntity {
         void load(FluidStack stack) { stacks.set(0, stack); }
 
         @Override public boolean isValid(int slot, FluidResource resource) {
-            return !isRemoved() && temperature(resource) > 0 && resource.isComponentsPatchEmpty();
+            return !isRemoved() && fuel(resource) != null && resource.isComponentsPatchEmpty();
         }
 
         @Override protected void onContentsChanged(int slot, FluidStack previous) {
@@ -98,14 +89,14 @@ public final class SearedTankEntity extends BlockEntity {
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (fuelTemperature() == Melting.LAVA_TEMPERATURE) output.putInt("lava", amount());
+        if (lava.getResource(0).is(Fluids.LAVA)) output.putInt("lava", amount());
         else if (amount() > 0) output.store("fuel", FluidStack.OPTIONAL_CODEC, lava.getResource(0).toStack(amount()));
     }
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (amount() > 0) {
-            if (fuelTemperature() == Melting.LAVA_TEMPERATURE) components.set(ModDataComponents.STORED_LAVA.get(), amount());
+            if (lava.getResource(0).is(Fluids.LAVA)) components.set(ModDataComponents.STORED_LAVA.get(), amount());
             else components.set(ModDataComponents.STORED_TANK_FLUIDS.get(), java.util.List.of(lava.getResource(0).toStack(amount())));
         }
     }

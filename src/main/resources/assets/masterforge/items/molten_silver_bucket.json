@@ -1,6 +1,11 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "masterforge:item/molten_silver_bucket"
+    "type": "neoforge:fluid_container",
+    "fluid": "masterforge:molten_silver",
+    "textures": {
+      "particle": "minecraft:item/bucket",
+      "base": "minecraft:item/bucket",
+      "fluid": "neoforge:item/mask/bucket_fluid"
+    }
   }
 }

@@ -29,27 +29,25 @@ public final class RangedCheck {
         check(limb != null && string != null && fletching != null, "ranged parts could not be cut");
         check(PartProduction.cut(BOWSTRING, new ItemStack(Items.OAK_PLANKS, 64)) == null, "wood turned into bowstring");
         check(PartProduction.cut(ARROW_SHAFT, new ItemStack(Items.COBBLESTONE, 64)) == null, "stone turned into an arrow shaft");
-        check(PartProduction.cut(BOLT_CORE, new ItemStack(Items.BONE, 64)) == null, "bolt core skipped casting");
 
-        var shortbow = assemble(ToolType.SHORTBOW, limb.part(), ModParts.part(Material.BONE, BOW_LIMB), string.part());
-        var longbow = assemble(ToolType.LONGBOW, limb.part(), ModParts.part(Material.IRON, BOW_LIMB),
-            ModParts.part(Material.WOOD, LARGE_PLATE), string.part());
+        check(AssemblyRecipe.assembleAtStation(CraftingInput.of(3, 1, java.util.List.of(limb.part(),
+            ModParts.part(Material.BONE, BOW_LIMB), string.part())), ToolType.SHORTBOW).isEmpty(), "missing grip accepted");
+        var shortbow = assemble(ToolType.SHORTBOW, limb.part(), ModParts.part(Material.BONE, BOW_LIMB), string.part(), ModParts.part(Material.IRON, BOW_GRIP));
         var crossbow = assemble(ToolType.CROSSBOW, ModParts.part(Material.WOOD, TOUGH_HANDLE),
             ModParts.part(Material.WOOD, BOW_LIMB), ModParts.part(Material.WOOD, TOUGH_BINDING), string.part());
         var arrows = assemble(ToolType.ARROW, ModParts.part(Material.WOOD, ARROW_SHAFT),
             ModParts.part(Material.IRON, ARROW_HEAD), fletching.part());
-        var bolts = assemble(ToolType.BOLT, fletching.part(), ModParts.boltCore(Material.BRONZE, Material.BONE));
         var shuriken = assemble(ToolType.SHURIKEN, ModParts.part(Material.WOOD, KNIFE_BLADE),
             ModParts.part(Material.IRON, KNIFE_BLADE), ModParts.part(Material.BONE, KNIFE_BLADE), ModParts.part(Material.FLINT, KNIFE_BLADE));
-        check(bolts.get(ModDataComponents.COMPOSITION.get()).handle() == Material.BONE, "bolt lost shaft material");
         check(shortbow.get(ModDataComponents.COMPOSITION.get()).binding() == Material.STRING, "bow lost string material");
         check(shuriken.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.FLINT, "shuriken lost fourth blade");
-        check(((ModularBow)shortbow.getItem()).drawTime(shortbow) < ((ModularBow)longbow.getItem()).drawTime(longbow),
-            "shortbow should draw faster than longbow");
         var station = new ToolStationMenu(49, player.getInventory(), ContainerLevelAccess.NULL, false);
+        check(shortbow.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.IRON, "bow lost grip");
+        check(station.clickMenuButton(player, ToolType.SHORTBOW.ordinal() + 1) && station.visibleInputCount() == 4,
+            "shortbow needs four station inputs");
         check(!station.clickMenuButton(player, ToolType.CROSSBOW.ordinal() + 1), "crossbow accepted in ordinary station");
         var forge = new ToolStationMenu(50, player.getInventory(), ContainerLevelAccess.NULL, true);
-        check(forge.clickMenuButton(player, ToolType.BOLT.ordinal() + 1) && forge.visibleInputCount() == 2, "bolt needs two forge inputs");
+        check(forge.clickMenuButton(player, ToolType.CROSSBOW.ordinal() + 1) && forge.visibleInputCount() == 4, "crossbow needs four forge inputs");
 
         player.setPos(7.5, 130, 7.5);
         player.setXRot(0);
@@ -69,27 +67,22 @@ public final class RangedCheck {
 
         player.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
         var launcher = (ModularBow)crossbow.getItem();
-        check(!launcher.releaseUsing(crossbow, level, player, 71900), "crossbow took an arrow bundle");
-        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 4));
-        check(!launcher.releaseUsing(crossbow, level, player, 71900)
-            && player.getOffhandItem().getCount() == 4, "crossbow accepted vanilla arrows");
-        player.setItemSlot(EquipmentSlot.OFFHAND, bolts);
-        int boltCount = ModularAmmo.remaining(bolts);
+        int arrowCount = ModularAmmo.remaining(arrows);
         check(launcher.releaseUsing(crossbow, level, player, 72000 - launcher.drawTime(crossbow))
-            && ModularAmmo.remaining(bolts) == boltCount - 1 && crossbow.has(DataComponents.CHARGED_PROJECTILES)
+            && ModularAmmo.remaining(arrows) == arrowCount - 1 && crossbow.has(DataComponents.CHARGED_PROJECTILES)
             && crossbow.getDamageValue() == 0 && shots(level, player).isEmpty(), "crossbow did not load separately");
         check(!launcher.releaseUsing(crossbow, level, player, 71900)
-            && ModularAmmo.remaining(bolts) == boltCount - 1, "loaded crossbow consumed an extra bolt");
+            && ModularAmmo.remaining(arrows) == arrowCount - 1, "loaded crossbow consumed an extra arrow");
         var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, crossbow).getOrThrow();
         var loaded = ItemStack.CODEC.parse(ops, saved).getOrThrow();
         player.setItemSlot(EquipmentSlot.MAINHAND, loaded);
         check(launcher.use(level, player, InteractionHand.MAIN_HAND).consumesAction()
             && !loaded.has(DataComponents.CHARGED_PROJECTILES) && loaded.getDamageValue() == 1
-            && ModularAmmo.remaining(bolts) == boltCount - 1, "reloaded crossbow did not fire exactly once");
-        var firedBolt = shots(level, player).stream()
+            && ModularAmmo.remaining(arrows) == arrowCount - 1, "reloaded crossbow did not fire exactly once");
+        var firedArrow = shots(level, player).stream()
             .filter(shot -> shot.pickup == ModularProjectile.Pickup.ALLOWED).findFirst().orElseThrow();
-        check(firedBolt.getPickupItemStackOrigin().is(ModItems.BOLT.get()), "projectile lost bolt identity");
+        check(firedArrow.getPickupItemStackOrigin().is(ModItems.MODULAR_ARROW.get()), "projectile lost arrow identity");
         shots(level, player).forEach(ModularProjectile::discard);
 
         int blades = ModularAmmo.remaining(shuriken);
@@ -100,7 +93,7 @@ public final class RangedCheck {
         shots(level, player).forEach(ModularProjectile::discard);
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        System.out.println("RANGED_CHECK_PASSED: six assemblies, part restrictions, firing, recovery, embossment splitting, and loaded crossbow persistence");
+        System.out.println("RANGED_CHECK_PASSED: four assemblies, part restrictions, firing, recovery, embossment splitting, and loaded crossbow persistence");
     }
 
     private static void checkSplitArrows(ServerLevel level, ServerPlayer player, ItemStack shortbow, ModularBow bow, ItemStack arrows) {

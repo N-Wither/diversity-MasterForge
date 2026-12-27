@@ -136,7 +136,7 @@ public final class CastingCheck {
         check(!basin.place(cast), "basin accepted cast");
         melt(furnace, Metal.GOLD, 9);
         check(furnace.selected() == Metal.GOLD, "only remaining metal was not selected");
-        check(pour(level, outlet) && furnace.amount(Metal.GOLD) == 0 && basin.cooling() == 211, "basin cost or cooling");
+        check(pour(level, outlet) && furnace.amount(Metal.GOLD) == 0 && basin.cooling() == Metal.GOLD.coolingTicks(level.registryAccess(), 810), "basin cost or cooling");
         finish(basin);
         check(basin.take().is(Items.GOLD_BLOCK), "basin output");
         for(Direction edge : Direction.Plane.HORIZONTAL) {
@@ -152,36 +152,33 @@ public final class CastingCheck {
             furnace.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(restoredFurnace != null && restoredFurnace.capacity() == 32, "expanded capacity was not persisted");
         check(!furnace.drain(Metal.IRON, 0), "invalid amount drained");
-        melt(furnace, Metal.COPPER, 3);
-        check(!furnace.alloy() && furnace.amount(Metal.COPPER) == 3, "partial alloy consumed input");
-        check(furnace.canMelt(new ItemStack(ModItems.RAW_TIN.get())), "raw tin not accepted");
+        insertLiquid(furnace, Metal.COBALT, 270);
+        check(!furnace.alloy() && furnace.amount(Metal.COBALT) == 3, "partial alloy consumed input");
         fillTank(storage, FluidType.BUCKET_VOLUME);
-        melt(furnace, Metal.TIN, 1);
-        check(furnace.alloy() && furnace.amountMb(Metal.BRONZE) == 8 && furnace.amountMb(Metal.TIN) == 142,
-            "bronze alloy pulse did not process two exact batches within the 10 mB budget");
-        completeAlloy(furnace, Metal.BRONZE, 576);
-        check(furnace.amountMb(Metal.COPPER) == 0 && furnace.amountMb(Metal.TIN) == 0, "alloy ratio");
+        insertLiquid(furnace, Metal.DEBRIS, 90);
+        completeAlloy(furnace, Metal.MANYULLYN, 360);
+        check(furnace.amountMb(Metal.COBALT) == 0 && furnace.amountMb(Metal.DEBRIS) == 0, "alloy ratio");
         check(!furnace.alloy(), "alloy repeated without input");
-        melt(furnace, Metal.COPPER, 6);
-        melt(furnace, Metal.TIN, 2);
-        completeAlloy(furnace, Metal.BRONZE, 1728);
-        furnace.select(Metal.BRONZE);
+        insertLiquid(furnace, Metal.COBALT, 540);
+        insertLiquid(furnace, Metal.DEBRIS, 180);
+        completeAlloy(furnace, Metal.MANYULLYN, 1080);
+        furnace.select(Metal.MANYULLYN);
         var savedAlloy = (SmelteryEntity) BlockEntity.loadStatic(controller, furnace.getBlockState(),
             furnace.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
-        check(savedAlloy != null && savedAlloy.selected() == Metal.BRONZE
-            && savedAlloy.amount(Metal.BRONZE) == 12, "alloy did not persist");
-        check(pour(level, outlet) && basin.liquid() == Metal.BRONZE
-            && furnace.amount(Metal.BRONZE) == 3, "bronze basin deduction");
+        check(savedAlloy != null && savedAlloy.selected() == Metal.MANYULLYN
+            && savedAlloy.amount(Metal.MANYULLYN) == 12, "alloy did not persist");
+        check(pour(level, outlet) && basin.liquid() == Metal.MANYULLYN
+            && furnace.amount(Metal.MANYULLYN) == 3, "manyullyn basin deduction");
         finish(basin);
-        check(basin.take().is(ModItems.BRONZE_BLOCK_ITEM.get()), "bronze basin output");
+        check(basin.take().is(ModItems.MANYULLYN_BLOCK_ITEM.get()), "manyullyn basin output");
         level.setBlockAndUpdate(vessel, ModBlocks.CASTING_TABLE.get().defaultBlockState());
         table = (CastingEntity) level.getBlockEntity(vessel);
-        check(table.place(cast) && pour(level, outlet), "bronze part casting failed");
+        check(table.place(cast) && pour(level, outlet), "manyullyn part casting failed");
         finish(table);
-        var bronzeHead = table.take();
-        check(bronzeHead.is(ModParts.part(Material.BRONZE, Kind.HEAD).getItem())
-            && furnace.amount(Metal.BRONZE) == 1, "wrong bronze part or cost");
-        check(table.take().is(cast.getItem()), "bronze casting consumed reusable cast");
+        var manyullynHead = table.take();
+        check(manyullynHead.is(ModParts.part(Material.MANYULLYN, Kind.HEAD).getItem())
+            && furnace.amount(Metal.MANYULLYN) == 1, "wrong manyullyn part or cost");
+        check(table.take().is(cast.getItem()), "manyullyn casting consumed reusable cast");
         fillTank(storage, FluidType.BUCKET_VOLUME);
         check(table.place(ModParts.part(Material.STONE, Kind.LARGE_PLATE)), "large plate sample placement");
         melt(furnace, Metal.GOLD, 1);
@@ -201,17 +198,17 @@ public final class CastingCheck {
         fillTank(storage, FluidType.BUCKET_VOLUME);
         melt(furnace, Metal.GOLD, 1);
         check(table.place(new net.minecraft.world.item.ItemStack(Items.COPPER_INGOT)), "ingot sample placement");
-        furnace.select(Metal.BRONZE);
+        furnace.select(Metal.MANYULLYN);
         check(!pour(level, outlet), "non-gold liquid made ingot cast");
         furnace.select(Metal.GOLD);
         check(pour(level, outlet), "gold ingot cast failed");
         finish(table);
         var ingotCast = table.take();
         check(ingotCast.is(ModItems.INGOT_CAST.get()) && table.take().isEmpty(), "ingot cast or sample consumption");
-        check(table.place(ingotCast) && pour(level, outlet), "bronze ingot casting failed");
+        check(table.place(ingotCast) && pour(level, outlet), "manyullyn ingot casting failed");
         finish(table);
-        check(table.take().is(ModItems.BRONZE_INGOT.get()) && table.take().is(ModItems.INGOT_CAST.get())
-            && furnace.amount(Metal.BRONZE) == 0, "bronze ingot output, cost or cast reuse");
+        check(table.take().is(ModItems.MANYULLYN_INGOT.get()) && table.take().is(ModItems.INGOT_CAST.get())
+            && furnace.amount(Metal.MANYULLYN) == 0, "manyullyn ingot output, cost or cast reuse");
         melt(furnace, Metal.COPPER, 2);
         check(table.place(cast) && pour(level, outlet), "copper part casting failed");
         finish(table);
@@ -219,13 +216,13 @@ public final class CastingCheck {
         check(copperHead.is(ModParts.part(Material.COPPER, Kind.HEAD).getItem()), "wrong copper part");
         var mixedTool = new community.masterforge.tool.AssemblyRecipe().assemble(
             net.minecraft.world.item.crafting.CraftingInput.of(3, 1, java.util.List.of(
-                bronzeHead, ModParts.part(Material.WOOD, Kind.HANDLE), ModParts.part(Material.STONE, Kind.BINDING))));
-        check(!mixedTool.isEmpty() && mixedTool.get(ModDataComponents.COMPOSITION.get()).head() == Material.BRONZE, "bronze tool assembly");
+                manyullynHead, ModParts.part(Material.WOOD, Kind.HANDLE), ModParts.part(Material.STONE, Kind.BINDING))));
+        check(!mixedTool.isEmpty() && mixedTool.get(ModDataComponents.COMPOSITION.get()).head() == Material.MANYULLYN, "manyullyn tool assembly");
         mixedTool.setDamageValue(50);
         var repaired = new community.masterforge.tool.RepairRecipe().assemble(
             net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(
-                mixedTool, new net.minecraft.world.item.ItemStack(ModItems.BRONZE_INGOT.get()))));
-        check(!repaired.isEmpty() && repaired.getDamageValue() < 50, "bronze tool repair");
+                mixedTool, new net.minecraft.world.item.ItemStack(ModItems.MANYULLYN_INGOT.get()))));
+        check(!repaired.isEmpty() && repaired.getDamageValue() < 50, "manyullyn tool repair");
         automation(level, furnace, controller, table, vessel, outlet, cast, storage);
         multipleTanks(level, furnace, controller, center, storage);
         legacyFuel(level, controller, furnace);
@@ -269,10 +266,12 @@ public final class CastingCheck {
         tallFurnace.input().setItem(255, new net.minecraft.world.item.ItemStack(Items.RAW_GOLD, 3));
         var menu = new SmelteryMenu(5, viewer.getInventory(),
             net.minecraft.world.inventory.ContainerLevelAccess.create(level, tallController), tallFurnace);
-        check(menu.maxPage() == 56 && menu.getSlot(31).getItem().isEmpty(), "wrong first page");
-        check(menu.clickMenuButton(viewer, SmelteryMenu.PAGE_BUTTON_START + 56) && menu.getSlot(31).getItem().is(Items.RAW_GOLD), "wrong last page");
-        menu.getSlot(31).remove(1);
-        check(tallFurnace.input().getItem(255).getCount() == 2 && tallFurnace.input().getItem(31).isEmpty(), "page removal affected wrong slot");
+        int lastPage = Math.ceilDiv(256, SmelteryMenu.COLUMNS) - SmelteryMenu.ROWS;
+        int cell = 255 - lastPage * SmelteryMenu.COLUMNS;
+        check(menu.maxPage() == lastPage && menu.getSlot(cell).getItem().isEmpty(), "wrong first page");
+        check(menu.clickMenuButton(viewer, SmelteryMenu.PAGE_BUTTON_START + lastPage) && menu.getSlot(cell).getItem().is(Items.RAW_GOLD), "wrong last page");
+        menu.getSlot(cell).remove(1);
+        check(tallFurnace.input().getItem(255).getCount() == 2 && tallFurnace.input().getItem(cell).isEmpty(), "page removal affected wrong slot");
         tallFurnace.input().removeItemNoUpdate(255);
         checkFuelTemperature(level, tallFurnace, tallController, (SearedTankEntity) level.getBlockEntity(tall.west()));
 
@@ -287,6 +286,7 @@ public final class CastingCheck {
     private static void legacyFuel(ServerLevel level, BlockPos controller, SmelteryEntity furnace) {
         var oldTag = furnace.saveWithFullMetadata(level.registryAccess());
         oldTag.remove("legacy_lava");
+        oldTag.remove("fuel_credits");
         oldTag.remove("burn_ticks");
         oldTag.putInt("fuel", 5);
         var legacy = (SmelteryEntity) BlockEntity.loadStatic(controller, furnace.getBlockState(), oldTag, level.registryAccess());
@@ -380,12 +380,12 @@ public final class CastingCheck {
             furnace.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         check(roundTrip.amountMb(Metal.BLOOD) == 40, "native fluid stack did not round-trip");
 
-        insertLiquid(furnace, Metal.IRON, 144);
-        insertLiquid(furnace, Metal.CLAY, 71);
-        check(!furnace.alloy() && furnace.amountMb(Metal.CLAY) == 71 && furnace.amountMb(Metal.BLOOD) == 40,
+        insertLiquid(furnace, Metal.IRON, 90);
+        insertLiquid(furnace, Metal.CLAY, 124);
+        check(!furnace.alloy() && furnace.amountMb(Metal.CLAY) == 124 && furnace.amountMb(Metal.BLOOD) == 40,
             "incomplete three-fluid recipe consumed input");
         insertLiquid(furnace, Metal.CLAY, 1);
-        check(furnace.alloy() && furnace.amountMb(Metal.PIGIRON) == 144 && furnace.totalMb() == 144,
+        check(furnace.alloy() && furnace.amountMb(Metal.PIGIRON) == 90 && furnace.totalMb() == 90,
             "pig iron did not consume exact fractional inputs");
         var table = new CastingEntity(controller.above(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         furnace.select(Metal.PIGIRON);
@@ -393,23 +393,23 @@ public final class CastingCheck {
         finish(table);
         check(table.take().is(ModParts.part(Material.PIGIRON, Kind.BINDING).getItem()), "wrong pig iron casting output");
 
-        insertLiquid(furnace, Metal.IRON, 144);
+        insertLiquid(furnace, Metal.IRON, 90);
         insertLiquid(furnace, Metal.PURPLE_SLIME, 250);
-        insertLiquid(furnace, Metal.SEARED_STONE, 288);
-        check(furnace.alloy() && furnace.amountMb(Metal.KNIGHTSLIME) == 72, "first knightslime batch lost half an ingot");
-        check(furnace.alloy() && furnace.totalMb() == 144, "two knightslime batches produced the wrong volume");
+        insertLiquid(furnace, Metal.SEARED_STONE, 1000);
+        check(furnace.alloy() && furnace.amountMb(Metal.KNIGHTSLIME) == 45, "first knightslime batch lost half an ingot");
+        check(furnace.alloy() && furnace.totalMb() == 90, "two knightslime batches produced the wrong volume");
         furnace.select(Metal.KNIGHTSLIME);
         check(table.pour(furnace), "knightslime binding did not cast");
         finish(table);
         check(table.take().is(ModParts.part(Material.KNIGHTSLIME, Kind.BINDING).getItem()), "wrong knightslime casting output");
-        insertLiquid(furnace, Metal.ALUMINUM, 432);
-        insertLiquid(furnace, Metal.COPPER, 144);
-        completeAlloy(furnace, Metal.ALUBRASS, 576);
+        insertLiquid(furnace, Metal.ALUMINUM, 270);
+        insertLiquid(furnace, Metal.COPPER, 90);
+        completeAlloy(furnace, Metal.ALUBRASS, 360);
         furnace.select(Metal.ALUBRASS);
         check(table.take().is(ModParts.cast(Kind.BINDING).getItem())
             && table.place(Items.IRON_INGOT.getDefaultInstance()) && table.pour(furnace)
-            && furnace.amountMb(Metal.ALUBRASS) == 432, "aluminum brass did not form a cast at 144 mB");
-        check(furnace.drainVolume(Metal.ALUBRASS, 432), "could not clear aluminum brass fixture");
+            && furnace.amountMb(Metal.ALUBRASS) == 270, "aluminum brass did not form a cast at 90 mB");
+        check(furnace.drainVolume(Metal.ALUBRASS, 270), "could not clear aluminum brass fixture");
         System.out.println("FRACTIONAL_ALLOYS_CHECK_PASSED: item melting, native fluid save, exact three-input recipes and casting");
         var custom = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("validation", "melt_leather"));
         if(level.getServer().getRecipeManager().byKey(custom).isPresent()) {
@@ -441,25 +441,23 @@ public final class CastingCheck {
         var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         check(nether != null, "Nether did not load");
         boolean cobalt = false;
-        boolean ardite = false;
-        for(int cx = 2; cx < 5 && !(cobalt && ardite); cx++) {
-            for(int cz = 2; cz < 5 && !(cobalt && ardite); cz++) {
+        for(int cx = 2; cx < 5 && !(cobalt); cx++) {
+            for(int cz = 2; cz < 5 && !(cobalt); cz++) {
                 var chunk = nether.getChunk(cx, cz);
                 var pos = new BlockPos.MutableBlockPos();
-                for(int y = 0; y < 128 && !(cobalt && ardite); y++) {
+                for(int y = 0; y < 128 && !(cobalt); y++) {
                     for(int x = 0; x < 16; x++) for(int z = 0; z < 16; z++) {
                         var state = chunk.getBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z));
                         cobalt |= state.is(ModBlocks.COBALT_ORE.get());
-                        ardite |= state.is(ModBlocks.ARDITE_ORE.get());
                     }
                 }
             }
         }
-        check(cobalt && ardite, "Nether ore generation did not produce both ores");
+        check(cobalt, "Nether ore generation did not produce cobalt");
         var cobaltState = ModBlocks.COBALT_ORE.get().defaultBlockState();
         check(!new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(cobaltState)
             && new ItemStack(Items.NETHERITE_PICKAXE).isCorrectToolForDrops(cobaltState), "Nether ore harvest tier");
-        var netherTool = ToolStacks.createTool(new community.masterforge.tool.ToolComposition(Material.COBALT, Material.ARDITE, Material.MANYULLYN),
+        var netherTool = ToolStacks.createTool(new community.masterforge.tool.ToolComposition(Material.COBALT, Material.COPPER, Material.MANYULLYN),
             community.masterforge.tool.ToolType.PICKAXE);
         check(netherTool.getDestroySpeed(Blocks.STONE.defaultBlockState()) >= 12F
             && netherTool.isCorrectToolForDrops(cobaltState), "Nether alloy stats");
@@ -475,14 +473,14 @@ public final class CastingCheck {
         var cobaltOre = new ItemStack(ModItems.COBALT_ORE_ITEM.get());
         var melting = level.getServer().getRecipeManager().recipeMap().byType(ModRecipes.MELTING.type().get());
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(cobaltOre)
-            && recipe.value().result().amount() == 288), "cobalt charge value");
+            && recipe.value().result().amount() == 180), "cobalt charge value");
         var toolPart = ModParts.part(Material.COBALT, Kind.HAMMER_HEAD);
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(toolPart)
             && recipe.value().result().amount() == PartProduction.castingVolume(Kind.HAMMER_HEAD)),
             "recycling a cobalt part did not preserve its casting volume");
         var cobaltBlock = ModItems.COBALT_BLOCK_ITEM.get().getDefaultInstance();
         check(melting.stream().anyMatch(recipe -> recipe.value().accepts(cobaltBlock)
-            && recipe.value().result().amount() == 1296), "storage block melt value");
+            && recipe.value().result().amount() == 810), "storage block melt value");
         furnace.input().setItem(0, cobaltOre);
         furnace.tickStructure(level, controller);
         check(furnace.input().getItem(0).is(ModItems.COBALT_ORE_ITEM.get())
@@ -547,29 +545,20 @@ public final class CastingCheck {
             && constrained.totalMb() == constrained.capacityMb(), "pending ore did not resume when space became available");
 
         check(furnace.drain(Metal.GOLD, 1), "could not drain the second parallel product");
-        check(furnace.drain(Metal.COBALT, 1) && !furnace.alloy(), "alloy formed without ardite");
-        melt(furnace, Metal.ARDITE, 1);
-        check(furnace.alloy() && furnace.amountMb(Metal.MANYULLYN) == 10, "Manyullyn first pulse must produce 10 mB");
-        completeAlloy(furnace, Metal.MANYULLYN, 144);
-        check(furnace.amountMb(Metal.COBALT) == 0 && furnace.amountMb(Metal.ARDITE) == 0,
-            "Manyullyn must consume one of each input");
+        check(!furnace.alloy(), "alloy formed without debris");
+        insertLiquid(furnace, Metal.DEBRIS, 90);
+        check(!furnace.alloy(), "two cobalt ingots should not suffice");
+        insertLiquid(furnace, Metal.COBALT, 90);
+        completeAlloy(furnace, Metal.MANYULLYN, 360);
+        check(furnace.amountMb(Metal.COBALT) == 0 && furnace.amountMb(Metal.DEBRIS) == 0,
+            "Manyullyn must consume three cobalt and one debris");
         var actualTable = new CastingEntity(table.getBlockPos(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
-        check(actualTable.place(ModParts.cast(Kind.ARROW_HEAD)) && !actualTable.pour(furnace),
-            "not enough Manyullyn for arrowhead");
-        melt(furnace, Metal.COBALT, 1);
-        melt(furnace, Metal.ARDITE, 1);
-        completeAlloy(furnace, Metal.MANYULLYN, 288);
-        check(actualTable.pour(furnace), "Manyullyn arrowhead casting");
+        furnace.select(Metal.MANYULLYN);
+        check(actualTable.place(ModParts.cast(Kind.ARROW_HEAD)) && actualTable.pour(furnace), "Manyullyn arrowhead casting");
+        check(furnace.drain(Metal.MANYULLYN, 2), "wrong arrowhead cost");
         finish(actualTable);
         check(actualTable.take().is(ModParts.part(Material.MANYULLYN, Kind.ARROW_HEAD).getItem()), "wrong Manyullyn part");
-        melt(furnace, Metal.COBALT, 2);
         check(actualTable.take().is(ModParts.cast(Kind.ARROW_HEAD).getItem()), "cast not reusable");
-        check(actualTable.place(ModParts.part(Material.END_ROD, Kind.ARROW_SHAFT)) && actualTable.pour(furnace), "bolt core casting");
-        finish(actualTable);
-        var core = actualTable.take();
-        check(core.is(ModParts.part(Material.COBALT, Kind.BOLT_CORE).getItem())
-            && core.get(ModDataComponents.BOLT_SHAFT.get()) == Material.END_ROD && actualTable.take().isEmpty(),
-            "bolt core lost cast or shaft material");
         System.out.println("NETHER_METALS_CHECK_PASSED: generated ores, harvest level, charge persistence, common capacity, alloy ratio and casting");
     }
 
@@ -608,6 +597,7 @@ public final class CastingCheck {
 
     private static SmelteryEntity withoutBurn(ServerLevel level, SmelteryEntity furnace, BlockPos pos) {
         var tag = furnace.saveWithFullMetadata(level.registryAccess());
+        tag.remove("fuel_credits");
         tag.putInt("burn_ticks", 0);
         var probe = (SmelteryEntity)BlockEntity.loadStatic(pos, furnace.getBlockState(), tag, level.registryAccess());
         probe.setLevel(level);
@@ -717,7 +707,7 @@ public final class CastingCheck {
         level.setBlockAndUpdate(power, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(power, Blocks.REDSTONE_BLOCK.defaultBlockState());
         runFaucetTicks(level, outlet);
-        check(basin.cooling() == 211 && comparator(level, vessel) == 0, "basin edge or hot comparator");
+        check(basin.cooling() == Metal.GOLD.coolingTicks(level.registryAccess(), 810) && comparator(level, vessel) == 0, "basin edge or hot comparator");
         finish(basin);
         tickHopper(level, funnel);
         check(funnel.getItem(1).is(Items.GOLD_BLOCK) && comparator(level, vessel) == 0, "cooled basin block was not collected");

@@ -3,7 +3,6 @@
   "ingredient": "masterforge:alubrass_block",
   "result": {
     "id": "masterforge:molten_alubrass",
-    "amount": 1296
-  },
-  "temperature": 500
+    "amount": 810
+  }
 }

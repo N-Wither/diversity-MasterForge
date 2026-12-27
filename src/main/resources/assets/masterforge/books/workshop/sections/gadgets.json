@@ -30,11 +30,6 @@
     "data": "pages/fancy_frames.json"
   },
   {
-    "name": "brownstone",
-    "type": "text",
-    "data": "pages/brownstone.json"
-  },
-  {
     "name": "piggyback_pack",
     "type": "text",
     "data": "pages/piggyback_pack.json"

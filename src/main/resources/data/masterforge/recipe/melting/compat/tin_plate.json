@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:plates/tin",
+  "result": {
+    "id": "masterforge:molten_tin",
+    "amount": 90
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:plates/tin"
+      }
+    }
+  ]
+}

@@ -2,6 +2,10 @@ package community.masterforge.smeltery;
 
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModMenus;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,13 +17,30 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SmelteryMenu extends AbstractContainerMenu {
+    private static final Metal[] METALS = Metal.values();
     public static final int MAX_INPUT = 65536;
-    public static final int COLUMNS = 4, ROWS = 8, VISIBLE = COLUMNS * ROWS;
-    public static final int PANEL_X = 107;
+    public static final int COLUMNS = 6, ROWS = 5, VISIBLE = COLUMNS * ROWS;
+    public static final int PANEL_X = 108, INPUT_Y = 17, INVENTORY_Y = 126;
     public static final int PAGE_BUTTON_START = 128;
     public static final int CYCLE_FUEL = 100;
-    private final DataSlot fuelMode = DataSlot.standalone();
-    public int fuelMode() { return fuelMode.get(); }
+    public static final int TOGGLE_ALLOY = 101;
+    private final DataSlot alloyEnabled = DataSlot.standalone();
+    public boolean alloyEnabled() { return alloyEnabled.get() != 0; }
+    private final DataSlot fuelId = DataSlot.standalone();
+    private final DataSlot nextFuelId = DataSlot.standalone();
+    private static int fuelIndex(SmelteryEntity.Fuel fuel) {
+        if(fuel == SmelteryEntity.Fuel.NONE) return 0;
+        if(SmelteryEntity.POWER.equals(fuel.id())) return -1;
+        var id = Identifier.tryParse(fuel.id());
+        int index = id == null ? 0 : BuiltInRegistries.FLUID.getId(BuiltInRegistries.FLUID.getValue(id));
+        return index > 0 ? index : -2; // residual heat from an older save
+    }
+
+    public boolean hasNextFuel() { return nextFuelId.get() != 0; }
+    public boolean nextPowered() { return nextFuelId.get() == -1; }
+    public Fluid nextFuelFluid() { return nextFuelId.get() <= 0 ? Fluids.EMPTY : BuiltInRegistries.FLUID.byId(nextFuelId.get()); }
+    public boolean powered() { return fuelId.get() == -1; }
+    public Fluid fuelFluid() { return fuelId.get() <= 0 ? Fluids.EMPTY : BuiltInRegistries.FLUID.byId(fuelId.get()); }
     private final DataSlot count = DataSlot.standalone();
     private final DataSlot extent = DataSlot.standalone();
     private final DataSlot page = DataSlot.standalone();
@@ -31,14 +52,15 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     private final DataSlot positionY = DataSlot.standalone();
     private final DataSlot positionZ = DataSlot.standalone();
     private final DataSlot formed = DataSlot.standalone();
-    private final DataSlot[] amounts = new DataSlot[Metal.values().length];
+    private final DataSlot[] amounts = new DataSlot[METALS.length];
     private final DataSlot fuel = DataSlot.standalone();
     private final DataSlot fuelCapacity = DataSlot.standalone();
     private final DataSlot burn = DataSlot.standalone();
     private final DataSlot fuelTemperature = DataSlot.standalone();
-    private final DataSlot[] requiredHeat = new DataSlot[VISIBLE];
+    public static final int NO_SPACE = -1, UNMELTABLE = -2;
+    private final DataSlot[] meltingIssues = new DataSlot[VISIBLE];
     private final DataSlot[] progress = new DataSlot[VISIBLE];
-    private final DataSlot[] layers = new DataSlot[Metal.values().length];
+    private final DataSlot[] layers = new DataSlot[METALS.length];
 
     public SmelteryMenu(int id, Inventory inventory) {
         this(id, inventory, ContainerLevelAccess.NULL, null);
@@ -68,8 +90,8 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         };
         for(int cell = 0; cell < VISIBLE; cell++) {
             progress[cell] = addDataSlot(DataSlot.standalone());
-            requiredHeat[cell] = addDataSlot(DataSlot.standalone());
-            addSlot(new Slot(input, cell, 12 + 22 * (cell % COLUMNS), 8 + 18 * (cell / COLUMNS)) {
+            meltingIssues[cell] = addDataSlot(DataSlot.standalone());
+            addSlot(new Slot(input, cell, PANEL_X + 12 + 22 * (cell % COLUMNS), INPUT_Y + 1 + 18 * (cell / COLUMNS)) {
                 @Override public boolean isActive() {
                     return firstVisibleSlot() + index < count.get() || hasItem();
                 }
@@ -80,8 +102,10 @@ public final class SmelteryMenu extends AbstractContainerMenu {
                 }
             });
         }
-        addStandardInventorySlots(inventory, PANEL_X + 8, 84);
-        addDataSlot(fuelMode);
+        addStandardInventorySlots(inventory, PANEL_X + 8, INVENTORY_Y);
+        addDataSlot(alloyEnabled);
+        addDataSlot(fuelId);
+        addDataSlot(nextFuelId);
         addDataSlot(count);
         addDataSlot(extent);
         addDataSlot(page);
@@ -91,7 +115,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
         addDataSlot(positionZ);
         addDataSlot(formed);
         addDataSlot(capacity);
-        for(Metal metal : Metal.values()) {
+        for(Metal metal : METALS) {
             amounts[metal.ordinal()] = addDataSlot(DataSlot.standalone());
             layers[metal.ordinal()] = addDataSlot(DataSlot.standalone());
         }
@@ -112,24 +136,28 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             positionY.set(delta.getY());
             positionZ.set(delta.getZ());
         } else problem.set(0);
-        fuelMode.set(furnace.fuelOverride());
+        alloyEnabled.set(furnace.alloyEnabled() ? 1 : 0);
         capacity.set(furnace.capacityMb());
         int usable = furnace.center() == null ? 0 : furnace.inputCount();
         count.set(usable);
         extent.set(Math.max(usable, furnace.occupiedInputExtent()));
         formed.set(furnace.center() == null ? 0 : 1);
-        for(Metal metal : Metal.values()) amounts[metal.ordinal()].set(furnace.amountMb(metal));
-        fuel.set(furnace.lavaAmount());
+        for(Metal metal : METALS) amounts[metal.ordinal()].set(furnace.amountMb(metal));
+        var choices = usable > 0 ? furnace.fuelChoices() : null;
+        var current = choices == null ? SmelteryEntity.Fuel.NONE : choices.current();
+        fuelId.set(fuelIndex(current));
+        nextFuelId.set(choices == null ? 0 : fuelIndex(choices.next()));
+        fuel.set(furnace.storedFuel(current.id()));
         fuelCapacity.set(furnace.lavaCapacity());
-        burn.set(furnace.burnTicks());
+        burn.set(furnace.burnTicks(current));
         page.set(Math.min(page.get(), maxPage()));
-        int temperature = usable > 0 ? furnace.availableFuelTemperature() : 0;
+        int temperature = current.temperature();
         fuelTemperature.set(temperature);
         for(int cell = 0; cell < VISIBLE; cell++) {
             progress[cell].set(remaining(cell));
-            int required = usable > firstVisibleSlot() + cell
-                ? furnace.requiredTemperature(firstVisibleSlot() + cell) : 0;
-            requiredHeat[cell].set(required > temperature ? required : 0);
+            int slot = firstVisibleSlot() + cell;
+            meltingIssues[cell].set(slot < usable ? furnace.meltingIssue(slot, temperature)
+                : slot < extent.get() && !furnace.displayedInput(slot).isEmpty() ? UNMELTABLE : 0);
         }
         for(int i = 0; i < layers.length; i++) {
             Metal layer = furnace.layer(i);
@@ -152,7 +180,8 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public int fuelCapacity() { return Math.max(SearedTankEntity.CAPACITY, fuelCapacity.get()); }
     public int progress(int cell) { return progress[cell].get(); }
 
-    public int requiredHeat(int cell) { return requiredHeat[cell].get(); }
+    public int meltingIssue(int cell) { return meltingIssues[cell].get(); }
+    public int requiredHeat(int cell) { return Math.max(0, meltingIssue(cell)); }
     public int fuelTemperature() { return fuelTemperature.get(); }
 
     private int remaining(int cell) {
@@ -160,7 +189,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     }
     public Metal layer(int index) {
         int ordinal = layers[index].get() - 1;
-        return ordinal < 0 ? null : Metal.values()[ordinal];
+        return ordinal < 0 ? null : METALS[ordinal];
     }
 
     public int page() { return page.get(); }
@@ -168,10 +197,15 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     public int inputRows() { return (extent.get() + COLUMNS - 1) / COLUMNS; }
     public int maxPage() { return Math.max(0, inputRows() - ROWS); }
 
+    void reorder(java.util.List<Integer> order) {
+        if(furnace != null && furnace.center() != null && furnace.reorder(order)) broadcastChanges();
+    }
+
     @Override public boolean clickMenuButton(Player player, int id) {
-        if(id == CYCLE_FUEL && stillValid(player)) {
+        if((id == CYCLE_FUEL || id == TOGGLE_ALLOY) && stillValid(player)) {
             if(furnace != null) {
-                furnace.cycleFuel();
+                if(id == TOGGLE_ALLOY) furnace.toggleAlloy();
+                else furnace.cycleFuel();
                 broadcastChanges();
             }
             return true;
@@ -185,9 +219,9 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             }
             return true;
         }
-        if(id < 0 || id >= Metal.values().length || !stillValid(player)) return false;
-        if(!formed() || amount(Metal.values()[id]) == 0) return false;
-        if(furnace != null) furnace.select(Metal.values()[id]);
+        if(id < 0 || id >= METALS.length || !stillValid(player)) return false;
+        if(!formed() || amount(METALS[id]) == 0) return false;
+        if(furnace != null) furnace.select(METALS[id]);
         return true;
     }
 
@@ -201,7 +235,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     }
 
     private boolean canMelt(ItemStack stack) {
-        return furnace != null ? furnace.canMelt(stack) : community.masterforge.client.FoundryRecipeView.canMelt(stack);
+        return furnace != null ? furnace.canMelt(stack) : community.masterforge.client.recipe.FoundryRecipeView.canMelt(stack);
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {

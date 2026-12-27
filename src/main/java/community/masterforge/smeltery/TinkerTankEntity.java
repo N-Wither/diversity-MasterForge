@@ -169,5 +169,6 @@ public final class TinkerTankEntity extends BlockEntity {
         volume = in.getLong("render_origin").map(origin -> new Volume(BlockPos.of(origin),
             in.getIntOr("render_width", 1), in.getIntOr("render_height", 1), in.getIntOr("render_depth", 1),
             in.getIntOr("render_capacity", 0))).orElse(null);
+        if(level != null && level.isClientSide()) capacity = volume == null ? 0 : volume.capacity();
     }
 }

@@ -3,7 +3,7 @@
   "ingredient": "masterforge:grout",
   "result": {
     "id": "masterforge:molten_seared_stone",
-    "amount": 72
+    "amount": 250
   },
   "temperature": 442
 }

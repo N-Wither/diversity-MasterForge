@@ -43,7 +43,6 @@ public record GuideTrait(Component name, Component description, int color) {
             case "momentum" -> 0x2B558C;
             case "lightweight" -> 0x1D6488;
             case "stonebound" -> 0x72513A;
-            case "petramor" -> 0x874A2A;
             case "insatiable" -> 0x773B80;
             case "coldblooded" -> 0x593D90;
             case "splitting" -> 0x726237;
@@ -79,7 +78,8 @@ public record GuideTrait(Component name, Component description, int color) {
 
     static MutableComponent leveledName(Component name, int level) {
         var label = name.copy();
-        if (level > 0) label.append(" ").append(Component.translatable("enchantment.level." + level));
+        if (level > 10) return label.append(" " + level);
+        if (level > 1) label.append(" ").append(Component.translatable("enchantment.level." + level));
         return label;
     }
 }

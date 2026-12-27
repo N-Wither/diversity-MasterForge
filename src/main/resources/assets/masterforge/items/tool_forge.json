@@ -19,31 +19,10 @@
         }
       },
       {
-        "when": "tin",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/tool_forge_tin"
-        }
-      },
-      {
-        "when": "bronze",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/tool_forge_bronze"
-        }
-      },
-      {
         "when": "cobalt",
         "model": {
           "type": "minecraft:model",
           "model": "masterforge:item/tool_forge_cobalt"
-        }
-      },
-      {
-        "when": "ardite",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/tool_forge_ardite"
         }
       },
       {
@@ -65,13 +44,6 @@
         "model": {
           "type": "minecraft:model",
           "model": "masterforge:item/tool_forge_knightslime"
-        }
-      },
-      {
-        "when": "aluminum",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/tool_forge_aluminum"
         }
       },
       {

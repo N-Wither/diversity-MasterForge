@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_obsidian",
-    "amount": 1152
+    "amount": 4000
   },
   "result": {
     "id": "masterforge:obsidian_excavator_head"

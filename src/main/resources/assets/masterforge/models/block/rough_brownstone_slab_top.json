@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab_top",
-  "textures": {
-    "bottom": "masterforge:block/rough_brownstone",
-    "top": "masterforge:block/rough_brownstone",
-    "side": "masterforge:block/rough_brownstone"
-  }
-}

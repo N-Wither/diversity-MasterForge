@@ -3,7 +3,7 @@
   "mold": "masterforge:plate_cast",
   "fluid": {
     "ingredient": "masterforge:molten_cobalt",
-    "amount": 144
+    "amount": 90
   },
   "result": {
     "id": "masterforge:cobalt_plate"

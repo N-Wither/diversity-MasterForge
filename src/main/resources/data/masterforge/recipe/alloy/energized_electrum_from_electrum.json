@@ -1,0 +1,26 @@
+{
+  "type": "masterforge:alloy",
+  "ingredients": [
+    {
+      "ingredient": "masterforge:molten_electrum",
+      "amount": 180
+    },
+    {
+      "ingredient": "masterforge:molten_redstone",
+      "amount": 100
+    }
+  ],
+  "result": {
+    "id": "masterforge:molten_energized_electrum",
+    "amount": 180
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/electrum"
+      }
+    }
+  ]
+}

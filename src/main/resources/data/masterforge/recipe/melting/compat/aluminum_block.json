@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:storage_blocks/aluminum",
+  "result": {
+    "id": "masterforge:molten_aluminum",
+    "amount": 810
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/aluminum"
+      }
+    }
+  ]
+}

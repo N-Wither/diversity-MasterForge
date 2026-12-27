@@ -3,7 +3,6 @@
   "ingredient": "masterforge:alubrass_nugget",
   "result": {
     "id": "masterforge:molten_alubrass",
-    "amount": 16
-  },
-  "temperature": 350
+    "amount": 10
+  }
 }

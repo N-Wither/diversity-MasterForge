@@ -3,7 +3,7 @@
   "mold": "masterforge:nugget_cast",
   "fluid": {
     "ingredient": "masterforge:molten_knightslime",
-    "amount": 16
+    "amount": 10
   },
   "result": {
     "id": "masterforge:knightslime_nugget"

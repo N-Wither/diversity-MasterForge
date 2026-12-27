@@ -3,7 +3,6 @@
   "ingredient": "#masterforge:recycling/copper_2",
   "result": {
     "id": "masterforge:molten_copper",
-    "amount": 288
-  },
-  "temperature": 450
+    "amount": 180
+  }
 }

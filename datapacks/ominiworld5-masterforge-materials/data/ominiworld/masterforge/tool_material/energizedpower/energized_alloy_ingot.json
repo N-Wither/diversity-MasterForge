@@ -10,20 +10,18 @@
   "extra_durability": 30,
   "traits": [
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 42%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 42
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     },
     {
-      "name": "横扫",
-      "description": "命中时对目标周围的其他敌人造成 3 点伤害。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "shockwave",
-      "strength": 3
+      "id": "masterforge:shockwave",
+      "parts": [
+        "all"
+      ],
+      "level": 3
     }
   ]
 }

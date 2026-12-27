@@ -3,9 +3,18 @@ gradle.beforeProject { p ->
     p.afterEvaluate {
         p.sourceSets.main.java.srcDir(p.file("tests/foundry/java"))
         p.sourceSets.main.resources.srcDir(p.file("tests/foundry/resources"))
+        def withoutAlloyInputs = p.providers.gradleProperty("withoutAlloyInputs").isPresent()
+        if (withoutAlloyInputs) {
+            p.sourceSets.main.resources.exclude("data/c/tags/item/ingots/silver.json", "data/c/tags/item/ingots/electrum.json")
+        }
         p.neoForge.runs.named("client") {
             gameDirectory.set(p.file("build/foundry-smoke/client"))
             systemProperty("masterforge.foundryClientSmoke", "true")
+            if (p.providers.gradleProperty("jadeWorld").isPresent()) {
+                systemProperty("masterforge.jadeWorld", "true")
+                programArgument("--quickPlaySingleplayer")
+                programArgument("JadeCheck")
+            }
             if (p.providers.gradleProperty("armoryGallery").isPresent()) {
                 systemProperty("masterforge.armoryGallery", "true")
                 systemProperty("masterforge.packGallery", p.providers.gradleProperty("packGallery").isPresent().toString())
@@ -20,6 +29,7 @@ gradle.beforeProject { p ->
         }
         p.neoForge.runs.create("foundrySmoke") {
             type.set("gameTestServer")
+            systemProperty("masterforge.withoutAlloyInputs", withoutAlloyInputs.toString())
             gameDirectory.set(p.file("build/foundry-smoke/run"))
             jvmArgument("-Xmx3G")
         }

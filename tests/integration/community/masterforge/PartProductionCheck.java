@@ -78,7 +78,7 @@ public final class PartProductionCheck {
         Material[] ids = {Material.WOOD, Material.STONE, Material.FLINT, Material.BONE, Material.CACTUS, Material.PAPER, Material.SPONGE, Material.ENDSTONE, Material.SLIME, Material.BLUESLIME, Material.MAGMASLIME};
         for(int i = 0; i < materials.length; i++) {
             for(Kind kind : Kind.values()) {
-                if(!kind.supports(ids[i]) || !kind.patternable()) continue;
+                if(!kind.supports(ids[i])) continue;
                 PartProduction.Cut cut = PartProduction.cut(kind, materials[i].copyWithCount(64));
                 check(cut != null && ItemStack.isSameItemSameComponents(cut.part(), ModParts.part(ids[i], kind)), "wrong part output");
                 check(PartProduction.cut(kind, materials[i].copyWithCount(cut.consumed() - 1)) == null,
@@ -98,7 +98,6 @@ public final class PartProductionCheck {
         community.masterforge.gadget.RackCheck.run(level);
         community.masterforge.gadget.TransportCheck.run(level);
         community.masterforge.gadget.FancyFrameCheck.run(level, player);
-        community.masterforge.building.BrownstoneCheck.run(level);
         community.masterforge.smeltery.SpaghettiCheck.run(level, player);
         community.masterforge.gadget.SlimeChannelCheck.run(level);
         community.masterforge.smeltery.MetalFormCheck.run(level);
@@ -142,7 +141,7 @@ public final class PartProductionCheck {
             && legacyStone.getCustomName().getString().equals("Old stone pick"), "legacy stone tool migration lost data");
         ItemStack fractured = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
         double extraAttack = fractured.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
-        check(extraAttack == 5.5, "fractured must contribute 1.5 damage only once");
+        check(extraAttack == 7.0, "two bone parts should add 3 damage");
         ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, flint);
         var naked = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
@@ -150,7 +149,7 @@ public final class PartProductionCheck {
         armored.getAttribute(Attributes.ARMOR).setBaseValue(10);
         float before = naked.getHealth();
         naked.hurtServer(level, level.damageSources().playerAttack(player), 4F);
-        check(Math.abs(before - naked.getHealth() - 4.4F) < .01F, "flint head bonus missing on actual unarmored damage");
+        check(Math.abs(before - naked.getHealth() - 4.8F) < .01F, "flint head bonus missing on actual unarmored damage");
         var armoredControl = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         armoredControl.getAttribute(Attributes.ARMOR).setBaseValue(10);
         armored.hurtServer(level, level.damageSources().playerAttack(player), 4F);
@@ -384,7 +383,7 @@ public final class PartProductionCheck {
         check(forge.clickMenuButton(player, hammerMode) && forge.visibleInputCount() == 4, "forge did not expose four slots");
         forge.getSlot(0).set(ModParts.part(Material.WOOD, Kind.TOUGH_HANDLE).copyWithCount(2));
         forge.getSlot(1).set(ModParts.part(Material.IRON, Kind.HAMMER_HEAD));
-        forge.getSlot(2).set(ModParts.part(Material.BRONZE, Kind.LARGE_PLATE));
+        forge.getSlot(2).set(ModParts.part(Material.COPPER, Kind.LARGE_PLATE));
         check(!forge.getSlot(forge.inputCount()).hasItem(), "hammer crafted with three parts");
         forge.getSlot(3).set(ModParts.part(Material.STONE, Kind.LARGE_PLATE));
         forge.setToolName("Forge fixture");
@@ -400,7 +399,7 @@ public final class PartProductionCheck {
         check(forge.getSlot(0).getItem().getCount() == 1 && !forge.getSlot(1).hasItem()
             && !forge.getSlot(2).hasItem() && !forge.getSlot(3).hasItem(), "forge did not spend one of each part");
         var composition = hammer.get(ModDataComponents.COMPOSITION.get());
-        check(composition.fourth().orElseThrow() == Material.STONE && composition.binding() == Material.BRONZE,
+        check(composition.fourth().orElseThrow() == Material.STONE && composition.binding() == Material.COPPER,
             "the two plates were not distinct");
         var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
         var saved = ItemStack.CODEC.encodeStart(ops, hammer).getOrThrow();
@@ -412,7 +411,7 @@ public final class PartProductionCheck {
         var changed = community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(4, 1,
             List.of(hammer, ItemStack.EMPTY, ItemStack.EMPTY, ModParts.part(Material.COPPER, Kind.LARGE_PLATE))));
         check(!changed.isEmpty() && changed.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER
-            && changed.get(ModDataComponents.COMPOSITION.get()).binding() == Material.BRONZE, "second plate replacement incorrect");
+            && changed.get(ModDataComponents.COMPOSITION.get()).binding() == Material.COPPER, "second plate replacement incorrect");
 
         // Use a non-random plate for the exact wear assertion.
         ToolStacks.applyComposition(hammer, composition.replace(2, Material.STONE));

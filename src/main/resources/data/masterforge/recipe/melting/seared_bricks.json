@@ -3,7 +3,7 @@
   "ingredient": "masterforge:seared_bricks",
   "result": {
     "id": "masterforge:molten_seared_stone",
-    "amount": 288
+    "amount": 1000
   },
   "temperature": 611
 }

@@ -1,6 +1,7 @@
 package community.masterforge.tool;
 
 import community.masterforge.registry.ModItems;
+import community.masterforge.smeltery.Metal;
 import community.masterforge.IngredientItems;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
@@ -17,12 +18,12 @@ public final class Material implements StringRepresentable {
     public static final Material STONE = new Material("stone", 120, 4F, 3F, 0.5F, -50, 20, ToolMaterial.STONE, 0x999999, false, () -> Ingredient.of(Items.COBBLESTONE, Items.STONE));
     public static final Material FLINT = new Material("flint", 150, 5F, 2.9F, 0.6F, -60, 40, ToolMaterial.STONE, 0x696969, false, () -> Ingredient.of(Items.FLINT));
     public static final Material BONE = new Material("bone", 200, 5.09F, 2.5F, 1.1F, 50, 65, ToolMaterial.STONE, 0xEDE6BF, false, () -> Ingredient.of(Items.BONE, Items.BONE_MEAL));
-    public static final Material IRON = new Material("iron", 204, 6F, 4F, 0.85F, 60, 50, ToolMaterial.IRON, 0xD8D8D8, true, () -> Ingredient.of(Items.IRON_INGOT));
+    public static final Material IRON = new Material("iron", 250, 6F, 2F, 1.1F, 0, 0, ToolMaterial.IRON, 0xD8D8D8, true, () -> Ingredient.of(Items.IRON_INGOT));
     public static final Material CACTUS = new Material("cactus", 210, 4F, 3.4F, 0.85F, 20, 50, ToolMaterial.STONE, 0x00A10F, false, () -> Ingredient.of(Items.CACTUS));
     public static final Material PAPER = new Material("paper", 12, 0.51F, 0.05F, 0.10F, 5, 15, ToolMaterial.WOOD, 0xFFFFFF, false, () -> Ingredient.of(Items.PAPER));
     public static final Material SPONGE = new Material("sponge", 1050, 3.02F, 0F, 1.2F, 250, 250, ToolMaterial.WOOD, 0xCACC4E, false, () -> Ingredient.of(Items.SPONGE));
     public static final Material COPPER = new Material("copper", 210, 5.30F, 3F, 1.05F, 30, 100, ToolMaterial.IRON, 0xED9F07, true, () -> Ingredient.of(Items.COPPER_INGOT));
-    public static final Material BRONZE = new Material("bronze", 430, 6.80F, 3.5F, 1.10F, 70, 80, ToolMaterial.DIAMOND, 0xE3BD68, true, () -> Ingredient.of(ModItems.BRONZE_INGOT.get()));
+    public static final Material BRONZE = new Material("bronze", 430, 6.80F, 3.5F, 1.10F, 70, 80, ToolMaterial.DIAMOND, 0xE3BD68, true, () -> Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(Metal.BRONZE.ingotTag())));
     public static final Material OBSIDIAN = new Material("obsidian", 139, 7.07F, 4.2F, .9F, -100, 90, ToolMaterial.NETHERITE, 0x601CC4, false, () -> Ingredient.of(Items.OBSIDIAN));
     public static final Material PRISMARINE = new Material("prismarine", 430, 5.5F, 6.2F, .6F, -150, 100, ToolMaterial.STONE, 0x7EDEBC, false,
         () -> Ingredient.of(Items.PRISMARINE_SHARD, Items.PRISMARINE));
@@ -39,8 +40,6 @@ public final class Material implements StringRepresentable {
         () -> Ingredient.of(ModItems.FIREWOOD_ITEM.get()));
     public static final Material COBALT = new Material("cobalt", 780, 12F, 4.1F, .9F, 100, 300, ToolMaterial.NETHERITE, 0x2376DD, true,
         () -> Ingredient.of(ModItems.COBALT_INGOT.get()));
-    public static final Material ARDITE = new Material("ardite", 990, 3.5F, 3.6F, 1.4F, -200, 450, ToolMaterial.NETHERITE, 0xDC7025, true,
-        () -> Ingredient.of(ModItems.ARDITE_INGOT.get()));
     public static final Material MANYULLYN = new Material("manyullyn", 820, 7.02F, 8.72F, .5F, 250, 50, ToolMaterial.NETHERITE, 0xA76CD7, true,
         () -> Ingredient.of(ModItems.MANYULLYN_INGOT.get()));
     public static final Material PIGIRON = new Material("pigiron", 380, 6.2F, 4.5F, 1.2F, 0, 170, ToolMaterial.IRON, 0xEF9E9B, true,
@@ -66,15 +65,30 @@ public final class Material implements StringRepresentable {
     public static final Material ICE = new Material("ice", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0x9BD3F3, false, () -> Ingredient.of(Items.PACKED_ICE));
     public static final Material END_ROD = new Material("end_rod", 0, 0F, 0F, 1F, 0, 0, ToolMaterial.WOOD, 0xEEF0DC, false, () -> Ingredient.of(Items.END_ROD));
 
-    public enum Builtin { WOOD, STONE, FLINT, BONE, IRON, CACTUS, PAPER, SPONGE, COPPER, BRONZE, OBSIDIAN, PRISMARINE, NETHERRACK, ENDSTONE, SLIME, BLUESLIME, MAGMASLIME, FIREWOOD, COBALT, ARDITE, MANYULLYN, PIGIRON, KNIGHTSLIME, STRING, FEATHER, VINE, LEAF, SLIMEVINE_BLUE, SLIMEVINE_PURPLE, SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE, BLAZE, REED, ICE, END_ROD }
-    private static final Material[] BUILTINS = { WOOD, STONE, FLINT, BONE, IRON, CACTUS, PAPER, SPONGE, COPPER, BRONZE, OBSIDIAN, PRISMARINE, NETHERRACK, ENDSTONE, SLIME, BLUESLIME, MAGMASLIME, FIREWOOD, COBALT, ARDITE, MANYULLYN, PIGIRON, KNIGHTSLIME, STRING, FEATHER, VINE, LEAF, SLIMEVINE_BLUE, SLIMEVINE_PURPLE, SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE, BLAZE, REED, ICE, END_ROD };
+    public enum Builtin { WOOD, STONE, FLINT, BONE, IRON, CACTUS, PAPER, SPONGE, COPPER, BRONZE, OBSIDIAN, PRISMARINE, NETHERRACK, ENDSTONE, SLIME, BLUESLIME, MAGMASLIME, FIREWOOD, COBALT, MANYULLYN, PIGIRON, KNIGHTSLIME, STRING, FEATHER, VINE, LEAF, SLIMEVINE_BLUE, SLIMEVINE_PURPLE, SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE, BLAZE, REED, ICE, END_ROD }
+    private static final Material[] BUILTINS = { WOOD, STONE, FLINT, BONE, IRON, CACTUS, PAPER, SPONGE, COPPER, BRONZE, OBSIDIAN, PRISMARINE, NETHERRACK, ENDSTONE, SLIME, BLUESLIME, MAGMASLIME, FIREWOOD, COBALT, MANYULLYN, PIGIRON, KNIGHTSLIME, STRING, FEATHER, VINE, LEAF, SLIMEVINE_BLUE, SLIMEVINE_PURPLE, SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE, BLAZE, REED, ICE, END_ROD };
+    public static Material[] available() {
+        if (Metal.BRONZE.hasIngotCast()) return values();
+        return java.util.Arrays.stream(BUILTINS).filter(m -> m != BRONZE).toArray(Material[]::new);
+    }
+
+    public static java.util.List<Material> available(net.minecraft.core.HolderLookup.Provider registries) {
+        var builtins = java.util.Arrays.stream(available());
+        if (registries == null) return builtins.toList();
+        var packed = PackMaterial.definitions(registries)
+            .sorted(java.util.Comparator.comparing(entry -> entry.key().identifier()))
+            .map(entry -> fromPack(entry.key().identifier(), entry.value()));
+        return java.util.stream.Stream.concat(builtins, packed).toList();
+    }
+
     public static Material[] values() { return BUILTINS.clone(); }
 
     private record Definition(net.minecraft.resources.Identifier id, PackMaterial material) {
         private static final Codec<Definition> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(fields -> fields.group(
             net.minecraft.resources.Identifier.CODEC.fieldOf("id").forGetter(Definition::id),
-            Codec.lazyInitialized(() -> PackMaterial.CODEC).fieldOf("definition").forGetter(Definition::material)
-        ).apply(fields, Definition::new));
+            Codec.lazyInitialized(() -> PackMaterial.CODEC).fieldOf("definition").forGetter(Definition::material),
+            Codec.BOOL.optionalFieldOf("speed_is_level", false).forGetter(snapshot -> true)
+        ).apply(fields, (id, data, ranked) -> new Definition(id, ranked ? data : data.upgradeSpeedPercent())));
     }
 
     static final Codec<Material> BUILTIN_CODEC = Codec.STRING.comapFlatMap(
@@ -88,7 +102,13 @@ public final class Material implements StringRepresentable {
             : com.mojang.datafixers.util.Either.right(material.definition));
 
     private Definition definition;
-    PackMaterial.ArmorStats armorStats() {
+    public PartStats stats() {
+        return definition != null ? definition.material().stats() : this == IRON ? PartStats.IRON : PartStats.DEFAULT;
+    }
+
+    public int limbDurability() { return stats().limbDurability().orElse(headDurability); }
+
+    public PackMaterial.ArmorStats armorStats() {
         return definition == null ? PackMaterial.ArmorStats.DEFAULT : definition.material().armor();
     }
 
@@ -104,15 +124,7 @@ public final class Material implements StringRepresentable {
 
     public java.util.stream.Stream<PackTrait> packTraits() {
         if (definition == null) return java.util.stream.Stream.empty();
-        var traits = definition.material().allTraits();
-        // Old stacks embed a snapshot. Retire obsolete triggers only for the bundled material sets.
-        if (!bundled()) return traits;
-        return traits
-            .filter(trait -> trait.trigger().equals("guard") || trait.condition().equals("always"))
-            .filter(trait -> switch (trait.effect()) {
-                case "haste","speed","breath","vision","fireproof","slowfall","resist","dolphin","jump","slow","weak","glow" -> false;
-                default -> true;
-            });
+        return definition.material().allTraits();
     }
 
     public net.minecraft.network.chat.Component displayName() {
@@ -180,6 +192,15 @@ public final class Material implements StringRepresentable {
         this.harvestMaterial = harvestMaterial;
     }
 
+    boolean suitableForBowLimb() {
+        if (definition != null) return structural() && definition.material().bowLimb().orElseGet(base()::suitableForBowLimb);
+        return switch (builtin()) {
+            case WOOD, FIREWOOD, CACTUS, BONE, IRON, COPPER, BRONZE, COBALT, MANYULLYN,
+                 SLIME, BLUESLIME, MAGMASLIME, KNIGHTSLIME -> true;
+            default -> false;
+        };
+    }
+
     public boolean structural() {
         return switch(builtin()) {
             case STRING, FEATHER, VINE, LEAF, SLIMEVINE_BLUE, SLIMEVINE_PURPLE, SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE, BLAZE, REED, ICE, END_ROD -> false;
@@ -192,10 +213,12 @@ public final class Material implements StringRepresentable {
     }
 
     public boolean acceptsRepairMaterial(ItemStack stack) {
+        if (this == BRONZE) return stack.is(Metal.BRONZE.ingotTag());
         return repairIngredient.get().test(stack);
     }
 
     public java.util.stream.Stream<ItemStack> ingredients() {
+        if (this == BRONZE && !Metal.BRONZE.hasIngotCast()) return java.util.stream.Stream.empty();
         return IngredientItems.stream(repairIngredient.get()).map(ItemStack::new);
     }
 

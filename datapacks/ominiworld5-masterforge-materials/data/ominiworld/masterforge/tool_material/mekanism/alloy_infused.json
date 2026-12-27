@@ -10,20 +10,18 @@
   "extra_durability": 23,
   "traits": [
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 30%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 30
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "耐磨",
-      "description": "采掘时有 20% 的概率恢复 3 点工具耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "repair",
-      "strength": 3
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 3
     }
   ]
 }

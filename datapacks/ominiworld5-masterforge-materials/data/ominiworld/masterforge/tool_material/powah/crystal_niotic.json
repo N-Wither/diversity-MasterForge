@@ -10,20 +10,18 @@
   "extra_durability": 28,
   "traits": [
     {
-      "name": "连锁采掘",
-      "description": "潜行时连锁采掘相连的同类方块。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "vein",
-      "strength": 1
+      "id": "masterforge:vein",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 30%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 30
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

@@ -69,7 +69,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
         page.set(Math.min(page(), maxPage()));
         fuel.set(furnace.lavaAmount());
         fuelCapacity.set(furnace.lavaCapacity());
-        burn.set(furnace.burnRemaining());
+        burn.set(Math.ceilDiv(furnace.burnRemaining() * 1000, furnace.burnLength()));
         var check = furnace.structureCheck();
         if(check == null || check.problem() == null) problem.set(0);
         else {
@@ -89,7 +89,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
     public int progress(int slot) { return progress[slot].get(); }
     public int fuel() { return fuel.get(); }
     public int fuelCapacity() { return fuelCapacity.get(); }
-    public float burnFraction() { return burn.get() / (float)SearedFurnaceEntity.BURN_PULSES; }
+    public float burnFraction() { return burn.get() / 1000F; }
 
     public Component diagnostic() {
         if(problem.get() == 0) return Component.translatable("gui.masterforge.smeltery.checking");

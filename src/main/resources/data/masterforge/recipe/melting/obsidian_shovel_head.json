@@ -3,7 +3,7 @@
   "ingredient": "masterforge:obsidian_shovel_head",
   "result": {
     "id": "masterforge:molten_obsidian",
-    "amount": 288
+    "amount": 1000
   },
   "temperature": 735
 }

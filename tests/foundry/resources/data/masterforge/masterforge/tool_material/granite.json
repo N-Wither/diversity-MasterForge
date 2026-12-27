@@ -1,0 +1,27 @@
+{
+  "ingredient": [
+    "minecraft:granite",
+    "minecraft:blackstone"
+  ],
+  "base": "stone",
+  "color": 11171686,
+  "head_durability": 166,
+  "speed": 4.5,
+  "attack": 3,
+  "traits": [
+    {
+      "id": "masterforge:repair",
+      "parts": [
+        "head"
+      ],
+      "level": 2
+    },
+    {
+      "id": "masterforge:energy_capacity",
+      "parts": [
+        "handle"
+      ],
+      "level": 2
+    }
+  ]
+}

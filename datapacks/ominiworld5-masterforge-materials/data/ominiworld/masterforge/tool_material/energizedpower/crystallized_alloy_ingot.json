@@ -10,20 +10,18 @@
   "extra_durability": 43,
   "traits": [
     {
-      "name": "经验修补",
-      "description": "优先用采掘所得经验修补工具，每点经验恢复 6 点耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp_mend",
-      "strength": 6
+      "id": "masterforge:xp_mend",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "偏转",
-      "description": "受到的弹射物伤害减少 36%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_projectile",
-      "effect": "guard",
-      "strength": 36
+      "id": "masterforge:guard_projectile",
+      "parts": [
+        "all"
+      ],
+      "level": 36
     }
   ]
 }

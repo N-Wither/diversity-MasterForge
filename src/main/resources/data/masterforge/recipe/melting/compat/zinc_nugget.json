@@ -3,9 +3,8 @@
   "ingredient": "#c:nuggets/zinc",
   "result": {
     "id": "masterforge:molten_zinc",
-    "amount": 16
+    "amount": 10
   },
-  "temperature": 550,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

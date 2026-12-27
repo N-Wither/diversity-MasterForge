@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:raw_materials/steel",
+  "result": {
+    "id": "masterforge:molten_steel",
+    "amount": 90
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/steel"
+      }
+    }
+  ]
+}

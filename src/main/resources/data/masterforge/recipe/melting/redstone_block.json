@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "minecraft:redstone_block",
+  "result": {
+    "id": "masterforge:molten_redstone",
+    "amount": 900
+  }
+}

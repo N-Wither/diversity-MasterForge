@@ -37,7 +37,7 @@ function png(path,w,h,fn){
  fs.writeFileSync(path+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([int(w),int(h),Buffer.from([8,6,0,0,0])])),chunk('IDAT',z.deflateSync(d)),chunk('IEND',Buffer.alloc(0))]))
 }
 
-const more='shortbow longbow crossbow arrow bolt katana lumberaxe excavator mattock shovel'.split(' ')
+const more='shortbow crossbow arrow katana lumberaxe excavator mattock shovel'.split(' ')
 names.push(...more)
 let out=root+'models/item/',arms=root+'textures/item/armory/'
 for(const dir of [arms,out+'armory/',root+'armory/materials/'])fs.mkdirSync(dir,{recursive:true})
@@ -339,7 +339,6 @@ let partArt={}
 isolated.forEach((s,i)=>{if(s!=='-')partArt[s]=cut(raw3,i)})
 partArt.fletching=cut(raw2,15)
 partArt.arrow_head=cut(raw2,14)
-partArt.bolt_core=partArt.arrow_head
 for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,scythe_head:4,knife_blade:3,sign_head:8,pan_head:7,bow_limb:17,arrow_shaft:19})){
  partArt[key]=full[i].map((p,k)=>{
  let x=k%32,y=k>>5
@@ -384,11 +383,6 @@ const partDir=root+'textures/item/material_parts/',molds=root+'textures/item/wor
 const builtins=fs.readdirSync(partDir+'masterforge/builtin')
 for(let [name,pixels] of Object.entries(partArt)){
  let shape=fit(pixels,14),hole=fit(pixels,11)
- if(name==='bolt_core'){
-   const tip=fit(pixels,7)
-   shape=(x,y)=>tip(x-4,y+4)
-   png(partDir+'fallback/bolt_shaft',16,16,(x,y)=>x>=1&&x<=10&&x+y===15?Array(3).fill(x%3===0?165:255):null)
- }
  silhouettes[name]=shape
  let gray=(x,y)=>{let p=shape(x,y);return p?[p.l,p.l,p.l]:null}
  png(partDir+'fallback/'+name,16,16,gray)
@@ -431,7 +425,6 @@ for(let file of builtins){
  })
  if(fs.existsSync(root+'items/'+key+'.json')){
    const tints=Array.from({length:16},(_,mask)=>({type:'masterforge:tool_material',layer:2,mask}))
-   if(kind==='bolt_core')tints.push({type:'masterforge:tool_material',layer:0,mask:8})
    json(root+'items/'+key,{model:{type:'minecraft:model',model:'masterforge:item/armory/part_'+kind,tints}})
  }
  count++
@@ -457,15 +450,6 @@ for(let [name,shape] of Object.entries(silhouettes)){
      faces[side]={texture:'#ink',uv:side==='north'?[u+1,v,u,v+1]:[u,v,u+1,v+1],tintindex}
    }
    elements.push({from:[u,15-v,7.68],to:[u+1,16-v,8.32],faces})
- }
- if(name==='bolt_core'){
-   for(let x=1;x<=10;x++){
-     const faces={}
-     for(const side of ['north','south','up','down','east','west'])
-       faces[side]={texture:'#ink',uv:[x,15-x,x+1,16-x],tintindex:16}
-     elements.push({from:[x,x,7.6],to:[x+1,x+1,8.4],faces})
-   }
-   tints.push({type:'masterforge:tool_material',layer:0,mask:8})
  }
  json(out+'armory/part_'+name,{gui_light:'front',textures:{ink:'masterforge:item/armory/ink',particle:'#part',part:'masterforge:item/material_parts/fallback/'+name},elements})
  json(root+'items/pack_part/'+name,{model:{type:'minecraft:model',model:'masterforge:item/armory/part_'+name,tints}},2)
@@ -571,7 +555,7 @@ png(tmp+'worn',432,288,(x,y)=>{
  return p?[[173,200,235],[255,185,62],[206,58,74]][p.L].map(c=>c*p.V/255):[37,40,51]
 })
 // Native 16px metal stock. Holes and notches remain transparent in every finish.
-const metals={alubrass:'ffc445',aluminum:'d2e4ff',ardite:'ff6d29',bronze:'ed9141',cobalt:'278eff',copper:'f17b4e',gold:'ffcf23',iron:'ced6e5',knightslime:'d478ff',manyullyn:'9946ed',pigiron:'ff9eab',tin:'89dae6'}
+const metals={alubrass:'ffc445',cobalt:'278eff',copper:'f17b4e',gold:'ffcf23',iron:'ced6e5',knightslime:'d478ff',manyullyn:'9946ed',pigiron:'ff9eab'}
 const stock={
  gear:['......####......','..##..####..##..','.####.####.####.','.##############.','..############..','...##########...','#######..#######','######....######'],
  plate:['................','................','................','....###########.','...############.','..#############.','.##############.','.##############.','.##############.','.##############.','.#############..','.############...','.###########....'],
@@ -609,7 +593,7 @@ for(const [metal,hex] of Object.entries(metals))for(const kind of Object.keys(st
    cases:[{when:'gui',model:{type:'minecraft:model',model:'masterforge:item/inventory/'+name}}],
    fallback:original.model}},2)
 }
-png(tmp+'stock',768,256,(x,y)=>metalPixel(Object.keys(stock)[y>>6],(x>>2)%16,(y>>2)%16,Object.values(metals)[x>>6])||[37,40,51])
+png(tmp+'stock',Object.keys(metals).length*64,256,(x,y)=>metalPixel(Object.keys(stock)[y>>6],(x>>2)%16,(y>>2)%16,Object.values(metals)[x>>6])||[37,40,51])
 
 // Preserve the editable 16px item layers after rebuilding the legacy armor assets.
 require('../../art/models.cjs')

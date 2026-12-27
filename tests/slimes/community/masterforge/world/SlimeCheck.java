@@ -77,8 +77,6 @@ public final class SlimeCheck {
         checkGear(level, "magma", ModItems.MAGMA_SLIMEBALL.get(), ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get());
         craft(level, "knightslime_ingot", CraftingInput.of(2, 1, List.of(
             ModItems.KNIGHTMETAL_INGOT.get().getDefaultInstance(), ModItems.ENDER_SLIME_CRYSTAL.get().getDefaultInstance())));
-        craft(level, "steel_ingot", CraftingInput.of(3, 3, java.util.Collections.nCopies(9,
-            ModItems.STEEL_NUGGET.get().getDefaultInstance())));
         craft(level, "knightmetal_ingot", CraftingInput.of(3, 3, java.util.Collections.nCopies(9,
             ModItems.KNIGHTMETAL_NUGGET.get().getDefaultInstance())));
         System.out.println("SLIME_CRAFTING_PASS");

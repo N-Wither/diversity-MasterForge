@@ -8,6 +8,15 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 final class ModCapabilities {
     static void register(RegisterCapabilitiesEvent event) {
+        for (var entry : ModRegistries.ITEMS.getEntries()) {
+            if (entry.get() instanceof community.masterforge.tool.ModularTool tool) {
+                event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> {
+                    int capacity = community.masterforge.power.PowerCell.capacitorCapacity(stack);
+                    return capacity == 0 ? null : new net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler(
+                        access, ModDataComponents.CAPACITOR_ENERGY.get(), capacity, capacity, 0);
+                }, tool);
+            }
+        }
         event.registerBlockEntity(Capabilities.Energy.BLOCK,
             ModBlockEntities.POWER_CELL_ENTITY.get(), (cell, side) -> cell.handler);
         var capability = Capabilities.Item.BLOCK;

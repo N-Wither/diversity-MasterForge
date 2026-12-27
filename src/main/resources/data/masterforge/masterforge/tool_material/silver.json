@@ -1,0 +1,37 @@
+{
+  "ingredient": "#c:ingots/silver",
+  "base": "iron",
+  "color": 13357787,
+  "head_durability": 390,
+  "speed": 6,
+  "attack": 4,
+  "handle_multiplier": 1.08,
+  "handle_durability": 53,
+  "extra_durability": 26,
+  "traits": [
+    {
+      "id": "masterforge:guard_magic",
+      "parts": [
+        "all"
+      ],
+      "level": 32
+    },
+    {
+      "id": "masterforge:heal",
+      "parts": [
+        "all"
+      ],
+      "level": 3
+    }
+  ],
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/silver"
+      }
+    }
+  ]
+}

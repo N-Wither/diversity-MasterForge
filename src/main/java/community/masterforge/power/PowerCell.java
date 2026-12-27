@@ -27,6 +27,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public final class PowerCell extends Block implements EntityBlock {
+    private static final int FE_PER_WEAR = 50;
     public static final int PORTABLE_CAPACITY = 1_000_000;
 
     public PowerCell(Properties properties) { super(properties); }
@@ -65,7 +66,32 @@ public final class PowerCell extends Block implements EntityBlock {
         }
     }
 
+    public static int capacitorCapacity(ItemStack stack) {
+        if (!(stack.getItem() instanceof community.masterforge.tool.ModularTool tool)) return 0;
+        return 10_000 * community.masterforge.tool.PackTrait.energyLevel(stack, stack.get(ModDataComponents.COMPOSITION.get()), tool.type);
+    }
+
+    public static int usableCharge(ItemStack stack) {
+        int energy = stack.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0);
+        return energy >= FE_PER_WEAR ? energy : 0;
+    }
+
+    public static int remainingWear(ItemStack stack, int wear) {
+        if (wear <= 0) return wear;
+        var component = ModDataComponents.CAPACITOR_ENERGY.get();
+        int energy = usableCharge(stack);
+        if (energy == 0) return wear;
+        int covered = Math.min(wear, Math.min(energy, capacitorCapacity(stack)) / FE_PER_WEAR);
+        if (covered > 0) stack.set(component, energy - covered * FE_PER_WEAR);
+        return wear - covered;
+    }
+
     public static void tooltip(ItemStack stack, java.util.function.Consumer<Component> output) {
+        int capacity = capacitorCapacity(stack);
+        if (capacity > 0) {
+            output.accept(Component.translatable("tooltip.masterforge.power_cell",
+                stack.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0), capacity));
+        }
         if (stack.has(ModDataComponents.TOOL_ENERGY.get())) {
             output.accept(Component.translatable("tooltip.masterforge.power_cell",
                 stack.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0), PORTABLE_CAPACITY));
@@ -74,15 +100,18 @@ public final class PowerCell extends Block implements EntityBlock {
 
     public static InteractionResult charge(UseOnContext context) {
         var stack = context.getItemInHand();
-        if (!stack.has(ModDataComponents.TOOL_ENERGY.get())) return InteractionResult.PASS;
+        int capacity = capacitorCapacity(stack);
+        boolean capacitor = capacity > stack.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0);
+        if (!capacitor && !stack.has(ModDataComponents.TOOL_ENERGY.get())) return InteractionResult.PASS;
+        var component = capacitor ? ModDataComponents.CAPACITOR_ENERGY.get() : ModDataComponents.TOOL_ENERGY.get();
         var source = context.getLevel().getCapability(Capabilities.Energy.BLOCK, context.getClickedPos(), context.getClickedFace());
         if (source == null) return InteractionResult.PASS;
         if (!context.getLevel().isClientSide()) {
-            int current = stack.getOrDefault(ModDataComponents.TOOL_ENERGY.get(), 0);
+            int current = stack.getOrDefault(component, 0);
             try (var tx = Transaction.openRoot()) {
-                int moved = source.extract(PORTABLE_CAPACITY - current, tx);
+                int moved = source.extract((capacitor ? capacity : PORTABLE_CAPACITY) - current, tx);
                 tx.commit();
-                stack.set(ModDataComponents.TOOL_ENERGY.get(), current + moved);
+                stack.set(component, current + moved);
             }
             if (context.getPlayer() != null) tooltip(stack, context.getPlayer()::sendOverlayMessage);
         }

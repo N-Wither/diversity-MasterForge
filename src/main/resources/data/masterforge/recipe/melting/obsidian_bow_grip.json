@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_bow_grip",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 500
+  },
+  "temperature": 650
+}

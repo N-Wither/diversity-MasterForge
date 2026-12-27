@@ -1,0 +1,17 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:gears/electrum",
+  "result": {
+    "id": "masterforge:molten_electrum",
+    "amount": 360
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:gears/electrum"
+      }
+    }
+  ]
+}

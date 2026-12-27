@@ -43,8 +43,8 @@ public final class NonmetalCastingCheck {
             tx.commit();
         }
         check(accepted == 2000, "smeltery rejected canonical vanilla water or lava");
-        for(int i = 0; i < 8; i++) check(furnace.alloy(), "missing fractional obsidian alloy");
-        check(furnace.amountMb(Metal.OBSIDIAN) == 288 && furnace.totalMb() == 288, "obsidian ratio or capacity is wrong");
+        check(furnace.alloy(), "missing obsidian alloy");
+        check(furnace.amountMb(Metal.OBSIDIAN) == 1000 && furnace.totalMb() == 1000, "obsidian ratio or capacity is wrong");
 
         var pig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
         pig.setPos(center.getX() + .5, center.getY() + .02, center.getZ() + .5);
@@ -119,6 +119,7 @@ public final class NonmetalCastingCheck {
         check(tank.amount() == 700 && furnace.burnTicks() == SmelteryEntity.TICKS_PER_BURN - 16,
             "sixteen simultaneous heating ticks did not use one shared fuel charge");
         var tag = furnace.saveWithFullMetadata(level.registryAccess());
+        tag.remove("fuel_credits");
         tag.putInt("burn_ticks", 1);
         var paused = (SmelteryEntity)net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
             controller, furnace.getBlockState(), tag, level.registryAccess());
@@ -141,8 +142,8 @@ public final class NonmetalCastingCheck {
         var sample = ModParts.part(community.masterforge.tool.Material.STONE, kind);
         check(table.place(sample), "clay cast master could not be placed");
         try(var tx = Transaction.openRoot()) {
-            int added = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.CLAY), 320, tx);
-            check(added == 288, "cast creation used the wrong amount of clay");
+            int added = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.CLAY), 520, tx);
+            check(added == 500, "cast creation used the wrong amount of clay");
             tx.commit();
         }
         table.tick();
@@ -152,7 +153,7 @@ public final class NonmetalCastingCheck {
         check(table.place(cast), "clay cast could not be placed");
         try(var tx = Transaction.openRoot()) {
             int added = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.IRON), 700, tx);
-            check(added == 288, "clay cast used the wrong amount of iron");
+            check(added == 180, "clay cast used the wrong amount of iron");
             tx.commit();
         }
         table.tick();
@@ -163,7 +164,7 @@ public final class NonmetalCastingCheck {
         check(table.place(ModParts.cast(shard)), "shard cast could not be placed");
         try(var tx = Transaction.openRoot()) {
             int accepted = table.fluids(Direction.UP).insert(0, ModFluids.resource(Metal.COBALT), 144, tx);
-            check(accepted == 72, "shard cast did not accept exactly half an ingot");
+            check(accepted == 45, "shard cast did not accept exactly half an ingot");
             tx.commit();
         }
         table.tick();
@@ -234,22 +235,22 @@ public final class NonmetalCastingCheck {
     private static void checkLayers(ServerLevel level, SmelteryEntity furnace, BlockPos pos) {
         check(furnace.drainVolume(Metal.BLOOD, 20), "could not reset the furnace for sorting");
         try(var tx = Transaction.openRoot()) {
-            for(var metal : java.util.List.of(Metal.GLASS, Metal.GOLD, Metal.MUD)) {
+            for(var metal : java.util.List.of(Metal.GLASS, Metal.GOLD, Metal.CLAY)) {
                 check(furnace.liquids().insert(metal.ordinal(), ModFluids.resource(metal), 137, tx) == 137,
                     "could not insert liquid layer " + metal);
             }
             tx.commit();
         }
-        check(furnace.layer(0) == Metal.GLASS && furnace.layer(1) == Metal.GOLD && furnace.layer(2) == Metal.MUD,
+        check(furnace.layer(0) == Metal.GLASS && furnace.layer(1) == Metal.GOLD && furnace.layer(2) == Metal.CLAY,
             "layers were sorted by registry order instead of arrival");
-        furnace.select(Metal.MUD);
+        furnace.select(Metal.CLAY);
         var saved = furnace.saveWithFullMetadata(level.registryAccess());
         var resumed = (SmelteryEntity)net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
             pos, furnace.getBlockState(), saved, level.registryAccess());
         resumed.setLevel(level);
-        check(resumed.layer(0) == Metal.MUD && resumed.layer(1) == Metal.GLASS && resumed.layer(2) == Metal.GOLD,
+        check(resumed.layer(0) == Metal.CLAY && resumed.layer(1) == Metal.GLASS && resumed.layer(2) == Metal.GOLD,
             "click or reload changed the relative order of the other layers");
-        check(resumed.drainVolume(Metal.MUD, 137) && resumed.selected() == Metal.GLASS,
+        check(resumed.drainVolume(Metal.CLAY, 137) && resumed.selected() == Metal.GLASS,
             "furnace did not switch to the next bottom layer");
     }
 

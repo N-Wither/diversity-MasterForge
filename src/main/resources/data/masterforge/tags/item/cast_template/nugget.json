@@ -3,14 +3,12 @@
     "minecraft:iron_nugget",
     "minecraft:gold_nugget",
     "minecraft:copper_nugget",
-    "masterforge:tin_nugget",
-    "masterforge:bronze_nugget",
     "masterforge:cobalt_nugget",
-    "masterforge:ardite_nugget",
     "masterforge:manyullyn_nugget",
+    "masterforge:energized_electrum_nugget",
     "masterforge:pigiron_nugget",
     "masterforge:knightslime_nugget",
-    "masterforge:aluminum_nugget",
-    "masterforge:alubrass_nugget"
+    "masterforge:alubrass_nugget",
+    "masterforge:rose_gold_nugget"
   ]
 }

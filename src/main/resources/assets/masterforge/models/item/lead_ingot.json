@@ -1,7 +1,0 @@
-{
-  "parent": "masterforge:item/tin_ingot",
-  "textures": {
-    "surface": "masterforge:item/sculpted/lead_ingot",
-    "particle": "masterforge:item/sculpted/lead_ingot"
-  }
-}

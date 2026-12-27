@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
+import net.minecraft.world.level.material.Fluids;
 import community.masterforge.registry.ModItems;
 import community.masterforge.registry.ModParts;
 import community.masterforge.tool.Material;
@@ -92,11 +93,11 @@ public final class FoundrySmoke {
         var level=helper.getLevel();
         var player=helper.makeMockServerPlayer(GameType.SURVIVAL);
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(new BlockPos(2,2,2))));
-        for(var type : new ToolType[]{ToolType.SHORTBOW,ToolType.LONGBOW,ToolType.CROSSBOW}) {
+        for (boolean vanilla : new boolean[]{false, true}) for (var type : new ToolType[]{ToolType.SHORTBOW, ToolType.CROSSBOW}) {
             boolean crossbow=type==ToolType.CROSSBOW;
             var weapon=ToolStacks.createTool(type.composition(Material.IRON,Material.WOOD,Material.STRING),type);
-            var ammoType=crossbow?ToolType.BOLT:ToolType.ARROW;
-            var ammo=ToolStacks.createTool(ammoType.composition(Material.IRON,Material.WOOD,Material.FEATHER),ammoType);
+            var ammoType=ToolType.ARROW;
+            var ammo = vanilla ? new ItemStack(net.minecraft.world.item.Items.ARROW, 3) : ToolStacks.createTool(ammoType.composition(Material.IRON,Material.WOOD,Material.FEATHER),ammoType);
             player.setItemInHand(InteractionHand.MAIN_HAND,weapon);
             player.setItemInHand(InteractionHand.OFF_HAND,ammo);
             var bow=(ModularBow)weapon.getItem();
@@ -111,6 +112,7 @@ public final class FoundrySmoke {
                 bow.use(level,player,InteractionHand.MAIN_HAND);
                 helper.assertTrue(!weapon.has(charge),"Crossbow discharged");
             }
+            if (vanilla) helper.assertValueEqual(ammo.getCount(), 2, type + " should consume exactly one arrow");
             var shots=level.getEntitiesOfClass(AbstractArrow.class,player.getBoundingBox().inflate(4),s->s.getOwner()==player);
             helper.assertValueEqual(shots.size(),1,type+" projectile count");
             helper.assertTrue(shots.getFirst().getDeltaMovement().length()>.1,type+" launch speed");
@@ -133,6 +135,92 @@ public final class FoundrySmoke {
         helper.assertTrue(parts != null && parts.handle() == Material.WOOD && parts.binding() == Material.BONE
                 && parts.head() == Material.IRON, "Sword preserves both handle materials");
         helper.assertTrue(ToolType.KATANA.parts.contains(Kind.CROSS_GUARD), "Katana keeps its cross guard");
+    }
+
+    private static void verifyMetalForms(GameTestHelper helper, SmelteryEntity furnace) {
+        var level = helper.getLevel();
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        for (String path : java.util.List.of("iron_plate", "iron_gear", "gold_plate", "gold_gear",
+                "copper_plate", "copper_gear", "dried_brick", "molten_mud_bucket")) {
+            helper.assertTrue(!items.containsKey(Identifier.parse("masterforge:" + path)), "Removed item " + path);
+        }
+        for (String name : java.util.List.of("molten_mud", "flowing_molten_mud")) {
+            var id = Identifier.parse("masterforge:" + name);
+            helper.assertTrue(!net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(id), "Removed fluid " + name);
+        }
+        var ingot = ModItems.COBALT_INGOT.get().getDefaultInstance();
+        var input = new net.minecraft.world.item.crafting.SingleRecipeInput(ingot);
+        var plate = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.STONECUTTING, input, level)
+            .orElseThrow().value().assemble(input);
+        var empty = ItemStack.EMPTY;
+        var grid = CraftingInput.of(3, 3, java.util.List.of(empty, ingot, empty, ingot, empty, ingot, empty, ingot, empty));
+        var gear = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, level)
+            .orElseThrow().value().assemble(grid);
+        helper.assertTrue(plate.is(items.getValue(Identifier.parse("masterforge:cobalt_plate")))
+            && gear.is(items.getValue(Identifier.parse("masterforge:cobalt_gear"))), "Missing cobalt cast templates");
+        helper.assertTrue(!furnace.canMelt(new ItemStack(Items.DIRT)), "Dirt should not melt into mud");
+    }
+
+    private static void verifyCobaltReload(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var repository = server.getPackRepository();
+        var original = java.util.List.copyOf(repository.getSelectedIds());
+        verifyCobaltSmelting(helper, false);
+        try {
+            var dir = java.nio.file.Files.createTempDirectory(java.nio.file.Files.createDirectories(
+                server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR)), "cobalt-test-");
+            var metadata = java.nio.file.Files.writeString(dir.resolve("pack.mcmeta"), """
+                {"pack":{"description":"Cobalt override","min_format":[97,1],"max_format":[121,0]}}
+                """);
+            var folder = java.nio.file.Files.createDirectories(dir.resolve("data/masterforge/recipe/smelting"));
+            var file = java.nio.file.Files.writeString(folder.resolve("cobalt_ingot_from_raw.json"), """
+                {"type":"minecraft:smelting","ingredient":"#c:raw_materials/cobalt",
+                 "result":{"id":"minecraft:gold_ingot"},"experience":0.2,"cookingtime":200}
+                """);
+            repository.reload();
+            var packs = new java.util.ArrayList<>(original);
+            packs.add("file/" + dir.getFileName());
+            try {
+                server.reloadResources(packs).join();
+                verifyCobaltSmelting(helper, true);
+            } finally {
+                server.reloadResources(original).join();
+                java.nio.file.Files.delete(file);
+                java.nio.file.Files.delete(metadata);
+                for (var path = folder; path.startsWith(dir); path = path.getParent())
+                    java.nio.file.Files.delete(path);
+                repository.reload();
+            }
+            verifyCobaltSmelting(helper, false);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static void verifyCobaltSmelting(GameTestHelper helper, boolean override) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        for (boolean raw : new boolean[]{true, false}) {
+            var input = raw ? ModItems.RAW_COBALT.get().getDefaultInstance() : ModItems.COBALT_ORE_ITEM.get().getDefaultInstance();
+            var recipe = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(input), level).orElseThrow();
+            var expected = id("smelting/cobalt_ingot_from_" + (raw ? "raw" : "ore"));
+            helper.assertValueEqual(recipe.id().identifier(), expected, "Cobalt smelting ID");
+            helper.assertTrue(recipe.value().experience() == .2F && recipe.value().cookingTime() == 200,
+                "Incorrect cobalt experience or cooking time");
+            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
+            var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
+            furnace.setItem(0, input);
+            furnace.setItem(1, Items.COAL.getDefaultInstance());
+            for (int i = 0; i < 200; i++)
+                net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.serverTick(level, pos, level.getBlockState(pos), furnace);
+            var output = raw && override ? Items.GOLD_INGOT : ModItems.COBALT_INGOT.get();
+            helper.assertTrue(furnace.getItem(0).isEmpty() && furnace.getItem(2).is(output)
+                && furnace.getItem(2).getCount() == 1, "Furnace failed for " + expected);
+            furnace.clearContent();
+            level.removeBlock(pos, false);
+            System.out.println("COBALT SMELTING PASSED " + expected + " -> " + output);
+        }
     }
 
     private static void verifyWorkshop(GameTestHelper helper) {
@@ -192,7 +280,127 @@ public final class FoundrySmoke {
         helper.assertTrue(ToolModifiers.of(tool).points(Upgrade.OCEAN)==1,"Ocean ability");
     }
 
+    private static void verifyProtection(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var json = com.google.gson.JsonParser.parseString("""
+            {"ingredient":"minecraft:iron_ingot","base":"iron","color":0,"head_durability":100,"speed":4,"attack":2,
+             "traits":[{"id":"masterforge:guard_always","parts":["all"],"level":10},
+                       {"id":"masterforge:guard_always","parts":["head"],"level":5},
+                       {"id":"masterforge:guard_melee","parts":["all"],"level":15}]}
+            """);
+        var material = Material.fromPack(net.minecraft.resources.Identifier.parse("masterforge:guard_test"),
+            community.masterforge.tool.PackMaterial.CODEC.parse(ops, json).getOrThrow());
+        var parts = new community.masterforge.tool.ToolComposition(material, material, material);
+        var pick = ToolStacks.createTool(parts, ToolType.PICKAXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        var helmet = new ItemStack(ModItems.FORGED_HELMET.get());
+        helmet.set(ModDataComponents.COMPOSITION.get(), parts);
+        for (int i = 0; i < 2; i++) {
+            var source = level.damageSources().playerAttack(player);
+            var event = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+                new net.neoforged.neoforge.common.damagesource.DamageContainer(source, 100F));
+            community.masterforge.tool.MaterialTraits.onMeleeDamage(event);
+            helper.assertTrue(Math.abs(event.getAmount() - (i == 0 ? 25F : 20F)) < .001F,
+                "Combined protection or 80% cap failed: " + event.getAmount());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, helmet);
+        }
+    }
+
+    private static void verifyRoseGold(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var mend = new community.masterforge.tool.PackTrait(net.minecraft.resources.Identifier.parse("masterforge:xp_mend"),
+            java.util.List.of("all"), 5);
+        helper.assertTrue(mend.level() == 1, "Mending must cap at level one");
+        var rose = Metal.ROSE_GOLD.toolMaterial(level.registryAccess());
+        var pick = ToolStacks.createTool(ToolType.PICKAXE.composition(rose, rose, rose), ToolType.PICKAXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        player.setOnGround(true);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        float bonus = player.getDestroySpeed(stone) - pick.getDestroySpeed(stone);
+        helper.assertTrue(Math.abs(bonus - 8F) < .001F, "Rose gold Efficiency III bonus was " + bonus);
+        var ingredients = new java.util.ArrayList<ItemStack>();
+        ingredients.add(pick);
+        ingredients.add(ModParts.part(rose, Kind.HANDLE));
+        community.masterforge.tool.Embossment.ingredients().forEach(i -> ingredients.add(new ItemStack(i)));
+        var embossed = community.masterforge.tool.Embossment.assemble(CraftingInput.of(6, 1, ingredients));
+        helper.assertTrue(!embossed.isEmpty(), "Rose gold embossment failed");
+        player.setItemInHand(InteractionHand.MAIN_HAND, embossed);
+        float embossedBonus = player.getDestroySpeed(stone) - embossed.getDestroySpeed(stone);
+        helper.assertTrue(Math.abs(embossedBonus - 13.6F) < .001F, "Expected embossed Efficiency IV, got " + embossedBonus);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
+        var helmet = new ItemStack(ModItems.FORGED_HELMET.get());
+        helmet.set(ModDataComponents.COMPOSITION.get(), new community.masterforge.tool.ToolComposition(rose, rose, Material.IRON));
+        player.setItemSlot(head, helmet);
+        float wornBonus = player.getDestroySpeed(stone) - pick.getDestroySpeed(stone);
+        helper.assertTrue(Math.abs(wornBonus - 20.8F) < .001F, "Expected combined Efficiency V, got " + wornBonus);
+        helmet.set(ModDataComponents.BROKEN.get(), true);
+        helper.assertTrue(Math.abs(player.getDestroySpeed(stone) - pick.getDestroySpeed(stone) - 8F) < .001F,
+            "Broken armor must not grant levels");
+        var cobaltPick = ToolStacks.createTool(ToolType.PICKAXE.composition(Material.IRON, Material.COBALT, Material.COBALT), ToolType.PICKAXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, cobaltPick);
+        helmet.remove(ModDataComponents.BROKEN.get());
+        helmet.set(ModDataComponents.COMPOSITION.get(), new community.masterforge.tool.ToolComposition(Material.IRON, Material.COBALT, Material.IRON));
+        helper.assertTrue(Math.abs(player.getDestroySpeed(stone) / cobaltPick.getDestroySpeed(stone) - 1.3F) < .001F,
+            "Lightweight must add two pick parts and one armor part");
+        double speedBonus = java.util.stream.Stream.of(cobaltPick, helmet)
+            .flatMap(stack -> stack.getAttributeModifiers().modifiers().stream())
+            .filter(entry -> entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)
+                && entry.modifier().operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+            .mapToDouble(entry -> entry.modifier().amount()).sum();
+        helper.assertTrue(Math.abs(speedBonus - .3) < .001, "Lightweight attack speed " + speedBonus);
+        var bowStack = ToolStacks.createTool(ToolType.SHORTBOW.composition(Material.IRON, Material.WOOD, Material.STRING), ToolType.SHORTBOW);
+        var bow = (ModularBow)bowStack.getItem();
+        helper.assertTrue(bow.drawTime(bowStack, player) < bow.drawTime(bowStack), "Armor should shorten draw time");
+        player.setItemSlot(head, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        var slot = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+        var item = ToolStacks.toolItem(ToolType.PICKAXE);
+        item.inventoryTick(pick, level, player, slot);
+        helper.assertTrue(pick.getTagEnchantments().isEmpty() && !pick.has(ModDataComponents.TRAIT_MENDING.get()),
+            "Material trait must not grant enchantments");
+        var mending = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+            .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING);
+        pick.enchant(mending, 1);
+        pick.set(ModDataComponents.TRAIT_MENDING.get(), true);
+        item.inventoryTick(pick, level, player, slot);
+        helper.assertTrue(pick.getTagEnchantments().isEmpty() && !pick.has(ModDataComponents.TRAIT_MENDING.get()),
+            "Legacy trait enchantment was not removed");
+        pick.setDamageValue(10);
+        player.takeXpDelay = 0;
+        new net.minecraft.world.entity.ExperienceOrb(level, 0, 0, 0, 3).playerTouch(player);
+        helper.assertTrue(pick.getDamageValue() == 4, "Three XP should repair six durability");
+        int before = player.totalExperience;
+        player.takeXpDelay = 0;
+        var orb = new net.minecraft.world.entity.ExperienceOrb(level, 0, 0, 0, 3);
+        orb.playerTouch(player);
+        helper.assertTrue(pick.getDamageValue() == 0 && player.totalExperience == before + 1 && orb.getValue() == 3,
+            "Incorrect repair remainder or mutated orb value");
+        ToolStacks.applyComposition(pick, ToolType.PICKAXE.composition(Material.IRON, Material.WOOD, Material.IRON));
+        item.inventoryTick(pick, level, player, slot);
+        pick.setDamageValue(6);
+        player.takeXpDelay = 0;
+        new net.minecraft.world.entity.ExperienceOrb(level, 0, 0, 0, 2).playerTouch(player);
+        helper.assertTrue(pick.getDamageValue() == 6, "Trait mending survived part replacement");
+        pick.enchant(mending, 1);
+        item.inventoryTick(pick, level, player, slot);
+        helper.assertTrue(pick.getTagEnchantments().getLevel(mending) == 1, "Removed player-applied Mending");
+    }
+
     private static void test(GameTestHelper helper) {
+        for (var metal : Metal.values()) {
+            var fluid = community.masterforge.registry.ModFluids.source(metal);
+            if (metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK) continue;
+            var contents = net.neoforged.neoforge.transfer.fluid.FluidUtil.getFirstStackContained(new ItemStack(fluid.getBucket()));
+            helper.assertTrue(!contents.isEmpty() && contents.getFluid() == fluid, "Wrong bucket fluid for " + metal);
+        }
+        verifyProtection(helper);
+        verifyRoseGold(helper);
+        CapacitorCheck.run(helper.getLevel());
+        verifyCobaltReload(helper);
         verifyWorkshop(helper);
         verifySword(helper);
         // Three-part sword with distinct handle materials and no fourth component.
@@ -216,14 +424,145 @@ public final class FoundrySmoke {
         var tankPos = helper.absolutePos(new BlockPos(3, 2, 1));
         var drainPos = helper.absolutePos(new BlockPos(4, 2, 1));
         plant(helper, controller, tankPos, drainPos);
+        var secondPos = helper.absolutePos(new BlockPos(5, 2, 1));
+        level.setBlock(secondPos, ModBlocks.SEARED_TANK.get().defaultBlockState(), 2);
+        var secondTank = (SearedTankEntity) level.getBlockEntity(secondPos);
         var furnace = (SmelteryEntity) level.getBlockEntity(controller);
         var tank = (SearedTankEntity) level.getBlockEntity(tankPos);
         var drain = (FoundryDrainEntity) level.getBlockEntity(drainPos);
         furnace.refreshStructure(level, controller);
+        var probe = new SmelteryEntity(controller, furnace.getBlockState());
+        probe.setLevel(level);
+        probe.refreshStructure(level, controller);
+        helper.assertValueEqual(SmelteryFuel.find(level.registryAccess(), Fluids.LAVA).temperature(),
+            1300, "Exact fluid wins over a matching fuel tag");
+        insert(helper, tank.fluids(), Metal.WATER, 74);
+        helper.assertValueEqual(probe.availableFuelTemperature(), 0, "Below the custom fuel cost");
+        insert(helper, tank.fluids(), Metal.WATER, 1);
+        helper.assertTrue(probe.availableFuelTemperature() == 1050 && probe.start(Metal.IRON), "Tagged custom fuel");
+        probe.tick();
+        helper.assertTrue(tank.amount() == 0 && probe.burnTicks() == 639, "Custom cost and duration");
+        var savedHeat = probe.saveWithoutMetadata(level.registryAccess());
+        probe.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), savedHeat));
+        helper.assertValueEqual(probe.burnTicks(), 639, "Long custom burn survives reload");
+        verifyMetalForms(helper, furnace);
+        var pick = new ItemStack(Items.NETHERITE_PICKAXE);
+        var ore = ModBlocks.COBALT_ORE.get().defaultBlockState();
+        var drops = net.minecraft.world.level.block.Block.getDrops(ore, level, controller, null, null, pick);
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ModItems.RAW_COBALT.get()), "Raw cobalt drop");
+        pick.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+            .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        var silkDrops = net.minecraft.world.level.block.Block.getDrops(ore, level, controller, null, null, pick);
+        helper.assertTrue(silkDrops.size() == 1 && silkDrops.getFirst().is(ModItems.COBALT_ORE_ITEM.get()), "Silk touch cobalt");
+        helper.assertTrue(Metal.ROSE_GOLD.basinVolume() == 810 && Metal.ROSE_GOLD.block() == ModBlocks.ROSE_GOLD_BLOCK.get().asItem(),
+            "Rose gold basin output");
+        var recipes = level.getServer().getRecipeManager().recipeMap().byType(
+            community.masterforge.registry.ModRecipes.MELTING.type().get());
+        var lookup = level.registryAccess();
+        helper.assertValueEqual(MeltingPoint.resolve(lookup, Fluids.FLOWING_WATER), 812, "Tag temperature");
+        helper.assertValueEqual(MeltingPoint.resolve(lookup, Fluids.FLOWING_LAVA),
+            Fluids.FLOWING_LAVA.getFluidType().getTemperature(), "Unmatched fluid fallback");
+        helper.assertValueEqual(MeltingPoint.resolve(lookup, ModFluids.source(Metal.IRON)), 769, "Direct fluid beats tag");
+        var rod = recipes.stream().map(holder -> holder.value())
+            .filter(value -> value.accepts(Items.BLAZE_ROD.getDefaultInstance())).findFirst().orElseThrow();
+        helper.assertValueEqual(rod.requiredTemperature(lookup), 1000, "Recipe beats fluid");
+        helper.assertValueEqual(Melting.workPerThousand(1300), 1000, "Lava speed");
+        helper.assertValueEqual(Melting.workPerThousand(1800), 1500, "Blazing blood speed");
+        java.util.Map.of(Items.IRON_NUGGET, 64, Items.IRON_INGOT, 196, Items.IRON_BLOCK, 584)
+            .forEach((item, ticks) -> {
+                var recipe = recipes.stream().map(holder -> holder.value())
+                    .filter(value -> value.accepts(item.getDefaultInstance())).findFirst().orElseThrow();
+                helper.assertValueEqual(recipe.requiredTemperature(level.registryAccess()), 769, "Iron melting point for " + item);
+                helper.assertValueEqual(recipe.heatingTicks(recipe.requiredTemperature(level.registryAccess())), ticks.intValue(), "Base melting ticks for " + item);
+            });
+        java.util.Map.of(ModItems.ROSE_GOLD_NUGGET.get(), 10, ModItems.ROSE_GOLD_BLOCK_ITEM.get(), 810,
+            ModItems.RAW_COBALT.get(), 90, ModItems.RAW_COBALT_BLOCK_ITEM.get(), 810)
+            .forEach((item, amount) -> helper.assertTrue(recipes.stream().anyMatch(holder ->
+                holder.value().accepts(item.getDefaultInstance()) && holder.value().result().amount() == amount),
+                "Incorrect metal volume for " + item));
+        var amounts = java.util.Map.of(Items.IRON_INGOT, 90, Items.IRON_NUGGET, 10, Items.IRON_BLOCK, 810,
+            Items.REDSTONE, 100, Items.REDSTONE_BLOCK, 900, Items.ANCIENT_DEBRIS, 90, Items.NETHERITE_SCRAP, 90);
+        amounts.forEach((item, amount) -> helper.assertTrue(recipes.stream().anyMatch(holder ->
+            holder.value().accepts(item.getDefaultInstance()) && holder.value().result().amount() == amount),
+            "Missing melting volume for " + item));
+        java.util.Map.of(Items.CLAY_BALL, 250, Items.CLAY, 1000, Items.COBBLESTONE, 250,
+            Items.OBSIDIAN, 1000, Items.EMERALD, 100, Items.EMERALD_ORE, 200, Items.EMERALD_BLOCK, 900)
+            .forEach((item, amount) -> helper.assertTrue(recipes.stream().anyMatch(holder ->
+                holder.value().accepts(item.getDefaultInstance()) && holder.value().result().amount() == amount),
+                "Incorrect nonmetal yield for " + item));
+        helper.assertTrue(Metal.CLAY.ingotCastVolume() == 250 && Metal.SEARED_STONE.ingotCastVolume() == 250
+            && Metal.CLAY.basinVolume() == 1000 && Metal.SEARED_STONE.basinVolume() == 1000
+            && CastItem.CLAY_VOLUME == 500, "Clay or seared stone casting volume");
+        var casts = level.getServer().getRecipeManager().recipeMap().byType(
+            community.masterforge.registry.ModRecipes.TABLE_CASTING.type().get());
+        java.util.Map.of(Items.OBSIDIAN, 1000, Items.EMERALD, 100, Items.EMERALD_BLOCK, 900,
+            ModParts.part(Material.OBSIDIAN, Kind.HEAD).getItem(), 1000,
+            ModParts.part(Material.OBSIDIAN, Kind.LARGE_PLATE).getItem(), 4000)
+            .forEach((item, amount) -> helper.assertTrue(casts.stream().anyMatch(holder ->
+                holder.value().output().create().is(item) && holder.value().fluid().amount() == amount),
+                "Incorrect casting cost for " + item));
+        helper.assertTrue(Metal.OBSIDIAN.partVolume(Kind.SHARD) == 250 && Metal.OBSIDIAN.partVolume(Kind.HEAD) == 1000
+            && Metal.OBSIDIAN.partVolume(Kind.LARGE_PLATE) == 4000, "Obsidian clay cast volumes");
+        insert(helper, furnace.liquids(), Metal.WATER, 1000);
+        insert(helper, furnace.liquids(), Metal.LAVA, 1000);
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(controller));
+        var controls = new SmelteryMenu(2, player.getInventory(), ContainerLevelAccess.create(level, controller), furnace);
+        helper.assertTrue(controls.alloyEnabled() && controls.clickMenuButton(player, SmelteryMenu.TOGGLE_ALLOY)
+            && !controls.alloyEnabled() && !furnace.alloy() && furnace.amountMb(Metal.WATER) == 1000
+            && furnace.amountMb(Metal.LAVA) == 1000, "Disabled alloying preserves both liquids");
+        helper.assertTrue(level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK,
+            drainPos, null) == furnace.liquids(), "Unsided drain capability exposes shared tank");
+        insert(helper, furnace.liquids(), Metal.IRON, 90);
+        int ironId = Metal.IRON.ordinal(), water = Metal.WATER.ordinal(), lava = Metal.LAVA.ordinal();
+        controls.reorder(java.util.List.of(ironId, lava, water));
+        helper.assertTrue(furnace.selected() == Metal.IRON && controls.layer(0) == Metal.IRON
+            && controls.layer(1) == Metal.LAVA && controls.layer(2) == Metal.WATER, "Changed actual drain order");
+        for(var invalid : java.util.List.of(java.util.List.of(water, water, ironId), java.util.List.of(water, lava),
+            java.util.List.of(water, lava, -1), java.util.List.of(water, lava, Metal.GOLD.ordinal()))) {
+            helper.assertTrue(!furnace.reorder(invalid) && furnace.selected() == Metal.IRON, "Invalid fluid permutation");
+        }
+        var reloaded = new SmelteryEntity(controller, furnace.getBlockState());
+        reloaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), furnace.saveWithoutMetadata(level.registryAccess())));
+        helper.assertTrue(!reloaded.alloyEnabled(), "Alloy mode survives reload");
+        helper.assertTrue(reloaded.layer(0) == Metal.IRON && reloaded.layer(1) == Metal.LAVA
+            && reloaded.layer(2) == Metal.WATER, "All fluid layers survive reload");
+        helper.assertTrue(furnace.drainVolume(Metal.IRON, 90) && furnace.selected() == Metal.LAVA,
+            "Draining the first fluid promotes the next one");
+        helper.assertTrue(controls.clickMenuButton(player, SmelteryMenu.TOGGLE_ALLOY) && controls.alloyEnabled(),
+            "Re-enable alloying from the controller");
+        helper.assertTrue(furnace.alloy() && furnace.drainVolume(Metal.OBSIDIAN, 1000)
+            && furnace.totalMb() == 0, "Obsidian alloy ratio");
+        boolean withoutInputs = Boolean.getBoolean("masterforge.withoutAlloyInputs");
+        helper.assertTrue(Metal.SILVER.hasIngotCast() == !withoutInputs && Metal.ELECTRUM.hasIngotCast() == !withoutInputs,
+            "Unexpected alloy input tags");
+        helper.assertTrue((Metal.SILVER.toolMaterial(level.registryAccess()) != null) == !withoutInputs
+            && Metal.LEAD.toolMaterial(level.registryAccess()) == null, "External metal tags gate material availability");
+        if (withoutInputs) {
+            helper.assertTrue(level.getServer().getRecipeManager().recipeMap().byType(
+                community.masterforge.registry.ModRecipes.ALLOY.type().get()).stream().noneMatch(holder ->
+                    holder.value().result().fluid().value() == ModFluids.source(Metal.ENERGIZED_ELECTRUM)),
+                "Alloy recipes should be hidden without inputs");
+        } else for (boolean useElectrum : new boolean[]{false, true}) {
+            if (useElectrum) insert(helper, furnace.liquids(), Metal.ELECTRUM, 180);
+            else {
+                insert(helper, furnace.liquids(), Metal.GOLD, 90);
+                insert(helper, furnace.liquids(), Metal.SILVER, 90);
+            }
+            insert(helper, furnace.liquids(), Metal.REDSTONE, 100);
+            helper.assertTrue(furnace.alloy() && furnace.drain(Metal.ENERGIZED_ELECTRUM, 2)
+                && furnace.totalMb() == 0, "Energized electrum ratio");
+        }
+        insert(helper, furnace.liquids(), Metal.COBALT, 270);
+        insert(helper, furnace.liquids(), Metal.DEBRIS, 90);
+        helper.assertTrue(furnace.alloy() && furnace.drain(Metal.MANYULLYN, 4)
+            && furnace.totalMb() == 0, "Manyullyn ratio");
+
         helper.assertValueEqual(furnace.inputCount(), 36, "6x6 chamber");
         helper.assertTrue(drain.controller() == furnace, "Drain resolves the actual controller");
         helper.assertTrue(FoundryPortBlock.fluidAt(level, drainPos) == furnace.liquids(), "Drain exposes controller liquid");
-        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
         var ironInput = net.neoforged.neoforge.transfer.item.ItemResource.of(Items.IRON_INGOT);
         try (var tx = Transaction.openRoot()) {
             helper.assertValueEqual(furnace.items().insert(0, ironInput, 64, tx), 1, "One item per automation slot");
@@ -247,6 +586,19 @@ public final class FoundrySmoke {
             helper.assertValueEqual(restored.input().getItem(35).getCount(), 7, "Preserve queued stacks, legacy=" + legacy);
         }
         var menu = new SmelteryMenu(1, player.getInventory(), ContainerLevelAccess.create(level, controller), furnace);
+        furnace.input().setItem(0, new ItemStack(Items.STICK));
+        furnace.input().setItem(1, new ItemStack(Items.IRON_INGOT));
+        int fill = furnace.capacityMb() - 89;
+        insert(helper, furnace.liquids(), Metal.IRON, fill);
+        menu.broadcastChanges();
+        helper.assertValueEqual(menu.meltingIssue(0), SmelteryMenu.UNMELTABLE, "Invalid queued item");
+        helper.assertValueEqual(menu.meltingIssue(1), SmelteryMenu.NO_SPACE, "An ingot needs 90 mB");
+        helper.assertValueEqual(menu.meltingIssue(2), 0, "Empty slot has no warning");
+        helper.assertTrue(furnace.drainVolume(Metal.IRON, fill), "Free molten space");
+        menu.broadcastChanges();
+        helper.assertTrue(menu.requiredHeat(1) > 0, "Fuel warning after freeing space");
+        furnace.takeInput(0, 1);
+        furnace.takeInput(1, 1);
         var small = new ItemStack(Items.IRON_INGOT);
         helper.assertTrue(furnace.insertInputs(small, 4), "Scrolled view can insert");
         helper.assertTrue(furnace.displayedInput(0).isEmpty() && furnace.displayedInput(4).is(Items.IRON_INGOT),
@@ -257,33 +609,57 @@ public final class FoundrySmoke {
         helper.assertTrue(!menu.quickMoveStack(player, playerSlot).isEmpty(), "Shift-click moves items");
         helper.assertValueEqual(menu.getSlot(playerSlot).getItem().getCount(), 28, "Exactly 36 items sent");
         helper.assertValueEqual(furnace.displayedInput(35).getCount(), 1, "Hidden cell populated");
+        helper.assertValueEqual(menu.maxPage(), 1, "Five visible rows in a six-row controller");
+        helper.assertTrue(menu.clickMenuButton(player, SmelteryMenu.PAGE_BUTTON_START + 1)
+            && menu.firstVisibleSlot() == 6 && menu.getSlot(29).getItem().is(Items.IRON_INGOT), "Last row visible after scrolling");
+        helper.assertTrue(menu.clickMenuButton(player, SmelteryMenu.PAGE_BUTTON_START), "Return to first row");
         helper.assertTrue(furnace.displayedInput(36).isEmpty(), "No insertion beyond structure");
         helper.assertTrue(menu.quickMoveStack(player, playerSlot).isEmpty(), "Full furnace rejects shift click");
         helper.assertValueEqual(furnace.takeInput(0, 1).getCount(), 1, "Original input recoverable");
         furnace.input().setItem(0, new ItemStack(Items.SUGAR));
         helper.assertTrue(furnace.canMelt(new ItemStack(Items.SUGAR)), "External osmium dust tag loaded");
         helper.assertTrue(furnace.canMelt(new ItemStack(Items.CLAY_BALL)), "Existing clay recipe loads");
-        helper.assertTrue(furnace.canMelt(new ItemStack(ModItems.LEAD_INGOT.get())), "Native lead ingot remelts");
+        helper.assertTrue(!Metal.LEAD.hasIngotCast() && Metal.LEAD.ingot() == Items.AIR, "Lead disabled without external ingots");
         helper.assertTrue(furnace.canMelt(new ItemStack(Items.FERN)), "External silver ore tag loaded");
-        insert(helper, tank.fluids(), Metal.LAVA, 1000);
+        insert(helper, secondTank.fluids(), Metal.LAVA, 550);
+        menu.broadcastChanges();
+        helper.assertTrue(!menu.hasNextFuel(), "Only one fuel available");
+        insert(helper, tank.fluids(), Metal.BLAZING_BLOOD, 1000);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.nextFuelFluid() == Fluids.LAVA && menu.fuelTemperature() == 1800, "Default hottest fuel");
+        menu.clickMenuButton(player, SmelteryMenu.CYCLE_FUEL);
         menu.broadcastChanges();
         helper.assertValueEqual(menu.requiredHeat(0), 1500, "Osmium shows insufficient temperature on lava");
         helper.assertValueEqual(menu.requiredHeat(1), 0, "Iron is compatible with lava");
+        helper.assertValueEqual(menu.meltingIssue(1), 0, "Iron can melt normally");
         furnace.tickStructure(level, controller);
         helper.runAfterDelay(4, () -> {
             helper.assertTrue(furnace.progress(1) > 0 && furnace.progress(0) == 0, "Cold fuel blocks only the hot recipe");
             int before = furnace.progress(1);
-            try (var tx = Transaction.openRoot()) {
-                var fluid = ModFluids.resource(Metal.LAVA);
-                tank.fluids().extract(0, fluid, tank.amount(), tx);
-                tx.commit();
-            }
-            insert(helper, tank.fluids(), Metal.BLAZING_BLOOD, 1000);
-            menu.broadcastChanges();
+            helper.assertTrue(tank.amount() == 1000 && secondTank.amount() == 500, "Only consume selected lava");
+            menu.clickMenuButton(player, SmelteryMenu.CYCLE_FUEL);
             helper.assertValueEqual(menu.requiredHeat(0), 0, "Hot fuel clears osmium warning");
             helper.runAfterDelay(4, () -> {
                 helper.assertTrue(furnace.progress(0) > 0, "Osmium starts with blazing blood");
                 helper.assertValueEqual(before - furnace.progress(1), 6, "Four hot ticks perform six work ticks");
+                menu.broadcastChanges();
+                int hotTicks = menu.burnTicks();
+                int hotAmount = tank.amount();
+                helper.assertValueEqual(menu.fuel(), hotAmount, "Only selected fuel is shown");
+                helper.assertTrue(menu.clickMenuButton(player, SmelteryMenu.CYCLE_FUEL)
+                    && menu.fuelFluid() == Fluids.LAVA && menu.fuel() == 500, "Cycle to lava");
+                int osmium = furnace.progress(0);
+                furnace.tick();
+                helper.assertTrue(furnace.progress(0) == osmium && tank.amount() == hotAmount
+                    && secondTank.amount() == 500, "Lava credit resumes without consuming hotter fuel");
+                var savedFuel = furnace.saveWithoutMetadata(level.registryAccess());
+                var restoredFuel = new SmelteryEntity(controller, furnace.getBlockState());
+                restoredFuel.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), savedFuel));
+                helper.assertValueEqual(restoredFuel.availableFuelTemperature(), Melting.LAVA_TEMPERATURE, "Restore fuel selection");
+                menu.clickMenuButton(player, SmelteryMenu.CYCLE_FUEL);
+                helper.assertTrue(menu.fuelTemperature() == Melting.BLAZING_BLOOD_TEMPERATURE
+                    && menu.burnTicks() == hotTicks, "Restore blazing blood credit");
                 insert(helper, furnace.liquids(), Metal.GOLD, 1000);
                 insert(helper, furnace.liquids(), Metal.LEAD, 1000);
                 furnace.select(Metal.LEAD);

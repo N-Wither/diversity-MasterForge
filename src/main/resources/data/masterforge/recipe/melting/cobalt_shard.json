@@ -3,7 +3,6 @@
   "ingredient": "masterforge:cobalt_shard",
   "result": {
     "id": "masterforge:molten_cobalt",
-    "amount": 72
-  },
-  "temperature": 561
+    "amount": 45
+  }
 }

@@ -1,5 +1,6 @@
 {
   "ingredient": "integrateddynamics:crystalized_menril_chunk",
+  "bow_limb": false,
   "base": "wood",
   "color": 3915729,
   "head_durability": 265,
@@ -10,20 +11,18 @@
   "extra_durability": 50,
   "traits": [
     {
-      "name": "耐磨",
-      "description": "采掘时有 20% 的概率恢复 4 点工具耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "repair",
-      "strength": 4
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 4
     },
     {
-      "name": "收纳",
-      "description": "采掘所得直接放入背包，放不下的留在原地。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "collect",
-      "strength": 1
+      "id": "masterforge:collect",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

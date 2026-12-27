@@ -1,5 +1,6 @@
 {
   "ingredient": "powah:crystal_nitro",
+  "bow_limb": false,
   "base": "cobalt",
   "color": 15814247,
   "head_durability": 1020,
@@ -10,28 +11,25 @@
   "extra_durability": 45,
   "traits": [
     {
-      "name": "连锁采掘",
-      "description": "潜行时连锁采掘相连的同类方块。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "vein",
-      "strength": 1
+      "id": "masterforge:vein",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "横扫",
-      "description": "命中时对目标周围的其他敌人造成 6 点伤害。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "shockwave",
-      "strength": 6
+      "id": "masterforge:shockwave",
+      "parts": [
+        "all"
+      ],
+      "level": 6
     },
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 45%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 45
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     }
   ]
 }

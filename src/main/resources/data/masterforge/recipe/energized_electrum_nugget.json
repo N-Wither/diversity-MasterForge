@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "masterforge:energized_electrum_ingot"
+  ],
+  "result": {
+    "id": "masterforge:energized_electrum_nugget",
+    "count": 9
+  }
+}

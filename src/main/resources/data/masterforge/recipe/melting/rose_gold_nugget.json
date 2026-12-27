@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:rose_gold_nugget",
+  "result": {
+    "id": "masterforge:molten_rose_gold",
+    "amount": 10
+  }
+}

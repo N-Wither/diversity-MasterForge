@@ -3,7 +3,6 @@
   "ingredient": "#masterforge:recycling/iron_1",
   "result": {
     "id": "masterforge:molten_iron",
-    "amount": 144
-  },
-  "temperature": 534
+    "amount": 90
+  }
 }

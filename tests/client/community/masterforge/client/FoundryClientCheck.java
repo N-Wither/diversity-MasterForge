@@ -1,5 +1,7 @@
 package community.masterforge.client;
 
+import community.masterforge.client.screen.TinkerTankScreen;
+
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModItems;

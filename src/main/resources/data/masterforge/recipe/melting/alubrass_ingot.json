@@ -3,7 +3,6 @@
   "ingredient": "masterforge:alubrass_ingot",
   "result": {
     "id": "masterforge:molten_alubrass",
-    "amount": 144
-  },
-  "temperature": 400
+    "amount": 90
+  }
 }

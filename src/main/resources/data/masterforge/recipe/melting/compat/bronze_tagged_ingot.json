@@ -3,9 +3,8 @@
   "ingredient": "#c:ingots/bronze",
   "result": {
     "id": "masterforge:molten_bronze",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 387,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

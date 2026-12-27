@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "#masterforge:recycling/ardite_3",
-  "result": {
-    "id": "masterforge:molten_ardite",
-    "amount": 432
-  },
-  "temperature": 695
-}

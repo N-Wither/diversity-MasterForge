@@ -3,7 +3,15 @@
   "ingredient": "#c:ingots/silver",
   "result": {
     "id": "masterforge:molten_silver",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 700
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/silver"
+      }
+    }
+  ]
 }

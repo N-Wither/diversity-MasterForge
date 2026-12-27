@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:aluminum_ingot",
-  "result": {
-    "id": "masterforge:molten_aluminum",
-    "amount": 144
-  },
-  "temperature": 315
-}

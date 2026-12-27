@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "mold": "masterforge:nugget_cast",
+  "fluid": {
+    "ingredient": "masterforge:molten_energized_electrum",
+    "amount": 10
+  },
+  "result": {
+    "id": "masterforge:energized_electrum_nugget"
+  },
+  "time": 31,
+  "consume_mold": false
+}

@@ -3,7 +3,6 @@
   "ingredient": "masterforge:knightslime_shard",
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 72
-  },
-  "temperature": 388
+    "amount": 45
+  }
 }

@@ -1,4 +1,3 @@
-ardite
 blaze
 blueslime
 bone

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class MetalFormCheck {
     private MetalFormCheck() {}
 
-    private record Form(String name, Item template, Item cast, Item copperProduct, int volume) {}
+    private record Form(String name, Item template, Item cast, Item productItem, int volume) {}
 
     public static void run(ServerLevel level) {
         var pos = new BlockPos(8, 160, 12);
@@ -33,43 +33,43 @@ public final class MetalFormCheck {
         var table = (CastingEntity)level.getBlockEntity(pos);
         var fill = level.getCapability(Capabilities.Fluid.BLOCK, pos, Direction.UP);
         var gold = ModFluids.resource(Metal.GOLD);
-        var copper = ModFluids.resource(Metal.COPPER);
-        var forms = List.of(new Form("nugget", Items.IRON_NUGGET, ModItems.NUGGET_CAST.get(), Items.COPPER_NUGGET, 16),
-            new Form("plate", item("iron_plate"), ModItems.PLATE_CAST.get(), item("copper_plate"), 144),
-            new Form("gear", item("iron_gear"), ModItems.GEAR_CAST.get(), item("copper_gear"), 576));
-        var iron = new SingleRecipeInput(Items.IRON_INGOT.getDefaultInstance());
+        var molten = ModFluids.resource(Metal.MANYULLYN);
+        var forms = List.of(new Form("nugget", Items.IRON_NUGGET, ModItems.NUGGET_CAST.get(), item("manyullyn_nugget"), 10),
+            new Form("plate", item("cobalt_plate"), ModItems.PLATE_CAST.get(), item("manyullyn_plate"), 90),
+            new Form("gear", item("cobalt_gear"), ModItems.GEAR_CAST.get(), item("manyullyn_gear"), 360));
+        var cobalt = new SingleRecipeInput(ModItems.COBALT_INGOT.get().getDefaultInstance());
         var recipes = level.getServer().getRecipeManager();
-        check(recipes.getRecipeFor(RecipeType.STONECUTTING, iron, level).orElseThrow().value().assemble(iron).is(item("iron_plate")),
-            "iron plate bootstrap missing");
+        check(recipes.getRecipeFor(RecipeType.STONECUTTING, cobalt, level).orElseThrow().value().assemble(cobalt).is(item("cobalt_plate")),
+            "cobalt plate bootstrap missing");
         for(var form : forms) {
             check(table.place(form.template().getDefaultInstance()), "template refused: " + form.name());
-            check(insert(fill, gold, 1000) == 144, "gold template did not cap at one ingot");
+            check(insert(fill, gold, 1000) == 90, "gold template did not cap at one ingot");
             finish(table);
             var goldCast = table.take();
             check(goldCast.is(form.cast()) && table.take().isEmpty(), "template did not create exactly one cast and consume master");
             check(table.place(goldCast), "mold refused: " + form.name());
             for(int repetition = 0; repetition < 2; repetition++) {
-                check(insert(fill, copper, form.volume() - 1) == form.volume() - 1, "partial metal rejected");
+                check(insert(fill, molten, form.volume() - 1) == form.volume() - 1, "partial metal rejected");
                 table.tick();
                 check(table.cooling() == 0 && table.take().isEmpty(), "incomplete volume released the mold or product");
-                check(insert(fill, copper, 999) == 1, "exact final mB was not accepted");
+                check(insert(fill, molten, 999) == 1, "exact final mB was not accepted");
                 finish(table);
-                check(table.take().is(form.copperProduct()) && table.displayedItem().is(form.cast()), "product or reusable cast missing");
+                check(table.take().is(form.productItem()) && table.displayedItem().is(form.cast()), "product or reusable cast missing");
             }
             check(table.take().is(form.cast()) && table.take().isEmpty(), "cast could not be removed safely");
-            var product = new SingleRecipeInput(form.copperProduct().getDefaultInstance());
+            var product = new SingleRecipeInput(form.productItem().getDefaultInstance());
             check(recipes.getRecipeFor(ModRecipes.MELTING.type().get(), product, level).orElseThrow().value().result().amount() == form.volume(),
                 "remelting did not conserve metal volume for " + form.name());
         }
         check(table.place(Items.DIAMOND.getDefaultInstance()), "gem template refused diamond");
-        check(insert(fill, gold, 1000) == 144, "gem template did not cap at one ingot");
+        check(insert(fill, gold, 1000) == 90, "gem template did not cap at one ingot");
         finish(table);
         check(table.take().is(ModItems.GEM_CAST.get()) && table.take().isEmpty(), "gem cast did not consume the template");
-        check(insert(fill, gold, 1000) == 144, "blank cast did not cap at one ingot");
+        check(insert(fill, gold, 1000) == 90, "blank cast did not cap at one ingot");
         finish(table);
         check(table.take().is(ModItems.BLANK_GOLD_CAST.get()) && table.take().isEmpty(),
             "empty table did not yield one blank gold cast");
-        System.out.println("METAL_FORMS_CHECK_PASSED: gold masters, exact 16/144/576 mB, reusable molds and conserved remelting");
+        System.out.println("METAL_FORMS_CHECK_PASSED: gold masters, exact 10/90/360 mB, reusable molds and conserved remelting");
     }
 
     static void checkRoseGold(ServerLevel level, SmelteryEntity foundry) {
@@ -77,12 +77,12 @@ public final class MetalFormCheck {
         table.setLevel(level);
         try (var tx = Transaction.openRoot()) {
             for (var metal : List.of(Metal.GOLD, Metal.COPPER)) {
-                check(foundry.liquids().insert(metal.ordinal(), ModFluids.resource(metal), 144, tx) == 144,
+                check(foundry.liquids().insert(metal.ordinal(), ModFluids.resource(metal), 90, tx) == 90,
                     "rose gold fixture could not insert " + metal);
             }
             tx.commit();
         }
-        check(foundry.alloy() && foundry.amountMb(Metal.ROSE_GOLD) == 288
+        check(foundry.alloy() && foundry.amountMb(Metal.ROSE_GOLD) == 180
             && foundry.amountMb(Metal.GOLD) == 0 && foundry.amountMb(Metal.COPPER) == 0, "rose gold alloy did not conserve volume");
         var headCast = ModParts.cast(community.masterforge.tool.ToolPartItem.Kind.HEAD);
         foundry.select(Metal.ROSE_GOLD);
@@ -96,10 +96,10 @@ public final class MetalFormCheck {
         check(community.masterforge.tool.ToolModifiers.capacity(composition) == 4,
             "rose gold must grant one extra upgrade slot even when used twice");
         foundry.input().setItem(0, head);
-        for (int ticks = 0; ticks < 2000 && foundry.amountMb(Metal.ROSE_GOLD) < 288; ticks++) {
+        for (int ticks = 0; ticks < 2000 && foundry.amountMb(Metal.ROSE_GOLD) < 180; ticks++) {
             foundry.tickStructure(level, foundry.getBlockPos());
         }
-        check(foundry.amountMb(Metal.ROSE_GOLD) == 288 && foundry.input().getItem(0).isEmpty(),
+        check(foundry.amountMb(Metal.ROSE_GOLD) == 180 && foundry.input().getItem(0).isEmpty(),
             "recycling a rose gold part did not restore its exact casting volume");
     }
 

@@ -3,7 +3,7 @@
   "mold": "masterforge:gear_cast",
   "fluid": {
     "ingredient": "masterforge:molten_alubrass",
-    "amount": 576
+    "amount": 360
   },
   "result": {
     "id": "masterforge:alubrass_gear"

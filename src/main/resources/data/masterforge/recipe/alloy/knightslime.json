@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "ingredient": "masterforge:molten_iron",
-      "amount": 72
+      "amount": 45
     },
     {
       "ingredient": "masterforge:molten_purple_slime",
@@ -11,11 +11,11 @@
     },
     {
       "ingredient": "masterforge:molten_seared_stone",
-      "amount": 144
+      "amount": 500
     }
   ],
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 72
+    "amount": 45
   }
 }

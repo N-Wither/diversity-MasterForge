@@ -10,20 +10,18 @@
   "extra_durability": 15,
   "traits": [
     {
-      "name": "轻快",
-      "description": "挖掘速度提高 38%。",
-      "trigger": "speed",
-      "condition": "always",
-      "effect": "speedup",
-      "strength": 38
+      "id": "masterforge:speedup",
+      "parts": [
+        "all"
+      ],
+      "level": 2
     },
     {
-      "name": "收纳",
-      "description": "采掘所得直接放入背包，放不下的留在原地。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "collect",
-      "strength": 1
+      "id": "masterforge:collect",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

@@ -1131,20 +1131,6 @@
           ]
         },
         {
-          "id": "masterforge:tool_longbow",
-          "title": "@item.masterforge.longbow",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.tool.longbow"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "id": "masterforge:tool_crossbow",
           "title": "@item.masterforge.crossbow",
           "pages": [
@@ -1167,20 +1153,6 @@
                 {
                   "type": "text",
                   "text": "@book.masterforge.tool.arrow"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:tool_bolt",
-          "title": "@item.masterforge.bolt",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.tool.bolt"
                 }
               ]
             }
@@ -1413,36 +1385,6 @@
           ]
         },
         {
-          "id": "masterforge:brownstone",
-          "title": "@book.masterforge.brownstone.title",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.brownstone.body"
-                },
-                {
-                  "type": "recipe_view",
-                  "reference": "masterforge:rough_brownstone"
-                },
-                {
-                  "type": "recipe_view",
-                  "reference": "masterforge:brownstone_pattern_9"
-                },
-                {
-                  "type": "recipe_view",
-                  "reference": "masterforge:brownstone_pattern_3"
-                },
-                {
-                  "type": "recipe_view",
-                  "reference": "masterforge:dried_clay_bricks"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "id": "masterforge:piggyback_pack",
           "title": "@book.masterforge.piggyback_pack.title",
           "pages": [
@@ -1504,7 +1446,7 @@
                 },
                 {
                   "type": "recipe_view",
-                  "reference": "masterforge:iron_gear"
+                  "reference": "masterforge:cobalt_gear"
                 }
               ]
             }

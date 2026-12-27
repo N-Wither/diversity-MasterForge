@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_obsidian",
-    "amount": 432
+    "amount": 1500
   },
   "result": {
     "id": "masterforge:obsidian_pan_head"

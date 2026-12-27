@@ -10,20 +10,18 @@
   "extra_durability": 10,
   "traits": [
     {
-      "name": "经验修补",
-      "description": "优先用采掘所得经验修补工具，每点经验恢复 5 点耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp_mend",
-      "strength": 5
+      "id": "masterforge:xp_mend",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     },
     {
-      "name": "收纳",
-      "description": "采掘所得直接放入背包，放不下的留在原地。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "collect",
-      "strength": 1
+      "id": "masterforge:collect",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

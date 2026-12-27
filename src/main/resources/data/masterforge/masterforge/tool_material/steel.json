@@ -1,0 +1,37 @@
+{
+  "ingredient": "#c:ingots/steel",
+  "base": "iron",
+  "color": 7831431,
+  "head_durability": 510,
+  "speed": 6.8,
+  "attack": 4.2,
+  "handle_multiplier": 1.12,
+  "handle_durability": 70,
+  "extra_durability": 35,
+  "traits": [
+    {
+      "id": "masterforge:repair",
+      "parts": [
+        "all"
+      ],
+      "level": 3
+    },
+    {
+      "id": "masterforge:guard_melee",
+      "parts": [
+        "all"
+      ],
+      "level": 19
+    }
+  ],
+  "cast_only": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/steel"
+      }
+    }
+  ]
+}

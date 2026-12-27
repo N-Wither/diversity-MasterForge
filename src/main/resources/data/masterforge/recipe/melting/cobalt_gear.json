@@ -3,7 +3,6 @@
   "ingredient": "masterforge:cobalt_gear",
   "result": {
     "id": "masterforge:molten_cobalt",
-    "amount": 576
-  },
-  "temperature": 803
+    "amount": 360
+  }
 }

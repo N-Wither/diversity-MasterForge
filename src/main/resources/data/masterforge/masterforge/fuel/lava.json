@@ -1,0 +1,6 @@
+{
+  "fluid": "minecraft:lava",
+  "temperature": 1300,
+  "amount": 50,
+  "duration": 400
+}

@@ -10,20 +10,18 @@
   "extra_durability": 33,
   "traits": [
     {
-      "name": "汲取",
-      "description": "命中仍存活的目标时恢复 1.5 点生命。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "siphon",
-      "strength": 3
+      "id": "masterforge:siphon",
+      "parts": [
+        "all"
+      ],
+      "level": 3
     },
     {
-      "name": "横扫",
-      "description": "命中时对目标周围的其他敌人造成 4 点伤害。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "shockwave",
-      "strength": 4
+      "id": "masterforge:shockwave",
+      "parts": [
+        "all"
+      ],
+      "level": 4
     }
   ]
 }

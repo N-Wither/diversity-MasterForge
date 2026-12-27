@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "masterforge:block/brownstone",
-    "top": "masterforge:block/brownstone",
-    "side": "masterforge:block/brownstone"
-  }
-}

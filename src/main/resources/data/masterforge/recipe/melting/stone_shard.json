@@ -3,7 +3,7 @@
   "ingredient": "masterforge:stone_shard",
   "result": {
     "id": "masterforge:molten_seared_stone",
-    "amount": 36
+    "amount": 125
   },
   "temperature": 550
 }

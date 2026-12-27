@@ -3,7 +3,6 @@
   "ingredient": "masterforge:pigiron_shard",
   "result": {
     "id": "masterforge:molten_pigiron",
-    "amount": 72
-  },
-  "temperature": 420
+    "amount": 45
+  }
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "masterforge:raw_cobalt"
+  },
+  "result": {
+    "id": "masterforge:raw_cobalt_block"
+  }
+}

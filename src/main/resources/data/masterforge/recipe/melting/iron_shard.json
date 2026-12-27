@@ -3,7 +3,6 @@
   "ingredient": "masterforge:iron_shard",
   "result": {
     "id": "masterforge:molten_iron",
-    "amount": 72
-  },
-  "temperature": 488
+    "amount": 45
+  }
 }

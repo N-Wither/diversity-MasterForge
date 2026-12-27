@@ -35,17 +35,14 @@ public enum ToolType {
         List.of(HANDLE, SIGN_HEAD)),
     FRY_PAN("fry_pan", null, 1F, 0F, 1.4F, 1F, 1F, 0, false,
         List.of(HANDLE, PAN_HEAD)),
-    SHORTBOW("shortbow", null, 0.7F, 1.5F, 1F, 1F, 0, false, BOW_LIMB, BOW_LIMB, BOWSTRING),
-    LONGBOW("longbow", null, 0.8F, 1.3F, 1.4F, 1F, 0, false, BOW_LIMB, BOW_LIMB, LARGE_PLATE, BOWSTRING),
+    SHORTBOW("shortbow", null, 0.7F, 1.5F, 1F, 1F, 0, false, BOW_LIMB, BOW_LIMB, BOWSTRING, BOW_GRIP),
     CROSSBOW("crossbow", null, 0.8F, 2F, 1F, 1F, 0, false, TOUGH_HANDLE, BOW_LIMB, TOUGH_BINDING, BOWSTRING),
     ARROW("arrow", null, 1F, 2F, 1F, 1F, 1F, 0, false, List.of(ARROW_SHAFT, ARROW_HEAD, FLETCHING)),
     SHURIKEN("shuriken", null, 1F, 1F, 1F, 1F, 1F, 0, true,
-        List.of(KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE)),
-    BOLT("bolt", null, 1F, 0F, 1F, .8F, 1F, 0, false, List.of(FLETCHING, BOLT_CORE));
+        List.of(KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE));
 
     public boolean isHeadPart(ToolPartItem.Kind kind) {
-        return kind == head || this == MATTOCK && kind == SHOVEL_HEAD
-            || kind == LARGE_PLATE && (this == HAMMER || this == EXCAVATOR || this == LUMBERAXE || this == CLEAVER);
+        return kind == head || this == MATTOCK && kind == SHOVEL_HEAD;
     }
 
     private static final class PlantTag {
@@ -98,7 +95,7 @@ public enum ToolType {
     }
 
     public int durability(ToolComposition composition) {
-        if(this == ARROW || this == BOLT) {
+        if(this == ARROW) {
             return Math.max(10, Math.round(ProjectileMaterials.durability(composition) * durabilityMultiplier));
         }
         if(this == SHURIKEN) {
@@ -106,12 +103,12 @@ public enum ToolType {
             return Math.max(10, Math.round((float)materials.stream()
                 .mapToInt(material -> material.headDurability + material.extraDurability).average().orElseThrow()));
         }
-        if(this == SHORTBOW || this == LONGBOW) {
-            float limbs = (composition.handle().headDurability + composition.head().headDurability) / 2F;
-            return Math.max(1, Math.round((limbs + (this == LONGBOW ? composition.binding().extraDurability : 0)) * durabilityMultiplier));
+        if(this == SHORTBOW) {
+            float limbs = (composition.handle().limbDurability() + composition.head().limbDurability()) / 2F;
+            return Math.max(1, Math.round(limbs * durabilityMultiplier * (1 + composition.fourth().map(m -> m.stats().gripDurability()).orElse(0F))));
         }
         if(this == CROSSBOW) {
-            return Math.max(1, Math.round((composition.head().headDurability + composition.binding().extraDurability
+            return Math.max(1, Math.round((composition.head().limbDurability() + composition.binding().extraDurability
                 + composition.handle().extraDurability) * composition.handle().handleMultiplier) + composition.handle().handleDurability);
         }
         if(this == SCYTHE) {
@@ -136,16 +133,15 @@ public enum ToolType {
         return composition.head() == Material.STONE ? (int) Math.max(1L, base * 80L / 100) : base;
     }
 
-    public boolean requiresForge() { return parts.size() > 3 || this == BOLT; }
+    public boolean requiresForge() { return this != SHORTBOW && parts.size() > 3; }
 
     public ToolComposition composition(Material head, Material handle, Material extra) {
-        if(this == BOLT) return new ToolComposition(head, ARROW_SHAFT.defaultMaterial(handle), FLETCHING.defaultMaterial(extra));
-        return new ToolComposition(head, this.handle.defaultMaterial(handle),
+        return new ToolComposition(this.head == BOW_LIMB ? this.head.defaultMaterial(head) : head, this.handle.defaultMaterial(handle),
             parts.size() > 2 ? this.extra.defaultMaterial(extra) : handle,
-            parts.size() > 3 ? Optional.of(parts.get(3).defaultMaterial(extra)) : Optional.empty());
+            parts.size() > 3 ? Optional.of(parts.get(3).defaultMaterial(this == SHORTBOW ? handle : extra)) : Optional.empty());
     }
 
-    public boolean isAmmo() { return this == ARROW || this == BOLT || this == SHURIKEN; }
+    public boolean isAmmo() { return this == ARROW || this == SHURIKEN; }
 
     boolean isMeleeWeapon() {
         return switch(this) {
@@ -154,22 +150,30 @@ public enum ToolType {
         };
     }
 
-    public boolean isBow() { return this == SHORTBOW || this == LONGBOW || this == CROSSBOW; }
+    public boolean isBow() { return this == SHORTBOW || this == CROSSBOW; }
 
     public List<Material> repairMaterials(ToolComposition composition) {
-        if(this == SHORTBOW || this == LONGBOW) return List.of(composition.head(), composition.handle());
-        if(this == CROSSBOW || this == BOLT) return List.of(composition.head());
+        if(this == SHORTBOW) return List.of(composition.head(), composition.handle());
+        if(this == CROSSBOW) return List.of(composition.head());
         if(this == SHURIKEN) return List.of(composition.handle(), composition.head(), composition.binding(), composition.fourthOrBinding());
         if(fourthIsHead) return List.of(composition.head(), composition.binding(), composition.fourthOrBinding());
         return requiresForge() || this == MATTOCK ? List.of(composition.head(), composition.binding()) : List.of(composition.head());
     }
 
     public float miningSpeed(ToolComposition composition) {
-        return headStat(composition, material -> material.speed) * miningMultiplier;
+        return headStat(composition, material -> material.speed) * miningMultiplier * (1 + handleBonus(composition, PartStats::miningSpeed));
     }
 
     public float attack(ToolComposition composition) {
-        return headStat(composition, material -> material.attack);
+        if(this == SHORTBOW) return composition.fourth().map(m -> m.stats().gripDamage().orElse(m.attack)).orElse(composition.head().attack);
+        return headStat(composition, material -> material.attack) * (1 + handleBonus(composition, PartStats::damage));
+    }
+
+    float handleBonus(ToolComposition composition, ToDoubleFunction<PartStats> stat) {
+        if(handle != HANDLE && handle != TOUGH_HANDLE) return 0;
+        double bonus = stat.applyAsDouble(composition.handle().stats());
+        if(this == SCYTHE) bonus = (bonus + stat.applyAsDouble(composition.fourthOrBinding().stats())) / 2;
+        return (float)bonus;
     }
 
     private float headStat(ToolComposition composition, ToDoubleFunction<Material> stat) {
@@ -178,7 +182,7 @@ public enum ToolType {
             return (float)((head + stat.applyAsDouble(composition.handle()) + stat.applyAsDouble(composition.binding())
                 + stat.applyAsDouble(composition.fourthOrBinding())) / 4);
         }
-        if(!requiresForge() && this != MATTOCK || this == SCYTHE || this == BOLT) return (float)head;
+        if(!requiresForge() && this != MATTOCK || this == SCYTHE) return (float)head;
         double plate = stat.applyAsDouble(composition.binding());
         return (float)(fourthIsHead
             ? (2 * head + plate + stat.applyAsDouble(composition.fourthOrBinding())) / 4

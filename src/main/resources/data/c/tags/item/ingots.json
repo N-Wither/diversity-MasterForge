@@ -1,13 +1,10 @@
 {
   "values": [
-    "#c:ingots/tin",
-    "#c:ingots/bronze",
     "#c:ingots/cobalt",
-    "#c:ingots/ardite",
     "#c:ingots/manyullyn",
+    "#c:ingots/energized_electrum",
     "#c:ingots/pigiron",
     "#c:ingots/knightslime",
-    "#c:ingots/aluminum",
     "#c:ingots/alubrass",
     "#c:ingots/rose_gold"
   ]

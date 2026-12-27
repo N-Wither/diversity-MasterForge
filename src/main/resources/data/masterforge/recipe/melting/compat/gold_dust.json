@@ -3,9 +3,8 @@
   "ingredient": "#c:dusts/gold",
   "result": {
     "id": "masterforge:molten_gold",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 530,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

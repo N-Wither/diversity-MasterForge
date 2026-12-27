@@ -11,7 +11,8 @@ import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 
 public record PackMaterial(Ingredient ingredient, Material base, int color, int headDurability,
                            float speed, float attack, float handleMultiplier, int handleDurability,
-                           int extraDurability, int unitsPerItem, java.util.Optional<PackTrait> trait, java.util.List<PackTrait> traits, ArmorStats armor, int extraUpgradeSlots, boolean castOnly) {
+                           int extraDurability, int unitsPerItem, java.util.List<PackTrait> traits, ArmorStats armor, int extraUpgradeSlots, boolean castOnly, PartStats stats,
+                           java.util.Optional<Boolean> bowLimb) {
     public record ArmorStats(java.util.Optional<Float> coreDurability, float coreMultiplier,
                              java.util.Optional<Float> platesArmor, java.util.Optional<Float> platesToughness,
                              java.util.Optional<Float> platesDurability, java.util.Optional<Float> trimToughness,
@@ -36,8 +37,9 @@ public record PackMaterial(Ingredient ingredient, Material base, int color, int 
         Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "tool_material"));
 
     public static java.util.stream.Stream<net.minecraft.core.Holder.Reference<PackMaterial>> definitions(
-            net.minecraft.core.RegistryAccess registries) {
-        return registries.lookupOrThrow(KEY).listElements();
+            net.minecraft.core.HolderLookup.Provider registries) {
+        return registries.lookup(KEY).stream().flatMap(lookup -> lookup.listElements())
+            .filter(entry -> community.masterforge.IngredientItems.stream(entry.value().ingredient()).findAny().isPresent());
     }
 
     public static final Codec<PackMaterial> CODEC = RecordCodecBuilder.create(fields -> fields.group(
@@ -51,15 +53,26 @@ public record PackMaterial(Ingredient ingredient, Material base, int color, int 
         Codec.intRange(-1000000, 1000000).optionalFieldOf("handle_durability", 0).forGetter(PackMaterial::handleDurability),
         Codec.intRange(0, 1000000).optionalFieldOf("extra_durability", 0).forGetter(PackMaterial::extraDurability),
         Codec.intRange(1, 64).optionalFieldOf("units_per_item", 4).forGetter(PackMaterial::unitsPerItem),
-        PackTrait.CODEC.optionalFieldOf("trait").forGetter(PackMaterial::trait),
         PackTrait.CODEC.listOf(0, 4).optionalFieldOf("traits", java.util.List.of()).forGetter(PackMaterial::traits),
         ArmorStats.CODEC.optionalFieldOf("armor", ArmorStats.DEFAULT).forGetter(PackMaterial::armor),
         Codec.intRange(0, 3).optionalFieldOf("extra_upgrade_slots", 0).forGetter(PackMaterial::extraUpgradeSlots),
-        Codec.BOOL.optionalFieldOf("cast_only", false).forGetter(PackMaterial::castOnly)
+        Codec.BOOL.optionalFieldOf("cast_only", false).forGetter(PackMaterial::castOnly),
+        PartStats.CODEC.optionalFieldOf("part_stats", PartStats.DEFAULT).forGetter(PackMaterial::stats),
+        Codec.BOOL.optionalFieldOf("bow_limb").forGetter(PackMaterial::bowLimb)
     ).apply(fields, PackMaterial::new));
 
+    // Only old item snapshots stored mining speed percentages in the level field.
+    PackMaterial upgradeSpeedPercent() {
+        var speedup = Identifier.parse("masterforge:speedup");
+        if (traits.stream().noneMatch(t -> t.id().equals(speedup))) return this;
+        var updated = traits.stream().map(t -> t.id().equals(speedup)
+            ? new PackTrait(speedup, t.parts(), t.level() <= 30 ? 1 : 2) : t).toList();
+        return new PackMaterial(ingredient, base, color, headDurability, speed, attack, handleMultiplier,
+            handleDurability, extraDurability, unitsPerItem, updated, armor, extraUpgradeSlots, castOnly, stats, bowLimb);
+    }
+
     public java.util.stream.Stream<PackTrait> allTraits() {
-        return traits.isEmpty() ? trait.stream() : traits.stream();
+        return traits.stream();
     }
 
     public static java.util.Optional<net.minecraft.core.Holder.Reference<PackMaterial>> find(

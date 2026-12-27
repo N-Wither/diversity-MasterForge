@@ -5,11 +5,6 @@
     "data": "pages/tool_shortbow.json"
   },
   {
-    "name": "tool_longbow",
-    "type": "tool",
-    "data": "pages/tool_longbow.json"
-  },
-  {
     "name": "tool_crossbow",
     "type": "tool",
     "data": "pages/tool_crossbow.json"
@@ -18,11 +13,6 @@
     "name": "tool_arrow",
     "type": "tool",
     "data": "pages/tool_arrow.json"
-  },
-  {
-    "name": "tool_bolt",
-    "type": "tool",
-    "data": "pages/tool_bolt.json"
   },
   {
     "name": "tool_shuriken",

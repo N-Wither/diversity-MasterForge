@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#c:storage_blocks/raw_cobalt",
+  "result": {
+    "id": "masterforge:molten_cobalt",
+    "amount": 810
+  }
+}

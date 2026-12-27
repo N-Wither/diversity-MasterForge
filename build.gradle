@@ -96,7 +96,7 @@ tasks.named('jar') {
         new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
             for (entry in ['community/masterforge/MasterForge.class',
                            'community/masterforge/tool/OceanUpgrade.class',
-                           'community/masterforge/client/PaletteItemModel.class',
+                           'community/masterforge/client/armory/PaletteItemModel.class',
                            'assets/masterforge/textures/item/palette_white.png',
                            'assets/masterforge/textures/item/sword/blade.png',
                            'assets/masterforge/models/item/parts/axe_head.json',

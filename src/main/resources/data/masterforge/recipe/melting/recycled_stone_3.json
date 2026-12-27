@@ -3,7 +3,7 @@
   "ingredient": "#masterforge:recycling/stone_3",
   "result": {
     "id": "masterforge:molten_seared_stone",
-    "amount": 216
+    "amount": 750
   },
   "temperature": 739
 }

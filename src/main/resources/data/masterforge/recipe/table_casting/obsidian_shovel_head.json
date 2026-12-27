@@ -2,7 +2,7 @@
   "type": "masterforge:table_casting",
   "fluid": {
     "ingredient": "masterforge:molten_obsidian",
-    "amount": 288
+    "amount": 1000
   },
   "result": {
     "id": "masterforge:obsidian_shovel_head"

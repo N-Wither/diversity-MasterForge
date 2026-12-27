@@ -3,7 +3,7 @@
   "ingredient": "minecraft:clay",
   "result": {
     "id": "masterforge:molten_clay",
-    "amount": 576
+    "amount": 1000
   },
   "temperature": 609
 }

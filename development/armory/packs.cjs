@@ -19,7 +19,11 @@ try{
  for(const name of files(source+'models/item/armory').filter(n=>!n.startsWith('part_')&&!n.startsWith('held_')&&!n.includes('_release_')&&!/_(compact|glow|wear\d)\.json/.test(n)))
    copy(source,legacy,'models/item/'+name)
  require('./classic.cjs')(legacy,work+'/preview/')
- for(const f of files(original))copy(original,legacy,f)
+ for(const f of files(original)){
+   // Classic retains historical sprites for items removed from the mod.
+   if(/^textures\/item\/(mud_brick|slimedrop_blood|slime_boots_blood|slime_sling_blood)\.png$/.test(f))continue
+   copy(original,legacy,f)
+ }
  const keys=files(legacy).filter(f=>!/^models\/item\/[^/]+\.json$/.test(f))
  for(const size of [32,16]){
    const dir=work+'/'+size+'/',target=dir+'assets/masterforge/'

@@ -32,15 +32,14 @@ public final class PartReplacement {
                 && type.parts.lastIndexOf(part.kind) != index) index = slot;
             if(index < 0 || replaced[index]) return ItemStack.EMPTY;
             replaced[index] = true;
-            ToolComposition next = type == ToolType.BOLT
-                ? type.composition(index == 1 ? ToolPartItem.materialOf(stack, part.material) : changed.head(),
-                    index == 1 ? stack.getOrDefault(ModDataComponents.BOLT_SHAFT.get(), Material.WOOD) : changed.handle(), index == 0 ? ToolPartItem.materialOf(stack, part.material) : changed.binding())
-                : changed.replace(index, ToolPartItem.materialOf(stack, part.material));
+            var material = ToolPartItem.materialOf(stack, part.material);
+            if(!part.kind.supports(material)) return ItemStack.EMPTY;
+            ToolComposition next = changed.replace(index, material);
             if(next.equals(changed)) return ItemStack.EMPTY;
             changed = next;
         }
         if(changed.equals(original)) return ItemStack.EMPTY;
-        if(type.parts.size() == 2 && type != ToolType.BOLT) changed = type.composition(changed.head(), changed.handle(), changed.handle());
+        if(type.parts.size() == 2) changed = type.composition(changed.head(), changed.handle(), changed.handle());
         var modifiers = ToolModifiers.of(tool);
         if(!modifiers.fits(tool, changed) || MaterialTraits.has(tool, changed, Material.FIREWOOD)
             && ToolModifiers.hasSilkTouch(tool)) return ItemStack.EMPTY;

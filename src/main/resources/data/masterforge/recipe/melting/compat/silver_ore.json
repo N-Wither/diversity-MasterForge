@@ -3,9 +3,8 @@
   "ingredient": "#c:ores/silver",
   "result": {
     "id": "masterforge:molten_silver",
-    "amount": 288
+    "amount": 180
   },
-  "temperature": 700,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

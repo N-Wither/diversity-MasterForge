@@ -32,6 +32,8 @@ public final class ModularArmor extends Item {
         Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "forged_armor"));
     private final ArmorType type;
 
+    EquipmentSlot armorSlot() { return type.getSlot(); }
+
     public ModularArmor(Properties properties, ArmorType type) {
         super(properties.humanoidArmor(ArmorMaterials.LEATHER, type).enchantable(15)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
@@ -120,6 +122,7 @@ public final class ModularArmor extends Item {
         armor.updateArmorAttributes(result, plate, lining);
         result.set(DataComponents.ENCHANTMENTS, shell.getOrDefault(DataComponents.ENCHANTMENTS,
             net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY));
+        if (shell.has(ModDataComponents.TRAIT_MENDING.get())) result.set(ModDataComponents.TRAIT_MENDING.get(), true);
         var trim = shell.get(DataComponents.TRIM);
         if (trim != null) result.set(DataComponents.TRIM, trim);
         if (reforge) {
@@ -134,6 +137,16 @@ public final class ModularArmor extends Item {
         return result;
     }
 
+    private int armorIndex() {
+        return switch(type) {
+            case HELMET -> 0;
+            case CHESTPLATE -> 1;
+            case LEGGINGS -> 2;
+            case BOOTS -> 3;
+            default -> throw new IllegalStateException(type.toString());
+        };
+    }
+
     private int durability(ToolComposition parts, ToolModifiers modifiers) {
         var core = parts.head();
         var plate = parts.binding();
@@ -142,12 +155,19 @@ public final class ModularArmor extends Item {
             (core.armorStats().coreDurability().orElse(core.headDurability * .048F)
                 + plate.armorStats().platesDurability().orElse(plate.extraDurability * .09F)
                 + lining.armorStats().trimDurability().orElse(lining.handleDurability * .12F))
-                * core.armorStats().coreMultiplier() * lining.handleMultiplier));
+                * core.armorStats().coreMultiplier() * lining.stats().liningDurability().map(v -> 1 + v).orElse(lining.handleMultiplier)));
         long base = grade * type.getDurability(1);
+        if(!core.stats().coreDurability().isEmpty()) {
+            float raw = core.stats().coreDurability().get(armorIndex())
+                + plate.armorStats().platesDurability().orElse(0F) + lining.armorStats().trimDurability().orElse(0F);
+            base = Math.max(1, Math.round(raw * core.armorStats().coreMultiplier()
+                * (1 + lining.stats().liningDurability().orElse(0F))));
+        }
+        if (core.traitSource() == Material.STONE) base = Math.max(1, base * 80 / 100);
         long upgraded = base + 250L * modifiers.points(ToolModifiers.Upgrade.DIAMOND)
             + (base / 2) * modifiers.points(ToolModifiers.Upgrade.EMERALD)
             + (base / 5) * modifiers.points(ToolModifiers.Upgrade.NETHERITE);
-        return (int) Math.min(Integer.MAX_VALUE, 5 * upgraded);
+        return (int) Math.min(Integer.MAX_VALUE, (core.stats().coreDurability().isEmpty() ? 5L : 1L) * upgraded);
     }
 
     private void updateArmorAttributes(ItemStack stack, Material plate, Material lining) {
@@ -156,6 +176,7 @@ public final class ModularArmor extends Item {
             return;
         }
         var modifiers = ToolModifiers.of(stack);
+        var core = stack.get(ModDataComponents.COMPOSITION.get()).head().stats();
         int defense = switch (type) {
             case HELMET, BOOTS -> 1 + plate.headDurability / 375;
             case CHESTPLATE -> 3 + plate.headDurability / 260;
@@ -165,11 +186,12 @@ public final class ModularArmor extends Item {
         var slot = EquipmentSlotGroup.bySlot(type.getSlot());
         var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "forged_" + type.getName());
         var attributes = ItemAttributeModifiers.builder().add(Attributes.ARMOR,
-            new AttributeModifier(id, plate.armorStats().platesArmor().orElse((float) defense) + modifiers.points(ToolModifiers.Upgrade.DIAMOND), AttributeModifier.Operation.ADD_VALUE), slot);
-        float toughness = plate.armorStats().platesToughness().orElse(plate.headDurability / 400F)
-            + lining.armorStats().trimToughness().orElse(lining.extraDurability / 140F);
+            new AttributeModifier(id, (core.coreArmor().isEmpty() ? plate.armorStats().platesArmor().orElse((float) defense)
+                : core.coreArmor().get(armorIndex()) + plate.armorStats().platesArmor().orElse(0F)) + modifiers.points(ToolModifiers.Upgrade.DIAMOND), AttributeModifier.Operation.ADD_VALUE), slot);
+        float toughness = core.coreToughness() + plate.armorStats().platesToughness().orElse(core.coreArmor().isEmpty() ? plate.headDurability / 400F : 0F)
+            + lining.armorStats().trimToughness().orElse(core.coreArmor().isEmpty() ? lining.extraDurability / 140F : 0F);
         toughness += modifiers.points(ToolModifiers.Upgrade.EMERALD) + modifiers.points(ToolModifiers.Upgrade.NETHERITE);
-        float knockback = lining.armorStats().trimKnockbackResistance() + .05F * modifiers.points(ToolModifiers.Upgrade.NETHERITE);
+        float knockback = core.coreResistance() + lining.armorStats().trimKnockbackResistance() + .05F * modifiers.points(ToolModifiers.Upgrade.NETHERITE);
         if (knockback > 0F) {
             attributes.add(Attributes.KNOCKBACK_RESISTANCE,
                 new AttributeModifier(id, knockback, AttributeModifier.Operation.ADD_VALUE), slot);
@@ -205,7 +227,7 @@ public final class ModularArmor extends Item {
         if (stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return 0;
         if (entity != null && entity.hasInfiniteMaterials()) return 0;
         var parts = stack.get(ModDataComponents.COMPOSITION.get());
-        if (parts != null) amount = ModularTool.absorbOverslime(stack, amount);
+        if (parts != null && amount > 0) amount = ModularTool.absorbOverslime(stack, MaterialTraits.adjustWear(stack, parts, amount));
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         if (parts == null || amount <= 0 || amount < remaining) return amount;
         stack.set(ModDataComponents.BROKEN.get(), true);
@@ -338,7 +360,7 @@ public final class ModularArmor extends Item {
         var parts = armor.get(ModDataComponents.COMPOSITION.get());
         if (parts == null || !parts.head().acceptsRepairMaterial(material)) return ItemStack.EMPTY;
         var repaired = armor.copyWithCount(1);
-        repaired.setDamageValue(Math.max(0, armor.getDamageValue() - Math.max(1, armor.getMaxDamage() / 4)));
+        repaired.setDamageValue(Math.max(0, armor.getDamageValue() - MaterialTraits.repair(armor, parts, Math.max(1, armor.getMaxDamage() / 4))));
         repaired.remove(ModDataComponents.BROKEN.get());
         item.updateArmorAttributes(repaired, parts.binding(), parts.handle());
         return repaired;
@@ -347,6 +369,9 @@ public final class ModularArmor extends Item {
     @Override
     public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level,
                               net.minecraft.world.entity.Entity owner, EquipmentSlot slot) {
+        PackTrait.removeLegacyMending(stack, level);
+        var composition = stack.get(ModDataComponents.COMPOSITION.get());
+        if (composition != null) MaterialTraits.ecological(stack, composition, level, owner);
         if (slot == EquipmentSlot.HEAD && owner instanceof net.minecraft.server.level.ServerPlayer player
                 && !player.isSpectator() && player.tickCount % 20 == 0
                 && hasNightVision(stack) && stack.getOrDefault(ModDataComponents.ARMOR_VISION.get(), false)) {
@@ -396,6 +421,6 @@ public final class ModularArmor extends Item {
         output.accept(modifiers.abilitySlots(stack));
         output.accept(Component.translatable("tooltip.masterforge.armor_parts",
             parts.head().displayName(), parts.binding().displayName(), parts.handle().displayName()));
-        PackTrait.of(parts).forEach(trait -> output.accept(trait.tooltip()));
+        MaterialTraits.addTooltips(stack, parts, output);
     }
 }

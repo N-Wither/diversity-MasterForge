@@ -3,7 +3,6 @@
   "ingredient": "minecraft:gold_block",
   "result": {
     "id": "masterforge:molten_gold",
-    "amount": 1296
-  },
-  "temperature": 532
+    "amount": 810
+  }
 }

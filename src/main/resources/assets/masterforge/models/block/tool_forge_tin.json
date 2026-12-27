@@ -1,8 +1,0 @@
-{
-  "parent": "masterforge:block/tool_forge",
-  "textures": {
-    "bottom": "minecraft:block/iron_block",
-    "leg": "minecraft:block/iron_block",
-    "legBottom": "minecraft:block/iron_block"
-  }
-}

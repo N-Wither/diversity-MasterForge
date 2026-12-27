@@ -10,20 +10,18 @@
   "extra_durability": 20,
   "traits": [
     {
-      "name": "学以致用",
-      "description": "采掘获得经验时，有 25% 的概率额外获得 5 点经验。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp",
-      "strength": 5
+      "id": "masterforge:xp",
+      "parts": [
+        "all"
+      ],
+      "level": 5
     },
     {
-      "name": "偏转",
-      "description": "受到的弹射物伤害减少 25%。同类减伤只取最高值。",
-      "trigger": "guard",
-      "condition": "#minecraft:is_projectile",
-      "effect": "guard",
-      "strength": 25
+      "id": "masterforge:guard_projectile",
+      "parts": [
+        "all"
+      ],
+      "level": 25
     }
   ]
 }

@@ -3,7 +3,6 @@
   "ingredient": "minecraft:iron_horse_armor",
   "result": {
     "id": "masterforge:molten_iron",
-    "amount": 576
-  },
-  "temperature": 663
+    "amount": 360
+  }
 }

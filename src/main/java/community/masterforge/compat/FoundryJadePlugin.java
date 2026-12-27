@@ -5,8 +5,17 @@ import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.CastingEntity;
 import community.masterforge.smeltery.FoundryBlock;
 import community.masterforge.smeltery.FoundryDrainEntity;
-import community.masterforge.smeltery.FoundryPortBlock;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.smeltery.TinkerTankEntity;
+import java.util.ArrayList;
+import java.util.List;
+import net.neoforged.neoforge.fluids.FluidStack;
+import snownee.jade.api.Accessor;
+import snownee.jade.api.fluid.JadeFluidObject;
+import snownee.jade.api.view.ClientViewGroup;
+import snownee.jade.api.view.FluidView;
+import snownee.jade.api.view.IClientExtensionProvider;
+import snownee.jade.api.view.IServerExtensionProvider;
+import snownee.jade.api.view.ViewGroup;
 import community.masterforge.smeltery.SmelteryEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,35 +35,92 @@ import snownee.jade.api.config.IPluginConfig;
 @WailaPlugin
 public final class FoundryJadePlugin implements IWailaPlugin {
     @Override public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(ServerContents.INSTANCE, SmelteryEntity.class);
+        registration.registerFluidStorage(Storage.INSTANCE, SmelteryEntity.class);
+        registration.registerFluidStorage(Storage.INSTANCE, FoundryDrainEntity.class);
+        registration.registerFluidStorage(Storage.INSTANCE, CastingEntity.class);
         registration.registerBlockDataProvider(ServerContents.INSTANCE, CastingEntity.class);
-        registration.registerBlockDataProvider(ServerContents.INSTANCE, FoundryDrainEntity.class);
     }
 
     @Override public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(ClientContents.INSTANCE, FoundryBlock.class);
-        registration.registerBlockComponent(ClientContents.INSTANCE, FoundryPortBlock.class);
+        registration.registerFluidStorageClient(StorageClient.INSTANCE);
     }
 
     private static final Identifier UID = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "foundry_contents");
 
+    private static final Identifier FLUIDS = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "foundry_fluids");
+
+    private enum Storage implements IServerExtensionProvider<FluidView.Data> {
+        INSTANCE;
+
+        @Override public Identifier getUid() { return FLUIDS; }
+
+        @Override public List<ViewGroup<FluidView.Data>> getGroups(Accessor<?> accessor) {
+            if(!(accessor instanceof BlockAccessor block)) return null;
+            var entity = block.getBlockEntity();
+            if(entity instanceof FoundryDrainEntity drain) entity = drain.controller();
+            if(entity instanceof SmelteryEntity furnace) {
+                if(furnace.center() == null) return List.of();
+                return shared(furnace.visibleFluids(), furnace.capacityMb(), true);
+            }
+            if(entity instanceof TinkerTankEntity tank && tank.volume() != null) {
+                return shared(tank.fluids().copyToList(), tank.volume().capacity(), false);
+            }
+            if(entity instanceof CastingEntity casting) {
+                var fluid = casting.visibleRecipeFluid();
+                if(fluid.isEmpty() && casting.liquid() != null && casting.visibleCastingAmount() > 0)
+                    fluid = ModFluids.resource(casting.liquid()).toStack(casting.visibleCastingAmount());
+                if(fluid.isEmpty()) return List.of();
+                return shared(List.of(fluid), Math.max(fluid.getAmount(), casting.targetVolume()), false);
+            }
+            return null;
+        }
+    }
+
+    // One tank per group. The first smeltery layer is the next fluid to drain.
+    static List<ViewGroup<FluidView.Data>> shared(List<FluidStack> stacks, int capacity, boolean ordered) {
+        var fluids = stacks.stream().filter(stack -> !stack.isEmpty())
+            .map(stack -> JadeFluidObject.of(stack.getFluid(), stack.getAmount(), stack.getComponentsPatch())).toList();
+        var group = new ViewGroup<>(List.of(new FluidView.Data(fluids, capacity)));
+        if(ordered) group.getExtraData().putBoolean("ordered", true);
+        return List.of(group);
+    }
+
+    enum StorageClient implements IClientExtensionProvider<FluidView.Data, FluidView> {
+        INSTANCE;
+
+        @Override public Identifier getUid() { return FLUIDS; }
+
+        @Override public List<ClientViewGroup<FluidView>> getClientGroups(Accessor<?> accessor,
+                List<ViewGroup<FluidView.Data>> groups) {
+            var result = new ArrayList<ClientViewGroup<FluidView>>();
+            for(var group : groups) {
+                for(var tank : group.views) {
+                    if(tank.capacity() <= 0) continue;
+                    var views = new ArrayList<FluidView>();
+                    boolean ordered = group.getExtraData().getBooleanOr("ordered", false);
+                    long used = 0;
+                    for(var fluid : tank.fluids()) {
+                        var view = FluidView.readDefault(new FluidView.Data(fluid, tank.capacity()));
+                        if(ordered && views.isEmpty()) view.fluidName = Component.literal("▶ ").append(view.fluidName);
+                        if(tank.fluids().size() > 1)
+                            view.overrideText = Component.empty().append(view.fluidName).append(" ").append(view.current);
+                        views.add(view);
+                        used += fluid.getAmount();
+                    }
+                    if(views.isEmpty()) views.add(FluidView.readDefault(tank));
+                    var panel = new ClientViewGroup<>(views);
+                    if(views.size() > 1) panel.title = Component.literal(used + "/" + tank.capacity() + " mB");
+                    result.add(panel);
+                }
+            }
+            return result;
+        }
+    }
+
     private static boolean collectContents(CompoundTag data, BlockEntity entity) {
-        if(entity instanceof FoundryDrainEntity drain) entity = drain.controller();
-        if(entity instanceof SmelteryEntity furnace) {
-            data.putString("selected", furnace.selected().id());
-            data.putInt("capacity", furnace.capacityMb());
-            for(Metal metal : Metal.values()) {
-                int amount = furnace.amountMb(metal);
-                if(amount > 0) data.putInt(metal.id(), amount);
-            }
-        } else if(entity instanceof CastingEntity casting) {
-            var fluid = casting.visibleRecipeFluid();
-            if(!fluid.isEmpty()) {
-                data.putString("casting_fluid", BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
-                data.putInt("casting_amount", fluid.getAmount());
-            } else if(casting.liquid() != null) {
-                data.putInt(casting.liquid().id(), casting.visibleCastingAmount());
-            }
+        if(entity instanceof CastingEntity casting) {
+            data.putBoolean("filled", casting.hasPendingFluid());
             data.putInt("cooling", casting.cooling());
             data.putBoolean("casting", true);
             if(casting.hasCooledResult()) {
@@ -94,23 +160,6 @@ public final class FoundryJadePlugin implements IWailaPlugin {
             CompoundTag data = serverContents.orElseGet(CompoundTag::new);
             // 方块实体已通过 Minecraft 同步，只有客户端安装 Jade 时也能显示。
             if(serverContents.isEmpty() && !collectContents(data, accessor.getBlockEntity())) return;
-            int used = 0;
-            for(Metal metal : Metal.values()) {
-                int amount = data.getIntOr(metal.id(), 0);
-                if(amount <= 0) continue;
-                used += amount;
-                var line = fluidLine(ModFluids.source(metal).getFluidType().getDescription(), amount);
-                tooltip.add(metal.id().equals(data.getStringOr("selected", "")) ? Component.literal("▶ ").append(line) : line);
-            }
-            int capacity = data.getIntOr("capacity", 0);
-            if(capacity > 0) tooltip.add(Component.translatable("jade.masterforge.smeltery_capacity",
-                capacity, used, Math.max(0, capacity - used)));
-            Identifier id = Identifier.tryParse(data.getStringOr("casting_fluid", ""));
-            int amount = data.getIntOr("casting_amount", 0);
-            if(id != null && amount > 0) {
-                var fluid = BuiltInRegistries.FLUID.getValue(id);
-                tooltip.add(fluidLine(fluid.getFluidType().getDescription(), amount));
-            }
             int cooling = data.getIntOr("cooling", 0);
             if(cooling > 0) tooltip.add(Component.translatable("jade.masterforge.casting_cooling", cooling));
             int resultCount = data.getIntOr("casting_result_count", 0);
@@ -120,13 +169,9 @@ public final class FoundryJadePlugin implements IWailaPlugin {
                     var result = BuiltInRegistries.ITEM.getValue(resultId).getDefaultInstance();
                     tooltip.add(Component.translatable("jade.masterforge.casting_result", result.getHoverName(), resultCount));
                 }
-            } else if(data.getBooleanOr("casting", false) && used == 0 && amount == 0 && cooling == 0) {
+            } else if(data.getBooleanOr("casting", false) && !data.getBooleanOr("filled", false) && cooling == 0) {
                 tooltip.add(Component.translatable("jade.masterforge.casting_empty"));
             }
-        }
-
-        private static Component fluidLine(Component name, int amount) {
-            return Component.translatable("gui.masterforge.smeltery.liquid_hint", name, amount);
         }
     }
 }

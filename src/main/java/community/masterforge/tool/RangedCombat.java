@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 final class RangedCombat {
     private RangedCombat() {}
 
-    private static List<ItemStack> parts(AbstractArrow arrow) {
+    static List<ItemStack> parts(AbstractArrow arrow) {
         var launcher = arrow.getWeaponItem();
         var ammo = arrow.getPickupItemStackOrigin();
         if(launcher != null && launcher.getItem() instanceof ModularBow) {
@@ -31,19 +31,18 @@ final class RangedCombat {
         if(!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow)) return;
         float initial = event.getAmount();
         float bonus = 0F;
-        for(var tool : parts(arrow)) {
+        var attacks = parts(arrow);
+        if (attacks.isEmpty()) return;
+        for(var tool : attacks) {
             var composition = tool.get(ModDataComponents.COMPOSITION.get());
             if(composition != null && MaterialTraits.has(tool, composition, Material.SPONGE)) {
                 event.setCanceled(true);
                 return;
             }
             bonus += ModifierCombat.damageBonus(tool, event.getEntity());
-            if(composition != null && tool.getItem() instanceof ModularAmmo) {
-                var source = event.getSource().getEntity();
-                bonus += MaterialTraits.damageBonus(tool, MaterialTraits.sources(tool, composition),
-                    source instanceof LivingEntity shooter ? shooter : null, event.getEntity(), initial);
-            }
         }
+        var owner = event.getSource().getEntity() instanceof LivingEntity shooter ? shooter : null;
+        bonus += MaterialTraits.projectileBonus(attacks, owner, event.getEntity(), initial);
         if(bonus != 0F) event.setAmount(Math.max(0, initial + bonus));
     }
 
@@ -52,7 +51,14 @@ final class RangedCombat {
         if(event.getHealthDamage() <= 0 || !(event.getSource().getDirectEntity() instanceof AbstractArrow arrow)
             || !(event.getSource().getEntity() instanceof LivingEntity owner)) return;
         var target = event.getEntity();
-        for(var tool : parts(arrow)) {
+        var attacks = parts(arrow);
+        if (attacks.isEmpty()) return;
+        PackTrait.hit(attacks.stream().flatMap(stack -> {
+            var composition = stack.get(ModDataComponents.COMPOSITION.get());
+            return composition == null ? java.util.stream.Stream.empty()
+                : PackTrait.forTool(stack, composition, ((ModularTool) stack.getItem()).type);
+        }), owner, target);
+        for(var tool : attacks) {
             ModifierCombat.applyHitEffects(ToolModifiers.of(tool), owner, target, event.getHealthDamage());
         }
         if(!target.isAlive()) return;

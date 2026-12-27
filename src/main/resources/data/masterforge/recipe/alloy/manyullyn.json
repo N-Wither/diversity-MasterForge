@@ -3,15 +3,15 @@
   "ingredients": [
     {
       "ingredient": "masterforge:molten_cobalt",
-      "amount": 2
+      "amount": 270
     },
     {
-      "ingredient": "masterforge:molten_ardite",
-      "amount": 2
+      "ingredient": "masterforge:molten_debris",
+      "amount": 90
     }
   ],
   "result": {
     "id": "masterforge:molten_manyullyn",
-    "amount": 2
+    "amount": 360
   }
 }

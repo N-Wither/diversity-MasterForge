@@ -3,7 +3,6 @@
   "ingredient": "masterforge:knightslime_ingot",
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 144
-  },
-  "temperature": 410
+    "amount": 90
+  }
 }

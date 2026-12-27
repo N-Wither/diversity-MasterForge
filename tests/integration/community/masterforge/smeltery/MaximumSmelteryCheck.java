@@ -63,7 +63,7 @@ public final class MaximumSmelteryCheck {
         var menu = new SmelteryMenu(99, viewer.getInventory(), ContainerLevelAccess.create(level, controller), device);
         int finalPage = menu.maxPage();
         check(menu.clickMenuButton(viewer, SmelteryMenu.PAGE_BUTTON_START + finalPage)
-            && menu.getSlot(31).getItem().is(Items.RAW_GOLD), "last page did not display the final slot");
+            && menu.getSlot(last - menu.firstVisibleSlot()).getItem().is(Items.RAW_GOLD), "last page did not display the final slot");
         device.tickStructure(level, controller);
         device.tick();
         var restored = (SmelteryEntity)BlockEntity.loadStatic(controller, device.getBlockState(),
@@ -72,7 +72,7 @@ public final class MaximumSmelteryCheck {
         for(int i = 0; i < 371; i++) restored.tick();
         check(restored.amount(Metal.GOLD) == 1 && restored.input().getItem(last).getCount() == 1
             && restored.occupiedInputExtent() == SmelteryMenu.MAX_INPUT, "last slot progress or material lost on reload");
-        var lastSlot = menu.getSlot(31);
+        var lastSlot = menu.getSlot(last - menu.firstVisibleSlot());
         check(lastSlot.getMaxStackSize() == 1 && device.progress(last) > 0, "slot limit or active charge is wrong");
         check(lastSlot.safeTake(1, 64, viewer).is(Items.RAW_GOLD) && device.progress(last) == 0
             && device.input().getItem(last).getCount() == 1, "taking the charge lost or duplicated the queued item");

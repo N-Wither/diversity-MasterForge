@@ -17,7 +17,10 @@ final class FoundryDrainLinks {
     private final Set<BlockPos> linked = new HashSet<>();
 
     static BlockEntity controllerAt(Level level, BlockPos drain) {
-        if(!(level instanceof ServerLevel world)) return null;
+        if(!(level instanceof ServerLevel world)) {
+            return level.isLoaded(drain) && level.getBlockEntity(drain) instanceof FoundryDrainEntity port
+                ? port.controller() : null;
+        }
         var links = OWNERS.get(world);
         var controller = links == null ? null : links.get(drain);
         if(controller == null || !world.isLoaded(controller)) return null;

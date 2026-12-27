@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:energized_electrum_plate",
+  "result": {
+    "id": "masterforge:molten_energized_electrum",
+    "amount": 90
+  }
+}

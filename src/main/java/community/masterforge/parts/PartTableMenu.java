@@ -115,7 +115,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
         if(id >= StationTabs.FIRST_BUTTON) {
             return StationTabs.open(access, player, id - StationTabs.FIRST_BUTTON);
         }
-        if(id < 0 || id >= Kind.values().length || !Kind.values()[id].patternable()) return false;
+        if(id < 0 || id >= Kind.values().length) return false;
         if(!stencil) {
             refreshAdjacentPatterns();
             if(!hasBlankPattern() && (!hasStoredPattern(Kind.values()[id]) || !input.getItem(0).isEmpty())) return false;

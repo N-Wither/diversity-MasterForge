@@ -3,9 +3,8 @@
   "ingredient": "#c:plates/osmium",
   "result": {
     "id": "masterforge:molten_osmium",
-    "amount": 144
+    "amount": 90
   },
-  "temperature": 1500,
   "neoforge:conditions": [
     {
       "type": "neoforge:not",

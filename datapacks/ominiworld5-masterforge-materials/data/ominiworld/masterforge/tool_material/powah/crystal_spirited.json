@@ -10,20 +10,18 @@
   "extra_durability": 35,
   "traits": [
     {
-      "name": "汲取",
-      "description": "命中仍存活的目标时恢复 1.5 点生命。",
-      "trigger": "hit",
-      "condition": "always",
-      "effect": "siphon",
-      "strength": 3
+      "id": "masterforge:siphon",
+      "parts": [
+        "all"
+      ],
+      "level": 3
     },
     {
-      "name": "经验修补",
-      "description": "优先用采掘所得经验修补工具，每点经验恢复 8 点耐久。",
-      "trigger": "mine",
-      "condition": "always",
-      "effect": "xp_mend",
-      "strength": 8
+      "id": "masterforge:xp_mend",
+      "parts": [
+        "all"
+      ],
+      "level": 1
     }
   ]
 }

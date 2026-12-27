@@ -2,7 +2,6 @@ package community.masterforge.smeltery;
 
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModDataComponents;
-import community.masterforge.registry.ModFluids;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +26,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 public final class FluidChannelEntity extends BlockEntity {
     private static final int CAPACITY = FluidType.BUCKET_VOLUME;
-    private static final int TRANSFER_RATE = ModFluids.INGOT;
+    private static final int TRANSFER_RATE = 144;
 
     private final Buffer buffer = new Buffer();
     private boolean sync;
