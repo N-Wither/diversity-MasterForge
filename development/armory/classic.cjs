@@ -309,7 +309,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  })
  }
 }
-const materials=fs.readFileSync('src/main/java/community/masterforge/tool/Material.java','utf8')
+const materials='src/main/resources/data/masterforge/masterforge/tool_material/'
 let count=0
 for(let file of builtins){
  let key=file.slice(0,-4)
@@ -318,9 +318,9 @@ for(let file of builtins){
  let mat=key.slice(0,-kind.length-1)
  let profile=root+'armory/materials/'+mat+'.json'
  let palette=fs.existsSync(profile)?JSON.parse(fs.readFileSync(profile)):null
- let col=materials.split('new Material("'+mat+'"')[1]?.split(';')[0]?.match(/0x([0-9a-fA-F]{6})/)
- if(!palette&&!col)continue
- let base=palette?.base??'#'+col[1]
+ let definition=materials+mat+'.json'
+ if(!palette&&!fs.existsSync(definition))continue
+ let base=palette?.base??'#'+JSON.parse(fs.readFileSync(definition,'utf8')).color.toString(16).padStart(6,'0')
  png(partDir+'masterforge/builtin/'+key,32,32,(x,y)=>{
  let p=silhouettes[kind](x,y)
  if(!p)return null

@@ -5,6 +5,7 @@ import community.masterforge.registry.ModParts;
 import community.masterforge.MasterForge;
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.PackTrait;
 import community.masterforge.tool.ToolType;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,7 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
         var materials = Material.available(level == null ? null : level.registryAccess());
         for(ToolType type : ToolType.values()) {
             if(type.requiresForge() != forge) continue;
-            for(Material head : materials) {
+            heads: for(Material head : materials) {
                 if(!type.head.supports(head)) continue;
                 var slots = new ArrayList<List<ItemStack>>();
                 for(int i = 0; i < type.parts.size(); i++) {
@@ -55,13 +56,16 @@ final class ToolAssemblyCategory implements IRecipeCategory<ToolAssemblyCategory
                     }
                     var choices = new ArrayList<ItemStack>();
                     Material example = kind.defaultMaterial(i == 0 ? Material.WOOD : Material.STONE);
-                    choices.add(ModParts.part(example, kind));
+
                     for(Material material : materials) {
-                        if(material != example && kind.supports(material) && (head != Material.SPONGE || material != Material.FIREWOOD)
-                            && (head != Material.FIREWOOD || material != Material.SPONGE)) {
-                            choices.add(ModParts.part(material, kind));
+                        if(kind.supports(material) && (!PackTrait.has(head, type, 1, "squeaky") || !PackTrait.has(material, type, i, "autosmelt"))
+                            && (!PackTrait.has(head, type, 1, "autosmelt") || !PackTrait.has(material, type, i, "squeaky"))) {
+                            var stack = ModParts.part(material, kind);
+                            if (example.equals(material)) choices.addFirst(stack);
+                            else choices.add(stack);
                         }
                     }
+                    if (choices.isEmpty()) continue heads;
                     slots.add(List.copyOf(choices));
                 }
                 var inputs = slots.stream().map(List::getFirst).toList();

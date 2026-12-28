@@ -1,7 +1,7 @@
 package community.masterforge.registry;
 
 import community.masterforge.MasterForge;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.station.ToolStationForgeBlock;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolStacks;
@@ -35,7 +35,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CRAFTING_STATION_ITEM.get());
                 for(var metal : Metal.values()) if(metal.canForge()) output.accept(ToolStationForgeBlock.stack(metal));
                 output.accept(ModItems.BLANK_PATTERN.get());
-                output.accept(ModItems.WOOD_SHARD.get());
                 ModParts.PATTERNS.values().forEach(pattern -> output.accept(pattern.get()));
                 output.accept(ModItems.GROUT.get());
                 output.accept(ModItems.SEARED_BRICK.get());
@@ -71,10 +70,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.KNIGHTSLIME_BLOCK_ITEM.get());
                 output.accept(ModItems.PURPLE_SLIMEBALL.get());
                 output.accept(ModItems.STEEL_SHARD.get());
-                output.accept(ModItems.STEEL_NUGGET.get());
-                output.accept(ModItems.KNIGHTMETAL_NUGGET.get());
-                output.accept(ModItems.KNIGHTMETAL_INGOT.get());
-                output.accept(ModItems.KNIGHTMETAL_SHARD.get());
                 output.accept(ModItems.SEARED_LAMP.get());
                 output.accept(ModItems.ENDER_SLIMY_MUD.get());
                 output.accept(ModItems.ENDER_SLIME_CRYSTAL.get());
@@ -165,19 +160,14 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONSECRATED_SOIL_ITEM.get());
                 ModParts.CASTS.values().forEach(cast -> output.accept(cast.get()));
                 ModParts.CLAY_CASTS.values().forEach(cast -> output.accept(cast.get()));
-                boolean bronze = Metal.BRONZE.hasIngotCast();
-                ModParts.PARTS.stream()
-                    .filter(entry -> entry.get().kind.supports(entry.get().material))
-                    .filter(part -> bronze || !part.getId().getPath().startsWith("bronze_"))
-                    .forEach(part -> output.accept(part.get()));
-                for (Material material : Material.available(parameters.holders())) {
-                    if (material.fromPack()) {
-                        for (var kind : ToolPartItem.Kind.values()) {
-                            if (kind.supports(material)) output.accept(ModParts.part(material, kind));
-                        }
+                var materials = Material.available(parameters.holders());
+                for (Material material : materials) {
+                    for (var kind : ToolPartItem.Kind.values()) {
+                        if (kind.supports(material)) output.accept(ModParts.part(material, kind));
                     }
                     for(ToolType type : ToolType.values()) {
-                        if(!type.head.supports(material)) continue;
+                        if (!type.head.supports(material) || type.parts.stream()
+                                .anyMatch(kind -> materials.stream().noneMatch(kind::supports))) continue;
                         var handle = type.handle.defaultMaterial(material);
                         output.accept(ToolStacks.createTool(type.composition(material, handle, material), type));
                     }

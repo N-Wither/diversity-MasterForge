@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import community.masterforge.client.render.MoltenGeometry;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.FluidOrderPayload;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.smeltery.SmelteryMenu;
 import java.util.ArrayList;
 import java.util.Comparator;

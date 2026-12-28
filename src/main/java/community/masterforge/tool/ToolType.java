@@ -95,42 +95,48 @@ public enum ToolType {
     }
 
     public int durability(ToolComposition composition) {
+        int level = PackTrait.forTool(net.minecraft.world.item.ItemStack.EMPTY, composition, this)
+            .filter(trait -> trait.id().getPath().equals("cheapskate")).mapToInt(PackTrait::level).sum();
+        return TraitLevels.brittleDurability(baseDurability(composition), level);
+    }
+
+    int baseDurability(ToolComposition composition) {
         if(this == ARROW) {
             return Math.max(10, Math.round(ProjectileMaterials.durability(composition) * durabilityMultiplier));
         }
         if(this == SHURIKEN) {
             var materials = List.of(composition.handle(), composition.head(), composition.binding(), composition.fourthOrBinding());
             return Math.max(10, Math.round((float)materials.stream()
-                .mapToInt(material -> material.headDurability + material.extraDurability).average().orElseThrow()));
+                .mapToInt(material -> material.headDurability() + material.extraDurability()).average().orElseThrow()));
         }
         if(this == SHORTBOW) {
             float limbs = (composition.handle().limbDurability() + composition.head().limbDurability()) / 2F;
             return Math.max(1, Math.round(limbs * durabilityMultiplier * (1 + composition.fourth().map(m -> m.stats().gripDurability()).orElse(0F))));
         }
         if(this == CROSSBOW) {
-            return Math.max(1, Math.round((composition.head().limbDurability() + composition.binding().extraDurability
-                + composition.handle().extraDurability) * composition.handle().handleMultiplier) + composition.handle().handleDurability);
+            return Math.max(1, Math.round((composition.head().limbDurability() + composition.binding().extraDurability()
+                + composition.handle().extraDurability()) * composition.handle().handleMultiplier()) + composition.handle().handleDurability());
         }
         if(this == SCYTHE) {
             var handle2 = composition.fourthOrBinding();
-            float multiplier = (composition.handle().handleMultiplier + handle2.handleMultiplier) / 2;
-            float handleBonus = (composition.handle().handleDurability + handle2.handleDurability) / 2F;
-            float base = composition.head().headDurability + composition.binding().extraDurability;
+            float multiplier = (composition.handle().handleMultiplier() + handle2.handleMultiplier()) / 2;
+            float handleBonus = (composition.handle().handleDurability() + handle2.handleDurability()) / 2F;
+            float base = composition.head().headDurability() + composition.binding().extraDurability();
             return Math.max(1, Math.round((base * multiplier + handleBonus) * durabilityMultiplier));
         }
         if(requiresForge()) {
-            float heads = headStat(composition, material -> material.headDurability);
-            if(!fourthIsHead) heads += composition.fourthOrBinding().extraDurability;
-            return Math.max(1, Math.round((heads * composition.handle().handleMultiplier
-                + composition.handle().handleDurability) * durabilityMultiplier));
+            float heads = headStat(composition, material -> material.headDurability());
+            if(!fourthIsHead) heads += composition.fourthOrBinding().extraDurability();
+            return Math.max(1, Math.round((heads * composition.handle().handleMultiplier()
+                + composition.handle().handleDurability()) * durabilityMultiplier));
         }
         if(this == MATTOCK || parts.size() == 2) {
-            return Math.max(1, Math.round(headStat(composition, material -> material.headDurability)
-                * composition.handle().handleMultiplier) + composition.handle().handleDurability);
+            return Math.max(1, Math.round(headStat(composition, material -> material.headDurability())
+                * composition.handle().handleMultiplier()) + composition.handle().handleDurability());
         }
         int base = Math.round(composition.durability() * durabilityMultiplier);
         if(this == SWORD) base = Math.round(base * 1.1F);
-        return composition.head() == Material.STONE ? (int) Math.max(1L, base * 80L / 100) : base;
+        return base;
     }
 
     public boolean requiresForge() { return this != SHORTBOW && parts.size() > 3; }
@@ -161,12 +167,12 @@ public enum ToolType {
     }
 
     public float miningSpeed(ToolComposition composition) {
-        return headStat(composition, material -> material.speed) * miningMultiplier * (1 + handleBonus(composition, PartStats::miningSpeed));
+        return headStat(composition, material -> material.speed()) * miningMultiplier * (1 + handleBonus(composition, PartStats::miningSpeed));
     }
 
     public float attack(ToolComposition composition) {
-        if(this == SHORTBOW) return composition.fourth().map(m -> m.stats().gripDamage().orElse(m.attack)).orElse(composition.head().attack);
-        return headStat(composition, material -> material.attack) * (1 + handleBonus(composition, PartStats::damage));
+        if(this == SHORTBOW) return composition.fourth().map(m -> m.stats().gripDamage().orElse(m.attack())).orElse(composition.head().attack());
+        return headStat(composition, material -> material.attack()) * (1 + handleBonus(composition, PartStats::damage));
     }
 
     float handleBonus(ToolComposition composition, ToDoubleFunction<PartStats> stat) {

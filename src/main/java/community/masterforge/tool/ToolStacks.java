@@ -14,6 +14,16 @@ import net.minecraft.world.item.component.Tool;
 public final class ToolStacks {
     private ToolStacks() {}
 
+    static boolean needsStatUpdate(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.MATERIAL_STATS_VERSION.get(), 0) != ModifierRecipe.statsVersion();
+    }
+
+    static void restoreWear(ItemStack stack, int damage, int previousMax) {
+        int max = stack.getMaxDamage();
+        long scaled = Math.round((double)damage * max / Math.max(1, previousMax));
+        stack.setDamageValue(Math.clamp(scaled, 0, max - 1));
+    }
+
     public static ModularTool toolItem(ToolType type) {
         return switch(type) {
             case PICKAXE -> ModItems.PICKAXE.get();
@@ -41,7 +51,7 @@ public final class ToolStacks {
     public static ItemStack createTool(ToolComposition composition, ToolType type) {
         ItemStack stack = toolItem(type).getDefaultInstance();
         applyComposition(stack, composition);
-        int startingShield = composition.startingOverslime();
+        int startingShield = TraitLevels.of(stack).startingOverslime();
         if (startingShield > 0) stack.set(ModDataComponents.OVERSLIME.get(), startingShield);
         stack.set(DataComponents.DAMAGE, 0);
         return stack;
@@ -57,14 +67,15 @@ public final class ToolStacks {
     public static void applyComposition(ItemStack stack, ToolComposition composition) {
         ModularTool tool = (ModularTool) stack.getItem();
         stack.set(ModDataComponents.COMPOSITION.get(), composition);
+        stack.set(ModDataComponents.MATERIAL_STATS_VERSION.get(), ModifierRecipe.statsVersion());
         var energy = ModDataComponents.CAPACITOR_ENERGY.get();
         int capacity = community.masterforge.power.PowerCell.capacitorCapacity(stack);
         if (capacity == 0) stack.remove(energy);
         else stack.set(energy, Math.min(capacity, stack.getOrDefault(energy, 0)));
         int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
-        if (shield > composition.overslimeCapacity()) stack.set(ModDataComponents.OVERSLIME.get(), composition.overslimeCapacity());
+        if (shield > TraitLevels.of(stack).overslimeCapacity()) stack.set(ModDataComponents.OVERSLIME.get(), TraitLevels.of(stack).overslimeCapacity());
         stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, tool.type.id));
-        var modifiers = ToolModifiers.of(stack);
+        var modifiers = TraitLevels.of(stack);
         modifiers.applyNetheriteItemResistance(stack);
         stack.set(DataComponents.MAX_DAMAGE, tool.durability(stack, composition));
         stack.remove(DataComponents.REPAIRABLE);

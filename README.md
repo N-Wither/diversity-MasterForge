@@ -2,8 +2,6 @@
 
 MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/TinkersConstruct) 启发的 Minecraft 模组。工具、武器和盔甲都由部件组装而成，每个部件可以选用不同的材料。你可以在零件制作台上做出木柄、石镐头和绑定结，拿到装配台上拼成一把镐。等有了冶炼炉，再给它换个金属镐头。工具用坏了可以修，想要精准采集也可以直接在锻造台上强化。
 
-**0.55.0 请新建世界。** 本版不支持迁移旧版存档。请保留旧世界和原来的模组版本，避免用新版打开旧世界。
-
 ## 文档
 
 初次进入世界时会收到一本《工坊指南》。点书里的物品就能查配方。仓库里的[图文指南](docs/workshop.md)介绍了工具装配、浇铸和强化。
@@ -14,9 +12,9 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 材料图鉴中，材料名右侧的箭头可循环切换近战、远程和盔甲，切换材料时保留当前分类。
 
-弓和弩的弓臂要求材料能弯曲并回弹。石头、燧石、黑曜石、海晶石、下界岩、末地石、生铁、纸和海绵不能制作弓臂，仍可用于弓把。数据包材料默认继承 `base` 的弓臂资格，可在材料 JSON 顶层设置 `"bow_limb": true` 或 `false` 单独指定。
+弓和弩的弓臂要求材料能弯曲并回弹。石头、燧石、黑曜石、海晶石、下界岩、末地石、生铁、纸和海绵不能制作弓臂，仍可用于弓把。材料 JSON 顶层的 `parts` 包含 `masterforge:bow_limb` 时才可制作弓臂。旧弓仍可使用，旧版不合适的散件不能再装配或替换。
 
-普通弓在工具装配台用两个弓臂、一根弓弦和一个弓把（`bow_grip`）组装。两个弓臂可以用不同材料，耐久度、拉弓速度、初速度和精确度取平均，再应用弓把的耐久和精确度加成。弓把决定基础近战伤害。弩使用坚韧手柄、弓臂、坚韧绑定件和弓弦。
+普通弓在工具装配台用两个弓臂、一根弓弦和一个弓把（`bow_grip`）组装。两个弓臂可以用不同材料，耐久度、拉弓速度、初速度和精确度取平均，再应用弓把的耐久和精确度加成。弓把决定基础近战伤害。旧弓的第三槽仍是弓弦，缺少第四槽时没有弓把加成。弩的装配方式保持不变。
 
 数据包的 `tool_material` 可添加以下 `part_stats` 对象。示例采用铁的数值，比例字段用小数表示，盔甲数组依次对应头盔、胸甲、护腿和靴子。
 
@@ -33,13 +31,65 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 }
 ```
 
-顶端沿用材料根字段，手柄耐久倍率 `handle_multiplier` 填 1.1 表示增加 10%。护板的耐久、护甲和韧性加值沿用 `armor` 下的 `plates_durability`、`plates_armor`、`plates_toughness`，衬层击退抗性使用 `trim_knockback_resistance`。未指定芯材数组时使用默认计算公式。
+顶端沿用材料根字段，手柄耐久倍率 `handle_multiplier` 填 1.1 表示增加 10%。护板的耐久、护甲和韧性加值沿用 `armor` 下的 `plates_durability`、`plates_armor`、`plates_toughness`，衬层击退抗性使用 `trim_knockback_resistance`。缺少芯材数组时沿用旧版对应计算。
 
-材料特性的 `parts` 支持 `bow_limb`、`bowstring`、`bow_grip`、`armor_core`、`armor_plate`、`armor_lining` 和 `extra`。`head`、`handle`、`binding`、`fourth` 按存储槽匹配。
+### 材料可制作的部件
+
+材料 JSON 顶层的 `parts` 是可制作部件的完整列表，只接受具体部件 ID。下面的材料只可制作斧头和护甲板。磁性只在斧头上生效。
+
+```json
+{
+  "ingredient": "minecraft:clay_ball",
+  "color": 9868950,
+  "head_durability": 50,
+  "speed": 2,
+  "attack": 1,
+  "parts": ["masterforge:axe_head", "masterforge:armor_plate"],
+  "traits": [
+    { "id": "masterforge:magnetic", "parts": ["masterforge:axe_head"] }
+  ]
+}
+```
+
+`base` 可省略。填写内置材料名（例如 `"iron"`）时，未指定的采掘等级、弓臂的拉弓速度、射速和伤害，以及缺省的 `projectile` 会沿用该材料的值。没有 `base` 时，默认采掘等级为木级。旧数据包未写顶层 `parts` 时仍可沿用基础材料的部件范围和旧的 `bow_limb` 开关。写了 `parts` 后只按列表判断，空列表禁止制作所有部件。需要修补套件或碎片时也要列出 `masterforge:repair_kit` 或 `masterforge:shard`。`legacy_parts` 仅为内置材料保留旧物品 ID，不授予制作资格。
+
+### 材料特性的生效部位
+
+材料特性的 `traits[].parts` 使用带命名空间的部位 ID。可指定通用位置 `masterforge:head`、`masterforge:handle`、`masterforge:binding`、`masterforge:fourth`、`masterforge:extra` 和 `masterforge:all`，也可指定具体部件，如 `masterforge:axe_head`、`masterforge:arrow_shaft`、`masterforge:bow_limb`、`masterforge:bowstring`、`masterforge:bow_grip`、`masterforge:armor_core`、`masterforge:armor_plate` 或 `masterforge:armor_lining`。旧数据中省略命名空间的部位仍按 `masterforge` 读取。
+
+`masterforge:primary` 匹配工具的所有工作头和盔甲核心，包括同一工具上的多个工作头。`masterforge:non_head` 匹配其余部件。下面的示例让每个部件默认提供 3 级磁性，但箭杆只提供 1 级。
+
+```json
+{
+  "traits": [
+    { "id": "masterforge:magnetic", "parts": ["masterforge:all"], "level": 3 },
+    { "id": "masterforge:magnetic", "parts": ["masterforge:arrow_shaft"], "level": 1 }
+  ]
+}
+```
+
+内置材料和扩展材料共用 [tool_material 数据包注册表](src/main/resources/data/masterforge/masterforge/tool_material)。要调整铁的属性，可复制 [iron.json](src/main/resources/data/masterforge/masterforge/tool_material/iron.json) 到数据包同路径，保留原 ID。重新打开世界或重启服务器后生效。原有物品 ID 保持不变。材料自带的特性由 `traits` 指定，`base` 不再隐式赋予特性。顶层 `harvest_level` 支持 `wood`、`stone`、`iron`、`diamond`、`netherite`。箭杆和箭羽可在 `projectile` 中设置 `shaft_multiplier`、`bonus_rounds`、`accuracy`、`fletching_multiplier`。
 
 ## 工坊指南和强化
 
-客户端和服务端都需要安装 DiversityCore 0.3.4 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改书页或配方后运行 node development/guide.cjs 更新手册。
+客户端和服务端都需要安装 DiversityCore 0.3.5 或更高的兼容版本。玩家首次进入时会收到工坊指南（masterforge:workshop_guide），也可以用书和水泥合成。右键打开，搜索、收藏、内嵌配方和阅读记录由 DiversityCore 提供。修改静态书页后运行 `node development/guide.cjs` 更新手册。强化配方由服务器同步，无需重新生成书页。
+
+手册的「强化一览」自动列出已加载配方的强化。左侧选中强化，右侧直接显示效果和配方。将鼠标悬停在配方上可暂停轮播并查看物品提示。
+
+数据包可覆盖 [强化配方](src/main/resources/data/masterforge/recipe/modifiers)。例如将 [急速](src/main/resources/data/masterforge/recipe/modifiers/haste.json) 放入数据包的 `data/masterforge/recipe/modifiers/haste.json`，修改后执行 `/reload`。每种强化使用一份 `masterforge:modifier` 配方，替代材料写在同一份文件中。手册按强化轮播装备、材料和成品。JEI 按材料组合分条显示，每条只轮播适用装备和对应成品。压印的部件随工具同步变化，其他材料保持固定。
+
+| 字段 | 含义 |
+| --- | --- |
+| `result` | 已注册的强化特性 ID，或特殊操作 `masterforge:embossment`、`masterforge:fortify` |
+| `targets` | 装备物品标签列表，匹配任一标签即可。例如 `["#masterforge:modifiable/mining"]`。工具和护甲的分类见 [modifiable](src/main/resources/data/masterforge/tags/item/modifiable) |
+| `variants` | 每组 `inputs` 是无序材料列表，每格消耗一件。内置配方优先直接引用 `c:` 和 `minecraft:` 物品标签，其余使用 [MSF 材料标签](src/main/resources/data/masterforge/tags/item/modifier_materials)，也可使用原版配方接受的物品 ID 或候选列表。整组提供 `points` 点进度 |
+| `max_level`、`per_level` | 等级上限、首级进度。默认每级所需进度相同，开始投入即计入该级 |
+| `increment`、`require_full` | 每级比上一级多需的进度，默认 0。后者为 true 时填满才升级，见 [幸运](src/main/resources/data/masterforge/recipe/modifiers/luck.json) |
+| `slot`、`slot_count`、`once` | 槽位类型为 `upgrade`、`ability` 或 `none`。默认每级扣 1 个，`once` 为 true 时仅首次扣除 |
+
+[压印](src/main/resources/data/masterforge/recipe/modifiers/embossment.json)和[采掘等级强化](src/main/resources/data/masterforge/recipe/modifiers/fortify.json)额外需要匹配的工具部件或修补套件。`part` 指定可用部件的物品标签，`inputs` 列出其余材料。工位还会检查工具结构和实际部件材料。这两种操作使用单个部件记录，等级、每级进度和每次进度均为 1。
+
+例如急速直接使用 `#c:dusts/redstone`。在数据包的 `data/c/tags/item/dusts/redstone.json` 中写入 `{"replace":false,"values":["example:charged_dust"]}`，所有使用该标签的配方都会接受此物品。若只想扩展急速，可新建 `data/example/tags/item/haste_dusts.json`，写入 `{"values":["#c:dusts/redstone","example:charged_dust"]}`，再将急速配方中的红石粉改为 `#example:haste_dusts`。修改共享的装备标签会影响所有引用它的配方。如果只想改一种强化，可给它的 `targets` 指定独立标签。装备仍需支持 MSF 的模块化工具或护甲组件。
 
 选择锻造台左上角的修理与强化模式，把装备放在金框中央，材料放在周围。强化槽和能力槽分别计数，扩槽时无需空槽。
 
@@ -98,7 +148,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 ./gradlew build
 ```
 
-构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.4.jar，发布包不内嵌依赖。
+构建产物位于 build/libs/。开发时使用 libs/diversitycore-0.3.5.jar，发布包不内嵌依赖。
 
 - `src/main/java/` 包含模组逻辑。
 - `src/main/resources/` 包含贴图、模型、语言文件和游戏数据。
@@ -112,7 +162,7 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 - 冶炼配方通过 `c:dusts/<金属>`、`c:ores/<金属>`、`c:raw_materials/<金属>` 等通用标签兼容其他模组。新增锇、铅、银、镍、锌和钢的熔液，可用锭铸模浇铸。锇与钢分别需要至少 1500 K 和 1450 K。
 - 手持流体容器右击排液口或焦黑储罐可存取流体。带液容器优先注入，空容器取液，单次转移量取决于实际容量。Jade 可在排液口显示所连冶炼炉的流体和容量。
 - 可重复使用的铸模可堆叠 64 个，黏土铸模可堆叠 16 个。浇铸台一次使用一个铸模，熔液只在型腔里上升。
-- 自动化每格放入一件。控制器只保存已占用的槽位和未完成的熔炼任务。
+- 自动化每格放入一件。旧世界中已排队的物品会保留。存档按已占用格子写入索引，首次加载旧格式时自动扫描。
 - 左键选中排液金属，右键在排液顺序、数量、名称和液面视图间循环。滚轮浏览列表，双击返回液面。悬停时按 Shift 查看金属块、锭、粒和剩余毫桶数。手持未满容器时，按住 Shift 右击排液口可继续取液。
 
 ### 熔点数据包
@@ -129,9 +179,9 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 ### 燃料与跨模组配置
 
-点击控制器的循环按钮可切换当前可用的燃料或电力。相同流体的储罐合并显示。每座炉子单独保存选择和各燃料的剩余加热时间。所选燃料温度不足时，高温配方暂停。所选燃料耗尽后自动使用其他可用热源。
+点击控制器的循环按钮可切换当前可用的燃料或电力。相同流体的储罐合并显示。每座炉子单独保存选择和各燃料的剩余加热时间。所选燃料温度不足时，高温配方暂停；所选燃料耗尽后自动使用其他可用热源。
 
-流体燃料由数据包定义，每个文件放在 `data/<namespace>/masterforge/fuel/<name>.json`。修改燃料定义后重新打开世界或重启服务器。
+流体燃料由数据包定义，每个文件放在 `data/<namespace>/masterforge/fuel/<name>.json`。旧配置 `extraFuels` 已移除，请将自定义燃料逐条迁移。修改燃料定义后重新打开世界或重启服务器。
 
 ```json
 {
@@ -182,8 +232,10 @@ MasterForge 是一个受 [Tinkers’ Construct](https://github.com/SlimeKnights/
 
 ```json
 "traits": [
-  { "id": "masterforge:energy_capacity", "parts": ["head", "handle"], "level": 1 }
+  { "id": "masterforge:energy_capacity", "parts": ["masterforge:head", "masterforge:handle"], "level": 1 }
 ]
 ```
 
-`parts` 可选 `head`、`handle`、`binding`、`fourth` 或 `all`，按工具组合槽位匹配。等级默认为 1，电容按实际部件累加等级，其他同名属性取最高等级。属性行为在 PackTrait 中定义，语言键为 `trait.<namespace>.<path>.name` 和 `trait.<namespace>.<path>.description`。每级电容储存 10,000 FE，每点耐久优先扣除 50 FE。可通过 NeoForge 能量接口或潜行使用工具点击供能方块充电。
+`parts` 按部件 ID 或通用位置匹配。等级默认为 1。同一部件上相同 ID 的特性按 JSON 数组顺序匹配，最后一条匹配记录覆盖前面的等级，即使等级更低。设为 0 可在该部位取消特性。不同部件、压印与手动强化的贡献合并后受特性等级上限约束。可在 `traits` 中引用 `TraitRegistry` 注册的强化，例如 `masterforge:haste`。材料自带强化不占槽位，只有手动强化的进度写入 `modifiers` 组件。
+
+每级电容储存 10,000 FE，每点耐久优先扣除 50 FE。可通过 NeoForge 能量接口或潜行使用工具点击供能方块充电。

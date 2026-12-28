@@ -24,6 +24,16 @@ public final class WorkshopRegression {
             var items = java.util.List.of(Items.STONE, Items.GOLD_INGOT, Items.DIAMOND);
             for(int i = 0; i < 3; i++) station.grid.setItem(i * 4, new ItemStack(items.get(i), i + 1));
             var saved = station.saveWithoutMetadata(registry);
+            if (missing == 0) {
+                var legacy = new net.minecraft.nbt.CompoundTag();
+                legacy.store("grid", ItemStack.OPTIONAL_CODEC.listOf(),
+                    registry.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), station.grid.getItems());
+                var migrated = new CraftingStationEntity(BlockPos.ZERO, station.getBlockState());
+                migrated.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registry, legacy));
+                for(int slot = 0; slot < 9; slot++)
+                    helper.assertTrue(ItemStack.matches(station.grid.getItem(slot), migrated.grid.getItem(slot)),
+                        "Legacy grid changed at slot " + slot);
+            }
             saved.getListOrEmpty("items").getCompoundOrEmpty(missing).remove("stack");
             station.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registry, saved));
             var second = new CraftingStationEntity(BlockPos.ZERO, station.getBlockState());
@@ -58,7 +68,7 @@ public final class WorkshopRegression {
 
         for(var handle : java.util.List.of(Material.STONE, Material.WOOD)) {
             var pick = ToolStacks.createTool(new ToolComposition(Material.STONE, handle, Material.STONE), ToolType.PICKAXE);
-            helper.assertValueEqual(pick.getMaxDamage(), handle == Material.STONE ? 80 : 660, "Guide durability");
+            helper.assertValueEqual(pick.getMaxDamage(), handle == Material.STONE ? 465 : 520, "Guide durability");
             pick.set(DataComponents.CUSTOM_NAME, Component.literal("Workshop"));
             var ops = registry.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
             var encoded = ItemStack.CODEC.encodeStart(ops, pick).getOrThrow();

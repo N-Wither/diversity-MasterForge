@@ -1,5 +1,8 @@
 package community.masterforge;
 
+import static community.masterforge.tool.ModifierValues.modifierPoints;
+
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.parts.PartStorageEntity;
 import community.masterforge.parts.PartTableMenu;
@@ -18,6 +21,8 @@ import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolPartItem.Kind;
 import community.masterforge.tool.ToolStacks;
 import community.masterforge.tool.ToolType;
+import community.masterforge.tool.TraitLevels;
+import community.masterforge.tool.TraitRegistry;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -68,6 +73,7 @@ public final class PartProductionCheck {
 
     static void run(ServerLevel level) {
         Player player = FakePlayerFactory.getMinecraft(level);
+        checkMaterialBalance(level, player);
         BlockPos builderPos = new BlockPos(0, 100, 0);
         BlockPos chestPos = builderPos.east();
         level.setBlockAndUpdate(builderPos, ModBlocks.PART_BUILDER.get().defaultBlockState());
@@ -135,12 +141,20 @@ public final class PartProductionCheck {
         check(!restoredTool.getOrDefault(ModDataComponents.BROKEN.get(), false), "matching kit did not restore broken tool");
 
         check(ToolStacks.createTool(new ToolComposition(Material.STONE, Material.STONE, Material.STONE), ToolType.PICKAXE)
-            .getMaxDamage() == 80, "stone head durability penalty missing");
+            .getMaxDamage() == 465, "stone head durability penalty missing");
+        ToolComposition oldStoneParts = new ToolComposition(Material.STONE, Material.STONE, Material.STONE);
+        ItemStack legacyStone = ToolStacks.createTool(oldStoneParts, ToolType.PICKAXE);
+        legacyStone.remove(ModDataComponents.MATERIAL_STATS_VERSION.get());
+        legacyStone.set(DataComponents.MAX_DAMAGE, 80);
+        legacyStone.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old stone pick"));
+        legacyStone.setDamageValue(40);
+        ((ModularTool) legacyStone.getItem()).inventoryTick(legacyStone, level, player, EquipmentSlot.MAINHAND);
+        check(legacyStone.getMaxDamage() == 465 && legacyStone.getDamageValue() == 233
+            && !legacyStone.getOrDefault(ModDataComponents.BROKEN.get(), false)
+            && legacyStone.getCustomName().getString().equals("Old stone pick"), "legacy stone tool migration lost data");
         ItemStack fractured = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.BONE, Material.BONE), ToolType.PICKAXE);
         double extraAttack = fractured.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
-        var plainIron = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
-        double ironAttack = plainIron.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE, 0, EquipmentSlot.MAINHAND);
-        check(Math.abs(extraAttack - ironAttack - 3) < 0.0001, "Two bone parts should add 3 damage to " + ironAttack + ", got " + extraAttack);
+        check(extraAttack == Material.IRON.attack() + 3.0, "two bone parts should add 3 damage");
         ItemStack flint = ToolStacks.createTool(new ToolComposition(Material.FLINT, Material.FLINT, Material.FLINT), ToolType.SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, flint);
         var naked = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
@@ -218,7 +232,9 @@ public final class PartProductionCheck {
         player.getAbilities().invulnerable = false;
         check(player.hurtServer(level, level.damageSources().mobAttack(attacker), 2F), "defender did not accept attack");
         player.setPermanentlyInvulnerable(true);
-        check(attackerHealth - attacker.getHealth() > 2F, "cactus retaliation did not bypass armor");
+        // Only the cactus handle supplies retaliation. The blade supplies the head trait.
+        float retaliation = (1F + Material.CACTUS.attack() + ToolType.SWORD.attackBonus) * .5F;
+        check(Math.abs(attackerHealth - attacker.getHealth() - retaliation) < .001F, "cactus retaliation did not bypass armor");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
         PartTableMenu stencil = new PartTableMenu(1, player.getInventory(), ContainerLevelAccess.NULL, true);
@@ -362,8 +378,10 @@ public final class PartProductionCheck {
             Items.GLOWSTONE_DUST.getDefaultInstance(), Items.ENDER_EYE.getDefaultInstance(), Items.GLOWSTONE_DUST.getDefaultInstance()));
         var rawBlast = net.minecraft.world.item.crafting.CraftingInput.of(4, 1, java.util.List.of(unmodified,
             Items.TNT.getDefaultInstance(), Items.TNT.getDefaultInstance(), Items.TNT.getDefaultInstance()));
-        check(ToolModifiers.of(ToolModifiers.assemble(rawGlow)).points(ToolModifiers.Upgrade.GLOWING) == 1
-            && ToolModifiers.of(ToolModifiers.assemble(rawBlast)).points(ToolModifiers.Upgrade.BLASTING) == 1,
+        check(ToolModifiers.of(ToolModifiers.assemble(rawGlow)).points(ToolModifiers.Upgrade.GLOWING)
+                == modifierPoints(ToolModifiers.Upgrade.GLOWING, Items.GLOWSTONE_DUST, Items.ENDER_EYE, Items.GLOWSTONE_DUST)
+            && ToolModifiers.of(ToolModifiers.assemble(rawBlast)).points(ToolModifiers.Upgrade.BLASTING)
+                == modifierPoints(ToolModifiers.Upgrade.BLASTING, Items.TNT, Items.TNT, Items.TNT),
             "original raw ingredients did not apply Glowing or Blasting");
         community.masterforge.smeltery.CastingCheck.run(level);
         community.masterforge.smeltery.NonmetalCastingCheck.run(level);
@@ -371,6 +389,28 @@ public final class PartProductionCheck {
         community.masterforge.smeltery.TinkerTankCheck.run(level);
         community.masterforge.smeltery.MaximumSmelteryCheck.run(level, player);
         System.out.println("PART_PRODUCTION_CHECK_PASSED: part outputs, costs, crafting clicks, save/load, invalidation");
+    }
+
+    private static void checkMaterialBalance(ServerLevel level, Player player) {
+        for(var metal : List.of(Material.COBALT, Material.MANYULLYN)) {
+            boolean cobalt = metal == Material.COBALT;
+            var parts = new ToolComposition(metal, metal, metal);
+            var pick = ToolStacks.createTool(parts, ToolType.PICKAXE);
+            check(pick.getMaxDamage() == (cobalt ? 4200 : 6875), "unexpected pick durability " + metal.id);
+            check(Math.abs(pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) - (cobalt ? 6.825F : 5.85F)) < .001F,
+                "unexpected pick speed " + metal.id);
+            var armorParts = List.of(ModParts.part(metal, Kind.ARMOR_CORE), ModParts.part(metal, Kind.ARMOR_PLATE),
+                ModParts.part(metal, Kind.ARMOR_LINING));
+            var chest = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 1);
+            int expected = cobalt ? 480 : 560;
+            check(chest.getMaxDamage() == expected, "unexpected chestplate durability " + metal.id);
+            chest.remove(ModDataComponents.MATERIAL_STATS_VERSION.get());
+            chest.set(DataComponents.MAX_DAMAGE, 4000);
+            chest.setDamageValue(2000);
+            chest.getItem().inventoryTick(chest, level, player, EquipmentSlot.CHEST);
+            check(chest.getMaxDamage() == expected && chest.getDamageValue() == expected / 2, "armor wear migration");
+        }
+        System.out.println("MATERIAL_BALANCE_CHECK_PASSED");
     }
 
     private static void checkForge(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
@@ -606,12 +646,14 @@ public final class PartProductionCheck {
         check(ToolModifiers.assemble(CraftingInput.of(3, 1, List.of(endstone, fins, new ItemStack(Items.SALMON)))).isEmpty(),
             "fins accepted a melee weapon");
         var finned = ToolModifiers.assemble(CraftingInput.of(3, 1, List.of(ammo, fins, new ItemStack(Items.SALMON))));
-        check(!finned.isEmpty() && ToolModifiers.of(finned).points(ToolModifiers.Upgrade.FINS) == 2, "fins rejected two fish");
+        check(!finned.isEmpty() && ToolModifiers.of(finned).points(ToolModifiers.Upgrade.FINS)
+            == modifierPoints(ToolModifiers.Upgrade.FINS, Items.COD, Items.SALMON), "fins rejected two fish");
 
         var creative = ModItems.CREATIVE_MODIFIER.get().getDefaultInstance();
         var slotted = ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(endstone, creative)));
         check(!slotted.isEmpty() && ToolModifiers.of(slotted).used() == 0
-            && ToolModifiers.of(slotted).points(ToolModifiers.Upgrade.CREATIVE) == 1, "creative slot consumed capacity");
+            && ToolModifiers.of(slotted).points(ToolModifiers.Upgrade.CREATIVE)
+                == modifierPoints(ToolModifiers.Upgrade.CREATIVE, ModItems.CREATIVE_MODIFIER.get()), "creative slot consumed capacity");
         var width = ModItems.EXPANDER_WIDTH.get().getDefaultInstance();
         var pick = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
         var expanded = ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(pick, width)));
@@ -634,9 +676,9 @@ public final class PartProductionCheck {
     private static void checkForgeBases(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         var manager = level.getServer().getRecipeManager();
         var baseProperty = community.masterforge.station.ToolStationForgeBlock.BASE;
-        for(var metal : community.masterforge.smeltery.Metal.values()) {
+        for(var metal : community.masterforge.registry.ModFluids.Metal.values()) {
             if(!metal.canForge()) continue;
-            String path = metal == community.masterforge.smeltery.Metal.IRON ? "tool_forge" : "tool_forge_" + metal.id();
+            String path = metal == community.masterforge.registry.ModFluids.Metal.IRON ? "tool_forge" : "tool_forge_" + metal.id();
             var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, path));
             var recipe = (net.minecraft.world.item.crafting.CraftingRecipe) manager.byKey(key).orElseThrow().value();
             var brick = ModItems.SEARED_BRICKS_ITEM.get().getDefaultInstance();
@@ -788,7 +830,90 @@ public final class PartProductionCheck {
         check(player.gameMode.destroyBlock(target), "could not break fixture at " + target);
     }
 
+    private static void checkUpgradeTraits(ServerLevel level) {
+        var luck = ToolModifiers.Upgrade.LUCK;
+        var soulbound = ToolModifiers.Upgrade.SOULBOUND;
+        check(new ToolModifiers(java.util.Map.of(luck, luck.maximum(), soulbound, soulbound.maximum())).used()
+            == luck.slots(luck.maximum()) + soulbound.slots(soulbound.maximum()),
+            "slot-free and single-slot upgrades charged incorrectly");
+        var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var arrow = ToolStacks.createTool(ToolType.ARROW.composition(Material.IRON, Material.BLAZE, Material.FEATHER), ToolType.ARROW);
+        check(Material.BLAZE.color() == 123456 && TraitLevels.of(arrow).rank("xp_mend") == 1
+            && TraitLevels.of(arrow).rank("collect") == 0 && TraitLevels.of(arrow).rank("magnetic") == 3, "Registry override or namespaced shaft trait did not apply");
+        check(Material.available(level.registryAccess()).stream().filter(m -> m == Material.BLAZE).count() == 1,
+            "Duplicate or missing built-in material");
+        var legacy = community.masterforge.tool.PackTrait.CODEC.parse(ops,
+            com.google.gson.JsonParser.parseString("{\"id\":\"masterforge:xp_mend\",\"parts\":[\"head\"]}")).getOrThrow();
+        check(legacy.parts().equals(List.of(Identifier.parse("masterforge:head"))), "Legacy role lost its namespace");
+        var cord = PartProduction.cut(level.registryAccess(), Kind.BOWSTRING, new ItemStack(Items.BLAZE_ROD, 4));
+        check(cord != null && cord.part().get(ModDataComponents.PACK_PART_MATERIAL.get()) == Material.BLAZE
+            && ModParts.part(Material.BLAZE, Kind.HEAD).isEmpty(), "Extra built-in part or whitelist failed");
+        var custom = Material.fromPack(Identifier.parse("masterforge_test:limited"),
+            community.masterforge.tool.PackMaterial.CODEC.parse(ops, com.google.gson.JsonParser.parseString("""
+                {"ingredient":"minecraft:clay_ball","color":123,"head_durability":50,"attack":1,"speed":2,
+                 "parts":["masterforge:axe_head","masterforge:armor_plate"]}
+                """)).getOrThrow());
+        check(!ModParts.part(custom, Kind.AXE_HEAD).isEmpty() && Kind.ARMOR_PLATE.supports(custom)
+            && !Kind.ARMOR_CORE.supports(custom) && !Kind.HEAD.supports(custom) && !Kind.SHARD.supports(custom),
+            "Standalone material did not honor exact part IDs");
+        System.out.println("MATERIAL_PARTS_CHECK_PASSED");
+        var rule = ToolModifiers.Upgrade.SHULKING;
+        var pickaxe = ToolStacks.createTool(ToolType.PICKAXE.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
+        var sword = ToolStacks.createTool(ToolType.SWORD.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.SWORD);
+        java.util.function.Function<ItemStack, ItemStack> apply = gear -> ToolModifiers.assemble(CraftingInput.of(3, 1,
+            List.of(gear, new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.BIRCH_PLANKS))));
+        var first = apply.apply(pickaxe);
+        var second = apply.apply(first);
+        check(!first.isEmpty() && ToolModifiers.of(first).points(rule) == 4 && rule.abilitySlots(4) == 1
+            && rule.abilitySlots(8) == 1 && ToolModifiers.of(second).used() == 0 && TraitLevels.of(second).rank(rule.id) == 2
+            && apply.apply(second).isEmpty() && apply.apply(sword).isEmpty()
+            && ToolModifiers.assemble(CraftingInput.of(2, 1, List.of(pickaxe, new ItemStack(Items.POPPED_CHORUS_FRUIT)))).isEmpty(),
+            "Datapack modifier override did not control matching, progression, cap and cost");
+        System.out.println("MODIFIER_PACK_CHECK_PASSED");
+        for (var upgrade : TraitRegistry.upgrades()) {
+            var json = com.google.gson.JsonParser.parseString("""
+                {"id":"masterforge:%s","parts":["all"],"level":100}
+                """.formatted(upgrade.id));
+            var trait = community.masterforge.tool.PackTrait.CODEC.parse(ops, json).getOrThrow();
+            check(trait.level() == 100 && !upgrade.recipe().variants().isEmpty()
+                && upgrade.recipe().fullPoints(trait.level()) == upgrade.maximum(), "Incorrect trait cap " + upgrade.id);
+        }
+        var json = com.google.gson.JsonParser.parseString("""
+            {"ingredient":"minecraft:iron_ingot","base":"iron","color":12345,
+             "head_durability":250,"speed":6,"attack":2,"traits":[
+                {"id":"masterforge:haste","parts":["head"]},
+                {"id":"masterforge:haste","parts":["masterforge:head"],"level":2},
+                {"id":"masterforge:diamond","parts":["head"]},
+                {"id":"masterforge:night_vision","parts":["armor_core"]}]}
+            """);
+        var material = Material.fromPack(Identifier.parse("masterforge_test:upgrade_traits"),
+            community.masterforge.tool.PackMaterial.CODEC.parse(ops, json).getOrThrow());
+        var base = new ToolComposition(material, Material.WOOD, Material.WOOD);
+        var pick = ToolStacks.createTool(base, ToolType.PICKAXE);
+        var traits = TraitLevels.of(pick);
+        int nativePoints = ToolModifiers.Upgrade.HASTE.recipe().fullPoints(2);
+        int blockPoints = modifierPoints(ToolModifiers.Upgrade.HASTE, Items.REDSTONE_BLOCK);
+        check(traits.rank("haste") == 2 && traits.points(ToolModifiers.Upgrade.HASTE) == nativePoints
+            && traits.rank("night_vision") == 0 && ToolModifiers.of(pick).used() == 0, "inherent trait sources");
+        check(modify(pick, new ItemStack(Items.DIAMOND)).isEmpty(), "duplicate inherent diamond");
+        var upgraded = modify(pick, new ItemStack(Items.REDSTONE_BLOCK));
+        check(TraitLevels.of(upgraded).points(ToolModifiers.Upgrade.HASTE) == nativePoints + blockPoints
+            && ToolModifiers.of(upgraded).points(ToolModifiers.Upgrade.HASTE) == blockPoints
+            && ToolModifiers.of(upgraded).used() == ToolModifiers.Upgrade.HASTE.slots(blockPoints), "inherent and installed traits did not combine");
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        check(upgraded.getDestroySpeed(stone) > pick.getDestroySpeed(stone), "merged haste did not affect mining");
+        ToolStacks.applyComposition(upgraded, new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD));
+        check(TraitLevels.of(upgraded).points(ToolModifiers.Upgrade.HASTE) == blockPoints
+            && TraitLevels.of(upgraded).rank("diamond") == 0, "removed part retained its traits");
+        var helmet = ModItems.FORGED_HELMET.get().getDefaultInstance();
+        helmet.set(ModDataComponents.COMPOSITION.get(), base);
+        check(TraitLevels.of(helmet).rank("night_vision") == 1 && TraitLevels.of(helmet).rank("haste") == 0,
+            "armor trait applicability");
+        System.out.println("UPGRADE_TRAITS_CHECK_PASSED");
+    }
+
     private static void checkModifiers(ServerLevel level, Player player) {
+        checkUpgradeTraits(level);
         var base = new ToolComposition(Material.IRON, Material.WOOD, Material.WOOD);
         var plain = ToolStacks.createTool(base, ToolType.PICKAXE);
         var dropped = new ItemEntity(level, player.getX(), player.getY(), player.getZ(), plain.copy());
@@ -810,7 +935,7 @@ public final class PartProductionCheck {
         check(!plain.has(ModDataComponents.MODIFIERS.get()), "preview mutated original tool");
         station.clicked(station.inputCount(), 0, ContainerInput.PICKUP, player);
         var upgraded = station.getCarried();
-        check(upgraded.getOrDefault(ModDataComponents.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.DIAMOND) == 1
+        check(upgraded.getOrDefault(ModDataComponents.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.DIAMOND) == modifierPoints(ToolModifiers.Upgrade.DIAMOND, Items.DIAMOND)
             && station.getSlot(0).getItem().isEmpty() && station.getSlot(1).getItem().getCount() == 2, "wrong station deduction");
         check(modify(upgraded, new ItemStack(Items.DIAMOND)).isEmpty(), "duplicate diamond accepted");
         check(upgraded.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState()),
@@ -818,17 +943,30 @@ public final class PartProductionCheck {
         var emerald = modify(upgraded, new ItemStack(Items.EMERALD));
         check(emerald.getMaxDamage() == baseDurability + 2500 + (baseDurability / 5 / 2) * 5, "emerald bonus included diamond");
         var haste = modify(emerald, new ItemStack(Items.REDSTONE_BLOCK, 64));
-        check(ToolModifiers.of(haste).points(ToolModifiers.Upgrade.HASTE) == 9 && ToolModifiers.of(haste).used() == 3, "redstone block or slots");
-        for(int n = 9; n < 50; n++) haste = modify(haste, new ItemStack(Items.REDSTONE));
-        check(ToolModifiers.of(haste).points(ToolModifiers.Upgrade.HASTE) == 50 && modify(haste, new ItemStack(Items.REDSTONE)).isEmpty(),
+        var hasteRule = ToolModifiers.Upgrade.HASTE;
+        int blockPoints = modifierPoints(hasteRule, Items.REDSTONE_BLOCK);
+        int dustPoints = modifierPoints(hasteRule, Items.REDSTONE);
+        int limit = hasteRule.perLevel();
+        check(ToolModifiers.of(haste).points(hasteRule) == blockPoints
+            && ToolModifiers.of(haste).used() == ToolModifiers.of(emerald).used() + hasteRule.slots(blockPoints),
+            "redstone block or slots");
+        int progress = blockPoints;
+        while(progress <= limit - dustPoints) {
+            haste = modify(haste, new ItemStack(Items.REDSTONE));
+            progress += dustPoints;
+        }
+        check(ToolModifiers.of(haste).points(hasteRule) == progress && modify(haste, new ItemStack(Items.REDSTONE)).isEmpty(),
             "failed haste slot boundary");
         check(modify(haste, new ItemStack(Items.QUARTZ)).isEmpty(), "allowed a fourth modifier");
         check(haste.getDestroySpeed(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())
             > baseSpeed, "haste had no mining effect");
 
         var reinforced = ToolStacks.createTool(new ToolComposition(Material.PAPER, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
-        for(int n = 0; n < 5; n++) reinforced = modify(reinforced, new ItemStack(ModItems.REINFORCEMENT.get()));
-        check(ToolModifiers.of(reinforced).points(ToolModifiers.Upgrade.REINFORCED) == 5, "paper head did not grant two slots");
+        var reinforcement = ToolModifiers.Upgrade.REINFORCED;
+        int stepPoints = modifierPoints(reinforcement, ModItems.REINFORCEMENT.get());
+        int applications = reinforcement.maximum() / stepPoints;
+        for(int n = 0; n < applications; n++) reinforced = modify(reinforced, new ItemStack(ModItems.REINFORCEMENT.get()));
+        check(ToolModifiers.of(reinforced).points(ToolModifiers.Upgrade.REINFORCED) == applications * stepPoints, "paper head did not grant two slots");
         check(community.masterforge.tool.PartReplacement.assemble(CraftingInput.of(2, 1,
             List.of(reinforced, ModParts.part(Material.IRON, Kind.HEAD)))).isEmpty(), "replacement invalidated modifier slots");
         var extremeDefinition = community.masterforge.tool.PackMaterial.resolve(level.registryAccess(),
@@ -872,7 +1010,8 @@ public final class PartProductionCheck {
 
         var vision = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
             List.of(helmet, Items.GOLDEN_CARROT.getDefaultInstance())));
-        check(ToolModifiers.of(vision).points(ToolModifiers.Upgrade.NIGHT_VISION) == 1
+        check(ToolModifiers.of(vision).points(ToolModifiers.Upgrade.NIGHT_VISION)
+            == modifierPoints(ToolModifiers.Upgrade.NIGHT_VISION, Items.GOLDEN_CARROT)
             && ToolModifiers.of(vision).used() == 0, "night vision did not use a separate ability slot");
         var boots = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 3);
         var highStep = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
@@ -893,7 +1032,8 @@ public final class PartProductionCheck {
 
         var netherite = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(3, 1,
             List.of(helmet, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE.getDefaultInstance(), Items.NETHERITE_INGOT.getDefaultInstance())));
-        check(ToolModifiers.of(netherite).points(ToolModifiers.Upgrade.NETHERITE) == 1
+        check(ToolModifiers.of(netherite).points(ToolModifiers.Upgrade.NETHERITE)
+            == modifierPoints(ToolModifiers.Upgrade.NETHERITE, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Items.NETHERITE_INGOT)
             && netherite.getMaxDamage() > helmet.getMaxDamage(), "netherite recipe did not improve armor durability");
 
         var chestplate = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 1);
@@ -919,12 +1059,12 @@ public final class PartProductionCheck {
 
         var hammer = ToolStacks.createTool(new ToolComposition(Material.IRON, Material.WOOD, Material.PAPER)
             .withFourth(Material.PAPER), ToolType.HAMMER);
-        for(int n = 0; n < 5; n++) hammer = modify(hammer, new ItemStack(ModItems.REINFORCEMENT.get()));
-        check(!hammer.isEmpty() && ToolModifiers.of(hammer).used() == 5
+        for(int n = 0; n < applications; n++) hammer = modify(hammer, new ItemStack(ModItems.REINFORCEMENT.get()));
+        check(!hammer.isEmpty() && ToolModifiers.of(hammer).used() == reinforcement.slots(applications * stepPoints)
             && modify(hammer, new ItemStack(Items.DIAMOND)).isEmpty(), "two paper heads must share Writable II");
         var sword = ToolStacks.createTool(base, ToolType.SWORD);
         var sharp = modify(sword, new ItemStack(Items.QUARTZ_BLOCK));
-        check(ToolModifiers.of(sharp).points(ToolModifiers.Upgrade.SHARPNESS) == 4 && ToolModifiers.of(sharp).attack(5F) > 5F, "quartz upgrade");
+        check(ToolModifiers.of(sharp).points(ToolModifiers.Upgrade.SHARPNESS) == modifierPoints(ToolModifiers.Upgrade.SHARPNESS, Items.QUARTZ_BLOCK) && TraitLevels.of(sharp).attack(5F) > 5F, "quartz upgrade");
         var restored = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
             ItemStack.CODEC.encodeStart(level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
                 reinforced).getOrThrow()).getOrThrow();

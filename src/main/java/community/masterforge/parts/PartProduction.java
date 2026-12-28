@@ -44,7 +44,7 @@ public final class PartProduction {
         if(stack.is(Items.STICK)) return new Stock(Material.WOOD, UNITS_PER_SHARD);
         for(Material material : Material.available()) {
             if(availableForBuilder(material) && material.acceptsRepairMaterial(stack)) {
-                return new Stock(material, UNITS_PER_MATERIAL / material.piecesPerUnit(stack));
+                return new Stock(material, material.stockUnits(stack));
             }
         }
         return null;
@@ -56,11 +56,11 @@ public final class PartProduction {
         if(match.isEmpty()) return stock(stack);
         var entry = match.get();
         Material material = Material.fromPack(entry.key().identifier(), entry.value());
-        return new Stock(material, material.stockUnits(stack));
+        return material.fromPack() ? new Stock(material, material.stockUnits(stack)) : stock(stack);
     }
 
     public static boolean availableForBuilder(Material material) {
-        return !material.castOnly || community.masterforge.CommunityConfig.CRAFT_CASTABLE_MATERIALS.get();
+        return !material.castOnly() || community.masterforge.CommunityConfig.CRAFT_CASTABLE_MATERIALS.get();
     }
 
     public static Stock stock(Kind kind, ItemStack stack) {
@@ -79,7 +79,7 @@ public final class PartProduction {
         int units = costUnits(kind);
         int consumed = (units + stock.units() - 1) / stock.units();
         // Offcuts must be representable by whole shards.
-        if(stock.material().structural() && (consumed * stock.units() - units) % UNITS_PER_SHARD != 0) {
+        if(Kind.SHARD.supports(stock.material()) && (consumed * stock.units() - units) % UNITS_PER_SHARD != 0) {
             consumed++;
         }
         return consumed;
@@ -98,6 +98,6 @@ public final class PartProduction {
         int consumed = count(kind, stock);
         if(input.getCount() < consumed) return null;
         int remaining = consumed * stock.units() - costUnits(kind);
-        return new Cut(ModParts.part(stock.material(), kind), consumed, stock.material().structural() ? remaining / UNITS_PER_SHARD : 0);
+        return new Cut(ModParts.part(stock.material(), kind), consumed, Kind.SHARD.supports(stock.material()) ? remaining / UNITS_PER_SHARD : 0);
     }
 }

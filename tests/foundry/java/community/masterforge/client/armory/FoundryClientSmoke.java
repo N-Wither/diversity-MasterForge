@@ -1,10 +1,12 @@
 package community.masterforge.client.armory;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModDataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -84,10 +86,17 @@ public final class FoundryClientSmoke {
         for(var upgrade : ToolModifiers.Upgrade.values()) upgrades.put(upgrade, 1);
         for(var slot : java.util.List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            var mods = new ToolModifiers(upgrades);
-            var base = ForgedShells.model(ToolModifiers.EMPTY, slot);
-            var upgraded = ForgedShells.model(mods, slot);
-            if((ArmoryVisuals.ARMOR.get() && base == upgraded) || upgraded != ForgedShells.model(mods, slot))
+            var stack = new ItemStack(switch (slot) {
+                case HEAD -> ModItems.FORGED_HELMET.get();
+                case CHEST -> ModItems.FORGED_CHESTPLATE.get();
+                case LEGS -> ModItems.FORGED_LEGGINGS.get();
+                case FEET -> ModItems.FORGED_BOOTS.get();
+                default -> throw new AssertionError(slot);
+            });
+            var base = ForgedShells.model(stack, slot);
+            stack.set(ModDataComponents.MODIFIERS.get(), new ToolModifiers(upgrades));
+            var upgraded = ForgedShells.model(stack, slot);
+            if((ArmoryVisuals.ARMOR.get() && base == upgraded) || upgraded != ForgedShells.model(stack, slot))
                 throw new AssertionError("Wrong armor cache key for " + slot);
         }
         System.out.println("ARMOR MODELS PASSED");

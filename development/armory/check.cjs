@@ -1,5 +1,6 @@
 // Run with Node.js 22+. Verify the actual shipped resources, without rewriting them.
 const fs = require('node:fs')
+const { createHash } = require('node:crypto')
 const assert = require('node:assert/strict')
 const root = 'src/main/resources/assets/masterforge/'
 const read = file => JSON.parse(fs.readFileSync(root+file,'utf8'))
@@ -89,7 +90,11 @@ function validate(file,w=16,h=16){
  if(png[25]===3 && png[24]<=4)return
  const data=decode(png),colors=new Set()
  for(let i=0;i<data.length;i+=4)colors.add(data.readUInt32BE(i))
- if(colors.size>16)over.push(file)
+ if(colors.size<=16)return
+ // Only the original pig iron ingot artwork uses an extended palette.
+ if(file==='item/pigiron_ingot.png' &&
+    createHash('sha256').update(png).digest('hex')==='c9e1222acfaa034d752dfc2c7932c526c54aae2e179db3d071dca25e21019713')return
+ over.push(file)
 }
 for(const file of fs.readdirSync(root+'textures/item'))
  if(file.endsWith('.png'))validate('item/'+file)

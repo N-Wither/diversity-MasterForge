@@ -47,7 +47,7 @@ public final class AssemblyRecipe extends CustomRecipe {
         }
         var composition = new ToolComposition(materials[1], materials[0], materials.length > 2 ? materials[2] : materials[0],
                 materials.length > 3 ? java.util.Optional.of(materials[3]) : java.util.Optional.empty());
-        return ToolModifiers.EMPTY.fits(composition) ? composition : null;
+        return ToolModifiers.EMPTY.fits(ToolStacks.toolItem(type).getDefaultInstance(), composition) ? composition : null;
     }
 
     @Override

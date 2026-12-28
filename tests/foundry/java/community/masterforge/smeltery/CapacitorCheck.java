@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ModularTool;
@@ -59,7 +60,7 @@ public final class CapacitorCheck {
             throw new AssertionError("Trait slot or level not respected");
         var material = Metal.ENERGIZED_ELECTRUM.toolMaterial(level.registryAccess());
         if (material == null) throw new AssertionError("Missing energized electrum material");
-        checkPartName(material, community.masterforge.tool.ToolPartItem.Kind.HEAD, "energy_capacity", 1);
+        checkPartName(material, community.masterforge.tool.ToolPartItem.Kind.HEAD, "energy_capacity", 2);
         checkPartName(Material.IRON, community.masterforge.tool.ToolPartItem.Kind.HEAD, "magnetic", 2);
         checkPartName(Material.IRON, community.masterforge.tool.ToolPartItem.Kind.LARGE_PLATE, "magnetic", 1);
         checkPartName(scoped, community.masterforge.tool.ToolPartItem.Kind.HANDLE, "energy_capacity", 2);
@@ -67,15 +68,17 @@ public final class CapacitorCheck {
         var pair = ToolStacks.createTool(new ToolComposition(material, material, Material.STONE), ToolType.PICKAXE);
         var pan = ToolStacks.createTool(ToolType.FRY_PAN.composition(material, material, material), ToolType.FRY_PAN);
         var hammer = ToolStacks.createTool(ToolType.HAMMER.composition(material, material, material), ToolType.HAMMER);
-        if (ItemAccess.forStack(pair).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != 20_000
-            || ItemAccess.forStack(pan).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != 20_000
-            || ItemAccess.forStack(hammer).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != 40_000)
+        // The primary part contributes two levels, each additional capacitor one.
+        int headCapacity = 2 * 10_000;
+        if (ItemAccess.forStack(pair).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != headCapacity + 10_000
+            || ItemAccess.forStack(pan).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != headCapacity + 10_000
+            || ItemAccess.forStack(hammer).getCapability(Capabilities.Energy.ITEM).getCapacityAsLong() != headCapacity + 30_000)
             throw new AssertionError("Incorrect physical capacitor count");
-        checkTooltip(stack, 1);
-        checkTooltip(pair, 2);
-        pair.set(ModDataComponents.CAPACITOR_ENERGY.get(), 18_000);
+        checkTooltip(stack, 2);
+        checkTooltip(pair, 3);
+        pair.set(ModDataComponents.CAPACITOR_ENERGY.get(), headCapacity + 8_000);
         ToolStacks.applyComposition(pair, new ToolComposition(material, Material.WOOD, Material.STONE));
-        if (pair.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0) != 10_000)
+        if (pair.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0) != headCapacity)
             throw new AssertionError("Removing a capacitor must clamp stored energy");
         if (!pair.isBarVisible() || pair.getBarWidth() != 13 || pair.getBarColor() != 0xFF3030)
             throw new AssertionError("Full charge should show a red bar on an undamaged tool");
@@ -104,9 +107,9 @@ public final class CapacitorCheck {
             throw new AssertionError("Missing energized electrum tools or parts in creative tab");
         var access = ItemAccess.forStack(stack);
         var handler = access.getCapability(Capabilities.Energy.ITEM);
-        if (handler == null || handler.getCapacityAsLong() != 10_000) throw new AssertionError("Missing capacitor");
+        if (handler == null || handler.getCapacityAsLong() != headCapacity) throw new AssertionError("Missing capacitor");
         try (var tx = Transaction.openRoot()) {
-            if (handler.insert(12_000, tx) != 10_000) throw new AssertionError("Capacity exceeded");
+            if (handler.insert(headCapacity + 2_000, tx) != headCapacity) throw new AssertionError("Capacity exceeded");
         }
         if (handler.getAmountAsLong() != 0) throw new AssertionError("Aborted charge persisted");
         try (var tx = Transaction.openRoot()) {

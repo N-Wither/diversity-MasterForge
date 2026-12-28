@@ -1,13 +1,40 @@
 {
-  "base": "iron",
-  "color": 13550482,
-  "head_durability": 204,
-  "speed": 6,
-  "attack": 4,
-  "handle_multiplier": 0.85,
-  "handle_durability": 60,
-  "extra_durability": 50,
   "ingredient": "#c:ingots/nickel",
+  "base": "iron",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:scythe_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:armor_core",
+    "masterforge:armor_plate",
+    "masterforge:armor_lining",
+    "masterforge:bow_grip"
+  ],
+  "color": 13550482,
+  "head_durability": 350,
+  "speed": 5.5,
+  "attack": 2,
+  "handle_multiplier": 1.05,
   "cast_only": true,
   "neoforge:conditions": [
     {
@@ -17,5 +44,24 @@
         "tag": "c:ingots/nickel"
       }
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0,
+    "handle_mining_speed": 0,
+    "core_durability": [
+      209,
+      304,
+      285,
+      247
+    ],
+    "core_armor": [
+      2,
+      5,
+      4,
+      2
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0
+  }
 }
