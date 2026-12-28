@@ -49,7 +49,7 @@ public final class ModularBow extends ModularTool {
             case SHORTBOW -> 12;
             default -> 45;
         };
-        float boost = 1F + .004F * ToolModifiers.of(weapon).points(ToolModifiers.Upgrade.HASTE);
+        float boost = 1F + .004F * TraitLevels.of(weapon).strength(ToolModifiers.Upgrade.HASTE);
         ToolComposition parts = weapon.get(ModDataComponents.COMPOSITION.get());
         if(parts != null) boost *= 1F + .1F * MaterialTraits.lightweight(weapon, parts, owner);
         return Math.max(4, Math.round(base / (limbs(weapon).drawSpeed() * boost)));
@@ -160,18 +160,18 @@ public final class ModularBow extends ModularTool {
                 + bowParts.fourth().map(m -> m.stats().gripAccuracy()).orElse(0F);
             uncertainty = Math.max(0, uncertainty - accuracy);
         }
-        boolean split = ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BONE) && player.getRandom().nextBoolean();
+        boolean split = TraitLevels.of(ammo).rank("splitting") > 0 && player.getRandom().nextBoolean();
         double baseDamage = 0D;
         if(parts != null) {
             uncertainty += (1F - ProjectileMaterials.fletching(parts.binding()).accuracy()) * velocity;
-            if(ProjectileMaterials.hasShaftTrait(ammo, parts, Material.END_ROD)) uncertainty *= 2F / 3F;
-            if(ProjectileMaterials.hasShaftTrait(ammo, parts, Material.BLAZE)) velocity *= .5F;
+            if(TraitLevels.of(ammo).rank("endspeed") > 0) uncertainty *= 2F / 3F;
+            if(TraitLevels.of(ammo).rank("hovering") > 0) velocity *= .5F;
             float launchDamageMultiplier = switch(type) {
                 case SHORTBOW -> .8F;
                 default -> 1.3F;
             };
             float power = draw * draw;
-            float shotDamage = ToolModifiers.of(ammo).attack(parts.head().attack + 2F);
+            float shotDamage = TraitLevels.of(ammo).attack(parts.head().attack() + 2F);
             float damage = (shotDamage + bonus * power + limb.damage()) * launchDamageMultiplier * power;
             baseDamage = Math.max(.1F, damage / Math.max(.1F, velocity));
         }

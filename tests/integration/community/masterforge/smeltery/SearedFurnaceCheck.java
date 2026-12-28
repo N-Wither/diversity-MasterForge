@@ -78,7 +78,9 @@ public final class SearedFurnaceCheck {
             tx.commit();
         }
         for(int pulse = 0; pulse < 40; pulse++) device.heatBatch(level);
-        check(storage.amount() == 950 && device.burnRemaining() == 60, "one shared pulse should heat both batches");
+        var fuel = RecipeValues.lava(level);
+        int remaining = Math.ceilDiv(fuel.duration(), 4) - 40;
+        check(storage.amount() == 1000 - fuel.amount() && device.burnRemaining() == remaining, "one shared pulse should heat both batches");
         check(device.progress(0) > 0 && device.progress(80) == 500, "parallel heat progress: iron=" + device.progress(0) + ", sand=" + device.progress(80)
             + ", iron stack=" + device.inventory().getItem(0) + ", sand stack=" + device.inventory().getItem(80));
         var saved = device.saveWithFullMetadata(level.registryAccess());
@@ -96,7 +98,7 @@ public final class SearedFurnaceCheck {
         var restored = (SearedFurnaceEntity)BlockEntity.loadStatic(panel, device.getBlockState(), saved, level.registryAccess());
         restored.setLevel(level);
         restored.refreshStructure(level);
-        check(restored.progress(80) == 500 && restored.burnRemaining() == 60, "heating state did not persist");
+        check(restored.progress(80) == 500 && restored.burnRemaining() == remaining, "heating state did not persist");
         for(int pulse = 0; pulse < 80; pulse++) {
             device.heatBatch(level);
             restored.heatBatch(level);

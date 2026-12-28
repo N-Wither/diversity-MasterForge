@@ -87,10 +87,12 @@ palettes={
  'clay_cast':('543334','A66B5C','C68B76','E8B59C','5E3938','875044'),
 }
 out=root/'textures/item/workshop_molds'
+imported_casts=json.loads((project/'development/armory/tic3-casts.json').read_text())
 out.mkdir(exist_ok=True)
 for p in sorted(out.glob('*.png')):
     match=re.fullmatch(r'(.+?)_(clay_cast|cast|pattern)',p.stem)
     kind,category=match.groups()
+    if category=='cast' and kind in imported_casts: continue
     dark,base,light,edge,cut,bevel=palettes[category]
     grid=setup()
     for y in range(1,15):
@@ -145,12 +147,16 @@ def style_for(key):
     if re.search('bamboo|leather|wood|planks|kelp|hide|membrane|stick|cloth|rod|resin|vine|leaf|feather|string|paper|reed',key):return 'fiber'
     return 'stone'
 materials={}
+builtin={}
 for root_data in (project/'src/main/resources/data',):
     for file in sorted(root_data.glob('*/masterforge/tool_material/**/*.json')):
         ns,_,_,*path=file.relative_to(root_data).parts
         key=ns+':'+Path(*path).with_suffix('').as_posix()
-        materials[key]=json.loads(file.read_text())['color']
-assert len(materials)==85
+        data=json.loads(file.read_text())
+        if ns == 'masterforge' and 'base' not in data and 'harvest_level' in data:
+            builtin[file.stem]=data['color']
+        else:
+            materials[key]=data['color']
 
 def flat(model):
     return {'type':'minecraft:model','model':'masterforge:item/'+model}
@@ -187,9 +193,6 @@ for kind in sorted(parts):
     write_asset('items',target,{'model':{'type':'minecraft:select','property':'masterforge:part_skin','cases':cases,'fallback':backup}})
 print(f'{len(materials)} materials × {len(parts-unsupported)} supported component kinds')
 
-material_source=(project/'src/main/java/community/masterforge/tool/Material.java').read_text()
-builtin = dict(re.findall(r'new Material\("([^"]+)"[^\n]+?0x([0-9A-Fa-f]{6}),', material_source))
-assert len(builtin) == 36
 builtin_sprites = 0
 for name,color in builtin.items():
     for kind in sorted(parts):
@@ -200,7 +203,7 @@ for name,color in builtin.items():
         dest=root/'textures/item'/(skin+'.png')
         dest.parent.mkdir(parents=True,exist_ok=True)
         signature=hashlib.sha256(name.encode()).digest()[0]
-        dest.write_bytes(paint(kind,int(color,16),style_for(name),signature))
+        dest.write_bytes(paint(kind,color,style_for(name),signature))
         write_asset('models/item',filename,generated(skin))
         model=flat(filename)
         write_asset('items',filename,{'model':model})

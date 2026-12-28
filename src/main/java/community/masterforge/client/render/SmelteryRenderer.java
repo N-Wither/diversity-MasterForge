@@ -67,7 +67,7 @@ final class SmelteryRenderer implements BlockEntityRenderer<SmelteryEntity, Smel
         if(state.tank != null && state.fuel > 0 && !state.hasTankLava) {
             pose.pushPose();
             pose.translate(state.tank.getX() - state.blockPos.getX(), state.tank.getY() - state.blockPos.getY(), state.tank.getZ() - state.blockPos.getZ());
-            MoltenGeometry.tankLava(pose, nodes, context.sprites(), 0.12F + state.fuel / 1240F);
+            MoltenGeometry.tankLava(pose, nodes, context.sprites(), state.fuel / 1000F);
             pose.popPose();
         }
     }

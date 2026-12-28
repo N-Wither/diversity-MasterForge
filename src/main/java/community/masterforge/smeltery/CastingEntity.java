@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModFluids;
@@ -33,6 +34,8 @@ public final class CastingEntity extends BlockEntity {
     private ItemStack result = ItemStack.EMPTY;
     private int cooling;
     private int totalCooling;
+    private int visualCooling;
+    private int visualRate = 1;
     private Metal liquid;
     private FluidStack recipeFluid = FluidStack.EMPTY;
     private int targetVolume;
@@ -99,8 +102,6 @@ public final class CastingEntity extends BlockEntity {
         return recipeFluid.isEmpty() ? intake.getResource(0).toStack(intake.getAmountAsInt(0)) : recipeFluid;
     }
 
-    boolean needsFluidRecovery() { return cooling == 0 && hasPendingFluid() && targetVolume == 0; }
-
     public boolean hasPendingFluid() { return intake.getAmountAsInt(0) > 0; }
 
     public boolean canInteractWithFluidContainer() {
@@ -127,7 +128,7 @@ public final class CastingEntity extends BlockEntity {
         return cooling > 0 && (recipeFluid.isEmpty() || !mold.isEmpty()) || result.isEmpty() ? mold : result;
     }
     public ItemStack visibleCast() {
-        if(isBasin() || hasCooledResult()) return ItemStack.EMPTY;
+        if(isBasin()) return ItemStack.EMPTY;
         ItemStack stack = consumedCast.isEmpty() ? mold : consumedCast;
         return isCast(stack) ? stack : ItemStack.EMPTY;
     }
@@ -140,7 +141,7 @@ public final class CastingEntity extends BlockEntity {
 
     public float liquidSurface(float partialTick) {
         float fill = fill(partialTick);
-        if(isBasin()) return .26F + .54F * fill;
+        if(isBasin()) return .26F + (.54F + 2F / 16F) * fill;
         return visibleCast().isEmpty() ? .939F + .011F * fill : .943F + .050F * fill;
     }
 
@@ -184,8 +185,12 @@ public final class CastingEntity extends BlockEntity {
         return true;
     }
 
+    boolean canTake() {
+        return cooling == 0 && !hasPendingFluid() && (!result.isEmpty() || !mold.isEmpty());
+    }
+
     ItemStack take() {
-        if(cooling > 0 || hasPendingFluid()) return ItemStack.EMPTY;
+        if(!canTake()) return ItemStack.EMPTY;
         ItemStack taken;
         if(!result.isEmpty()) {
             taken = result;
@@ -272,12 +277,37 @@ public final class CastingEntity extends BlockEntity {
         synchronize();
     }
 
-    boolean hasResult() { return !result.isEmpty(); }
+    public ItemStack castingResult() { return result; }
+
+    public float coolingProgress(float partialTick) {
+        if(cooling == 0) return result.isEmpty() ? 0F : 1F;
+        float remaining = level != null && level.isClientSide() ? visualCooling - partialTick * visualRate : cooling;
+        return Math.clamp(1F - remaining / totalCooling, 0F, 1F);
+    }
+
+    void tickVisualCooling() {
+        if(visualCooling > 0) {
+            visualRate = coolingRate();
+            visualCooling = Math.max(0, visualCooling - visualRate);
+        }
+    }
 
     public int cooling() { return cooling; }
 
     public int targetVolume() { return targetVolume; }
     public int visibleCastingAmount() { return cooling > 0 ? targetVolume : 0; }
+
+    private int coolingRate() {
+        int rate = 1;
+        if (level != null) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                var medium = level.getBlockState(worldPosition.relative(direction));
+                if (medium.is(net.minecraft.world.level.block.Blocks.BLUE_ICE)) rate += 4;
+                else if (medium.is(net.minecraft.world.level.block.Blocks.PACKED_ICE)) rate += 2;
+            }
+        }
+        return rate;
+    }
 
     void tick() {
         if (hasCooledResult() && level instanceof ServerLevel && (level.getGameTime() & 3) == 0) {
@@ -304,14 +334,7 @@ public final class CastingEntity extends BlockEntity {
             return;
         }
         if(cooling > 0) {
-            int rate = 1;
-            if (level != null) {
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    var medium = level.getBlockState(worldPosition.relative(direction));
-                    if (medium.is(net.minecraft.world.level.block.Blocks.BLUE_ICE)) rate += 4;
-                    else if (medium.is(net.minecraft.world.level.block.Blocks.PACKED_ICE)) rate += 2;
-                }
-            }
+            int rate = coolingRate();
             cooling = Math.max(0, cooling - rate);
             if(cooling == 0) {
                 targetVolume = 0;
@@ -330,7 +353,7 @@ public final class CastingEntity extends BlockEntity {
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if(level != null) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), mold);
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
+            if(hasCooledResult()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
             mold = ItemStack.EMPTY;
             result = ItemStack.EMPTY;
         }
@@ -358,6 +381,7 @@ public final class CastingEntity extends BlockEntity {
         result = in.read("result", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         totalCooling = Math.clamp(in.getIntOr("total_cooling", isBasin() ? COOLING_TICKS * 2 : COOLING_TICKS), 1, TableCastingRecipe.MAX_TICKS);
         cooling = result.isEmpty() ? 0 : Math.clamp(in.getIntOr("cooling", 0), 0, totalCooling);
+        visualCooling = cooling;
         liquid = cooling == 0 ? null : Metal.read(in.getStringOr("liquid", ""));
         recipeFluid = cooling == 0 ? FluidStack.EMPTY : in.read("recipe_fluid", FluidStack.CODEC).orElse(FluidStack.EMPTY);
         intake.deserialize(in);

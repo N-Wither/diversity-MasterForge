@@ -31,8 +31,6 @@ try{
    // Include the current version's extra model and texture when switching over Classic.
    if(size===16)for(const folder of ['models/item/armory','textures/item/armory'])
      for(const file of files(source+folder))copy(source,target,folder+'/'+file)
-   if(size===16)for(const file of files(original+'items').filter(name=>!name.includes('/')))
-     copy(source,target,'models/item/inventory/'+file)
    fs.writeFileSync(target+'armory/style.json',JSON.stringify({classic:size===32}))
    fs.writeFileSync(dir+'pack.mcmeta',JSON.stringify({pack:{min_format:[97,1],max_format:[97,1],description:'MasterForge • '+(size===32?'经典细节 32×32':'明亮像素 16×16')}}))
    const jar=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','jar'):'jar'

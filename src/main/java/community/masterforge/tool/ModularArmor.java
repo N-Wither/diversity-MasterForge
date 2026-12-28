@@ -32,7 +32,7 @@ public final class ModularArmor extends Item {
         Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "forged_armor"));
     private final ArmorType type;
 
-    EquipmentSlot armorSlot() { return type.getSlot(); }
+    public EquipmentSlot armorSlot() { return type.getSlot(); }
 
     public ModularArmor(Properties properties, ArmorType type) {
         super(properties.humanoidArmor(ArmorMaterials.LEATHER, type).enchantable(15)
@@ -65,6 +65,7 @@ public final class ModularArmor extends Item {
         for (var stack : input.items()) {
             if (stack.isEmpty()) continue;
             if (stack.getItem() instanceof ToolPartItem part) {
+                if (!part.kind.supports(ToolPartItem.materialOf(stack, part.material))) return ItemStack.EMPTY;
                 if ((part.kind == ToolPartItem.Kind.HEAD || part.kind == ToolPartItem.Kind.ARMOR_CORE) && core == null) {
                     core = ToolPartItem.materialOf(stack, part.material);
                 } else if ((part.kind == ToolPartItem.Kind.LARGE_PLATE || part.kind == ToolPartItem.Kind.ARMOR_PLATE) && plate == null) {
@@ -100,21 +101,25 @@ public final class ModularArmor extends Item {
             else return ItemStack.EMPTY;
         }
 
+        if (!ToolPartItem.Kind.ARMOR_CORE.supports(core) || !ToolPartItem.Kind.ARMOR_PLATE.supports(plate)
+                || !ToolPartItem.Kind.ARMOR_LINING.supports(lining)) return ItemStack.EMPTY;
         var result = armor.getDefaultInstance();
         var composition = new ToolComposition(core, lining, plate, java.util.Optional.empty());
         result.set(ModDataComponents.COMPOSITION.get(), composition);
-        result.set(DataComponents.DYED_COLOR, new DyedItemColor(plate.color));
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(plate.color()));
         var modifiers = ToolModifiers.of(shell);
         if (reforge && !modifiers.fits(shell, composition)) return ItemStack.EMPTY;
-        result.set(DataComponents.MAX_DAMAGE, armor.durability(composition, modifiers));
-        result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
         result.set(ModDataComponents.MODIFIERS.get(), modifiers);
-        modifiers.applyNetheriteItemResistance(result);
+        var traits = TraitLevels.of(result);
+        result.set(DataComponents.MAX_DAMAGE, armor.durability(composition, traits));
+        result.set(ModDataComponents.MATERIAL_STATS_VERSION.get(), ModifierRecipe.statsVersion());
+        result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
+        traits.applyNetheriteItemResistance(result);
         if (reforge && shell.has(ModDataComponents.ARMOR_VISION.get())) {
             result.set(ModDataComponents.ARMOR_VISION.get(), shell.get(ModDataComponents.ARMOR_VISION.get()));
         }
-        int shield = reforge ? Math.min(shell.getOrDefault(ModDataComponents.OVERSLIME.get(), 0), composition.overslimeCapacity())
-            : composition.startingOverslime();
+        int shield = reforge ? Math.min(shell.getOrDefault(ModDataComponents.OVERSLIME.get(), 0), traits.overslimeCapacity())
+            : traits.startingOverslime();
         if (shield > 0) result.set(ModDataComponents.OVERSLIME.get(), shield);
         if (shell.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
             result.set(ModDataComponents.BROKEN.get(), true);
@@ -147,15 +152,15 @@ public final class ModularArmor extends Item {
         };
     }
 
-    private int durability(ToolComposition parts, ToolModifiers modifiers) {
+    private int durability(ToolComposition parts, TraitLevels modifiers) {
         var core = parts.head();
         var plate = parts.binding();
         var lining = parts.handle();
         long grade = Math.max(8, Math.round(
-            (core.armorStats().coreDurability().orElse(core.headDurability * .048F)
-                + plate.armorStats().platesDurability().orElse(plate.extraDurability * .09F)
-                + lining.armorStats().trimDurability().orElse(lining.handleDurability * .12F))
-                * core.armorStats().coreMultiplier() * lining.stats().liningDurability().map(v -> 1 + v).orElse(lining.handleMultiplier)));
+            (core.armorStats().coreDurability().orElse(core.headDurability() * .048F)
+                + plate.armorStats().platesDurability().orElse(plate.extraDurability() * .09F)
+                + lining.armorStats().trimDurability().orElse(lining.handleDurability() * .12F))
+                * core.armorStats().coreMultiplier() * lining.stats().liningDurability().map(v -> 1 + v).orElse(lining.handleMultiplier())));
         long base = grade * type.getDurability(1);
         if(!core.stats().coreDurability().isEmpty()) {
             float raw = core.stats().coreDurability().get(armorIndex())
@@ -163,10 +168,10 @@ public final class ModularArmor extends Item {
             base = Math.max(1, Math.round(raw * core.armorStats().coreMultiplier()
                 * (1 + lining.stats().liningDurability().orElse(0F))));
         }
-        if (core.traitSource() == Material.STONE) base = Math.max(1, base * 80 / 100);
-        long upgraded = base + 250L * modifiers.points(ToolModifiers.Upgrade.DIAMOND)
-            + (base / 2) * modifiers.points(ToolModifiers.Upgrade.EMERALD)
-            + (base / 5) * modifiers.points(ToolModifiers.Upgrade.NETHERITE);
+        for (int i = modifiers.rank("cheapskate"); i > 0 && base > 1; i--) base = Math.max(1L, base * 80 / 100);
+        long upgraded = base + 250L * modifiers.strength(ToolModifiers.Upgrade.DIAMOND)
+            + (base / 2) * modifiers.strength(ToolModifiers.Upgrade.EMERALD)
+            + (base / 5) * modifiers.strength(ToolModifiers.Upgrade.NETHERITE);
         return (int) Math.min(Integer.MAX_VALUE, (core.stats().coreDurability().isEmpty() ? 5L : 1L) * upgraded);
     }
 
@@ -175,47 +180,47 @@ public final class ModularArmor extends Item {
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder().build());
             return;
         }
-        var modifiers = ToolModifiers.of(stack);
+        var modifiers = TraitLevels.of(stack);
         var core = stack.get(ModDataComponents.COMPOSITION.get()).head().stats();
         int defense = switch (type) {
-            case HELMET, BOOTS -> 1 + plate.headDurability / 375;
-            case CHESTPLATE -> 3 + plate.headDurability / 260;
-            case LEGGINGS -> 2 + plate.headDurability / 300;
+            case HELMET, BOOTS -> 1 + plate.headDurability() / 375;
+            case CHESTPLATE -> 3 + plate.headDurability() / 260;
+            case LEGGINGS -> 2 + plate.headDurability() / 300;
             default -> throw new IllegalStateException("Unsupported armor slot");
         };
         var slot = EquipmentSlotGroup.bySlot(type.getSlot());
         var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "forged_" + type.getName());
         var attributes = ItemAttributeModifiers.builder().add(Attributes.ARMOR,
             new AttributeModifier(id, (core.coreArmor().isEmpty() ? plate.armorStats().platesArmor().orElse((float) defense)
-                : core.coreArmor().get(armorIndex()) + plate.armorStats().platesArmor().orElse(0F)) + modifiers.points(ToolModifiers.Upgrade.DIAMOND), AttributeModifier.Operation.ADD_VALUE), slot);
-        float toughness = core.coreToughness() + plate.armorStats().platesToughness().orElse(core.coreArmor().isEmpty() ? plate.headDurability / 400F : 0F)
-            + lining.armorStats().trimToughness().orElse(core.coreArmor().isEmpty() ? lining.extraDurability / 140F : 0F);
-        toughness += modifiers.points(ToolModifiers.Upgrade.EMERALD) + modifiers.points(ToolModifiers.Upgrade.NETHERITE);
-        float knockback = core.coreResistance() + lining.armorStats().trimKnockbackResistance() + .05F * modifiers.points(ToolModifiers.Upgrade.NETHERITE);
+                : core.coreArmor().get(armorIndex()) + plate.armorStats().platesArmor().orElse(0F)) + modifiers.strength(ToolModifiers.Upgrade.DIAMOND), AttributeModifier.Operation.ADD_VALUE), slot);
+        float toughness = core.coreToughness() + plate.armorStats().platesToughness().orElse(core.coreArmor().isEmpty() ? plate.headDurability() / 400F : 0F)
+            + lining.armorStats().trimToughness().orElse(core.coreArmor().isEmpty() ? lining.extraDurability() / 140F : 0F);
+        toughness += modifiers.strength(ToolModifiers.Upgrade.EMERALD) + modifiers.strength(ToolModifiers.Upgrade.NETHERITE);
+        float knockback = core.coreResistance() + lining.armorStats().trimKnockbackResistance() + .05F * modifiers.strength(ToolModifiers.Upgrade.NETHERITE);
         if (knockback > 0F) {
             attributes.add(Attributes.KNOCKBACK_RESISTANCE,
                 new AttributeModifier(id, knockback, AttributeModifier.Operation.ADD_VALUE), slot);
         }
         attributes.add(Attributes.ARMOR_TOUGHNESS,
             new AttributeModifier(id, toughness, AttributeModifier.Operation.ADD_VALUE), slot);
-        if (modifiers.points(ToolModifiers.Upgrade.HIGH_STEP) > 0) {
+        if (modifiers.strength(ToolModifiers.Upgrade.HIGH_STEP) > 0) {
             attributes.add(Attributes.STEP_HEIGHT,
                 new AttributeModifier(id, 0.5, AttributeModifier.Operation.ADD_VALUE), slot);
         }
-        int cushion = modifiers.points(ToolModifiers.Upgrade.FALL_CUSHION);
+        int cushion = modifiers.strength(ToolModifiers.Upgrade.FALL_CUSHION);
         if (cushion > 0) {
             attributes.add(Attributes.SAFE_FALL_DISTANCE,
                 new AttributeModifier(id, cushion, AttributeModifier.Operation.ADD_VALUE), slot);
         }
-        int respiration = modifiers.points(ToolModifiers.Upgrade.RESPIRATION);
+        int respiration = modifiers.strength(ToolModifiers.Upgrade.RESPIRATION);
         if (respiration > 0) attributes.add(Attributes.OXYGEN_BONUS,
             new AttributeModifier(id, respiration, AttributeModifier.Operation.ADD_VALUE), slot);
-        if (modifiers.points(ToolModifiers.Upgrade.AQUA_AFFINITY) > 0) attributes.add(Attributes.SUBMERGED_MINING_SPEED,
+        if (modifiers.strength(ToolModifiers.Upgrade.AQUA_AFFINITY) > 0) attributes.add(Attributes.SUBMERGED_MINING_SPEED,
             new AttributeModifier(id, 0.8, AttributeModifier.Operation.ADD_VALUE), slot);
-        int depth = modifiers.points(ToolModifiers.Upgrade.DEPTH_STRIDER);
+        int depth = modifiers.strength(ToolModifiers.Upgrade.DEPTH_STRIDER);
         if (depth > 0) attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY,
             new AttributeModifier(id, depth / 3.0, AttributeModifier.Operation.ADD_VALUE), slot);
-        int swiftness = modifiers.points(ToolModifiers.Upgrade.SWIFTNESS);
+        int swiftness = modifiers.strength(ToolModifiers.Upgrade.SWIFTNESS);
         if (swiftness > 0) attributes.add(Attributes.MOVEMENT_SPEED,
             new AttributeModifier(id, swiftness * 0.03, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes.build());
@@ -235,84 +240,44 @@ public final class ModularArmor extends Item {
         return Math.max(0, remaining - 1);
     }
 
-    public static ItemStack applySoulbound(CraftingInput input) {
-        var items = input.items().stream().filter(stack -> !stack.isEmpty()).toList();
-        if (items.size() != 2) return ItemStack.EMPTY;
-        var armor = items.getFirst().getItem() instanceof ModularArmor ? items.getFirst() : items.getLast();
-        var catalyst = armor == items.getFirst() ? items.getLast() : items.getFirst();
-        var soulbound = ToolModifiers.Upgrade.SOULBOUND;
-        var modifiers = ToolModifiers.of(armor);
-        if (!(armor.getItem() instanceof ModularArmor) || !armor.has(ModDataComponents.COMPOSITION.get())
-                || !catalyst.is(soulbound.ingredient.get()) || modifiers.points(soulbound) != 0) return ItemStack.EMPTY;
-        var progress = new java.util.EnumMap<ToolModifiers.Upgrade, Integer>(ToolModifiers.Upgrade.class);
-        progress.putAll(modifiers.progress());
-        progress.put(soulbound, 1);
-        var result = armor.copyWithCount(1);
-        result.set(ModDataComponents.MODIFIERS.get(), new ToolModifiers(progress));
-        return result;
-    }
-
     public static ItemStack applyArmorUpgrade(CraftingInput input) {
         return applyArmorUpgrade(input,ignored -> {});
     }
 
     public static ItemStack applyArmorUpgrade(CraftingInput input, java.util.function.Consumer<Component> warning) {
         var items = input.items().stream().filter(stack -> !stack.isEmpty()).toList();
-        if (items.size() < 2 || items.size() > 3) return ItemStack.EMPTY;
+        if (items.size() < 2 || items.size() > 6) return ItemStack.EMPTY;
         var stack = items.stream().filter(item -> item.getItem() instanceof ModularArmor).findFirst().orElse(ItemStack.EMPTY);
         if (!(stack.getItem() instanceof ModularArmor armor)
                 || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
         var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return ItemStack.EMPTY;
         var ingredients = items.stream().filter(item -> item != stack).toList();
-        var upgrade = ingredients.size() == 1 ? armor.upgradeFor(ingredients.getFirst())
-            : ingredients.stream().anyMatch(item -> item.is(Items.NETHERITE_INGOT))
-                && ingredients.stream().anyMatch(item -> item.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))
-                ? ToolModifiers.Upgrade.NETHERITE : null;
-        if (upgrade == null) return ItemStack.EMPTY;
+        var added = ModifierRecipe.match(ingredients, candidate -> candidate.supports(stack));
+        if (added.size() != 1 || stack.getCount() != 1) return ItemStack.EMPTY;
+        var upgrade = added.keySet().iterator().next();
+        int points = added.get(upgrade);
         var modifiers = ToolModifiers.of(stack);
-        int points = modifiers.points(upgrade);
-        if (points >= upgrade.maximum()) return ItemStack.EMPTY;
-
-        var progress = new java.util.EnumMap<ToolModifiers.Upgrade, Integer>(ToolModifiers.Upgrade.class);
-        progress.putAll(modifiers.progress());
-        progress.put(upgrade, points + 1);
+        int innate = TraitLevels.resolve(stack, parts, ToolModifiers.EMPTY).rank(upgrade.id);
+        if (modifiers.points(upgrade) > upgrade.fullPoints(upgrade.levels() - innate) - points) return ItemStack.EMPTY;
+        var updated = modifiers.with(upgrade, modifiers.points(upgrade) + points);
         var result = stack.copyWithCount(1);
-        var updated = new ToolModifiers(progress);
         updated.checkRoom(stack,parts,warning);
         if (!updated.fits(stack, parts)) return ItemStack.EMPTY;
         result.set(ModDataComponents.MODIFIERS.get(), updated);
+        var traits = TraitLevels.of(result);
         if (upgrade == ToolModifiers.Upgrade.NETHERITE || upgrade == ToolModifiers.Upgrade.DIAMOND
                 || upgrade == ToolModifiers.Upgrade.EMERALD) {
-            int max = armor.durability(parts, updated);
+            int max = armor.durability(parts, traits);
             result.set(DataComponents.MAX_DAMAGE, max);
             result.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
             if (upgrade == ToolModifiers.Upgrade.EMERALD) {
                 result.setDamageValue(Math.max(0, stack.getDamageValue() - max / 2));
             }
         }
-        updated.applyNetheriteItemResistance(result);
+        traits.applyNetheriteItemResistance(result);
         armor.updateArmorAttributes(result, parts.binding(), parts.handle());
         return result;
-    }
-
-    private ToolModifiers.Upgrade upgradeFor(ItemStack reagent) {
-        if (reagent.is(Items.ECHO_SHARD)) return ToolModifiers.Upgrade.SOCKET;
-        if (reagent.is(Items.DRAGON_BREATH)) return ToolModifiers.Upgrade.ABILITY;
-        if (reagent.is(Items.HEART_OF_THE_SEA)) return ToolModifiers.Upgrade.OCEAN;
-        if (reagent.is(Items.DIAMOND)) return ToolModifiers.Upgrade.DIAMOND;
-        if (reagent.is(Items.EMERALD)) return ToolModifiers.Upgrade.EMERALD;
-        var choices = switch (type) {
-            case HELMET -> java.util.List.of(ToolModifiers.Upgrade.NIGHT_VISION, ToolModifiers.Upgrade.RESPIRATION,
-                ToolModifiers.Upgrade.AQUA_AFFINITY);
-            case CHESTPLATE -> java.util.List.of(ToolModifiers.Upgrade.PROTECTION, ToolModifiers.Upgrade.FIRE_PROTECTION,
-                ToolModifiers.Upgrade.BLAST_PROTECTION, ToolModifiers.Upgrade.PROJECTILE_PROTECTION);
-            case LEGGINGS -> java.util.List.of(ToolModifiers.Upgrade.SWIFTNESS);
-            case BOOTS -> java.util.List.of(ToolModifiers.Upgrade.HIGH_STEP, ToolModifiers.Upgrade.FALL_CUSHION,
-                ToolModifiers.Upgrade.DEPTH_STRIDER, ToolModifiers.Upgrade.FROST_WALKER);
-            default -> java.util.List.<ToolModifiers.Upgrade>of();
-        };
-        return choices.stream().filter(upgrade -> reagent.is(upgrade.ingredient.get())).findFirst().orElse(null);
     }
 
     static float damageProtection(net.minecraft.world.entity.LivingEntity wearer,
@@ -321,17 +286,17 @@ public final class ModularArmor extends Item {
         if (!stack.is(ModItems.FORGED_CHESTPLATE.get()) || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ENCHANTMENTS)) return 0F;
-        var modifiers = ToolModifiers.of(stack);
-        int general = modifiers.points(ToolModifiers.Upgrade.PROTECTION);
+        var modifiers = TraitLevels.of(stack);
+        int general = modifiers.strength(ToolModifiers.Upgrade.PROTECTION);
         int specialized = 0;
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
-            specialized = Math.max(specialized, modifiers.points(ToolModifiers.Upgrade.FIRE_PROTECTION));
+            specialized = Math.max(specialized, modifiers.strength(ToolModifiers.Upgrade.FIRE_PROTECTION));
         }
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
-            specialized = Math.max(specialized, modifiers.points(ToolModifiers.Upgrade.BLAST_PROTECTION));
+            specialized = Math.max(specialized, modifiers.strength(ToolModifiers.Upgrade.BLAST_PROTECTION));
         }
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
-            specialized = Math.max(specialized, modifiers.points(ToolModifiers.Upgrade.PROJECTILE_PROTECTION));
+            specialized = Math.max(specialized, modifiers.strength(ToolModifiers.Upgrade.PROJECTILE_PROTECTION));
         }
         return Math.clamp(general * 0.04F + specialized * 0.08F, 0F, 0.24F);
     }
@@ -347,7 +312,7 @@ public final class ModularArmor extends Item {
 
     private static boolean hasNightVision(ItemStack helmet) {
         return helmet.is(ModItems.FORGED_HELMET.get()) && !helmet.getOrDefault(ModDataComponents.BROKEN.get(), false)
-            && ToolModifiers.of(helmet).points(ToolModifiers.Upgrade.NIGHT_VISION) > 0;
+            && TraitLevels.of(helmet).strength(ToolModifiers.Upgrade.NIGHT_VISION) > 0;
     }
 
     public static ItemStack repair(CraftingInput input) {
@@ -378,9 +343,14 @@ public final class ModularArmor extends Item {
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.NIGHT_VISION, 240, 0, true, false, false));
         }
-        if (stack.has(ModDataComponents.COMPOSITION.get()) && !stack.has(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get())) {
-            stack.set(DataComponents.MAX_DAMAGE, (int) Math.clamp(5L * stack.getMaxDamage(), 1L, Integer.MAX_VALUE));
+        if(composition != null && ToolStacks.needsStatUpdate(stack)) {
+            int damage = stack.getDamageValue(), previousMax = stack.getMaxDamage();
+            stack.set(DataComponents.MAX_DAMAGE, durability(composition, TraitLevels.of(stack)));
+            TraitLevels.of(stack).applyNetheriteItemResistance(stack);
+            ToolStacks.restoreWear(stack, damage, previousMax);
+            updateArmorAttributes(stack, composition.binding(), composition.handle());
             stack.set(ModDataComponents.ARMOR_DURABILITY_UPGRADED.get(), true);
+            stack.set(ModDataComponents.MATERIAL_STATS_VERSION.get(), ModifierRecipe.statsVersion());
         }
     }
 
@@ -410,7 +380,7 @@ public final class ModularArmor extends Item {
         var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return;
         var modifiers = ToolModifiers.of(stack);
-        modifiers.addTooltips(output);
+        TraitLevels.of(stack).displayUpgrades(output);
         output.accept(Component.translatable("tooltip.masterforge.durability",
             stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()));
         if (!ModularTool.showsTooltipDetails(flag)) {

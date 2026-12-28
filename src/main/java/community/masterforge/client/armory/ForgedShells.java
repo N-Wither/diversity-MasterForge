@@ -1,6 +1,6 @@
 package community.masterforge.client.armory;
 
-import community.masterforge.tool.ToolModifiers;
+import community.masterforge.tool.TraitLevels;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.model.HumanoidModel;
@@ -23,7 +23,7 @@ final class ForgedShells {
     static void clear() { MODELS.clear(); }
 
     static HumanoidModel<HumanoidRenderState> model(ItemStack stack, EquipmentSlot slot) {
-        var mods = ToolModifiers.of(stack);
+        var mods = TraitLevels.of(stack);
         int flags = !ArmoryVisuals.ARMOR.get() ? 0 : switch(slot) {
             case HEAD -> (mods.points(NIGHT_VISION) > 0 ? 1 : 0) | (mods.points(RESPIRATION) > 0 ? 2 : 0)
                 | (mods.points(AQUA_AFFINITY) > 0 ? 4 : 0);

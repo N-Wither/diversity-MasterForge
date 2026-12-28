@@ -380,6 +380,7 @@ function fit(pixels,size){
  }
 }
 const partDir=root+'textures/item/material_parts/',molds=root+'textures/item/workshop_molds/'
+const importedCasts=require('./tic3-casts.json')
 const builtins=fs.readdirSync(partDir+'masterforge/builtin')
 for(let [name,pixels] of Object.entries(partArt)){
  let shape=fit(pixels,14),hole=fit(pixels,11)
@@ -389,6 +390,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  let gui=root+'textures/gui/parts/'+name
  if(fs.existsSync(gui+'.png'))png(gui,16,16,(x,y)=>shape(x,y)?[76,65,57]:null)
  for(let suffix of ['pattern','cast','clay_cast']){
+ if(suffix==='cast' && Object.hasOwn(importedCasts,name))continue
  let path=molds+name+'_'+suffix
  if(!fs.existsSync(path+'.png'))continue
  let palette=suffix==='cast'?[255,196,61]:suffix==='pattern'?[219,176,106]:[192,110,72]
@@ -401,7 +403,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  })
  }
 }
-const materials=fs.readFileSync('src/main/java/community/masterforge/tool/Material.java','utf8')
+const materials='src/main/resources/data/masterforge/masterforge/tool_material/'
 let count=0
 for(let file of builtins){
  let key=file.slice(0,-4)
@@ -410,9 +412,9 @@ for(let file of builtins){
  let mat=key.slice(0,-kind.length-1)
  let profile=root+'armory/materials/'+mat+'.json'
  let palette=fs.existsSync(profile)?JSON.parse(fs.readFileSync(profile)):null
- let col=materials.split('new Material("'+mat+'"')[1]?.split(';')[0]?.match(/0x([0-9a-fA-F]{6})/)
- if(!palette&&!col)continue
- let base=palette?.base??'#'+col[1]
+ let definition=materials+mat+'.json'
+ if(!palette&&!fs.existsSync(definition))continue
+ let base=palette?.base??'#'+JSON.parse(fs.readFileSync(definition,'utf8')).color.toString(16).padStart(6,'0')
  png(partDir+'masterforge/builtin/'+key,16,16,(x,y)=>{
  let p=silhouettes[kind](x,y)
  if(!p)return null
@@ -587,11 +589,8 @@ for(const [metal,hex] of Object.entries(metals))for(const kind of Object.keys(st
  if(!fs.existsSync(path+'.png'))continue
  png(path,16,16,(x,y)=>metalPixel(kind,x,y,hex))
  const name=metal+'_'+kind
- const original=JSON.parse(fs.readFileSync(__dirname+'/classic/items/'+name+'.json'))
- json(out+'inventory/'+name,{parent:'minecraft:item/generated',textures:{layer0:'masterforge:item/'+name}},2)
- json(root+'items/'+name,{...original,model:{type:'minecraft:select',property:'minecraft:display_context',
-   cases:[{when:'gui',model:{type:'minecraft:model',model:'masterforge:item/inventory/'+name}}],
-   fallback:original.model}},2)
+ json(out+name,{parent:'minecraft:item/generated',textures:{layer0:'masterforge:item/'+name}},2)
+ json(root+'items/'+name,{model:{type:'minecraft:model',model:'masterforge:item/'+name}},2)
 }
 png(tmp+'stock',Object.keys(metals).length*64,256,(x,y)=>metalPixel(Object.keys(stock)[y>>6],(x>>2)%16,(y>>2)%16,Object.values(metals)[x>>6])||[37,40,51])
 

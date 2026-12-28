@@ -6,6 +6,7 @@ gradle.beforeProject { p ->
         }
     }
     p.pluginManager.withPlugin('net.neoforged.moddev') {
+        p.sourceSets.main.java.srcDir(p.file("tests/shared"))
         p.sourceSets.main.java.srcDir(p.file('tests/integration'))
     }
 }

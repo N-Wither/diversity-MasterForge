@@ -17,13 +17,14 @@ for library in manifest['libraries']:
     group, name, version, *_ = library['name'].split(':')
     directory = gradle / 'caches/modules-2/files-2.1' / group / name / version
     libraries.extend(directory.rglob(Path(artifact['path']).name))
-javac = next((gradle / 'jdks').glob('eclipse_adoptium-25-*/**/bin/javac'))
+suffix = '.exe' if os.name == 'nt' else ''
+javac = next((gradle / 'jdks').glob('eclipse_adoptium-25-*/**/bin/javac' + suffix))
 with tempfile.TemporaryDirectory(prefix='masterforge-check-') as output:
-    classpath = os.pathsep.join(map(str, [output, project / 'build/classes/java/main', artifacts / 'minecraft_26.3_client.jar', *libraries]))
+    classpath = os.pathsep.join(map(str, [output, project / 'build/classes/java/main', project / 'src/main/resources', artifacts / 'minecraft_26.3_client.jar', *libraries]))
     for command in [
         [javac, '-cp', classpath, '-d', output, project / 'tests/MaterialCheck.java', project / 'tests/RecipeCodecCheck.java'],
-        [javac.with_name('java'), '-cp', classpath, 'MaterialCheck'],
-        [javac.with_name('java'), '-cp', classpath, 'RecipeCodecCheck'],
+        [javac.with_name('java' + suffix), '-cp', classpath, 'MaterialCheck'],
+        [javac.with_name('java' + suffix), '-cp', classpath, 'RecipeCodecCheck'],
     ]:
         result = subprocess.run(command, cwd=output)
         if result.returncode:

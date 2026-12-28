@@ -1,0 +1,84 @@
+{
+  "ingredient": "minecraft:iron_ingot",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:scythe_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:armor_core",
+    "masterforge:armor_plate",
+    "masterforge:armor_lining",
+    "masterforge:bow_grip"
+  ],
+  "color": 14211288,
+  "head_durability": 250,
+  "speed": 6,
+  "attack": 5,
+  "handle_multiplier": 1.1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "iron",
+  "cast_only": true,
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0,
+    "handle_mining_speed": 0,
+    "core_durability": [
+      165,
+      240,
+      225,
+      195
+    ],
+    "core_armor": [
+      2,
+      5,
+      4,
+      2
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "lining_durability": 0.05,
+    "draw_speed": -0.2,
+    "velocity": 0.1,
+    "limb_damage": 0,
+    "limb_accuracy": 0,
+    "grip_durability": 0.1,
+    "grip_accuracy": 0,
+    "grip_damage": 2
+  },
+  "traits": [
+    {
+      "id": "masterforge:magnetic",
+      "parts": [
+        "masterforge:all"
+      ],
+      "level": 1
+    },
+    {
+      "id": "masterforge:magnetic",
+      "parts": [
+        "masterforge:primary"
+      ],
+      "level": 2
+    }
+  ]
+}

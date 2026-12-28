@@ -2,7 +2,7 @@ package community.masterforge.client.armory;
 
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;

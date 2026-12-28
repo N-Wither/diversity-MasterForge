@@ -128,7 +128,7 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
                 g.text(font, modifiers.abilitySlots(stack), leftPos + 186, topPos + 55, 0xFF91E8FF, false);
                 var details = new java.util.ArrayList<Component>();
                 if(menu.slotWarning()!=null) details.add(menu.slotWarning().copy().withStyle(net.minecraft.ChatFormatting.RED));
-                modifiers.addTooltips(details::add);
+                community.masterforge.tool.TraitLevels.of(stack).displayUpgrades(details::add);
                 community.masterforge.tool.MaterialTraits.addTooltips(stack, composition, details::add);
                 if(!details.isEmpty()) {
                     g.textWithWordWrap(font, details.getFirst(), leftPos + 186, topPos + 66, panelWidth() - 14, 0xFFFFFFFF, false);
@@ -181,8 +181,8 @@ public final class ToolStationScreen extends AbstractContainerScreen<ToolStation
                         var a = old.get(ModDataComponents.COMPOSITION.get());
                         var b = stack.get(ModDataComponents.COMPOSITION.get());
                         if(a!=null && b!=null) {
-                            var before = community.masterforge.tool.ToolModifiers.of(old);
-                            var after = community.masterforge.tool.ToolModifiers.of(stack);
+                            var before = community.masterforge.tool.TraitLevels.of(old);
+                            var after = community.masterforge.tool.TraitLevels.of(stack);
                             compare(lines,Component.translatable("gui.masterforge.preview.attack"),before.attack(tool.type.attack(a)),after.attack(tool.type.attack(b)));
                             compare(lines,Component.translatable("gui.masterforge.preview.mining"),before.miningSpeed(tool.type.miningSpeed(a)),after.miningSpeed(tool.type.miningSpeed(b)));
                             compare(lines,Component.translatable("gui.masterforge.preview.speed"),before.attackSpeed(tool.type),after.attackSpeed(tool.type));

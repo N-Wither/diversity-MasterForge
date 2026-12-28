@@ -23,6 +23,8 @@ public final class ModDataComponents {
     private ModDataComponents() {}
 
     static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MasterForge.MOD_ID);
+    public static final Supplier<DataComponentType<Integer>> MATERIAL_STATS_VERSION = COMPONENTS.registerComponentType("material_stats_version",
+        builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Supplier<DataComponentType<Boolean>> ARMOR_DURABILITY_UPGRADED = COMPONENTS.registerComponentType("armor_durability_upgraded",
         builder -> builder.persistent(Codec.BOOL)
             .networkSynchronized(ByteBufCodecs.BOOL));

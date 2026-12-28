@@ -31,7 +31,7 @@ final class ArmorLayerTints implements IClientItemExtensions {
     private static int color(community.masterforge.tool.Material material, int mask) {
         return 0xff000000 | (ArmoryVisuals.TEXTURES.get()
             ? ArmoryVisuals.classic() ? ArmoryVisuals.classicShade(ArmoryVisuals.finish(material), mask, 0)
-                : ArmoryVisuals.shade(ArmoryVisuals.finish(material), mask == 8 ? 3 : 2, 0) : material.color);
+                : ArmoryVisuals.shade(ArmoryVisuals.finish(material), mask == 8 ? 3 : 2, 0) : material.color());
     }
 
     @Override

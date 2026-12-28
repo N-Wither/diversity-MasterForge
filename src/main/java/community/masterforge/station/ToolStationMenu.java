@@ -183,8 +183,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             if (!armor.isEmpty()) return named(armor);
             var armorUpgrade = ModularArmor.applyArmorUpgrade(crafting, message -> slotWarning = message);
             if (!armorUpgrade.isEmpty()) return named(armorUpgrade);
-            var upgradedArmor = ModularArmor.applySoulbound(crafting);
-            return named(upgradedArmor.isEmpty() ? ModularArmor.repair(crafting) : upgradedArmor);
+            return named(ModularArmor.repair(crafting));
         }
         if (forge) {
             if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
@@ -215,7 +214,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
                 || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 || !reagent.is(net.minecraft.world.item.Items.SLIME_BALL)) return ItemStack.EMPTY;
         int shield = tool.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
-        int capacity = tool.get(ModDataComponents.COMPOSITION.get()).overslimeCapacity();
+        int capacity = community.masterforge.tool.TraitLevels.of(tool).overslimeCapacity();
         if (shield >= capacity) return ItemStack.EMPTY;
         var result = tool.copyWithCount(1);
         result.set(ModDataComponents.OVERSLIME.get(), Math.min(capacity, shield + 10));

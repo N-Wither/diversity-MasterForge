@@ -41,7 +41,7 @@ public final class PartReplacement {
         if(changed.equals(original)) return ItemStack.EMPTY;
         if(type.parts.size() == 2) changed = type.composition(changed.head(), changed.handle(), changed.handle());
         var modifiers = ToolModifiers.of(tool);
-        if(!modifiers.fits(tool, changed) || MaterialTraits.has(tool, changed, Material.FIREWOOD)
+        if(!modifiers.fits(tool, changed) || TraitLevels.forParts(tool, changed).rank("autosmelt") > 0
             && ToolModifiers.hasSilkTouch(tool)) return ItemStack.EMPTY;
 
         ItemStack result = tool.copy();

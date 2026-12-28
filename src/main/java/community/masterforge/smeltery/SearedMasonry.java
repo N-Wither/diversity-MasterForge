@@ -20,11 +20,12 @@ public final class SearedMasonry {
     static final TagKey<Block> FULL_BLOCKS = TagKey.create(Registries.BLOCK,
         Identifier.fromNamespaceAndPath("masterforge", "seared_masonry"));
 
+    public final DeferredItem<BlockItem> stone;
     private final List<DeferredItem<BlockItem>> variants = new ArrayList<>();
 
     public SearedMasonry(DeferredRegister.Blocks blocks, DeferredRegister.Items items, DeferredBlock<Block> bricks) {
         // TEXTURE_REWORK[masterforge:seared_stone], TEXTURE_REWORK[masterforge:seared_stone_slab], TEXTURE_REWORK[masterforge:seared_stone_stairs]: revise the shared surface.
-        add(blocks, items, "seared_stone");
+        stone = add(blocks, items, "seared_stone");
         // TEXTURE_REWORK[masterforge:seared_cobblestone], TEXTURE_REWORK[masterforge:seared_cobblestone_slab], TEXTURE_REWORK[masterforge:seared_cobblestone_stairs]: revise the shared surface.
         add(blocks, items, "seared_cobblestone");
         // TEXTURE_REWORK[masterforge:seared_paver], TEXTURE_REWORK[masterforge:seared_paver_slab], TEXTURE_REWORK[masterforge:seared_paver_stairs]: revise the shared surface.
@@ -49,15 +50,16 @@ public final class SearedMasonry {
         add(blocks, items, "seared_tiles", "seared_tile");
     }
 
-    private void add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id) {
-        add(blocks, items, id, id);
+    private DeferredItem<BlockItem> add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id) {
+        return add(blocks, items, id, id);
     }
 
-    private void add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id, String shapeId) {
+    private DeferredItem<BlockItem> add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id, String shapeId) {
         var cube = blocks.registerSimpleBlock(id, SearedMasonry::properties);
         var item = items.registerSimpleBlockItem(id, cube);
         variants.add(item);
         addShapes(blocks, items, shapeId, cube);
+        return item;
     }
 
     private void addShapes(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id,

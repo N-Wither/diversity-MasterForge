@@ -56,7 +56,7 @@ final class PlaneMining {
         if(tool.type == ToolType.LUMBERAXE && LumberChopping.start(player, held, target.pos(), event.getState())) return;
         float originalHardness = event.getState().getDestroySpeed(level, target.pos());
         float originalSpeed = held.getDestroySpeed(event.getState());
-        var modifiers = ToolModifiers.of(held);
+        var modifiers = TraitLevels.of(held);
         int originalSize = tool.type.miningDepth > 0 ? 3 : 1;
         int width = originalSize + modifiers.additionalWidth(tool.type);
         int height = originalSize + modifiers.additionalHeight(tool.type);
@@ -85,7 +85,7 @@ final class PlaneMining {
     }
 
     private static boolean hasArea(ItemStack tool, ToolType type) {
-        var modifiers = ToolModifiers.of(tool);
+        var modifiers = TraitLevels.of(tool);
         return type.mineable != null && (type.miningDepth > 0 || modifiers.additionalWidth(type) > 0 || modifiers.additionalHeight(type) > 0);
     }
 

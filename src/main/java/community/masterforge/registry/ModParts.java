@@ -475,6 +475,8 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:manyullyn_shard]: refine the manyullyn material shard.
     // TEXTURE_REWORK[masterforge:pigiron_shard]: refine the pigiron material shard.
     // TEXTURE_REWORK[masterforge:knightslime_shard]: refine the knightslime material shard.
+    private static final EnumMap<ToolPartItem.Kind, Identifier> CARRIERS = new EnumMap<>(ToolPartItem.Kind.class);
+
     static {
         for(var kind : ToolPartItem.Kind.values()) {
             if(kind.castable()) {
@@ -485,9 +487,11 @@ public final class ModParts {
         }
         for(Material material : Material.values()) {
             for(ToolPartItem.Kind kind : ToolPartItem.Kind.values()) {
-                // Keep legacy limb IDs loadable for old inventories and recycling.
-                if(!kind.supports(material) && !(kind == ToolPartItem.Kind.BOW_LIMB && material.structural())) continue;
+                if (!material.hasStaticPart(kind)) continue;
                 String id = material.id + "_" + kind.id();
+                // Preserve the original carrier IDs even when a pack disables the carrier material.
+                if (!CARRIERS.containsKey(kind) || material == Material.STONE && kind.supports(material))
+                    CARRIERS.put(kind, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, id));
                 // TEXTURE_REWORK[masterforge:endstone_*]: revise the tint and part surface.
                 // TEXTURE_REWORK[masterforge:slime_*]: replace green slime part surfaces.
                 // TEXTURE_REWORK[masterforge:blueslime_*]: replace blue slime part surfaces.
@@ -520,18 +524,20 @@ public final class ModParts {
         return PATTERNS.get(kind).get().getDefaultInstance();
     }
 
+    public static ItemStack carrier(ToolPartItem.Kind kind) {
+        return BuiltInRegistries.ITEM.getValue(CARRIERS.get(kind)).getDefaultInstance();
+    }
+
     public static ItemStack part(Material material, ToolPartItem.Kind kind) {
-        if(material.fromPack()) {
-            if(!kind.supports(material)) return ItemStack.EMPTY;
-            ItemStack carrier = part(kind.defaultMaterial(Material.STONE), kind);
-            if(!carrier.isEmpty()) {
-                carrier.set(ModDataComponents.PACK_PART_MATERIAL.get(), material);
-                carrier.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "pack_part/" + kind.id()));
-            }
-            return carrier;
+        if (!kind.supports(material)) return ItemStack.EMPTY;
+        if (material.hasStaticPart(kind)) {
+            var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, material.id + "_" + kind.id());
+            return BuiltInRegistries.ITEM.getValue(id).getDefaultInstance();
         }
-        var id = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, material.id + "_" + kind.id());
-        return kind.supports(material) ? BuiltInRegistries.ITEM.getValue(id).getDefaultInstance() : ItemStack.EMPTY;
+        var stack = carrier(kind);
+        stack.set(ModDataComponents.PACK_PART_MATERIAL.get(), material);
+        stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "pack_part/" + kind.id()));
+        return stack;
     }
 
     static void init() {}

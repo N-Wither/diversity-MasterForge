@@ -26,9 +26,6 @@ public record PartStats(
     static final PartStats DEFAULT = new PartStats(
         0F, 0F, 0F, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 0F,
         0F, 0F, Optional.empty(), List.of(), List.of(), 0F, 0F, Optional.empty());
-    static final PartStats IRON = new PartStats(
-        0F, 0F, 0F, Optional.of(250), Optional.of(-.2F), Optional.of(.1F), Optional.of(0F), 0F,
-        .1F, 0F, Optional.of(2F), List.of(165, 240, 225, 195), List.of(2, 5, 4, 2), 0F, 0F, Optional.of(.05F));
 
     static final Codec<PartStats> CODEC = RecordCodecBuilder.create(fields -> fields.group(
         Codec.floatRange(-0.99F, 100).optionalFieldOf("handle_damage", 0F).forGetter(PartStats::damage),

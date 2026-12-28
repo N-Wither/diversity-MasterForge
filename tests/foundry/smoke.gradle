@@ -1,6 +1,7 @@
 gradle.beforeProject { p ->
     p.layout.buildDirectory.set(p.layout.projectDirectory.dir("build/foundry-tests"))
     p.afterEvaluate {
+        p.sourceSets.main.java.srcDir(p.file("tests/shared"))
         p.sourceSets.main.java.srcDir(p.file("tests/foundry/java"))
         p.sourceSets.main.resources.srcDir(p.file("tests/foundry/resources"))
         def withoutAlloyInputs = p.providers.gradleProperty("withoutAlloyInputs").isPresent()

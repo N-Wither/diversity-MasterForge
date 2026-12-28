@@ -21,9 +21,12 @@ public final class FaucetEntity extends BlockEntity {
     
     void setFilter(ServerLevel world, FluidResource resource) {
         filter = resource;
-        setFluid(world, FluidResource.EMPTY);
+        fluid = FluidResource.EMPTY;
         setChanged();
+        world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
+
+    public FluidResource filter() { return filter; }
 
     private int flowRate(ServerLevel level) {
         int rate = FLOW_PER_TICK;

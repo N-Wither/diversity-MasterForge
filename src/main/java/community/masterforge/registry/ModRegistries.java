@@ -32,13 +32,14 @@ public final class ModRegistries {
         ModCreativeTabs.register();
         ModFluids.register(bus);
         ModFeatures.FEATURES.register(bus);
+        ModFeatures.STRUCTURES.register(bus);
+        ModFeatures.PIECES.register(bus);
         ModMenus.MENUS.register(bus);
         ModMobEffects.EFFECTS.register(bus);
         ModDataComponents.COMPONENTS.register(bus);
         ModAttachments.ATTACHMENTS.register(bus);
         ModRecipes.register(bus);
         NeoForgeMod.enableMilkFluid();
-        ModFluids.registerContainers(BLOCKS, ITEMS);
         BLOCKS.register(bus);
         ModBlockEntities.BLOCK_ENTITIES.register(bus);
         ModEntities.ENTITIES.register(bus);
