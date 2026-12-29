@@ -18,8 +18,8 @@ public record UpgradeRecipeView(ItemStack equipment, List<ItemStack> materials, 
             var tool = ToolStacks.createTool(type.composition(Material.IRON, Material.WOOD, Material.WOOD), type);
             add(variants, upgrade, tool);
         }
-        for (int slot = 0; slot < 4; slot++) {
-            var armor = ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts()), slot);
+        for (int slot = 0; slot < ModularArmor.CORES.size(); slot++) {
+            var armor = ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts(slot)), slot);
             if (armor.getItem() instanceof ModularArmor && upgrade.supports(armor))
                 add(variants, upgrade, armor);
         }
@@ -34,7 +34,7 @@ public record UpgradeRecipeView(ItemStack equipment, List<ItemStack> materials, 
                 donors.add(variants);
                 var base = type.composition(Material.IRON, Material.WOOD, Material.WOOD);
                 var standard = ToolStacks.createTool(base, type);
-                for(var kind : new java.util.LinkedHashSet<>(type.parts)) {
+                for(var kind : new java.util.LinkedHashSet<>(type.parts())) {
                     for(var material : kind.materials()) {
                         // Keep iron and wood donors searchable by swapping the sample tool's materials.
                         var tool = standard;
@@ -81,9 +81,9 @@ public record UpgradeRecipeView(ItemStack equipment, List<ItemStack> materials, 
         return List.copyOf(views);
     }
 
-    public static List<ItemStack> armorParts() {
-        return List.of(ModParts.part(Material.IRON, Kind.ARMOR_CORE), ModParts.part(Material.IRON, Kind.ARMOR_PLATE),
-            ModParts.part(Material.WOOD, Kind.ARMOR_LINING));
+    public static List<ItemStack> armorParts(int slot) {
+        return ModularArmor.parts(slot).stream().map(kind ->
+            ModParts.part(kind.defaultMaterial(kind == Kind.ARMOR_TRIM ? Material.WOOD : Material.IRON), kind)).toList();
     }
 
     private static void add(List<UpgradeRecipeView> variants, Upgrade upgrade, ItemStack gear) {

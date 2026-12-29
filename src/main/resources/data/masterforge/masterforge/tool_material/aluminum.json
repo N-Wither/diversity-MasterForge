@@ -17,7 +17,6 @@
     "masterforge:broad_axe_head",
     "masterforge:large_blade",
     "masterforge:kama_head",
-    "masterforge:scythe_head",
     "masterforge:cross_guard",
     "masterforge:sign_head",
     "masterforge:pan_head",
@@ -25,9 +24,12 @@
     "masterforge:arrow_head",
     "masterforge:knife_blade",
     "masterforge:shard",
-    "masterforge:armor_core",
-    "masterforge:armor_plate",
-    "masterforge:armor_lining",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
     "masterforge:bow_grip"
   ],
   "color": 13425117,
@@ -57,18 +59,26 @@
     "grip_accuracy": 0.15,
     "grip_damage": 2,
     "core_durability": [
-      143,
-      208,
-      195,
-      169
+      104,
+      169,
+      156,
+      130
     ],
     "core_armor": [
-      2,
-      6,
-      4,
-      2
+      1,
+      5,
+      3,
+      1
     ],
     "core_toughness": 0,
-    "core_resistance": 0
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 26,
+    "plating_armor": 1,
+    "plating_toughness": 0,
+    "trim_durability": 13,
+    "trim_knockback_resistance": 0
   }
 }

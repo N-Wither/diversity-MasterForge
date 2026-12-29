@@ -53,6 +53,7 @@ public final class ModRegistries {
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
             () -> DispenserBlock.registerProjectileBehavior(ModItems.GLOWBALL.get())));
         bus.addListener(PackMaterial::register);
+        bus.addListener(community.masterforge.tool.ToolDefinition::register);
         bus.addListener(community.masterforge.smeltery.SmelteryFuel::register);
         bus.addListener(community.masterforge.smeltery.MeltingPoint::register);
         if (ModList.get().isLoaded("ae2")) AeRouting.register();

@@ -60,7 +60,12 @@ final class ForgedShells {
             }
             case CHEST -> {
                 var body = root.getChild("body");
-                if(!light || first) plate(body, "cuirass", -4, 2,-3.55F,8,4,1);
+                if(!light || first) {
+                    // Front face starts at (20,22), continuing the body panel beneath the raised shell.
+                    var uv = ArmoryVisuals.classic() ? CubeListBuilder.create().texOffs(32, 0)
+                        : CubeListBuilder.create().texOffs(19, 21);
+                    body.addOrReplaceChild("cuirass", uv.addBox(-4, 2,-3.55F,8,4,1), PartPose.ZERO);
+                }
                 plate(body, "clasp", -1,3,-3.9F,2,2,1);
                 if(third) for(int y : new int[]{6,8,10}) plate(body,"rib"+y,-4,y,-3.45F,8,1,1);
                 if(second) plate(body, "heat_shield", -3,2,2.6F,6,6,1);

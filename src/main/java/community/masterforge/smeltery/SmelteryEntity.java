@@ -9,7 +9,6 @@ import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.registry.ModRecipes;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.TreeMap;
@@ -222,6 +221,7 @@ public final class SmelteryEntity extends BlockEntity {
         return true;
     }
 
+    @SuppressWarnings("deprecation")
     void tickStructure(net.minecraft.world.level.Level world, BlockPos pos) {
         long time = world.getGameTime();
         if(time >= nextStructureCheck || (center != null && !FurnaceStructure.chunksLoaded(world, center, width, depth))) {

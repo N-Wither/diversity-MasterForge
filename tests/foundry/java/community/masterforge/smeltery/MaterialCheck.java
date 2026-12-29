@@ -12,7 +12,7 @@ import com.mojang.serialization.JsonOps;
 public class MaterialCheck {
     static void run() {
         if(ToolType.SWORD.accepts(Kind.BINDING) || ToolType.AXE.accepts(Kind.HEAD)
-            || ToolType.SHOVEL.accepts(Kind.AXE_HEAD) || !ToolType.SWORD.parts.equals(java.util.List.of(Kind.HANDLE, Kind.SMALL_BLADE, Kind.HANDLE))) {
+            || ToolType.SHOVEL.accepts(Kind.AXE_HEAD) || !ToolType.SWORD.parts().equals(java.util.List.of(Kind.HANDLE, Kind.SMALL_BLADE, Kind.HANDLE))) {
             throw new AssertionError("wrong tool part compatibility");
         }
         int combinations = 0;

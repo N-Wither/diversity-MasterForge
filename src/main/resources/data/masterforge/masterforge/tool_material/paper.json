@@ -16,16 +16,18 @@
     "masterforge:broad_axe_head",
     "masterforge:large_blade",
     "masterforge:kama_head",
-    "masterforge:scythe_head",
     "masterforge:cross_guard",
     "masterforge:sign_head",
     "masterforge:pan_head",
     "masterforge:arrow_head",
     "masterforge:knife_blade",
     "masterforge:shard",
-    "masterforge:armor_core",
-    "masterforge:armor_plate",
-    "masterforge:armor_lining",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
     "masterforge:bow_grip"
   ],
   "legacy_parts": [
@@ -45,10 +47,10 @@
     "handle_attack_speed": 0,
     "handle_mining_speed": 0,
     "core_durability": [
-      33,
-      48,
-      45,
-      39
+      24,
+      39,
+      36,
+      30
     ],
     "core_armor": [
       1,
@@ -58,10 +60,10 @@
     ],
     "core_toughness": 0,
     "core_resistance": 0,
-    "lining_durability": 0,
     "draw_speed": 0.5,
     "velocity": -0.6,
-    "limb_damage": -2
+    "limb_damage": -2,
+    "trim_durability": 0
   },
   "units_per_item": 1,
   "traits": [
@@ -79,5 +81,12 @@
       ],
       "level": 2
     }
-  ]
+  ],
+  "armor": {
+    "plating_durability": 6,
+    "plating_armor": 0,
+    "plating_toughness": 0,
+    "trim_durability": 3,
+    "trim_knockback_resistance": 0
+  }
 }

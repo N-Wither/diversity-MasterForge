@@ -11,17 +11,35 @@ import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 
 public record PackMaterial(Ingredient ingredient, Properties properties, java.util.List<PackTrait> traits,
                            java.util.Optional<java.util.Set<ToolPartItem.Kind>> parts) {
-    private static final Codec<ToolPartItem.Kind> PART = Identifier.CODEC.comapFlatMap(id -> {
+    static final Codec<ToolPartItem.Kind> PART = Identifier.CODEC.comapFlatMap(id -> {
         for (var kind : ToolPartItem.Kind.values()) {
             if (kind.identifier().equals(id)) return com.mojang.serialization.DataResult.success(kind);
         }
         return com.mojang.serialization.DataResult.error(() -> "Unknown tool part " + id);
     }, ToolPartItem.Kind::identifier);
-    static final Codec<java.util.Set<ToolPartItem.Kind>> PARTS = PART.listOf().xmap(values -> {
+    // Pre-split material snapshots may be embedded in saved equipment.
+    static final Codec<java.util.Set<ToolPartItem.Kind>> PARTS = Identifier.CODEC.listOf().comapFlatMap(values -> {
         var kinds = java.util.EnumSet.noneOf(ToolPartItem.Kind.class);
-        kinds.addAll(values);
-        return java.util.Collections.unmodifiableSet(kinds);
-    }, java.util.List::copyOf);
+        for (var id : values) {
+            switch (id.toString()) {
+                case "masterforge:armor_core" -> { } // Discard the obsolete permission in saved snapshots.
+                case "masterforge:armor_plate" -> kinds.add(ToolPartItem.Kind.ARMOR_PLATING);
+                case "masterforge:armor_lining" -> kinds.add(ToolPartItem.Kind.ARMOR_TRIM);
+                default -> {
+                    var part = java.util.Arrays.stream(ToolPartItem.Kind.values()).filter(k -> k.identifier().equals(id)).findFirst();
+                    if (part.isEmpty()) return com.mojang.serialization.DataResult.error(() -> "Unknown tool part " + id);
+                    kinds.add(part.get());
+                }
+            }
+        }
+        return com.mojang.serialization.DataResult.success(java.util.Collections.unmodifiableSet(kinds));
+    }, kinds -> kinds.stream().map(ToolPartItem.Kind::identifier).toList());
+
+    static com.mojang.serialization.MapCodec<java.util.Optional<Float>> renamedStat(Codec<Float> codec, String key, String old) {
+        return Codec.mapPair(codec.optionalFieldOf(key), codec.optionalFieldOf(old))
+            .xmap(pair -> pair.getFirst().or(pair::getSecond),
+                value -> com.mojang.datafixers.util.Pair.of(value, java.util.Optional.empty()));
+    }
 
     public record Projectile(float shaftMultiplier, int bonusRounds, float accuracy, float fletchingMultiplier) {
         static final Projectile DEFAULT = new Projectile(1, 0, 1, 1);
@@ -62,8 +80,8 @@ public record PackMaterial(Ingredient ingredient, Properties properties, java.ut
     }
 
     public record ArmorStats(java.util.Optional<Float> coreDurability, float coreMultiplier,
-                             java.util.Optional<Float> platesArmor, java.util.Optional<Float> platesToughness,
-                             java.util.Optional<Float> platesDurability, java.util.Optional<Float> trimToughness,
+                             java.util.Optional<Float> platingArmor, java.util.Optional<Float> platingToughness,
+                             java.util.Optional<Float> platingDurability, java.util.Optional<Float> trimToughness,
                              float trimKnockbackResistance, java.util.Optional<Float> trimDurability) {
         private static final Codec<Float> STAT = Codec.floatRange(0, 100000);
         static final ArmorStats DEFAULT = new ArmorStats(java.util.Optional.empty(), 1F,
@@ -72,9 +90,9 @@ public record PackMaterial(Ingredient ingredient, Properties properties, java.ut
         static final Codec<ArmorStats> CODEC = RecordCodecBuilder.create(fields -> fields.group(
             STAT.optionalFieldOf("core_durability").forGetter(ArmorStats::coreDurability),
             Codec.floatRange(0, 10).optionalFieldOf("core_multiplier", 1F).forGetter(ArmorStats::coreMultiplier),
-            STAT.optionalFieldOf("plates_armor").forGetter(ArmorStats::platesArmor),
-            STAT.optionalFieldOf("plates_toughness").forGetter(ArmorStats::platesToughness),
-            STAT.optionalFieldOf("plates_durability").forGetter(ArmorStats::platesDurability),
+            renamedStat(STAT, "plating_armor", "plates_armor").forGetter(ArmorStats::platingArmor),
+            renamedStat(STAT, "plating_toughness", "plates_toughness").forGetter(ArmorStats::platingToughness),
+            renamedStat(STAT, "plating_durability", "plates_durability").forGetter(ArmorStats::platingDurability),
             STAT.optionalFieldOf("trim_toughness").forGetter(ArmorStats::trimToughness),
             Codec.floatRange(0, 1).optionalFieldOf("trim_knockback_resistance", 0F).forGetter(ArmorStats::trimKnockbackResistance),
             STAT.optionalFieldOf("trim_durability").forGetter(ArmorStats::trimDurability)

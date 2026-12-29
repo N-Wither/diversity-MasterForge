@@ -31,7 +31,6 @@ shapes={
 'broad_axe_head':[(4,10),(4,5),(7,4),(11,4),(12,6),(11,10),(8,9),(7,11),(4,10)],
 'large_blade':[(4,11),(4,8),(9,4),(12,4),(11,7),(6,12),(4,11)],
 'kama_head':[(5,10),(5,6),(7,4),(10,4),(11,5),(8,6),(7,8),(7,10),(5,10)],
-'scythe_head':[(4,10),(5,6),(8,4),(12,4),(11,6),(8,7),(7,10)],
 'cross_guard':[(4,6),(6,6),(8,8),(10,6),(12,6),(10,9),(8,10),(6,9),(4,6)],
 'sign_head':[(4,5),(12,5),(12,9),(4,9),(4,5),(8,9),(8,12)],
 'pan_head':[(5,5),(9,5),(11,7),(10,10),(6,10),(4,8),(5,5),(10,10),(12,12)],
@@ -47,15 +46,16 @@ shapes={
 'plate':[(5,5),(11,5),(11,10),(5,10),(5,5)],
 'gear':[(6,4),(8,4),(9,6),(11,6),(12,8),(10,9),(10,11),(8,12),(7,10),(5,10),(4,8),(6,7),(6,4)],
 'gem':[(5,5),(11,5),(12,7),(8,12),(4,7),(5,5)],
-'armor_core':[(4,6),(6,4),(8,6),(10,4),(12,6),(10,10),(8,12),(6,10),(4,6)],
-'armor_plate':[(4,5),(6,4),(10,4),(12,5),(12,9),(10,11),(8,12),(6,11),(4,9),(4,5)],
-'armor_lining':[(4,11),(4,7),(6,5),(9,5),(12,4),(11,7),(11,10),(9,12),(7,10),(5,12),(4,11)],
+'armor_plating':[(4,5),(6,4),(10,4),(12,5),(12,9),(10,11),(8,12),(6,11),(4,9),(4,5)],
+'armor_trim':[(4,11),(4,7),(6,5),(9,5),(12,4),(11,7),(11,10),(9,12),(7,10),(5,12),(4,11)],
 'helmet_forge':[(4,10),(4,7),(6,4),(10,4),(12,7),(12,10),(10,10),(10,8),(6,8),(6,10),(4,10)],
 'chestplate_forge':[(4,5),(6,4),(8,6),(10,4),(12,5),(11,8),(10,8),(10,12),(6,12),(6,8),(5,8),(4,5)],
 'leggings_forge':[(5,4),(11,4),(11,12),(9,12),(8,8),(7,12),(5,12),(5,4)],
 'boots_forge':[(4,5),(7,5),(7,9),(8,9),(8,12),(4,12),(4,5),(10,5),(12,5),(12,12),(10,12),(10,5)],
 }
-closed={'armor_core','armor_plate','armor_lining','hammer_head','large_plate','shovel_head','excavator_head','sign_head','pan_head','gear','gem','ingot','nugget','plate','head','axe_head','broad_axe_head','arrow_head','small_blade','large_blade','knife_blade','shard'}
+for slot in ('helmet','chestplate','leggings','boots'):
+    shapes[slot+'_core']=shapes[slot+'_forge']
+closed={'helmet_core','chestplate_core','leggings_core','boots_core','armor_plating','armor_trim','hammer_head','large_plate','shovel_head','excavator_head','sign_head','pan_head','gear','gem','ingot','nugget','plate','head','axe_head','broad_axe_head','arrow_head','small_blade','large_blade','knife_blade','shard'}
 parts=set(shapes)-{'helmet_forge','chestplate_forge','leggings_forge','boots_forge','ingot','nugget','plate','gear','gem'}
 unsupported={'arrow_shaft','fletching','bowstring'}
 def mask(kind):
@@ -105,9 +105,8 @@ for p in sorted(out.glob('*.png')):
             grid[y][x]=color
     if kind!='blank':
         silhouette=masks[kind]
-        if kind=='armor_core': silhouette={p for p in silhouette if abs(p[0]-7.5)*.8+abs(p[1]-7.5)>1.4}
-        if kind=='armor_plate': silhouette={p for p in silhouette if p[1] not in (8,10) or p[0]<5 or p[0]>10}
-        if kind=='armor_lining': silhouette={p for p in silhouette if (p[0]+p[1])%4!=0}
+        if kind=='armor_plating': silhouette={p for p in silhouette if p[1] not in (8,10) or p[0]<5 or p[0]>10}
+        if kind=='armor_trim': silhouette={p for p in silhouette if (p[0]+p[1])%4!=0}
         for x,y in silhouette:
             grid[y][x]=cut if (x-1,y) not in silhouette or (x,y-1) not in silhouette else bevel if category=='pattern' else cut
             if category!='pattern' and (x,y+1) not in silhouette and y<13: grid[y+1][x]=edge
@@ -134,9 +133,8 @@ def paint(kind,color,style,signature,portion=None):
         elif style=='crystal': col=light if (x-y+signature)%5<2 else dark if (x+y)%6<2 else mid
         elif style=='fiber': col=light if (x+2*y+signature)%5==0 else (mid if (x+signature)%3 else dark)
         else: col=light if noise<3 else dark if noise<8 else mid
-        if kind=='armor_plate' and y in (7,10) and 3<x<12: col=dark if col!=outline else outline
-        if kind=='armor_core' and abs(x-7.5)<1 and 5<y<12: col=light
-        if kind=='armor_lining' and ((x+y)%5==0) and not (east or south): col=light
+        if kind=='armor_plating' and y in (7,10) and 3<x<12: col=dark if col!=outline else outline
+        if kind=='armor_trim' and ((x+y)%5==0) and not (east or south): col=light
         if portion is None or (x < 8) == (portion == 'shaft'):
             grid[y][x]=col
     return pixels(grid)

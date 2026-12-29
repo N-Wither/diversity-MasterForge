@@ -41,7 +41,7 @@ public record Embossment(Material material, ToolPartItem.Kind part) {
             }
         }
         if(!recipe.accepts(reagents) || donor == null || !(tool.getItem() instanceof ModularTool modular)
-            || !recipe.supports(tool) || !modular.type.parts.contains(donor.kind) || !donor.kind.supports(material)) return ItemStack.EMPTY;
+            || !recipe.supports(tool) || !modular.type.parts().contains(donor.kind) || !donor.kind.supports(material)) return ItemStack.EMPTY;
         var composition = tool.get(ModDataComponents.COMPOSITION.get());
         if(composition == null) return ItemStack.EMPTY;
         var result = tool.copy();

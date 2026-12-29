@@ -135,7 +135,7 @@ public final class FoundrySmoke {
         var parts = AssemblyRecipe.assembleAtStation(sword, ToolType.SWORD).get(ModDataComponents.COMPOSITION.get());
         helper.assertTrue(parts != null && parts.handle() == Material.WOOD && parts.binding() == Material.BONE
                 && parts.head() == Material.IRON, "Sword preserves both handle materials");
-        helper.assertTrue(ToolType.KATANA.parts.contains(Kind.CROSS_GUARD), "Katana keeps its cross guard");
+        helper.assertTrue(ToolType.KATANA.parts().contains(Kind.CROSS_GUARD), "Katana keeps its cross guard");
     }
 
     private static void verifyMetalForms(GameTestHelper helper, SmelteryEntity furnace) {

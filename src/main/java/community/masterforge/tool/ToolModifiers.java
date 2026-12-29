@@ -105,7 +105,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     public static int capacity(ToolComposition composition) {
-        int writable = PackTrait.of(composition).filter(t -> t.id().getPath().equals("writable"))
+        int writable = PackTrait.of(composition, ToolPartItem.Kind.HEAD).filter(t -> t.id().getPath().equals("writable"))
             .mapToInt(PackTrait::level).sum();
         return 3 + writable + enhancedSlots(composition);
     }
@@ -213,7 +213,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     void checkRoom(ItemStack stack, ToolComposition parts, Consumer<Component> warning) {
         var old = of(stack);
         var traits = TraitLevels.resolve(stack, parts, this);
-        int total = totalSlots(parts, traits);
+        int total = totalSlots(stack, parts, traits);
         int free = total - old.used() - specialCost(stack, "upgrade");
         int abilities = Math.max(0, baseAbilities(stack, traits) - old.usedAbilities() - specialCost(stack, "ability"));
         if(used() - old.used() > free)
@@ -238,7 +238,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     boolean fits(ItemStack stack, ToolComposition composition, ItemStack previous) {
         var traits = TraitLevels.resolve(stack, composition, this);
         int existing = of(previous).usedAbilities() + specialCost(previous, "ability");
-        return used() + specialCost(stack, "upgrade") <= totalSlots(composition, traits)
+        return used() + specialCost(stack, "upgrade") <= totalSlots(stack, composition, traits)
             && usedAbilities() + specialCost(stack, "ability") <= Math.max(baseAbilities(stack, traits), existing)
             && traits.compatible(stack);
     }
@@ -261,8 +261,14 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
         if(points != start) tool.set(ModDataComponents.MODIFIERS.get(), modifiers.with(Upgrade.LUCK, points));
     }
 
-    private static int totalSlots(ToolComposition composition, TraitLevels traits) {
-        return 3 + traits.rank("writable") + enhancedSlots(composition)
+    private static ToolDefinition.Slots baseSlots(ItemStack stack) {
+        if (stack.getItem() instanceof ModularEquipment item) return item.definition().modifierSlots();
+        return new ToolDefinition.Slots(3, 1);
+    }
+
+    private static int totalSlots(ItemStack stack, ToolComposition composition, TraitLevels traits) {
+        int base = baseSlots(stack).upgrades();
+        return base + traits.rank("writable") + enhancedSlots(composition)
             + traits.strength(Upgrade.CREATIVE) + traits.strength(Upgrade.SOCKET);
     }
 
@@ -278,7 +284,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     private static int baseAbilities(ItemStack stack, TraitLevels traits) {
-        return (stack.getItem() instanceof ModularTool tool && tool.type.requiresForge() ? 2 : 1) + traits.strength(Upgrade.ABILITY);
+        return baseSlots(stack).abilities() + traits.strength(Upgrade.ABILITY);
     }
 
     public Component abilitySlots(ItemStack stack) {
@@ -288,7 +294,7 @@ public record ToolModifiers(Map<Upgrade, Integer> progress) {
     }
 
     public Component slots(ItemStack stack, ToolComposition composition) {
-        int total = totalSlots(composition, TraitLevels.of(stack));
+        int total = totalSlots(stack, composition, TraitLevels.of(stack));
         return Component.translatable("tooltip.masterforge.modifier_slots", total - used() - specialCost(stack, "upgrade"), total);
     }
 

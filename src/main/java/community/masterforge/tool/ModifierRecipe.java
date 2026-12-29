@@ -101,15 +101,25 @@ public record ModifierRecipe(Identifier result, List<TagKey<Item>> targets, Opti
     }
 
     // Recompute cached equipment attributes after a pack changes progression or target rules.
-    private record Version(Map<String, ModifierRecipe> rules, Object materials, int value) {}
+    private record Version(Map<String, ModifierRecipe> rules, Object materials, Object tools, int value) {}
     private static final ThreadLocal<Version> LAST_VERSION = new ThreadLocal<>();
     static int statsVersion() {
         var rules = active();
         var last = LAST_VERSION.get();
         var access = Material.registries();
         var materials = access == null ? null : access.lookup(PackMaterial.KEY).orElse(null);
-        if (last != null && last.rules == rules && last.materials == materials) return last.value;
-        int value = 3;
+        var tools = access == null ? null : access.lookup(ToolDefinition.KEY).orElse(null);
+        if (last != null && last.tools == tools && last.rules == rules && last.materials == materials) return last.value;
+        int value = 4;
+        for (var type : ToolType.values()) {
+            // Enum identities are JVM-local. Hash the serialized definition for persisted stacks.
+            var json = ToolDefinition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, type.definition()).getOrThrow();
+            value = 31 * value + json.hashCode();
+        }
+        for (int i = 0; i < ModularArmor.CORES.size(); i++) {
+            var json = ArmorDefinition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ModularArmor.item(i).definition()).getOrThrow();
+            value = 31 * value + json.hashCode();
+        }
         if (materials != null) {
             for (var material : Material.values()) {
                 var data = materials.getValue(Identifier.fromNamespaceAndPath("masterforge", material.id));
@@ -124,7 +134,7 @@ public record ModifierRecipe(Identifier result, List<TagKey<Item>> targets, Opti
             }
         }
         value = (value & 0x3fffffff) + 3;
-        LAST_VERSION.set(new Version(rules, materials, value));
+        LAST_VERSION.set(new Version(rules, materials, tools, value));
         return value;
     }
 

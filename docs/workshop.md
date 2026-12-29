@@ -8,9 +8,11 @@
 
 把下面三张台子摆成一排，点界面上方的标签就能来回切换。
 
-1. 在**模具台**放入空白模板，分别刻出镐头模板、手柄模板和绑定结模板。
-2. 到**零件制作台**，用圆石做镐头和绑定结，用木板做手柄。镐头多做一个，等会儿开炉要用。
-3. 在**工具装配台**左侧选镐，照着格子里的轮廓放好三个部件，取走成品。模板收好，以后还能用。
+1. 在**模板台**放入空白模板，分别刻出镐头模板、手柄模板和绑定结模板。
+2. 到**部件加工台**，用圆石做镐头和绑定结，用木板做手柄。镐头多做一个，等会儿开炉要用。
+3. 在**工具装配台**左侧选镐，照着格子里的半透明图标放好三个部件，取走成品。模板收好，以后还能用。
+
+工具装配台和工具锻造台左侧一次最多显示四行。用方向键逐格选择，按 Enter 或空格确认。在顶行按 ↑ 或底行按 ↓ 才会翻页，也可以直接按 Page Up 或 Page Down，或用滚轮和滚动条浏览。把鼠标移到右侧的部件图标上，可以查看材料、部件名称和特性。
 
 ## 多做的那个镐头，用来翻模
 
@@ -53,6 +55,12 @@
 
 末地的史莱姆也值得跑一趟。把 **250 mB 熔融黑曜石、250 mB 末影史莱姆液和 90 mB 熔融钴**倒进同一座炉子，能合出 180 mB 熔融骑士史莱姆，可浇铸两锭。
 
+## 组装护甲
+
+先选部位制作基底。头盔需要 4 份材料，胸甲 6 份，护腿 5 份，靴子 4 份。另做一块护甲镶板（3 份）和一块护甲夹板（1 份）。在装配台选择对应护甲，放入这三个部件。重铸时在维修模式放入原护甲和三个新部件，基底必须与原护甲部位一致。
+
+例如，铁胸甲基底配玛玉灵镶板和生铁夹板能提供 5 点护甲、1.5 点韧性和 10% 击退抗性。打开材料图鉴的盔甲分类，可以分别查看四种基底和两个通用部件的属性。
+
 ## 强化与扩槽
 
 打开手册的「强化 → 强化一览」，滚动左侧列表并点选强化，右侧会显示效果、工位和强化配方。装备、材料和成品同步轮播，鼠标悬停在配方上时暂停。安装 JEI 后，点「在 JEI 中查看配方」可查看该强化适用的工具、盔甲和所需材料。
@@ -94,6 +102,21 @@
 | `fixedFuel` | 指定流体注册名，默认 `minecraft:lava` |
 | `extraFuels` | 逗号分隔的 `modid:fluid=2000` 条目，支持 1301 至 10000 K，速度随温度升高逐渐接近 3 倍 |
 | `preferredMetalNamespaces` | 按逗号分隔的模组 ID 顺序从通用锭标签选择浇铸产物，未匹配时保留原产物 |
+
+### 复用选择网格
+
+`ChoiceGrid<T>` 是 DiversityCore 0.3.6 提供的客户端控件，位于 `net.aquiferic.diversitycore.client.screen.widgets` 包。每个选项有一个唯一的值，筛选和翻页不会改变确认时传给界面的值。物品图标可用 `ChoiceGrid.Entry.item` 创建，自定义精灵可传入绘制函数。下面是一个两列、每页三行的示例，`selected` 为界面里的字符串字段。
+
+```java
+var entries = List.of(
+    ChoiceGrid.Entry.item("iron", Items.IRON_INGOT.getDefaultInstance()),
+    ChoiceGrid.Entry.item("copper", Items.COPPER_INGOT.getDefaultInstance())
+);
+grid = addRenderableWidget(new ChoiceGrid<>(leftPos - 56, topPos, 56, 2, 3,
+    entries, () -> selected, value -> selected = value));
+```
+
+在界面初始化时注册一次。尚无选中项时，选择值可以返回 `null`。容器界面在父类处理前调用 `grid.startNavigation(this, event)` 和 `grid.mouseScrolled(x, y, sx, sy)`，返回 true 就结束事件处理。点击、拖动和确认键由控件处理。可用 `grid.filter(predicate, enabled)` 更新可见选项和启用状态。MSF 通过 `MsfWidgets.GRID_SKIN` 自定义面板和按钮，省略皮肤参数即可使用 Core 的默认外观。菜单同步由确认回调负责，具体接入见 [PartTableScreen](../src/main/java/community/masterforge/client/screen/PartTableScreen.java) 和 [ToolSelector](../src/main/java/community/masterforge/client/screen/ToolSelector.java)。
 
 ### 配方与回归测试
 

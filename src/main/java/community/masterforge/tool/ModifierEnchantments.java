@@ -29,7 +29,7 @@ final class ModifierEnchantments {
         }
         int luck = modifiers.rank("luck");
         if(luck > 0) {
-            if(tool.type.mineable != null) enchant(event, Enchantments.FORTUNE, luck);
+            if(!tool.type.mineable().isEmpty()) enchant(event, Enchantments.FORTUNE, luck);
             if(tool.type.isMeleeWeapon()) enchant(event, Enchantments.LOOTING, luck);
         }
     }

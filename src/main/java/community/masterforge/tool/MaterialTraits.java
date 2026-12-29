@@ -110,7 +110,7 @@ public final class MaterialTraits {
 
     public static float baseAttack(ItemStack stack, ToolComposition composition, ToolType type) {
         float fractured = TraitLevels.forParts(stack, composition).rank("fractured") * 1.5F;
-        return (type.attack(composition) + type.attackBonus + fractured) * type.damageMultiplier;
+        return (type.attack(composition) + type.attackBonus() + fractured) * type.damageMultiplier();
     }
 
     private static final java.util.List<java.util.function.Function<Material, java.util.List<Component>>> GUIDE_TRAITS =
@@ -131,7 +131,7 @@ public final class MaterialTraits {
     }
 
     public enum PartRole {
-        HEAD, HANDLE, OTHER, BOW_LIMB, BOWSTRING, BOW_GRIP, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING, ARROW_SHAFT, FLETCHING;
+        HEAD, HANDLE, OTHER, BOW_LIMB, BOWSTRING, BOW_GRIP, HELMET_CORE, CHESTPLATE_CORE, LEGGINGS_CORE, BOOTS_CORE, ARMOR_PLATING, ARMOR_TRIM, ARROW_SHAFT, FLETCHING;
 
         public Component label() {
             if(this != HEAD && this != HANDLE && this != OTHER)
@@ -141,11 +141,11 @@ public final class MaterialTraits {
 
         public boolean supports(Material material) {
             for (var type : ToolType.values()) {
-                for (var kind : type.parts)
+                for (var kind : type.parts())
                     if (of(type, kind) == this && kind.supports(material)) return true;
             }
-            for (var kind : ModularArmor.PARTS)
-                if (kind.name().equals(name()) && kind.supports(material)) return true;
+            for (var kind : ToolPartItem.Kind.values())
+                if (kind.isArmor() && kind.name().equals(name()) && kind.supports(material)) return true;
             return false;
         }
 
@@ -171,15 +171,15 @@ public final class MaterialTraits {
             var supported = EnumSet.noneOf(ToolPartItem.Kind.class);
             var traits = new LinkedHashMap<GuideTrait, EnumSet<ToolPartItem.Kind>>();
             for (var type : ToolType.values()) {
-                for (var part : type.parts) {
+                for (var part : type.parts()) {
                     if (PartRole.of(type, part) != role || !part.supports(material)) continue;
                     supported.add(part);
                     addPartGuideTraits(material, type, part,
                         trait -> traits.computeIfAbsent(trait, ignored -> EnumSet.noneOf(ToolPartItem.Kind.class)).add(part));
                 }
             }
-            for (var part : ModularArmor.PARTS) {
-                if (!part.name().equals(role.name()) || !part.supports(material)) continue;
+            for (var part : ToolPartItem.Kind.values()) {
+                if (!part.isArmor() || !part.name().equals(role.name()) || !part.supports(material)) continue;
                 supported.add(part);
                 addArmorTraits(material, part, t -> traits.computeIfAbsent(t,
                     ignored -> EnumSet.noneOf(ToolPartItem.Kind.class)).add(part));
@@ -202,18 +202,13 @@ public final class MaterialTraits {
         return rows;
     }
 
-    private static Identifier armorSlot(ToolPartItem.Kind part) {
-        return switch(part) {
-            case ARMOR_CORE -> PackTrait.part("head");
-            case ARMOR_LINING -> PackTrait.part("handle");
-            case ARMOR_PLATE -> PackTrait.part("binding");
-            default -> null;
-        };
-    }
-
     private static void addArmorTraits(Material material, ToolPartItem.Kind part, Consumer<GuideTrait> output) {
-        PackTrait.on(material, armorSlot(part), part, part == ToolPartItem.Kind.ARMOR_CORE)
-            .map(PackTrait::guideTrait).forEach(output);
+        var role = PackTrait.slot(ArmorDefinition.materialSlot(part));
+        for (int i = 0; i < ModularArmor.CORES.size(); i++) {
+            if (part.isCore() && ModularArmor.CORES.get(i) != part) continue;
+            var def = ModularArmor.item(i).definition().part(part);
+            PackTrait.on(material, role, part, def.primary()).map(PackTrait::guideTrait).forEach(output);
+        }
     }
 
     static void addPartNames(Material material, ToolPartItem.Kind part, Consumer<Component> output) {
@@ -222,15 +217,15 @@ public final class MaterialTraits {
         for (var type : ToolType.values()) {
             if (type.accepts(part)) addPartGuideTraits(material, type, part, trait -> names.add(trait.coloredName()));
         }
-        if (armorSlot(part) != null) addArmorTraits(material, part, trait -> names.add(trait.coloredName()));
+        if (part.isArmor()) addArmorTraits(material, part, trait -> names.add(trait.coloredName()));
         names.forEach(output);
     }
 
     private static void addPartGuideTraits(Material material, ToolType type, ToolPartItem.Kind part, Consumer<GuideTrait> output) {
-        for (int index = 0; index < type.parts.size(); index++) {
-            if (type.parts.get(index) == part) {
+        for (int index = 0; index < type.parts().size(); index++) {
+            if (type.parts().get(index) == part) {
                 var slot = PackTrait.slot(index);
-                PackTrait.on(material, slot, part, type.isHeadPart(part)).map(PackTrait::guideTrait).forEach(output);
+                PackTrait.on(material, slot, part, type.definition().parts().get(index).primary()).map(PackTrait::guideTrait).forEach(output);
             }
         }
     }

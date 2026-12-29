@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
 
@@ -68,10 +67,7 @@ public final class ToolStacks {
         ModularTool tool = (ModularTool) stack.getItem();
         stack.set(ModDataComponents.COMPOSITION.get(), composition);
         stack.set(ModDataComponents.MATERIAL_STATS_VERSION.get(), ModifierRecipe.statsVersion());
-        var energy = ModDataComponents.CAPACITOR_ENERGY.get();
-        int capacity = community.masterforge.power.PowerCell.capacitorCapacity(stack);
-        if (capacity == 0) stack.remove(energy);
-        else stack.set(energy, Math.min(capacity, stack.getOrDefault(energy, 0)));
+        community.masterforge.power.PowerCell.syncCapacity(stack);
         int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
         if (shield > TraitLevels.of(stack).overslimeCapacity()) stack.set(ModDataComponents.OVERSLIME.get(), TraitLevels.of(stack).overslimeCapacity());
         stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, tool.type.id));
@@ -80,7 +76,7 @@ public final class ToolStacks {
         stack.set(DataComponents.MAX_DAMAGE, tool.durability(stack, composition));
         stack.remove(DataComponents.REPAIRABLE);
         tool.updateAttack(stack, composition, stack.getOrDefault(ModDataComponents.BROKEN.get(), false));
-        if(tool.type.mineable != null) {
+        if(!tool.type.mineable().isEmpty()) {
             var rules = new ArrayList<Tool.Rule>();
             if(tool.type != ToolType.MATTOCK) {
                 rules.add(Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(
@@ -88,11 +84,10 @@ public final class ToolStacks {
             }
             float speed = modifiers.miningSpeed(tool.type.miningSpeed(composition))
                 + AlienGrowth.speed(stack, composition);
-            rules.add(Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(tool.type.mineable), speed));
-            if(tool.type == ToolType.MATTOCK) {
-                rules.add(Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed));
+            for (var tag : tool.type.mineable()) {
+                BuiltInRegistries.BLOCK.get(tag).ifPresent(blocks -> rules.add(Tool.Rule.minesAndDrops(blocks, speed)));
             }
             stack.set(DataComponents.TOOL, new Tool(rules, 1F, 1, true));
-        }
+        } else stack.remove(DataComponents.TOOL);
     }
 }

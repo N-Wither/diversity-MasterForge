@@ -17,6 +17,16 @@ public record ToolComposition(Material head, Material handle, Material binding, 
         this(head, handle, binding, Optional.empty());
     }
 
+    public Material material(int slot) {
+        return switch (slot) {
+            case 0 -> handle;
+            case 1 -> head;
+            case 2 -> binding;
+            case 3 -> fourthOrBinding();
+            default -> throw new IllegalArgumentException("Invalid part slot " + slot);
+        };
+    }
+
     public ToolComposition replace(int slot, Material material) {
         return switch(slot) {
             case 0 -> new ToolComposition(head, material, binding, fourth);

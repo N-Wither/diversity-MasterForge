@@ -32,10 +32,12 @@ public record PackTrait(Identifier id, List<Identifier> parts, int level) {
         value -> Identifier.read(value.contains(":") ? value : "masterforge:" + value), Identifier::toString);
     private static final Identifier ALL = part("all"), BINDING = part("binding"), EXTRA = part("extra");
 
+    static final Codec<Identifier> TRAIT_ID = Identifier.CODEC.validate(id -> TraitRegistry.contains(id)
+        ? com.mojang.serialization.DataResult.success(id)
+        : com.mojang.serialization.DataResult.error(() -> "Unknown trait " + id));
+
     public static final Codec<PackTrait> CODEC = RecordCodecBuilder.create(fields -> fields.group(
-        Identifier.CODEC.validate(id -> TraitRegistry.contains(id)
-            ? com.mojang.serialization.DataResult.success(id)
-            : com.mojang.serialization.DataResult.error(() -> "Unknown trait " + id)).fieldOf("id").forGetter(PackTrait::id),
+        TRAIT_ID.fieldOf("id").forGetter(PackTrait::id),
         PART.listOf(1, 64).fieldOf("parts").forGetter(PackTrait::parts),
         Codec.intRange(0, 100).optionalFieldOf("level", 1).forGetter(PackTrait::level)
     ).apply(fields, PackTrait::new));
@@ -68,9 +70,11 @@ public record PackTrait(Identifier id, List<Identifier> parts, int level) {
     private static final Identifier PRIMARY = part("primary"), NON_HEAD = part("non_head");
 
     private boolean matches(Identifier slot, ToolPartItem.Kind kind, boolean primary) {
-        return applies(slot) || parts.contains(kind.identifier()) || parts.contains(primary ? PRIMARY : NON_HEAD)
+        return kind == ToolPartItem.Kind.ARMOR_PLATING && parts.contains(part("armor_plate"))
+            || kind == ToolPartItem.Kind.ARMOR_TRIM && parts.contains(part("armor_lining"))
+            || applies(slot) || parts.contains(kind.identifier()) || parts.contains(primary ? PRIMARY : NON_HEAD)
             || slot.equals(BINDING) && kind != ToolPartItem.Kind.BOWSTRING
-                && kind != ToolPartItem.Kind.ARMOR_PLATE && parts.contains(EXTRA);
+                && kind != ToolPartItem.Kind.ARMOR_PLATING && parts.contains(EXTRA);
     }
 
     static Stream<PackTrait> on(Material material, Identifier slot, ToolPartItem.Kind kind, boolean primary) {
@@ -85,14 +89,21 @@ public record PackTrait(Identifier id, List<Identifier> parts, int level) {
     }
 
     public static boolean has(Material material, ToolType type, int index, String id) {
-        var kind = type.parts.get(index);
-        return on(material, slot(index), kind, type.isHeadPart(kind)).anyMatch(t -> t.id.getPath().equals(id));
+        var part = type.definition().parts().get(index);
+        return on(material, slot(index), part.item(), part.primary()).anyMatch(t -> t.id.getPath().equals(id));
     }
 
-    static Stream<PackTrait> of(ToolComposition parts) {
-        return combined(Stream.of(on(parts.head(), part("head"), ToolPartItem.Kind.ARMOR_CORE, true),
-            on(parts.handle(), part("handle"), ToolPartItem.Kind.ARMOR_LINING, false),
-            on(parts.binding(), part("binding"), ToolPartItem.Kind.ARMOR_PLATE, false)).flatMap(stream -> stream));
+    static Stream<PackTrait> of(ToolComposition parts, ToolPartItem.Kind core) {
+        return combined(Stream.of(on(parts.head(), part("head"), core, true),
+            on(parts.handle(), part("handle"), ToolPartItem.Kind.ARMOR_TRIM, false),
+            on(parts.binding(), part("binding"), ToolPartItem.Kind.ARMOR_PLATING, false)).flatMap(stream -> stream));
+    }
+
+    static Stream<PackTrait> forArmor(ToolComposition parts, ArmorDefinition definition) {
+        var inherent = definition.traits().entrySet().stream().map(e -> new PackTrait(e.getKey(), List.of(ALL), e.getValue()));
+        var materials = definition.parts().stream().flatMap(part -> on(ArmorDefinition.material(parts, part.item()),
+            slot(ArmorDefinition.materialSlot(part.item())), part.item(), part.primary()));
+        return combined(Stream.concat(inherent, materials));
     }
 
     private static Stream<PackTrait> at(ToolComposition parts, ToolType type, int index) {
@@ -102,7 +113,8 @@ public record PackTrait(Identifier id, List<Identifier> parts, int level) {
             case 2 -> parts.binding();
             default -> parts.fourth().orElse(null);
         };
-        return material == null ? Stream.empty() : on(material, slot(index), type.parts.get(index), type.isHeadPart(type.parts.get(index)));
+        var part = type.definition().parts().get(index);
+        return material == null ? Stream.empty() : on(material, slot(index), part.item(), part.primary());
     }
 
     public static int energyLevel(ToolComposition parts, ToolType type) {
@@ -115,14 +127,18 @@ public record PackTrait(Identifier id, List<Identifier> parts, int level) {
     }
 
     private static Stream<PackTrait> contributions(ItemInstance stack, ToolComposition parts, ToolType type) {
-        var installed = java.util.stream.IntStream.range(0, type.parts.size()).boxed().flatMap(i -> at(parts, type, i));
+        var definition = type.definition();
+        var inherent = definition.traits().entrySet().stream().map(e -> new PackTrait(e.getKey(), List.of(ALL), e.getValue()));
+        var installed = Stream.concat(inherent, java.util.stream.IntStream.range(0, definition.parts().size())
+            .boxed().flatMap(i -> at(parts, type, i)));
         if (stack == ItemStack.EMPTY) return installed;
         var donor = stack.get(ModDataComponents.EMBOSSMENT.get());
         if (donor == null) return installed;
         // Repeated kinds (handles, limbs) still contribute just one embossed part.
         var extra = resolvePart(donor.material(), trait -> {
-            for (int i = 0; i < type.parts.size(); i++) {
-                if (type.parts.get(i) == donor.part() && trait.matches(slot(i), donor.part(), type.isHeadPart(donor.part())))
+            for (int i = 0; i < definition.parts().size(); i++) {
+                var part = definition.parts().get(i);
+                if (part.item() == donor.part() && trait.matches(slot(i), donor.part(), part.primary()))
                     return true;
             }
             return false;

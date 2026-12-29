@@ -22,7 +22,7 @@ public record PartStats(
     List<Integer> coreArmor,
     float coreToughness,
     float coreResistance,
-    Optional<Float> liningDurability) {
+    Optional<Float> trimDurability) {
     static final PartStats DEFAULT = new PartStats(
         0F, 0F, 0F, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 0F,
         0F, 0F, Optional.empty(), List.of(), List.of(), 0F, 0F, Optional.empty());
@@ -43,6 +43,6 @@ public record PartStats(
         Codec.intRange(0, 1000000).listOf(4, 4).optionalFieldOf("core_armor", List.of()).forGetter(PartStats::coreArmor),
         Codec.floatRange(-0.99F, 100).optionalFieldOf("core_toughness", 0F).forGetter(PartStats::coreToughness),
         Codec.floatRange(0, 1).optionalFieldOf("core_resistance", 0F).forGetter(PartStats::coreResistance),
-        Codec.floatRange(-0.99F, 100).optionalFieldOf("lining_durability").forGetter(PartStats::liningDurability)
+        PackMaterial.renamedStat(Codec.floatRange(-0.99F, 100), "trim_durability", "lining_durability").forGetter(PartStats::trimDurability)
     ).apply(fields, PartStats::new));
 }

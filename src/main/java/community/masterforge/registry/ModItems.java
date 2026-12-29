@@ -22,7 +22,6 @@ import community.masterforge.tool.ToolType;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.aquiferic.diversitycore.content.item.GuidebookItem;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -219,17 +218,6 @@ public final class ModItems {
     public static final DeferredItem<ModularArmor> FORGED_CHESTPLATE = forgedArmor("forged_chestplate", ArmorType.CHESTPLATE);
     public static final DeferredItem<ModularArmor> FORGED_LEGGINGS = forgedArmor("forged_leggings", ArmorType.LEGGINGS);
     public static final DeferredItem<ModularArmor> FORGED_BOOTS = forgedArmor("forged_boots", ArmorType.BOOTS);
-
-    private static final List<DeferredItem<ModularArmor.Pattern>> ARMOR_PATTERNS =
-        Stream.of(ArmorType.HELMET,
-            ArmorType.CHESTPLATE, ArmorType.LEGGINGS,
-            ArmorType.BOOTS)
-            .map(type -> ITEMS.registerItem(type.getName() + "_forge_pattern", props -> new ModularArmor.Pattern(props, type)))
-            .toList();
-
-    public static ItemStack armorPattern(int index) {
-        return ARMOR_PATTERNS.get(index).get().getDefaultInstance();
-    }
 
     private static DeferredItem<ModularArmor> forgedArmor(String id, ArmorType type) {
         return ITEMS.registerItem(id, properties -> new ModularArmor(properties, type));

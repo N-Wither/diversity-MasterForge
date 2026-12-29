@@ -4,6 +4,7 @@ import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.station.ToolStationForgeBlock;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.ModularArmor;
 import community.masterforge.tool.ToolStacks;
 import community.masterforge.tool.ToolPartItem;
 import community.masterforge.tool.ToolType;
@@ -165,10 +166,14 @@ public final class ModCreativeTabs {
                     for (var kind : ToolPartItem.Kind.values()) {
                         if (kind.supports(material)) output.accept(ModParts.part(material, kind));
                     }
+                    for (int slot = 0; slot < ModularArmor.CORES.size(); slot++) {
+                        var armor = ModularArmor.example(slot, material, materials);
+                        if (!armor.isEmpty()) output.accept(armor);
+                    }
                     for(ToolType type : ToolType.values()) {
-                        if (!type.head.supports(material) || type.parts.stream()
+                        if (!type.head().supports(material) || type.parts().stream()
                                 .anyMatch(kind -> materials.stream().noneMatch(kind::supports))) continue;
-                        var handle = type.handle.defaultMaterial(material);
+                        var handle = type.handle().defaultMaterial(material);
                         output.accept(ToolStacks.createTool(type.composition(material, handle, material), type));
                     }
                 }

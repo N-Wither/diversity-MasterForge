@@ -256,22 +256,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:sponge_kama_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:stone_kama_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:wood_kama_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:scythe_head_pattern]: revise the silhouette.
-    // TEXTURE_REWORK[masterforge:scythe_head_cast]: revise the silhouette.
-    // TEXTURE_REWORK[masterforge:bone_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:bronze_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:cactus_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:copper_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:firewood_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:flint_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:iron_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:netherrack_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:obsidian_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:paper_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:prismarine_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:sponge_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:stone_scythe_head]: revise the material-specific part sprite.
-    // TEXTURE_REWORK[masterforge:wood_scythe_head]: revise the material-specific part sprite.
     // TEXTURE_REWORK[masterforge:cross_guard_pattern]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:cross_guard_cast]: revise the silhouette.
     // TEXTURE_REWORK[masterforge:bone_cross_guard]: revise the material-specific part sprite.
@@ -396,7 +380,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:cobalt_large_plate]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_large_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_pan_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:cobalt_scythe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_repair_kit]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_shovel_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:cobalt_sign_head]: revise Nether metal part sprite.
@@ -418,7 +401,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:manyullyn_large_plate]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_large_blade]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_pan_head]: revise Nether metal part sprite.
-    // TEXTURE_REWORK[masterforge:manyullyn_scythe_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_repair_kit]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_shovel_head]: revise Nether metal part sprite.
     // TEXTURE_REWORK[masterforge:manyullyn_sign_head]: revise Nether metal part sprite.
@@ -442,7 +424,6 @@ public final class ModParts {
     // TEXTURE_REWORK[masterforge:broad_axe_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:large_blade_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:kama_head_clay_cast]: refine the single-use clay impression.
-    // TEXTURE_REWORK[masterforge:scythe_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:cross_guard_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:sign_head_clay_cast]: refine the single-use clay impression.
     // TEXTURE_REWORK[masterforge:pan_head_clay_cast]: refine the single-use clay impression.
@@ -512,6 +493,18 @@ public final class ModParts {
         }
     }
 
+    private static void alias(String from, String to) {
+        ITEMS.addAlias(Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, from),
+            Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, to));
+    }
+
+    private static void aliasArmorPart(String from, ToolPartItem.Kind to) {
+        for (String suffix : List.of("_pattern", "_cast", "_clay_cast")) alias(from + suffix, to.id() + suffix);
+        for (var material : Material.values()) {
+            if (material.hasStaticPart(to)) alias(material.id + "_" + from, material.id + "_" + to.id());
+        }
+    }
+
     public static ItemStack cast(ToolPartItem.Kind kind) {
         return CASTS.get(kind).get().getDefaultInstance();
     }
@@ -540,5 +533,11 @@ public final class ModParts {
         return stack;
     }
 
-    static void init() {}
+    static void init() {
+        aliasArmorPart("armor_plate", ToolPartItem.Kind.ARMOR_PLATING);
+        aliasArmorPart("armor_lining", ToolPartItem.Kind.ARMOR_TRIM);
+        for (var slot : List.of("helmet", "chestplate", "leggings", "boots")) {
+            alias(slot + "_forge_pattern", slot + "_core_pattern");
+        }
+    }
 }

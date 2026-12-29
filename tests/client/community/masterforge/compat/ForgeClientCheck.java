@@ -84,9 +84,9 @@ public final class ForgeClientCheck implements IModPlugin {
         if(++ticks > 700) throw new AssertionError("Forge client check timed out at stage " + stage + " slot " + inserted);
         if(stage == 0) {
             check(jei.getRecipeManager().createRecipeLookup(ToolAssemblyCategory.FORGE).get().count() == java.util.Arrays.stream(ToolType.values())
-                .filter(ToolType::requiresForge).mapToInt(type -> type.head.materials().size()).sum(), "missing JEI advanced tool recipes");
+                .filter(ToolType::requiresForge).mapToInt(type -> type.head().materials().size()).sum(), "missing JEI advanced tool recipes");
             check(jei.getRecipeManager().createRecipeLookup(ToolAssemblyCategory.STATION).get().count() == java.util.Arrays.stream(ToolType.values())
-                .filter(type -> !type.requiresForge()).mapToInt(type -> type.head.materials().size()).sum(), "missing JEI basic tool recipes");
+                .filter(type -> !type.requiresForge()).mapToInt(type -> type.head().materials().size()).sum(), "missing JEI basic tool recipes");
             var focusFactory = jei.getJeiHelpers().getFocusFactory();
             var role = mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT;
             var item = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
@@ -148,7 +148,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 host.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
                 host.getInventory().setItem(7, ToolStacks.createTool(
                     new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE));
-                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, ModParts.part(MATERIALS.get(i), TOOL.parts.get(i)));
+                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, ModParts.part(MATERIALS.get(i), TOOL.parts().get(i)));
             });
             stage++;
             return;
@@ -233,7 +233,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 var donor = v.result().get(community.masterforge.registry.ModDataComponents.EMBOSSMENT.get());
                 var parts = v.template().get(community.masterforge.registry.ModDataComponents.COMPOSITION.get());
                 if (v.required().size() != 4 || parts.contains(donor.material())
-                        || !((community.masterforge.tool.ModularTool)v.template().getItem()).type.parts.contains(donor.part()))
+                        || !((community.masterforge.tool.ModularTool)v.template().getItem()).type.parts().contains(donor.part()))
                     throw new AssertionError("Invalid embossment example");
             }
             System.out.println("EMBOSSMENT_JEI_PASS " + groups.getFirst().variants().size());

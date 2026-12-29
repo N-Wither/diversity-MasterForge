@@ -4,6 +4,11 @@ import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ModularTool;
+import community.masterforge.tool.ModularArmor;
+import community.masterforge.tool.ToolPartItem.Kind;
+import community.masterforge.registry.ModParts;
+import net.minecraft.world.item.crafting.CraftingInput;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -41,6 +46,13 @@ public final class CapacitorCheck {
                 for (var flag : new TooltipFlag[]{TooltipFlag.NORMAL, TooltipFlag.ADVANCED}) {
                     var lines = new java.util.ArrayList<Component>();
                     stack.getItem().appendHoverText(stack, Item.TooltipContext.EMPTY, TooltipDisplay.DEFAULT, lines::add, flag);
+                    if (stack.getItem() instanceof ModularArmor) {
+                        boolean showParts = shift || flag.isAdvanced();
+                        boolean parts = lines.stream().anyMatch(line -> line.getContents() instanceof
+                            net.minecraft.network.chat.contents.TranslatableContents text
+                            && text.getKey().equals("tooltip.masterforge.parts") && text.getArgs().length == 3);
+                        if (parts != showParts) throw new AssertionError("Armor part visibility " + lines);
+                    }
                     long matches = lines.stream().filter(line -> line.getString().equals(expected.getString())).count();
                     if (matches != (shift ? 0 : 1))
                         throw new AssertionError("Unexpected trait display for shift=" + shift + ", flag=" + flag + ": " + lines);
@@ -49,6 +61,39 @@ public final class CapacitorCheck {
         } finally {
             ModularTool.setTooltipDetails(() -> false);
         }
+    }
+
+    private static void checkArmor(Material material) {
+        for (int i = 0; i < ModularArmor.CORES.size(); i++) {
+            var core = ModularArmor.CORES.get(i);
+            var stack = ModularArmor.assembleAtStation(CraftingInput.of(3, 1, List.of(ModParts.part(material, core),
+                ModParts.part(material, Kind.ARMOR_PLATING), ModParts.part(material, Kind.ARMOR_TRIM))), i);
+            var access = ItemAccess.forStack(stack);
+            var handler = access.getCapability(Capabilities.Energy.ITEM);
+            if (handler == null || handler.getCapacityAsLong() != 40000 || stack.has(net.minecraft.core.component.DataComponents.DYED_COLOR))
+                throw new AssertionError("Wrong armor capacity or dye component " + core);
+            checkTooltip(stack, 4);
+            try (var tx = Transaction.openRoot()) {
+                if (handler.insert(125, tx) != 125) throw new AssertionError("Failed to charge " + core);
+                tx.commit();
+            }
+            var charged = access.getResource().toStack();
+            if (!charged.isBarVisible() || charged.getBarColor() != 0xFF3030
+                    || ModularArmor.item(i).damageItem(charged, 3, null, unused -> {}) != 1
+                    || charged.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0) != 25)
+                throw new AssertionError("Incorrect armor energy payment " + core);
+            charged.set(ModDataComponents.CAPACITOR_ENERGY.get(), 40000);
+            var mixed = ModularArmor.assemble(CraftingInput.of(4, 1, List.of(charged, ModParts.part(material, core),
+                ModParts.part(Material.IRON, Kind.ARMOR_PLATING), ModParts.part(Material.WOOD, Kind.ARMOR_TRIM))));
+            if (mixed.getOrDefault(ModDataComponents.CAPACITOR_ENERGY.get(), 0) != 20000)
+                throw new AssertionError("Armor reforge did not clamp charge " + core);
+            var plain = ModularArmor.assemble(CraftingInput.of(4, 1, List.of(mixed, ModParts.part(Material.IRON, core),
+                ModParts.part(Material.IRON, Kind.ARMOR_PLATING), ModParts.part(Material.WOOD, Kind.ARMOR_TRIM))));
+            if (plain.isEmpty() || plain.has(ModDataComponents.CAPACITOR_ENERGY.get())
+                    || ItemAccess.forStack(plain).getCapability(Capabilities.Energy.ITEM) != null)
+                throw new AssertionError("Stale armor energy " + core);
+        }
+        System.out.println("ARMOR_CAPACITOR_CHECK_PASSED");
     }
 
     public static void run(ServerLevel level) {
@@ -60,6 +105,7 @@ public final class CapacitorCheck {
             throw new AssertionError("Trait slot or level not respected");
         var material = Metal.ENERGIZED_ELECTRUM.toolMaterial(level.registryAccess());
         if (material == null) throw new AssertionError("Missing energized electrum material");
+        checkArmor(material);
         checkPartName(material, community.masterforge.tool.ToolPartItem.Kind.HEAD, "energy_capacity", 2);
         checkPartName(Material.IRON, community.masterforge.tool.ToolPartItem.Kind.HEAD, "magnetic", 2);
         checkPartName(Material.IRON, community.masterforge.tool.ToolPartItem.Kind.LARGE_PLATE, "magnetic", 1);

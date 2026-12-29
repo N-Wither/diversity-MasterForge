@@ -67,9 +67,9 @@ final class ModifierCombat {
 
     private static ItemStack beheadedItem(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {
         var weapon = source.getWeaponItem();
-        if(weapon == null || !(weapon.getItem() instanceof ModularTool tool)
+        if(weapon == null || !(weapon.getItem() instanceof ModularTool)
             || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
-        int chance = TraitLevels.of(weapon).strength(BEHEADING) + (tool.type == ToolType.CLEAVER ? 2 : 0);
+        int chance = TraitLevels.of(weapon).strength(BEHEADING);
         if(chance <= 0 || target.getRandom().nextInt(10) >= chance) return ItemStack.EMPTY;
         var type = target.getType();
         var head = type == EntityTypes.SKELETON ? net.minecraft.world.item.Items.SKELETON_SKULL

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import community.masterforge.registry.ModGuidebookPages;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.MaterialTraits;
+import community.masterforge.tool.ModularArmor;
 import community.masterforge.tool.ProjectileMaterials;
 import community.masterforge.tool.ToolPartItem.Kind;
 import java.util.ArrayList;
@@ -53,7 +54,7 @@ final class MaterialCatalog {
         boolean includes(MaterialTraits.PartRole role) {
             return this == switch (role) {
                 case HEAD, HANDLE, OTHER -> MELEE;
-                case ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING -> ARMOR;
+                case HELMET_CORE, CHESTPLATE_CORE, LEGGINGS_CORE, BOOTS_CORE, ARMOR_PLATING, ARMOR_TRIM -> ARMOR;
                 case BOW_LIMB, BOWSTRING, BOW_GRIP, ARROW_SHAFT, FLETCHING -> RANGED;
             };
         }
@@ -250,20 +251,29 @@ final class MaterialCatalog {
                 rows.add(stat("binding_bonus", material.extraDurability()));
         } else if (section == Section.ARMOR) {
             var armor = material.armorStats();
-            if (Kind.ARMOR_CORE.supports(material)) {
-                rows.add(stat("core_durability", s.coreDurability().isEmpty() ? armor.coreDurability().orElse(material.headDurability() * .048F) : s.coreDurability()));
-                rows.add(stat("core_armor", s.coreArmor().isEmpty() ? null : s.coreArmor()));
+            if (ModularArmor.CORES.stream().anyMatch(kind -> kind.supports(material))) {
+                for (int slot = 0; slot < ModularArmor.CORES.size(); slot++) {
+                    var kind = ModularArmor.CORES.get(slot);
+                    if (!kind.supports(material)) continue;
+                    var durability = s.coreDurability().isEmpty()
+                        ? armor.coreDurability().orElse(material.headDurability() * .048F) : s.coreDurability().get(slot);
+                    var value = Component.translatable(KEY + "core_values", durability,
+                        s.coreArmor().isEmpty() ? "–" : s.coreArmor().get(slot));
+                    rows.add(new Row(Component.translatable("part.masterforge." + kind.id()), List.of(new Cell(value))));
+                }
                 rows.add(stat("core_toughness", s.coreToughness()));
                 rows.add(stat("core_resistance", s.coreResistance()));
             }
-            if (Kind.ARMOR_PLATE.supports(material)) {
-                rows.add(stat("plate_durability", armor.platesDurability().orElse(null)));
-                rows.add(stat("plate_armor", armor.platesArmor().orElse(null)));
-                rows.add(stat("plate_toughness", armor.platesToughness().orElse(null)));
+            if (Kind.ARMOR_PLATING.supports(material)) {
+                rows.add(stat("plating_durability", armor.platingDurability().orElse(null)));
+                rows.add(stat("plating_armor", armor.platingArmor().orElse(null)));
+                rows.add(stat("plating_toughness", armor.platingToughness().orElse(null)));
             }
-            if (Kind.ARMOR_LINING.supports(material)) {
-                rows.add(stat("lining_durability", s.liningDurability().map(MaterialCatalog::percent).orElse(null)));
-                rows.add(stat("lining_resistance", armor.trimKnockbackResistance()));
+            if (Kind.ARMOR_TRIM.supports(material)) {
+                rows.add(stat("trim_durability", armor.trimDurability().orElse(null)));
+                rows.add(stat("trim_toughness", armor.trimToughness().orElse(0F)));
+                rows.add(stat("trim_multiplier", s.trimDurability().map(MaterialCatalog::percent).orElse(null)));
+                rows.add(stat("trim_resistance", armor.trimKnockbackResistance()));
             }
         } else if (section == Section.RANGED) {
             addRangedStats(rows, material);

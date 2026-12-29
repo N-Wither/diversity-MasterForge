@@ -11,7 +11,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 public class ToolPartItem extends Item {
-    public enum Kind implements net.minecraft.util.StringRepresentable { HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, HAMMER_HEAD, TOUGH_HANDLE, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_BLADE, KAMA_HEAD, SCYTHE_HEAD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD, FLETCHING, KNIFE_BLADE, SHARD, ARMOR_CORE, ARMOR_PLATE, ARMOR_LINING, BOW_GRIP;
+    public enum Kind implements net.minecraft.util.StringRepresentable {
+        HEAD, HANDLE, BINDING, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, HAMMER_HEAD,
+        TOUGH_HANDLE, LARGE_PLATE, EXCAVATOR_HEAD, TOUGH_BINDING, BROAD_AXE_HEAD, LARGE_BLADE,
+        KAMA_HEAD, CROSS_GUARD, SIGN_HEAD, PAN_HEAD, BOW_LIMB, BOWSTRING, ARROW_SHAFT, ARROW_HEAD,
+        FLETCHING, KNIFE_BLADE, SHARD, HELMET_CORE, CHESTPLATE_CORE, LEGGINGS_CORE, BOOTS_CORE,
+        ARMOR_PLATING, ARMOR_TRIM, BOW_GRIP;
 
         private final net.minecraft.resources.Identifier identifier =
             net.minecraft.resources.Identifier.fromNamespaceAndPath("masterforge", id());
@@ -29,6 +34,11 @@ public class ToolPartItem extends Item {
             return materials().stream().findFirst().orElse(preferred);
         }
 
+        public boolean isCore() {
+            return this == HELMET_CORE || this == CHESTPLATE_CORE || this == LEGGINGS_CORE || this == BOOTS_CORE;
+        }
+
+        public boolean isArmor() { return isCore() || this == ARMOR_PLATING || this == ARMOR_TRIM; }
 
         public boolean castable() { return this != BOWSTRING && this != FLETCHING && this != ARROW_SHAFT; }
 

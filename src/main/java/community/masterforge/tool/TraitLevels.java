@@ -21,7 +21,7 @@ public final class TraitLevels {
 
     // Rendering can query the same stack for every tint. Compare immutable components by identity
     // because different snapshots of a pack material may have the same material ID.
-    private record Snapshot(Object recipes, Item item, ToolComposition parts, Embossment donor, ToolModifiers upgrades, TraitLevels levels) {}
+    private record Snapshot(Object recipes, Object registries, Item item, ToolComposition parts, Embossment donor, ToolModifiers upgrades, TraitLevels levels) {}
     private static final ThreadLocal<Snapshot> LAST = new ThreadLocal<>();
 
     public static TraitLevels of(ItemInstance stack) {
@@ -31,10 +31,10 @@ public final class TraitLevels {
         var donor = stack.get(ModDataComponents.EMBOSSMENT.get());
         var item = stack.typeHolder().value();
         var last = LAST.get();
-        if (last != null && last.recipes == ModifierRecipe.active() && last.item == item && last.parts == parts
+        if (last != null && last.recipes == ModifierRecipe.active() && last.registries == Material.registries() && last.item == item && last.parts == parts
                 && last.donor == donor && last.upgrades == upgrades) return last.levels;
         var levels = resolve(stack, parts, upgrades);
-        LAST.set(new Snapshot(ModifierRecipe.active(), item, parts, donor, upgrades, levels));
+        LAST.set(new Snapshot(ModifierRecipe.active(), Material.registries(), item, parts, donor, upgrades, levels));
         return levels;
     }
 
@@ -55,7 +55,9 @@ public final class TraitLevels {
         var result = new TraitLevels();
         if (parts != null) {
             var inherent = stack.typeHolder().value() instanceof ModularTool tool
-                ? PackTrait.forTool(stack, parts, tool.type) : PackTrait.of(parts);
+                ? PackTrait.forTool(stack, parts, tool.type)
+                : stack.typeHolder().value() instanceof ModularArmor armor ? PackTrait.forArmor(parts, armor.definition())
+                : PackTrait.of(parts, ToolPartItem.Kind.HEAD);
             inherent.forEach(trait -> {
                 var upgrade = TraitRegistry.upgrade(trait.id());
                 if (upgrade == null || upgrade.supports(stack)) {
@@ -224,17 +226,17 @@ public final class TraitLevels {
     }
 
     public float attackSpeed(ToolType type) {
-        return type.attackSpeed * (type == ToolType.AXE || type == ToolType.SWORD ? 1F + 0.004F * strength(Upgrade.HASTE) : 1F);
+        return type.attackSpeed() * (type == ToolType.AXE || type == ToolType.SWORD ? 1F + 0.004F * strength(Upgrade.HASTE) : 1F);
     }
 
     int additionalWidth(ToolType type) {
         return type == ToolType.MATTOCK ? strength(Upgrade.HARVEST_WIDTH) + strength(Upgrade.HARVEST_HEIGHT)
-            : strength(Upgrade.HARVEST_WIDTH) * (type.miningDepth > 0 ? 2 : 1);
+            : strength(Upgrade.HARVEST_WIDTH) * (type.miningDepth() > 0 ? 2 : 1);
     }
 
     int additionalHeight(ToolType type) {
         return type == ToolType.MATTOCK ? strength(Upgrade.HARVEST_WIDTH) + strength(Upgrade.HARVEST_HEIGHT)
-            : strength(Upgrade.HARVEST_HEIGHT) * (type.miningDepth > 0 ? 2 : 1);
+            : strength(Upgrade.HARVEST_HEIGHT) * (type.miningDepth() > 0 ? 2 : 1);
     }
 
     public void displayUpgrades(Consumer<Component> output) {

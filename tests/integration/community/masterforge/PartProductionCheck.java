@@ -14,6 +14,8 @@ import community.masterforge.registry.ModItems;
 import community.masterforge.registry.ModMobEffects;
 import community.masterforge.registry.ModParts;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.ModularArmor;
+import community.masterforge.tool.ToolDefinition;
 import community.masterforge.tool.ModularTool;
 import community.masterforge.tool.RepairRecipe;
 import community.masterforge.tool.ToolComposition;
@@ -71,8 +73,75 @@ public final class PartProductionCheck {
         if(!community.masterforge.smeltery.FoundrySoakCheck.enabled()) event.getServer().halt(false);
     }
 
+    private static CraftingInput armorInput(int slot) {
+        return CraftingInput.of(3, 1, List.of(ModParts.part(Material.IRON, ModularArmor.CORES.get(slot)),
+            ModParts.part(Material.IRON, Kind.ARMOR_PLATING), ModParts.part(Material.WOOD, Kind.ARMOR_TRIM)));
+    }
+
+    private static void checkToolDefinitionsAndArmor(ServerLevel level) {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        for (String obsolete : List.of("iron_armor_core", "armor_core_pattern", "armor_core_cast", "armor_core_clay_cast")) {
+            check(!items.containsKey(Identifier.parse("masterforge:" + obsolete)), "unexpected core alias " + obsolete);
+        }
+        check(items.getValue(Identifier.parse("masterforge:armor_plate_cast")) == ModParts.cast(Kind.ARMOR_PLATING).getItem()
+            && items.getValue(Identifier.parse("masterforge:armor_lining_pattern")) == ModParts.pattern(Kind.ARMOR_TRIM).getItem(),
+            "old armor IDs not remapped");
+        var registry = level.registryAccess().lookupOrThrow(ToolDefinition.KEY);
+        for (var type : ToolType.values()) {
+            check(type.definition() == registry.getValue(Identifier.parse("masterforge:" + type.id)), "registry " + type);
+        }
+        check(ToolType.FRY_PAN.attackSpeed() == 1.41F && ToolType.FRY_PAN.definition().modifierSlots().upgrades() == 4,
+            "tool datapack override ignored");
+        var cleaver = ToolStacks.createTool(ToolType.CLEAVER.composition(Material.IRON, Material.WOOD, Material.WOOD), ToolType.CLEAVER);
+        check(TraitLevels.of(cleaver).rank("beheading") == 2 && ToolModifiers.of(cleaver).used() == 0,
+            "cleaver lost its intrinsic trait");
+        var kinds = List.of(Kind.HELMET_CORE, Kind.CHESTPLATE_CORE, Kind.LEGGINGS_CORE, Kind.BOOTS_CORE,
+            Kind.ARMOR_PLATING, Kind.ARMOR_TRIM);
+        int[] costs = {4, 6, 5, 4, 3, 1};
+        for (int i = 0; i < kinds.size(); i++) {
+            var kind = kinds.get(i);
+            check(PartProduction.cut(kind, new ItemStack(Items.OAK_PLANKS, costs[i])).consumed() == costs[i]
+                && Metal.IRON.partVolume(kind) == costs[i] * ModFluids.INGOT, "armor part cost " + kind);
+        }
+        int[] durability = {155, 230, 500, 185}; // Leggings fixture doubles plating, adds 5 and doubles the total.
+        var leggings = ModularArmor.assembleAtStation(armorInput(2), 2);
+        var def = ModularArmor.item(2).definition();
+        check(def == registry.getValue(Identifier.parse("masterforge:forged_leggings"))
+            && def.modifierSlots().upgrades() == 4 && def.requiresForge() && def.parts().getFirst().x() == 32
+            && community.masterforge.power.PowerCell.capacitorCapacity(leggings) == 10000,
+            "armor datapack override ignored");
+        leggings.setDamageValue(10);
+        check(!ModularArmor.repair(CraftingInput.of(2, 1, List.of(leggings, new ItemStack(Items.OAK_PLANKS)))).isEmpty()
+            && ModularArmor.repair(CraftingInput.of(2, 1, List.of(leggings, new ItemStack(Items.IRON_INGOT)))).isEmpty(),
+            "armor repair did not use configured trim");
+        for (int i = 0; i < 4; i++) {
+            var input = armorInput(i);
+            var result = ModularArmor.assembleAtStation(input, i);
+            check(result.getItem() instanceof ModularArmor armor && armor.coreKind() == kinds.get(i)
+                && result.getMaxDamage() == durability[i] && ModularArmor.assemble(input).is(result.getItem()),
+                "wrong mixed armor " + i);
+            check(ModularArmor.assembleAtStation(input, (i + 1) % 4).isEmpty(), "wrong core accepted");
+            check(ModularArmor.assemble(CraftingInput.of(4, 1, List.of(result, armorInput((i + 1) % 4).getItem(0),
+                input.getItem(1), input.getItem(2)))).isEmpty(), "reforge changed slot");
+        }
+        var mixed = ModularArmor.assemble(CraftingInput.of(3, 1, List.of(
+            ModParts.part(Material.PIGIRON, Kind.ARMOR_TRIM), ModParts.part(Material.MANYULLYN, Kind.ARMOR_PLATING),
+            ModParts.part(Material.IRON, Kind.CHESTPLATE_CORE))));
+        var attributes = mixed.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers();
+        check(attributes.stream().anyMatch(e -> e.attribute().equals(Attributes.ARMOR) && e.modifier().amount() == 5)
+            && attributes.stream().anyMatch(e -> e.attribute().equals(Attributes.ARMOR_TOUGHNESS) && e.modifier().amount() == 1.5)
+            && attributes.stream().anyMatch(e -> e.attribute().equals(Attributes.KNOCKBACK_RESISTANCE)
+                && Math.abs(e.modifier().amount() - 0.1) < 0.0001), "mixed armor lost part attributes");
+        for (var invalid : List.of(Kind.HEAD, Kind.ARMOR_PLATING, Kind.ARMOR_TRIM)) {
+            check(ModularArmor.assembleAtStation(CraftingInput.of(3, 1, List.of(ModParts.part(Material.IRON, invalid),
+                armorInput(0).getItem(1), armorInput(0).getItem(2))), 0).isEmpty(), "invalid armor part " + invalid);
+        }
+        System.out.println("TOOL_DEFINITION_ARMOR_CHECK_PASSED");
+    }
+
     static void run(ServerLevel level) {
         Player player = FakePlayerFactory.getMinecraft(level);
+        checkToolDefinitionsAndArmor(level);
         checkMaterialBalance(level, player);
         BlockPos builderPos = new BlockPos(0, 100, 0);
         BlockPos chestPos = builderPos.east();
@@ -233,7 +302,7 @@ public final class PartProductionCheck {
         check(player.hurtServer(level, level.damageSources().mobAttack(attacker), 2F), "defender did not accept attack");
         player.setPermanentlyInvulnerable(true);
         // Only the cactus handle supplies retaliation. The blade supplies the head trait.
-        float retaliation = (1F + Material.CACTUS.attack() + ToolType.SWORD.attackBonus) * .5F;
+        float retaliation = (1F + Material.CACTUS.attack() + ToolType.SWORD.attackBonus()) * .5F;
         check(Math.abs(attackerHealth - attacker.getHealth() - retaliation) < .001F, "cactus retaliation did not bypass armor");
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
@@ -399,8 +468,8 @@ public final class PartProductionCheck {
             check(pick.getMaxDamage() == (cobalt ? 4200 : 6875), "unexpected pick durability " + metal.id);
             check(Math.abs(pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) - (cobalt ? 6.825F : 5.85F)) < .001F,
                 "unexpected pick speed " + metal.id);
-            var armorParts = List.of(ModParts.part(metal, Kind.ARMOR_CORE), ModParts.part(metal, Kind.ARMOR_PLATE),
-                ModParts.part(metal, Kind.ARMOR_LINING));
+            var armorParts = List.of(ModParts.part(metal, Kind.CHESTPLATE_CORE), ModParts.part(metal, Kind.ARMOR_PLATING),
+                ModParts.part(metal, Kind.ARMOR_TRIM));
             var chest = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 1);
             int expected = cobalt ? 480 : 560;
             check(chest.getMaxDamage() == expected, "unexpected chestplate durability " + metal.id);
@@ -416,6 +485,10 @@ public final class PartProductionCheck {
     private static void checkForge(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         var forge = new community.masterforge.station.ToolStationMenu(20, player.getInventory(), ContainerLevelAccess.NULL, true);
         var station = new community.masterforge.station.ToolStationMenu(21, player.getInventory());
+        int leggingsMode = community.masterforge.station.ToolStationMenu.FIRST_ARMOR_MODE + 2;
+        check(!station.clickMenuButton(player, leggingsMode) && forge.clickMenuButton(player, leggingsMode)
+                && forge.getSlot(0).x == 32 && forge.visibleInputCount() == 3,
+            "armor definition did not control station access and layout");
         int hammerMode = ToolType.HAMMER.ordinal() + 1;
         check(!station.clickMenuButton(player, hammerMode), "ordinary station allowed hammer mode");
         check(forge.clickMenuButton(player, hammerMode) && forge.visibleInputCount() == 4, "forge did not expose four slots");
@@ -708,7 +781,7 @@ public final class PartProductionCheck {
         for(ToolType type : List.of(ToolType.EXCAVATOR, ToolType.LUMBERAXE, ToolType.CLEAVER, ToolType.SCYTHE)) {
             var materials = List.of(Material.WOOD, Material.IRON, Material.STONE, Material.COPPER);
             var inputs = new java.util.ArrayList<ItemStack>();
-            for(int i = 0; i < type.parts.size(); i++) inputs.add(ModParts.part(materials.get(i), type.parts.get(i)));
+            for(int i = 0; i < type.parts().size(); i++) inputs.add(ModParts.part(materials.get(i), type.parts().get(i)));
             var stack = community.masterforge.tool.AssemblyRecipe.assembleAtStation(CraftingInput.of(4, 1, inputs), type);
             check(stack.is(ToolStacks.toolItem(type)), "forge layout failed for " + type.id);
             check(stack.get(ModDataComponents.COMPOSITION.get()).fourth().orElseThrow() == Material.COPPER,
@@ -768,7 +841,7 @@ public final class PartProductionCheck {
     private static void checkMeleeTools(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         for(ToolType type : List.of(ToolType.MATTOCK, ToolType.SWORD, ToolType.RAPIER, ToolType.BATTLE_SIGN, ToolType.FRY_PAN)) {
             var inputs = new java.util.ArrayList<ItemStack>();
-            for(var part : type.parts) inputs.add(ModParts.part(Material.IRON, part));
+            for(var part : type.parts()) inputs.add(ModParts.part(Material.IRON, part));
             var input = CraftingInput.of(inputs.size(), 1, inputs);
             var result = new community.masterforge.tool.AssemblyRecipe().assemble(input);
             check(result.is(ToolStacks.toolItem(type)), "workstation pattern failed for " + type.id);
@@ -851,10 +924,10 @@ public final class PartProductionCheck {
         var custom = Material.fromPack(Identifier.parse("masterforge_test:limited"),
             community.masterforge.tool.PackMaterial.CODEC.parse(ops, com.google.gson.JsonParser.parseString("""
                 {"ingredient":"minecraft:clay_ball","color":123,"head_durability":50,"attack":1,"speed":2,
-                 "parts":["masterforge:axe_head","masterforge:armor_plate"]}
+                 "parts":["masterforge:axe_head","masterforge:armor_plating"]}
                 """)).getOrThrow());
-        check(!ModParts.part(custom, Kind.AXE_HEAD).isEmpty() && Kind.ARMOR_PLATE.supports(custom)
-            && !Kind.ARMOR_CORE.supports(custom) && !Kind.HEAD.supports(custom) && !Kind.SHARD.supports(custom),
+        check(!ModParts.part(custom, Kind.AXE_HEAD).isEmpty() && Kind.ARMOR_PLATING.supports(custom)
+            && !Kind.CHESTPLATE_CORE.supports(custom) && !Kind.HEAD.supports(custom) && !Kind.SHARD.supports(custom),
             "Standalone material did not honor exact part IDs");
         System.out.println("MATERIAL_PARTS_CHECK_PASSED");
         var rule = ToolModifiers.Upgrade.SHULKING;
@@ -884,7 +957,7 @@ public final class PartProductionCheck {
                 {"id":"masterforge:haste","parts":["head"]},
                 {"id":"masterforge:haste","parts":["masterforge:head"],"level":2},
                 {"id":"masterforge:diamond","parts":["head"]},
-                {"id":"masterforge:night_vision","parts":["armor_core"]}]}
+                {"id":"masterforge:night_vision","parts":["helmet_core"]}]}
             """);
         var material = Material.fromPack(Identifier.parse("masterforge_test:upgrade_traits"),
             community.masterforge.tool.PackMaterial.CODEC.parse(ops, json).getOrThrow());
@@ -981,8 +1054,8 @@ public final class PartProductionCheck {
         int expectedExtreme = (int) Math.min(Integer.MAX_VALUE, 5L * (extremeBase + extremeBase / 2L));
         check(upgradedExtremeTool.getMaxDamage() == expectedExtreme,
             "high-durability data pack tool did not bound durability after upgrade");
-        var extremeParts = List.of(ModParts.part(extremeMaterial, Kind.ARMOR_CORE),
-            ModParts.part(extremeMaterial, Kind.ARMOR_PLATE), ModParts.part(extremeMaterial, Kind.ARMOR_LINING));
+        var extremeParts = List.of(ModParts.part(extremeMaterial, Kind.CHESTPLATE_CORE),
+            ModParts.part(extremeMaterial, Kind.ARMOR_PLATING), ModParts.part(extremeMaterial, Kind.ARMOR_TRIM));
         var extremeArmor = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, extremeParts), 1);
         check(extremeArmor.getMaxDamage() == Integer.MAX_VALUE, "valid datapack armor durability overflowed");
         extremeArmor.setDamageValue(Integer.MAX_VALUE / 2);
@@ -994,9 +1067,7 @@ public final class PartProductionCheck {
             "high-durability armor reforge lost wear");
         check(reforged.getOrDefault(DataComponents.REPAIR_COST, 0) == 7
             && reforged.getHoverName().getString().equals("Reforge"), "Reforging dropped non-material components");
-        var armorParts = List.of(ModParts.part(Material.IRON, Kind.ARMOR_CORE),
-            ModParts.part(Material.IRON, Kind.ARMOR_PLATE), ModParts.part(Material.WOOD, Kind.ARMOR_LINING));
-        var helmet = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 0);
+        var helmet = ModularArmor.assembleAtStation(armorInput(0), 0);
         var armorStation = new community.masterforge.station.ToolStationMenu(13, player.getInventory());
         armorStation.getSlot(0).set(helmet.copy());
         armorStation.getSlot(1).set(Items.SLIME_BALL.getDefaultInstance());
@@ -1013,7 +1084,7 @@ public final class PartProductionCheck {
         check(ToolModifiers.of(vision).points(ToolModifiers.Upgrade.NIGHT_VISION)
             == modifierPoints(ToolModifiers.Upgrade.NIGHT_VISION, Items.GOLDEN_CARROT)
             && ToolModifiers.of(vision).used() == 0, "night vision did not use a separate ability slot");
-        var boots = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 3);
+        var boots = ModularArmor.assembleAtStation(armorInput(3), 3);
         var highStep = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
             List.of(boots, Items.RABBIT_FOOT.getDefaultInstance())));
         var cushioned = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
@@ -1036,7 +1107,7 @@ public final class PartProductionCheck {
             == modifierPoints(ToolModifiers.Upgrade.NETHERITE, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, Items.NETHERITE_INGOT)
             && netherite.getMaxDamage() > helmet.getMaxDamage(), "netherite recipe did not improve armor durability");
 
-        var chestplate = community.masterforge.tool.ModularArmor.assembleAtStation(CraftingInput.of(3, 1, armorParts), 1);
+        var chestplate = ModularArmor.assembleAtStation(armorInput(1), 1);
         var fireproof = community.masterforge.tool.ModularArmor.applyArmorUpgrade(CraftingInput.of(2, 1,
             List.of(chestplate, Items.BLAZE_POWDER.getDefaultInstance())));
         var wearer = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);

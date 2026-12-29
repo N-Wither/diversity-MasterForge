@@ -73,7 +73,6 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
         }
     }
 
-    static final IRecipeType<Entry> ARMOR = IRecipeType.create(MasterForge.MOD_ID, "armor_forge", Entry.class);
     static final IRecipeType<Entry> UPGRADE = IRecipeType.create(MasterForge.MOD_ID, "tool_upgrade", Entry.class);
     static final IRecipeType<Entry> MELTING = IRecipeType.create(MasterForge.MOD_ID, "melting", Entry.class);
     static final IRecipeType<Entry> ALLOY = IRecipeType.create(MasterForge.MOD_ID, "alloying", Entry.class);
@@ -121,7 +120,7 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     @Override public int getWidth() { return 146; }
     @Override public int getHeight() {
         if (type == ALLOY) return ALLOY_HEIGHT + 8;
-        if (type == ARMOR || type == UPGRADE) return 48;
+        if (type == UPGRADE) return 48;
         return type == MELTING ? 42 : 28;
     }
     @Override public IDrawable getIcon() { return icon; }
